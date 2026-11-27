@@ -11,5 +11,6 @@ Welcome to the public documentation hub for **`omni_worker`**, the sovereign age
 
 ## Pages
 1. **[[Architecture and Kernel Coupling|Architecture-and-Kernel-Coupling]]** — Dual-brain L4 topology (`:8098` / `:8099`), `/soul/state` (`:8081`), Rust PyO3 crates (`kernel_compute`, `metrics`, `freud10d`, `entropic_memory`, `expectation_rs`, `sovereign_kuramoto`), and `B0/B1/B2` circuit arms.
-2. **Documentation Index:** [`docs/DOCS_INDEX.md`](../DOCS_INDEX.md)
-3. **Paper Track Writeup:** [`docs/PAPER_WRITEUP_SUBMIT_EN.md`](../PAPER_WRITEUP_SUBMIT_EN.md) · [`docs/PAPER_WRITEUP.md`](../PAPER_WRITEUP.md)
+2. **Latest Empirical Study:** [`OW-STU-019 — LLM–Kernel Triadic Coupling (144 runs / 4 reps)`](../studies/OW-STU-019_llm_kernel_triadic_coupling_4reps.md)
+3. **Documentation Index:** [`docs/DOCS_INDEX.md`](../DOCS_INDEX.md)
+4. **Paper Track Writeup:** [`docs/PAPER_WRITEUP_SUBMIT_EN.md`](../PAPER_WRITEUP_SUBMIT_EN.md) · [`docs/PAPER_WRITEUP.md`](../PAPER_WRITEUP.md)

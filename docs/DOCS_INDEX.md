@@ -43,6 +43,7 @@ Machine Public Soul (SSE + UI bilíngue).
 | [OW-AUD-JUDGES — Multi-Judge Evaluation Consensus (EN)](audit/multi_judge_evaluation_consensus.md) | Síntese forense de consenso multi-juiz do Psicodiagnóstico-V (A×B×C) |
 | [OW-AUD-KERNEL — Sovereign Kernel Architecture & Security Audit (EN)](audit/kernel_security_audit_en.md) | Auditoria bit-a-bit das 14 crates do kernel em Rust PyO3 e licença Apache-2.0 |
 | [OW-EXP-PLE — Avaliação de Engenharia Física no Google PLE (EN)](experiments/ple_physical_engineering_evaluation_en.md) | 60 execuções sobre 29 tarefas do Google PLE com tensores de trajetória `.npz` |
+| [OW-STU-019 — Acoplamento LLM–Kernel Triádico e Geometria Espectral (PT)](studies/OW-STU-019_llm_kernel_triadic_coupling_4reps.md) | 144 execuções (`4` repetições calibradas `B0/B1/B2`) com testes-t pareados e `.npz` por camada |
 
 **Setup & operações**
 
