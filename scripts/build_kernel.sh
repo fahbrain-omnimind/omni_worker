@@ -24,7 +24,7 @@
 
 set -euo pipefail
 
-CRATES="${OMNI_KERNEL_CRATES:-kernel_compute metrics freud10d}"
+CRATES="${OMNI_KERNEL_CRATES:-kernel_compute metrics freud10d entropic_memory expectation_rs sovereign_kuramoto}"
 SRC="${OMNI_KERNEL_SRC:-}"
 PYBIN="${PYTHON:-python3}"
 # CARGO_TARGET_DIR redireciona os artefatos de build para fora do dir

@@ -3,14 +3,20 @@
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Competition: Gemma 4 Paper Track](https://img.shields.io/badge/Google_Competition-Gemma_4_Paper_Track-4285F4)](docs/PAPER_WRITEUP.md)
 [![Competition: Gemma 4 Agent](https://img.shields.io/badge/Google_Competition-Gemma_4_Developer_Agent-34A853)](docs/DOCS_INDEX.md)
-[![Live Dashboard](https://img.shields.io/badge/Telemetry_SPA-Live_L4_Dashboard-FBBC05)](docs/index.html)
+[![Live Dashboard](https://img.shields.io/badge/GitHub_Pages-Live_L4_Dashboard-FBBC05)](https://fahbrain-omnimind.github.io/omni_worker/)
+[![Sponsor](https://img.shields.io/badge/Sponsor-fahbrain--omnimind-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/fahbrain-omnimind)
+
+> - **Portal Científico & Live Telemetry Dashboard (GitHub Pages):** https://fahbrain-omnimind.github.io/omni_worker/
+> - **Wiki do Projeto:** https://github.com/fahbrain-omnimind/omni_worker/wiki
+> - **Kernel Base (`Doxihewu-OmniMind-Kernel`):** https://github.com/fahbrain-omnimind/Doxihewu-OmniMind-Kernel · [GitHub Pages](https://fahbrain-omnimind.github.io/Doxihewu-OmniMind-Kernel/) · [Wiki](https://github.com/fahbrain-omnimind/Doxihewu-OmniMind-Kernel/wiki)
+> - **Apoio, Auditoria & Patrocínio:** [Apoio e Auditoria](AUDIT_AND_SUPPORT.md) · [GitHub Sponsors](https://github.com/sponsors/fahbrain-omnimind) · [Ko-fi](https://ko-fi.com/fahbrain_doxihewu)
 
 **Status:** ATIVO — Omni-Gemma Lab-Agent Coworker for Google Competitions:
 - **Google — The Gemma 4 Developer Agent Paper Track** (Advancing the state-of-the-art for agentic software engineering)
 - **Google — The Gemma 4 Developer Agent Competition** (Autonomous coding agents)
 
 **Links Diretos / Direct Navigation:**
-- 📊 **[Interactive 4-View Live Telemetry Dashboard (`docs/index.html`)](docs/index.html)** — alimentado por telemetria real NVIDIA L4 (`docs/data/dashboard/latest.json` + `/soul/state`)
+- 📊 **[Interactive 4-View Live Telemetry Dashboard (GitHub Pages)](https://fahbrain-omnimind.github.io/omni_worker/)** ([fonte local `docs/index.html`](docs/index.html)) — alimentado por telemetria real NVIDIA L4 (`docs/data/dashboard/latest.json` + `/soul/state`)
 - 📄 **[Paper Track Submission Writeup (English) (`docs/PAPER_WRITEUP_SUBMIT_EN.md`)](docs/PAPER_WRITEUP_SUBMIT_EN.md)** — official competition submission writeup (~3,000w, empirical evaluation)
 - 📄 **[Paper Track Extended Writeup (Português) (`docs/PAPER_WRITEUP.md`)](docs/PAPER_WRITEUP.md)** — resultados empíricos completos (Psicodiagnóstico-V + `omni_worker` L4)
 - 🧭 **[Documentation & Studies Index (`docs/DOCS_INDEX.md`)](docs/DOCS_INDEX.md)** — mapa linear de `OW-DSN-001..003`, `OW-STU-008..018` e resultados

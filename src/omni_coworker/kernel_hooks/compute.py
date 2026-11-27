@@ -51,7 +51,13 @@ def maat_balance(phi_anchor: float, psi: float, epsilon: float) -> float:
             )
         except Exception:  # noqa: BLE001, S110
             pass
-    return max(0.0, min(1.0, (phi_anchor + psi + (1.0 - epsilon)) / 3.0))
+    phi_ref = max(0.0, float(phi_anchor))
+    psi_ref = max(0.0, min(1.0, float(psi)))
+    eps_ref = max(0.0, min(1.0, float(epsilon)))
+    dyad_center = max(0.0, min(1.0, (psi_ref + eps_ref) / 2.0))
+    maat_distance = abs(phi_ref - dyad_center)
+    maat_scale = max(1.0, phi_ref)
+    return max(0.0, min(1.0, 1.0 - min(1.0, maat_distance / maat_scale)))
 
 
 def shadow_phi(
