@@ -669,6 +669,21 @@ def run_arm(arm: str, con, task_spec: dict, run_id: str, verbose: bool = True):
 
     # --- metrics ------------------------------------------------------------
     out["metrics"] = compute_circuit_metrics(resp, kres, deg, task_spec["task_id"])
+    try:
+        from omni_coworker.kernel_daemon.phi_iit import compute_iit3_from_blanket
+        _psi_v = float(kres.get("psi_norm") or 0.5)
+        _drift_v = float((out["metrics"] or {}).get("contract_drift") or 0.75)
+        _rp_v = float(out.get("r_pair") or 0.0)
+        _b_state = (
+            1 if axis in ("exec", "ple") else 0,
+            1 if _psi_v >= 0.5 else 0,
+            1 if (deg == 1 or _drift_v > 0.80) else 0,
+            1 if arm == "B2" else 0,
+        )
+        _alpha = round(min(0.85, max(0.25, 0.30 + 0.40 * _rp_v + 0.15 * _psi_v)), 3)
+        kres["iit3"] = compute_iit3_from_blanket(alpha=_alpha, state=_b_state, k=200, seed=42)
+    except Exception as _exc:  # noqa: BLE001
+        kres["iit3"] = {"err": str(_exc)}
     out["kernel_shadow_json"] = json.dumps(kres, default=str)[:4000]
     out["activations_json"] = json.dumps({"pre": pre_act, "post": post_act}, default=str)[:4000]
 
