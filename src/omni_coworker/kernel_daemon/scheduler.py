@@ -81,7 +81,11 @@ def run_cycle() -> dict[str, Any]:
                 current={"homeostasis": homeo_out.get("state")},
                 goals=["homeostatic_optimum", "vram_headroom"])
             desire_payload: dict[str, Any] = {"intensity": d.intensity, "vector": d.vector}
-            from ..kernel_hooks.compute import psi_gaussian, rust_desire_cycle, sigma_operational_support
+            from ..kernel_hooks.compute import (
+                psi_gaussian,
+                rust_desire_cycle,
+                sigma_operational_support,
+            )
             _phi_val = float(((bundle.get("soul") or {}).get("phi")) or 0.0)
             _sigma_val = float(((bundle.get("soul") or {}).get("sigma")) or 0.0)
             rd = rust_desire_cycle(
@@ -104,6 +108,30 @@ def run_cycle() -> dict[str, Any]:
             pm = _phi_update(bundle)
             bundle["phi_meta"] = pm
             _publish("kernel.phi_meta", pm)
+        except Exception:  # noqa: BLE001, S110
+            pass
+        # phi_iit: strict IIT 3.0 over 4-node Markov blanket (cached by state, alpha)
+        try:
+            from .phi_iit import compute_iit3_cached
+            _soul_v = bundle.get("soul") or {}
+            _psi_v = float(_soul_v.get("psi", 0.5) or 0.5)
+            _phi_raw = float(_soul_v.get("phi", 0.0) or 0.0)
+            _b_state = (
+                1 if bool(bundle.get("producing")) else 0,
+                1 if _psi_v >= 0.45 else 0,
+                1 if float((bundle.get("desire") or {}).get("intensity", 0.0) or 0.0) >= 0.5 else 0,
+                1 if bool(bundle.get("phi_meta", {}).get("phi_meta", 0.0) > 0.0) else 0,
+            )
+            _alpha_iit = round(min(0.85, max(0.30, 0.35 + 0.40 * _psi_v)), 2)
+            _iit = compute_iit3_cached(alpha=_alpha_iit, state=_b_state, k=200, seed=42)
+            _iit_pub = {
+                **_iit,
+                "phi": _iit["big_phi_iit3"],
+                "phi_raw": round(_phi_raw, 6),
+                "phi_contract_version": "2.1",
+            }
+            bundle["phi_iit"] = _iit_pub
+            _publish("kernel.phi_iit", _iit_pub)
         except Exception:  # noqa: BLE001, S110
             pass
         # regime: Page-Hinkley shift detection sobre sinais do bundle (D3)

@@ -60,3 +60,24 @@ def compute_iit3_from_blanket(
         "mip_cut": cut_str,
         "unreachable_states": len(diag.get("unreachable", [])),
     }
+
+
+_IIT3_CACHE: dict[tuple[float, tuple[int, ...], int, int], dict[str, Any]] = {}
+
+
+def compute_iit3_cached(
+    alpha: float = 0.5,
+    state: tuple[int, ...] = (1, 1, 0, 1),
+    k: int = 200,
+    seed: int = 42,
+) -> dict[str, Any]:
+    """Cached wrapper around `compute_iit3_from_blanket` for daemon cycle budgets."""
+    key = (round(float(alpha), 3), tuple(int(b) for b in state), int(k), int(seed))
+    hit = _IIT3_CACHE.get(key)
+    if hit is not None:
+        return dict(hit)
+    res = compute_iit3_from_blanket(alpha=key[0], state=key[1], k=key[2], seed=key[3])
+    if len(_IIT3_CACHE) >= 32:
+        _IIT3_CACHE.clear()
+    _IIT3_CACHE[key] = res
+    return dict(res)

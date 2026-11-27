@@ -137,39 +137,59 @@ def _entropy(states: list[dict[str, bool]]) -> float:
     return -sum((c / n) * math.log2(c / n) for c in counts.values())
 
 
-def _mi(p1: set, p2: set, states: list[dict[str, bool]]) -> float:
-    h1 = _entropy([{k: v for k, v in s.items() if k in p1} for s in states])
-    h2 = _entropy([{k: v for k, v in s.items() if k in p2} for s in states])
-    hj = _entropy(states)
-    return max(0.0, h1 + h2 - hj)
+def _entropy_tuples(sigs: tuple[tuple[bool, ...], ...]) -> float:
+    n = len(sigs)
+    if n == 0:
+        return 0.0
+    counts: dict[tuple[bool, ...], int] = {}
+    for sig in sigs:
+        counts[sig] = counts.get(sig, 0) + 1
+    return -sum((c / n) * math.log2(c / n) for c in counts.values())
+
+
+_MIP_CACHE: dict[tuple[tuple[str, ...], tuple[tuple[bool, ...], ...]], tuple[float, list, list]] = {}
+_MIP_CACHE_MAX = 64
 
 
 def phi_detailed(states: list[dict[str, bool]]) -> tuple[float, list, list]:
     """Φ proxy + explicable partition.
 
-    English: returns (phi_meta, mip_sides, top3_losses). The minimum-
-    information-loss bipartition is itself published — the proxy is
-    only auditable if the cut it chose is visible (OW-STU-016 stage 1).
-    pt-BR: devolve (phi_meta, lados do MIP, top3 perdas). A bipartição
-    de perda mínima é publicada — o proxy só é auditável se o corte
-    escolhido for visível.
+    English: returns (phi_meta, mip_sides, top3_losses). Uses cached
+    signature-tuple entropy across bipartitions (O1) with bit-for-bit parity.
+    pt-BR: devolve (phi_meta, lados do MIP, top3 perdas) com cache O1.
     """
     if len(states) < 2:
         return 0.0, [], []
-    elems = sorted(states[0])
+    elems = tuple(sorted(states[0]))
     if len(elems) < 2:
         return 0.0, [], []
-    h_sys = _entropy(states)
+    sigs = tuple(tuple(bool(s[e]) for e in elems) for s in states)
+    cache_key = (elems, sigs)
+    cached = _MIP_CACHE.get(cache_key)
+    if cached is not None:
+        return cached[0], [list(cached[1][0]), list(cached[1][1])], [dict(x) for x in cached[2]]
+
+    h_sys = _entropy_tuples(sigs)
+    n_elems = len(elems)
     losses = []
-    for i in range(1, 2 ** (len(elems) - 1)):
-        p1 = {e for j, e in enumerate(elems) if i & (1 << j)}
-        p2 = set(elems) - p1
-        losses.append((h_sys - _mi(p1, p2, states), sorted(p1), sorted(p2)))
+    for mask in range(1, 2 ** (n_elems - 1)):
+        idx1 = [j for j in range(n_elems) if mask & (1 << j)]
+        idx2 = [j for j in range(n_elems) if not (mask & (1 << j))]
+        h1 = _entropy_tuples(tuple(tuple(row[j] for j in idx1) for row in sigs))
+        h2 = _entropy_tuples(tuple(tuple(row[j] for j in idx2) for row in sigs))
+        mi = max(0.0, h1 + h2 - h_sys)
+        p1 = sorted(elems[j] for j in idx1)
+        p2 = sorted(elems[j] for j in idx2)
+        losses.append((h_sys - mi, p1, p2))
     losses.sort(key=lambda r: r[0])
     best = losses[0]
     top3 = [{"loss": round(loss, 4), "side_a": a, "side_b": b}
             for loss, a, b in losses[:3]]
-    return max(0.0, best[0]), [best[1], best[2]], top3
+    res = (max(0.0, best[0]), [best[1], best[2]], top3)
+    if len(_MIP_CACHE) >= _MIP_CACHE_MAX:
+        _MIP_CACHE.clear()
+    _MIP_CACHE[cache_key] = res
+    return res
 
 
 def phi(states: list[dict[str, bool]]) -> float:
@@ -186,8 +206,17 @@ def update(bundle: dict[str, Any]) -> dict[str, Any]:
     p, mip_sides, mip_top3 = phi_detailed(states)
     # integration: mean pairwise MI over adjacent element pairs
     elems = sorted(states[0]) if states else []
-    mis = [_mi({a}, {b}, states) for i, a in enumerate(elems)
-           for b in elems[i + 1:]] if len(elems) > 1 else [0.0]
+    if len(elems) > 1:
+        sigs = tuple(tuple(bool(s[e]) for e in elems) for s in states)
+        h_sys_mi = _entropy_tuples(sigs)
+        mis = []
+        for i in range(len(elems)):
+            for j in range(i + 1, len(elems)):
+                hi = _entropy_tuples(tuple((row[i],) for row in sigs))
+                hj = _entropy_tuples(tuple((row[j],) for row in sigs))
+                mis.append(max(0.0, hi + hj - h_sys_mi))
+    else:
+        mis = [0.0]
     keys = sorted(states[0]) if states else []
     n_distinct = len({tuple(s[k] for k in keys) for s in states}) if keys else 0
     out = {

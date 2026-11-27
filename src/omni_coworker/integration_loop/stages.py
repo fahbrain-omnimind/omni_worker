@@ -27,6 +27,7 @@ separa orquestração, arquitetura e princípios (analogia marcada).
 
 from __future__ import annotations
 
+import os
 from typing import Any
 
 import numpy as np
@@ -164,11 +165,111 @@ def expectation(ctx: dict[str, Any], x: np.ndarray) -> ModuleState:
                                  "history_used": len(hist)})
 
 
+def imagination(
+    ctx: dict[str, Any],
+    x: np.ndarray,
+    expectation_meta: dict[str, Any] | None = None,
+) -> ModuleState:
+    """Counterfactual INRC-gated projection (E3), pure numpy + optional 464D anchor."""
+    from ..psychoanalysis.mesh_464d import Mesh464
+
+    hist = [np.asarray(h, dtype=float) for h in (ctx.get("history") or [])[-8:]]
+    x_arr = np.asarray(x, dtype=float)
+    x_hat = None
+    if len(hist) >= 3:
+        X = np.stack(hist[:-1])
+        Y = np.stack(hist[1:])
+        lam = 1e-3
+        A = np.linalg.solve(X.T @ X + lam * np.eye(DIM), X.T @ Y)
+        x_hat = hist[-1] @ A
+
+    inrc_ctx = ctx.get("inrc") or {}
+    inrc_op = str(inrc_ctx.get("op") or "R")
+    if inrc_op not in ("I", "N", "R", "C"):
+        inrc_op = "R"
+    gate_weights = {"I": 0.5, "N": 0.8, "R": 0.6, "C": 0.9}
+    wo = gate_weights[inrc_op]
+
+    anchor = ctx.get("mesh_anchor")
+    bias64 = np.zeros(DIM, dtype=float)
+    anchor_source = "none"
+    if anchor is None and os.getenv("OMNI_MESH_ANCHOR_DB"):
+        mesh = Mesh464()
+        anchor = mesh.read_anchor()
+    if isinstance(anchor, dict) and isinstance(anchor.get("vec"), list) and len(anchor["vec"]) == Mesh464.DIM:
+        mesh = Mesh464()
+        proj = mesh.project_64(np.asarray(anchor["vec"], dtype=np.float64))
+        bias64 = proj / (float(np.linalg.norm(proj)) + 1e-8)
+        anchor_source = str(anchor.get("source") or "sqlite")
+
+    base = (0.5 * x_arr + 0.5 * x_hat) if x_hat is not None else x_arr
+    x_imagine = np.clip(np.tanh(wo * base + 0.1 * bias64), -1.0, 1.0)
+    pred_err_imagine = round(
+        float(np.linalg.norm(x_imagine - x_arr) / (np.linalg.norm(x_arr) + 1e-8)),
+        4,
+    )
+    rng = ctx.get("rng")
+    seed_cycle = int(rng.integers(2**31)) if rng is not None else 0
+    return ModuleState(
+        "imagination",
+        embedding=[float(f"{float(v):.12g}") for v in x_imagine],
+        metadata={
+            "pred_err_imagine": pred_err_imagine,
+            "inrc_op": inrc_op,
+            "anchor_source": anchor_source,
+            "feedforward": x_hat is not None,
+            "seed_cycle": seed_cycle,
+            "expectation_pred_err": (expectation_meta or {}).get("pred_err"),
+        },
+    )
+
+
+def sovereign_logic(
+    ctx: dict[str, Any],
+    expectation_meta: dict[str, Any] | None,
+    imagination_meta: dict[str, Any] | None,
+) -> ModuleState:
+    """Fail-closed gate between expectation error (pe_0) and imagination (pe_1)."""
+    pe_0 = (expectation_meta or {}).get("pred_err")
+    pe_1 = (imagination_meta or {}).get("pred_err_imagine")
+    if pe_0 is None or pe_1 is None or pe_1 < 0:
+        gate = "open"
+        final_pred_err = pe_0
+        reduction_ratio = None
+    elif pe_0 == 0.0:
+        gate = "pass"
+        final_pred_err = 0.0
+        reduction_ratio = 1.0
+    else:
+        reduction_ratio = round(float(pe_0 / (pe_1 + 1e-12)), 4)
+        if pe_1 < pe_0 and reduction_ratio >= 1.0:
+            gate = "pass"
+            final_pred_err = pe_1
+        else:
+            gate = "open"
+            final_pred_err = pe_0
+    return ModuleState(
+        "sovereign_logic",
+        metadata={
+            "gate": gate,
+            "pe_0": pe_0,
+            "pe_1": pe_1,
+            "final_pred_err": final_pred_err,
+            "reduction_ratio": reduction_ratio,
+        },
+    )
+
+
 def sensory_feedback(cycle_id: str, stages: dict[str, ModuleState]) -> ModuleState:
-    """Closure: error + meaning written back (no new embedding)."""
+    """Closure: error + meaning written back (reads sovereign_logic if present)."""
+    sov = stages.get("sovereign_logic")
+    if sov is not None and "final_pred_err" in (sov.metadata or {}):
+        pred_err = sov.metadata.get("final_pred_err")
+    else:
+        pred_err = (stages.get("expectation") or ModuleState("")).metadata.get("pred_err")
     return ModuleState("sensory_feedback", metadata={
         "cycle_id": cycle_id,
-        "pred_err": (stages.get("expectation") or ModuleState("")).metadata.get("pred_err"),
+        "pred_err": pred_err,
         "meaning_score": (stages.get("meaning_maker") or ModuleState("")).metadata.get("meaning_score"),
         "closed": True,
     })

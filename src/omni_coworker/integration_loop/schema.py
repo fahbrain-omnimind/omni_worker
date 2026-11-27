@@ -16,7 +16,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any
 
 STAGES = ("sensory_input", "qualia", "narrative", "meaning_maker",
-          "expectation", "sensory_feedback")
+          "expectation", "imagination", "sovereign_logic", "sensory_feedback")
 
 
 @dataclass

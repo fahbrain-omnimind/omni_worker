@@ -270,9 +270,16 @@ def run_once(bundle: dict[str, Any] | None = None) -> dict[str, Any]:
             stage_states["meaning_maker"] = ModuleState(
                 "meaning_maker", metadata={"skipped": "no_narrative"})
 
-        for name, fn in (("expectation", lambda: stages.expectation(ctx, x)),
-                         ("sensory_feedback",
-                          lambda: stages.sensory_feedback(cid, stage_states))):
+        for name, fn in (
+            ("expectation", lambda: stages.expectation(ctx, x)),
+            ("imagination", lambda: stages.imagination(
+                ctx, x, (stage_states.get("expectation") or ModuleState("expectation")).metadata)),
+            ("sovereign_logic", lambda: stages.sovereign_logic(
+                ctx,
+                (stage_states.get("expectation") or ModuleState("expectation")).metadata,
+                (stage_states.get("imagination") or ModuleState("imagination")).metadata)),
+            ("sensory_feedback", lambda: stages.sensory_feedback(cid, stage_states)),
+        ):
             r, note = _run_stage(gov, name, fn)
             if r is None:
                 skipped.append(f"{name}:{note}")
