@@ -46,7 +46,7 @@ with **dream cycle** and **curiosity mode**, and a Machine Public Soul
 ## Rápido / Quickstart
 
 ```bash
-pip install -e .          # + extras: [kernel] [brain] [acp] [test]
+pip install -e .          # + extras: [kernel] (incl. faiss, pyarrow, pyphi>=1.2) [brain] [acp] [test]
 omni-coworker doctor      # diagnostica kernels Rust + brains / diagnoses Rust kernels + brains
 omni-coworker serve --port 8081   # ASGI (soul, brain proxy, ops)
 python -m pytest          # suíte hermética (sem LLM) / hermetic suite (no LLM)

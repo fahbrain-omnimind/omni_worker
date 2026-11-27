@@ -21,9 +21,9 @@ for _attr in ("Iterable", "Mapping", "MutableMapping", "Sequence", "Set"):
     if not hasattr(collections, _attr):
         setattr(collections, _attr, getattr(collections.abc, _attr))
 
-import pyphi  # noqa: E402
+import pyphi
 
-from ..psychoanalysis.markov_blanket import (  # noqa: E402
+from ..psychoanalysis.markov_blanket import (
     NODES,
     build_tpm,
     connectivity_matrix,
@@ -41,6 +41,10 @@ def compute_iit3_from_blanket(
     seed: int = 42,
 ) -> dict[str, Any]:
     """Compute IIT 3.0 `big_phi_iit3`, `major_complex`, and canonical `mip_cut`."""
+    if len(state) != len(NODES) or any(b not in (0, 1) for b in state):
+        raise ValueError(f"state must be a 4-bit binary tuple for {NODES}, got {state!r}")
+    if not (0.0 < float(alpha) <= 1.0):
+        raise ValueError(f"alpha must be in (0, 1], got {alpha!r}")
     _joint, sbn, diag = build_tpm(alpha=alpha, k=k, seed=seed, nodes6=False)
     cm = connectivity_matrix(nodes6=False)
     net = pyphi.Network(sbn, cm=cm, node_labels=list(NODES))
