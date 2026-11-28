@@ -63,6 +63,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
+from ..brain.music_resonance import ContinuousFrequencyInjector
+
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [erika-torch] %(message)s")
 logger = logging.getLogger("erika_torch")
 
@@ -77,6 +79,18 @@ _TOKENIZER = None
 _MODEL_ID = ""
 _LOAD_KWARGS: dict[str, Any] = {}
 _ACTIVATIONS: deque[dict[str, Any]] = deque(maxlen=256)
+_MUSIC_INJECTOR = ContinuousFrequencyInjector()
+
+
+class MusicLoadReq(BaseModel):
+    audio_path: str | None = None
+    regime: str = "F1"
+    alpha: float = 0.012
+    layer_indices: list[int] | None = None
+    step_stride: int = 4
+    seed: int = 42
+    proj_mode: str = "pca"
+    calib_dir: str | None = None
 
 
 class ChatMessage(BaseModel):
@@ -92,6 +106,7 @@ class ChatCompletionReq(BaseModel):
     top_p: float | None = 0.9
     stream: bool | None = False
     mode: str | None = "basal_assistant"
+    task: str | None = None
 
 
 class CompletionReq(BaseModel):
@@ -513,7 +528,7 @@ def _set_adapter(on: bool) -> None:
 
 
 @torch.inference_mode()
-def _generate(prompt_ids: torch.Tensor, max_new: int, temperature: float, top_p: float, mode: str = "basal_assistant"):
+def _generate(prompt_ids: torch.Tensor, max_new: int, temperature: float, top_p: float, mode: str = "basal_assistant", task: str | None = None):
     max_attn_toks = int(os.environ.get("OMNI_MAX_ATTN_TOKENS", "4096"))
     want_attn = int(prompt_ids.shape[1]) <= max_attn_toks
     try:
@@ -570,7 +585,7 @@ def _generate(prompt_ids: torch.Tensor, max_new: int, temperature: float, top_p:
         "mode": mode or _capture_cfg("OMNI_ACT_MODE", "basal_assistant"),
         "run_id": _capture_cfg("OMNI_ACT_RUN_ID", "") or "runtime-" + datetime.now(UTC).strftime("%Y%m%d"),
         "turn": _capture_cfg("OMNI_ACT_TURN", "") or str(int(time.time())),
-        "task": _capture_cfg("OMNI_ACT_TASK", "") or "serve:" + _MODEL_ID.split("/")[-1],
+        "task": task or _capture_cfg("OMNI_ACT_TASK", "") or "serve:" + _MODEL_ID.split("/")[-1],
         "prompt_tokens": int(prompt_ids.shape[1]),
         "gen_tokens": int(new_ids.shape[0]),
         "motor_layer": motor_layer,
@@ -578,6 +593,12 @@ def _generate(prompt_ids: torch.Tensor, max_new: int, temperature: float, top_p:
         "layers": _summarize_hidden(last_step),
         **_summarize_attention(attn_last),
     }
+    if _MUSIC_INJECTOR.stream is not None or _MUSIC_INJECTOR.regime != "F0":
+        _MUSIC_INJECTOR.advance_frame()
+        act["music_feedback"] = _MUSIC_INJECTOR.update_from_activation(act)
+        act["music_resonance"] = _MUSIC_INJECTOR.state()
+    else:
+        _MUSIC_INJECTOR.update_from_activation(act)
     if attn_tail_note:
         act["attn_source"] = attn_tail_note
     _emit_vectors(last_step, act)
@@ -751,6 +772,39 @@ def erika_reload() -> dict[str, Any]:
     }
 
 
+@app.get("/erika/music/state")
+def erika_music_state() -> dict[str, Any]:
+    return _MUSIC_INJECTOR.state()
+
+
+@app.post("/erika/music/load")
+def erika_music_load(req: MusicLoadReq) -> dict[str, Any]:
+    if _MODEL is None:
+        raise HTTPException(status_code=503, detail="model unloaded — POST /erika/reload first")
+    try:
+        return _MUSIC_INJECTOR.configure(
+            _MODEL,
+            audio_path=req.audio_path,
+            regime=req.regime,
+            alpha=req.alpha,
+            layer_indices=req.layer_indices,
+            step_stride=req.step_stride,
+            seed=req.seed,
+            proj_mode=req.proj_mode,
+            calib_dir=req.calib_dir,
+        )
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+@app.post("/erika/music/stop")
+def erika_music_stop() -> dict[str, Any]:
+    _MUSIC_INJECTOR.stop()
+    return _MUSIC_INJECTOR.state()
+
+
 @app.post("/v1/chat/completions")
 def chat_completions(req: ChatCompletionReq) -> dict[str, Any]:
     if _MODEL is None:
@@ -763,6 +817,7 @@ def chat_completions(req: ChatCompletionReq) -> dict[str, Any]:
             req.temperature if req.temperature is not None else 0.7,
             req.top_p if req.top_p is not None else 0.9,
             mode=req.mode or "basal_assistant",
+            task=req.task,
         )
     except torch.OutOfMemoryError as e:
         err_msg = str(e)
@@ -815,6 +870,8 @@ def chat_completions(req: ChatCompletionReq) -> dict[str, Any]:
             "mps_layer": act.get("mps_layer", {}),
             "step_traj": act.get("step_traj"),
             "attention_entropy_last": act.get("attention_entropy_last"),
+            "music_resonance": act.get("music_resonance"),
+            "music_feedback": act.get("music_feedback"),
         },
     }
 
@@ -847,6 +904,7 @@ def completions(req: CompletionReq) -> dict[str, Any]:
             req.temperature if req.temperature is not None else 0.7,
             req.top_p if req.top_p is not None else 0.9,
             mode=req.mode or "basal_assistant",
+            task=req.task,
         )
     except torch.OutOfMemoryError as e:
         err_msg = str(e)
@@ -874,6 +932,8 @@ def completions(req: CompletionReq) -> dict[str, Any]:
             "mps_layer": act.get("mps_layer", {}),
             "step_traj": act.get("step_traj"),
             "attention_entropy_last": act.get("attention_entropy_last"),
+            "music_resonance": act.get("music_resonance"),
+            "music_feedback": act.get("music_feedback"),
         },
     }
 

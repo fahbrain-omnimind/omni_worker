@@ -1,0 +1,431 @@
+"""Music frequency injection & endogenous neural feedback for Erika Torch Server.
+
+Implements two coupled experimental modes without passing audio tokens or text:
+1. Mode 1 (ContinuousFrequencyInjector): extracts continuous spectral features
+   (log-mel, centroid, flux, RMS, inter-band Kuramoto R) from real audio files
+   and injects a norm-scaled orthogonal projection into selected transformer
+   decoder layers via PyTorch forward hooks.
+2. Mode 2 (Endogenous Feedback — ajuda vs. atrapalha): evaluates attention
+   entropy, MPS chi_eff, PR_traj, contract_drift, unique_ratio, and
+   degenerate_flag after each generation to classify whether the acoustic
+   regime helps or hinders cognition and adapts alpha in F3 mode.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import math
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import torch
+
+
+@dataclass
+class SpectralStream:
+    """Continuous per-frame spectral features extracted from a real audio file."""
+
+    track_name: str
+    sr: int
+    hop_length: int
+    n_mels: int
+    features: np.ndarray  # shape (T, n_mels), float32, L2-normalized per frame
+    centroid_hz: np.ndarray  # shape (T,)
+    rms: np.ndarray  # shape (T,)
+    flux: np.ndarray  # shape (T,)
+    kuramoto_r: np.ndarray  # shape (T,)
+    duration_sec: float
+
+
+def _phase_shuffle_audio(y: np.ndarray, seed: int = 42) -> np.ndarray:
+    """Randomize Fourier phases while preserving the exact global power spectrum."""
+    rng = np.random.default_rng(seed)
+    spec = np.fft.rfft(y)
+    mag = np.abs(spec)
+    phases = rng.uniform(-np.pi, np.pi, size=spec.shape)
+    phases[0] = 0.0
+    if len(y) % 2 == 0:
+        phases[-1] = 0.0
+    shuffled = mag * np.exp(1j * phases)
+    return np.fft.irfft(shuffled, n=len(y)).astype(np.float32)
+
+
+def extract_spectral_stream(
+    audio_path: str | Path,
+    *,
+    sr: int = 22050,
+    n_mels: int = 64,
+    hop_length: int = 512,
+    max_duration_sec: float = 120.0,
+    phase_shuffle: bool = False,
+    seed: int = 42,
+) -> SpectralStream:
+    """Load real audio and extract continuous normalized spectral & Kuramoto features."""
+    import librosa
+
+    p = Path(audio_path)
+    if not p.exists():
+        raise FileNotFoundError(f"Audio file not found: {p}")
+    y, actual_sr = librosa.load(str(p), sr=sr, mono=True, duration=max_duration_sec)
+    if y.size == 0:
+        raise ValueError(f"Empty audio waveform in {p}")
+    if phase_shuffle:
+        y = _phase_shuffle_audio(y, seed=seed)
+
+    mel = librosa.feature.melspectrogram(y=y, sr=actual_sr, n_fft=2048, hop_length=hop_length, n_mels=n_mels)
+    log_mel = librosa.power_to_db(mel + 1e-9, ref=np.max).T.astype(np.float32)  # (T, n_mels)
+    # Center and L2-normalize each frame so projection amplitude is strictly controlled by alpha
+    log_mel = log_mel - log_mel.mean(axis=1, keepdims=True)
+    norms = np.linalg.norm(log_mel, axis=1, keepdims=True)
+    norms = np.maximum(norms, 1e-6)
+    features = (log_mel / norms).astype(np.float32)
+
+    centroid = librosa.feature.spectral_centroid(y=y, sr=actual_sr, hop_length=hop_length)[0].astype(np.float32)
+    rms = librosa.feature.rms(y=y, hop_length=hop_length)[0].astype(np.float32)
+    flux = np.zeros_like(rms)
+    if features.shape[0] > 1:
+        flux[1:] = np.linalg.norm(np.diff(features, axis=0), axis=1).astype(np.float32)
+
+    # Inter-band Kuramoto phase synchrony via Hilbert analytic phase across 8 macro-bands
+    from scipy.signal import hilbert
+
+    band_signals = features.reshape(features.shape[0], 8, n_mels // 8).mean(axis=2)  # (T, 8)
+    analytic = hilbert(band_signals, axis=0)
+    phases = np.angle(analytic)
+    kuramoto_r = np.abs(np.exp(1j * phases).mean(axis=1)).astype(np.float32)
+
+    return SpectralStream(
+        track_name=p.name,
+        sr=int(actual_sr),
+        hop_length=int(hop_length),
+        n_mels=int(n_mels),
+        features=features,
+        centroid_hz=centroid,
+        rms=rms,
+        flux=flux,
+        kuramoto_r=kuramoto_r,
+        duration_sec=round(float(len(y) / actual_sr), 3),
+    )
+
+
+def _find_decoder_layers(model: Any) -> list[torch.nn.Module]:
+    """Locate transformer decoder layer list across Gemma / PEFT / CausalLM wrappers."""
+    cur = model
+    for _ in range(4):
+        if hasattr(cur, "layers") and isinstance(cur.layers, torch.nn.ModuleList):
+            return list(cur.layers)
+        if hasattr(cur, "language_model"):
+            cur = cur.language_model
+            continue
+        if hasattr(cur, "model"):
+            cur = cur.model
+            continue
+        if hasattr(cur, "base_model"):
+            cur = cur.base_model
+            continue
+        break
+    raise RuntimeError(f"Could not locate decoder layers on {type(model).__name__}")
+
+
+def _make_orthogonal_proj(in_dim: int, out_dim: int, seed: int = 42) -> torch.Tensor:
+    """Deterministic orthonormal projection (in_dim, out_dim) in float32."""
+    gen = torch.Generator(device="cpu").manual_seed(seed)
+    mat = torch.randn(out_dim, in_dim, generator=gen, dtype=torch.float32)
+    q, _ = torch.linalg.qr(mat, mode="reduced")
+    return q.T.contiguous()  # (in_dim, out_dim)
+
+
+def _make_pca_proj(
+    in_dim: int,
+    out_dim: int,
+    calib_dir: str | Path,
+    layer_indices: list[int],
+    seed: int = 42,
+) -> tuple[torch.Tensor, str]:
+    """Build orthonormal projection aligned to top PCA/SVD subspace of F0 activations."""
+    p = Path(calib_dir)
+    if not p.exists():
+        return _make_orthogonal_proj(in_dim, out_dim, seed=seed), "qr_fallback_no_dir"
+    files = sorted(p.glob("*.npz"))[-24:]
+    rows = []
+    for fp in files:
+        try:
+            with np.load(fp) as z:
+                vecs = z.get("vectors")
+                if vecs is None or vecs.ndim != 2 or vecs.shape[1] != out_dim:
+                    continue
+                for li in layer_indices:
+                    if 0 <= li < vecs.shape[0]:
+                        rows.append(vecs[li].astype(np.float32))
+        except Exception:  # noqa: BLE001
+            continue
+    if len(rows) < 4:
+        return _make_orthogonal_proj(in_dim, out_dim, seed=seed), f"qr_fallback_few_rows({len(rows)})"
+
+    x = torch.from_numpy(np.stack(rows, axis=0))  # (N, out_dim)
+    x = x - x.mean(dim=0, keepdim=True)
+    _, _, vt = torch.linalg.svd(x, full_matrices=False)  # vt: (rank, out_dim)
+    k = min(in_dim, vt.shape[0])
+    basis = vt[:k].T  # (out_dim, k)
+    if k < in_dim:
+        # Complete remaining directions orthogonally against the PCA basis
+        gen = torch.Generator(device="cpu").manual_seed(seed)
+        extra = torch.randn(out_dim, in_dim - k, generator=gen, dtype=torch.float32)
+        extra = extra - basis @ (basis.T @ extra)
+        q_ext, _ = torch.linalg.qr(extra, mode="reduced")
+        basis = torch.cat([basis, q_ext], dim=1)
+    q_full, _ = torch.linalg.qr(basis, mode="reduced")
+    return q_full.T.contiguous(), f"pca_svd(n={len(rows)},k={k})"
+
+
+def evaluate_endogenous_feedback(
+    act: dict[str, Any],
+    baseline: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Classify whether current neural telemetry indicates ajuda, neutro, or atrapalha."""
+    motor = act.get("motor_layer") or {}
+    mps = act.get("mps_layer") or {}
+    attn_ent = float(act.get("attention_entropy_last") or 0.0)
+    chi_eff = float(mps.get("chi_eff_mean") or 1.0)
+    pr_traj = float(mps.get("pr_traj") or 1.0)
+    drift = float(mps.get("contract_drift") or 0.0)
+    uniq = float(motor.get("unique_ratio") or 1.0)
+    degen = bool(motor.get("degenerate_flag", False))
+
+    if degen:
+        return {
+            "verdict": "atrapalha",
+            "resonance_score": -1.0,
+            "reason": "degenerate_flag",
+            "delta_attn_entropy": 0.0,
+            "delta_chi_eff": 0.0,
+            "delta_contract_drift": 0.0,
+        }
+
+    if not baseline:
+        score = round((uniq - 0.5) * 1.5 + math.log(max(chi_eff, 1.0)) * 0.2 - drift * 0.4, 4)
+        verdict = "ajuda" if score > 0.25 else ("atrapalha" if score < -0.25 else "neutro")
+        return {
+            "verdict": verdict,
+            "resonance_score": score,
+            "reason": "absolute_baseline_missing",
+            "delta_attn_entropy": 0.0,
+            "delta_chi_eff": 0.0,
+            "delta_contract_drift": 0.0,
+        }
+
+    b_mps = baseline.get("mps_layer") or {}
+    b_motor = baseline.get("motor_layer") or {}
+    d_ent = attn_ent - float(baseline.get("attention_entropy_last") or attn_ent)
+    d_chi = chi_eff - float(b_mps.get("chi_eff_mean") or chi_eff)
+    d_drift = drift - float(b_mps.get("contract_drift") or drift)
+    d_uniq = uniq - float(b_motor.get("unique_ratio") or uniq)
+    d_pr = pr_traj - float(b_mps.get("pr_traj") or pr_traj)
+
+    if d_uniq < -0.18:
+        return {
+            "verdict": "atrapalha",
+            "resonance_score": round(d_uniq * 2.0, 4),
+            "reason": "relative_lexical_collapse",
+            "delta_attn_entropy": round(d_ent, 4),
+            "delta_chi_eff": round(d_chi, 4),
+            "delta_pr_traj": round(d_pr, 4),
+            "delta_contract_drift": round(d_drift, 4),
+            "delta_unique_ratio": round(d_uniq, 4),
+        }
+
+    # Reward trajectory richness (PR_traj, chi_eff, unique_ratio) & penalize drift/diffusion spikes
+    score = round(d_uniq * 2.0 + d_chi * 0.15 + d_pr * 0.05 - max(0.0, d_ent - 0.15) * 0.6 - d_drift * 0.8, 4)
+    if score >= 0.08:
+        verdict = "ajuda"
+    elif score <= -0.08:
+        verdict = "atrapalha"
+    else:
+        verdict = "neutro"
+
+    return {
+        "verdict": verdict,
+        "resonance_score": score,
+        "delta_attn_entropy": round(d_ent, 4),
+        "delta_chi_eff": round(d_chi, 4),
+        "delta_pr_traj": round(d_pr, 4),
+        "delta_contract_drift": round(d_drift, 4),
+        "delta_unique_ratio": round(d_uniq, 4),
+    }
+
+
+@dataclass
+class ContinuousFrequencyInjector:
+    """Manages forward hooks that inject continuous acoustic spectral states into decoder layers."""
+
+    active: bool = False
+    regime: str = "F0"  # F0 (silence), F1 (real music), F2 (phase-shuffled), F3 (endogenous feedback)
+    alpha: float = 0.0
+    base_alpha: float = 0.0
+    target_layers: list[int] = field(default_factory=list)
+    proj_mode: str = "pca"
+    proj_info: str = "uninitialized"
+    calib_dir: str = "/content/omni_worker/data/monitor/activation_vectors"
+    stream: SpectralStream | None = None
+    frame_idx: int = 0
+    step_stride: int = 4
+    seed: int = 42
+    baseline_act: dict[str, Any] | None = None
+    baselines_by_task: dict[str, dict[str, Any]] = field(default_factory=dict)
+    last_feedback: dict[str, Any] = field(default_factory=dict)
+    _hooks: list[Any] = field(default_factory=list, repr=False)
+    _proj_cache: dict[tuple[int, str, str], torch.Tensor] = field(default_factory=dict, repr=False)
+
+    def stop(self) -> None:
+        for h in self._hooks:
+            try:
+                h.remove()
+            except Exception:  # noqa: BLE001
+                pass
+        self._hooks.clear()
+        self.active = False
+        self.regime = "F0"
+        self.alpha = 0.0
+
+    def configure(
+        self,
+        model: Any,
+        *,
+        audio_path: str | Path | None = None,
+        regime: str = "F1",
+        alpha: float = 0.012,
+        layer_indices: list[int] | None = None,
+        step_stride: int = 4,
+        seed: int = 42,
+        proj_mode: str = "pca",
+        calib_dir: str | None = None,
+    ) -> dict[str, Any]:
+        self.stop()
+        reg = regime.upper()
+        if reg not in ("F0", "F1", "F2", "F3"):
+            raise ValueError(f"Unsupported regime '{regime}'. Expected F0|F1|F2|F3.")
+
+        self.regime = reg
+        self.base_alpha = float(max(0.0, min(alpha, 0.25)))
+        self.alpha = 0.0 if reg == "F0" else self.base_alpha
+        self.step_stride = max(1, int(step_stride))
+        self.seed = int(seed)
+        self.proj_mode = proj_mode.lower()
+        if calib_dir:
+            self.calib_dir = calib_dir
+        self.frame_idx = 0
+        self._proj_cache.clear()
+
+        if reg != "F0":
+            if not audio_path:
+                raise ValueError("audio_path is required for regimes F1, F2, and F3")
+            self.stream = extract_spectral_stream(
+                audio_path,
+                phase_shuffle=(reg == "F2"),
+                seed=self.seed,
+            )
+        else:
+            self.stream = None
+
+        layers = _find_decoder_layers(model)
+        n_layers = len(layers)
+        if layer_indices:
+            self.target_layers = [idx for idx in layer_indices if 0 <= idx < n_layers]
+        else:
+            # Mid-associative layers only (spares late executive/motor layer 31+)
+            self.target_layers = sorted({n_layers // 4, (3 * n_layers) // 8, n_layers // 2})
+
+        if reg != "F0" and self.alpha > 0.0:
+            for idx in self.target_layers:
+                handle = layers[idx].register_forward_hook(self._make_hook(idx))
+                self._hooks.append(handle)
+            self.active = True
+        else:
+            self.active = False
+
+        return self.state()
+
+    def _get_proj(self, hidden_dim: int, device: torch.device, dtype: torch.dtype) -> torch.Tensor:
+        key = (hidden_dim, f"{device}:{dtype}", self.proj_mode)
+        if key not in self._proj_cache:
+            assert self.stream is not None
+            if self.proj_mode == "pca":
+                proj, info = _make_pca_proj(
+                    self.stream.n_mels, hidden_dim, self.calib_dir, self.target_layers, seed=self.seed
+                )
+            else:
+                proj = _make_orthogonal_proj(self.stream.n_mels, hidden_dim, seed=self.seed)
+                info = "qr_random"
+            self.proj_info = info
+            self._proj_cache[key] = proj.to(device=device, dtype=dtype)
+        return self._proj_cache[key]
+
+    def _make_hook(self, layer_idx: int):
+        def _hook(_module: Any, _inputs: Any, output: Any) -> Any:
+            if not self.active or self.stream is None or self.alpha <= 0.0:
+                return output
+            tensor = output[0] if isinstance(output, tuple) else output
+            if not isinstance(tensor, torch.Tensor) or tensor.ndim < 2:
+                return output
+
+            idx = (self.frame_idx + layer_idx * 3) % self.stream.features.shape[0]
+            spec_vec = torch.from_numpy(self.stream.features[idx]).to(device=tensor.device, dtype=tensor.dtype)
+            proj = self._get_proj(tensor.shape[-1], tensor.device, tensor.dtype)
+            delta_dir = spec_vec @ proj  # (hidden_dim,)
+
+            # Scale perturbation proportionally to the last-token hidden norm (bounded, norm-preserving)
+            with torch.no_grad():
+                last_norm = tensor[:, -1:, :].float().norm(dim=-1, keepdim=True).clamp_min(1e-4)
+                pert = (self.alpha * last_norm.to(tensor.dtype)) * delta_dir.view(1, 1, -1)
+                new_tensor = tensor.clone()
+                new_tensor[:, -1:, :] = tensor[:, -1:, :] + pert
+
+            if isinstance(output, tuple):
+                return (new_tensor,) + output[1:]
+            return new_tensor
+
+        return _hook
+
+    def advance_frame(self) -> None:
+        if self.active and self.stream is not None:
+            self.frame_idx = (self.frame_idx + self.step_stride) % self.stream.features.shape[0]
+
+    def update_from_activation(self, act: dict[str, Any]) -> dict[str, Any]:
+        """Record endogenous feedback per task; in F3 mode, adapt alpha based on ajuda vs. atrapalha."""
+        task_key = str(act.get("task") or "default")
+        if self.regime == "F0":
+            self.baselines_by_task[task_key] = act
+            if self.baseline_act is None:
+                self.baseline_act = act
+        ref = self.baselines_by_task.get(task_key) or self.baseline_act
+        fb = evaluate_endogenous_feedback(act, ref)
+        self.last_feedback = fb
+        if self.regime == "F3" and self.active:
+            if fb["verdict"] == "atrapalha":
+                self.alpha = round(max(0.003, self.alpha * 0.65), 5)
+            elif fb["verdict"] == "ajuda":
+                self.alpha = round(min(0.04, max(self.alpha * 1.1, self.base_alpha)), 5)
+        return fb
+
+    def state(self) -> dict[str, Any]:
+        s = self.stream
+        idx = self.frame_idx % s.features.shape[0] if s is not None else 0
+        return {
+            "active": self.active,
+            "regime": self.regime,
+            "alpha": self.alpha,
+            "base_alpha": self.base_alpha,
+            "target_layers": self.target_layers,
+            "proj_mode": self.proj_mode,
+            "proj_info": self.proj_info,
+            "track_name": s.track_name if s is not None else None,
+            "duration_sec": s.duration_sec if s is not None else 0.0,
+            "frame_idx": idx,
+            "n_frames": int(s.features.shape[0]) if s is not None else 0,
+            "centroid_hz": round(float(s.centroid_hz[idx]), 2) if s is not None else 0.0,
+            "kuramoto_r_music": round(float(s.kuramoto_r[idx]), 4) if s is not None else 0.0,
+            "rms": round(float(s.rms[idx]), 5) if s is not None else 0.0,
+            "last_feedback": self.last_feedback,
+        }
