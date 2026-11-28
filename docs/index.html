@@ -2519,6 +2519,8 @@
                 const k = snap.kernel;
                 if (k.cycle_count != null) appState.cycleCount = +k.cycle_count;
                 if (k.phi_meta != null) appState.kernel.phi_meta = +k.phi_meta;
+                if (k.phi_iit != null) appState.kernel.phi_iit = +k.phi_iit;
+                if (Array.isArray(k.phi_iit_complex)) appState.kernel.phi_iit_complex = k.phi_iit_complex;
                 if (k.cohesion != null) appState.kernel.cohesion = +k.cohesion;
                 if (k.s_meta != null) appState.kernel.s_meta = +k.s_meta;
                 if (k.attractor_score != null) appState.kernel.attractor_score = +k.attractor_score;
