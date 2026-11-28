@@ -58,9 +58,10 @@ def _load_canonical_stroop():
 def main() -> None:
     ap = argparse.ArgumentParser(description="Erika Music Smoke Validation Battery")
     ap.add_argument("--url", default="http://127.0.0.1:8099")
-    ap.add_argument("--out-dir", default=str(ROOT / "data" / "music_experiment_smoke_pca"))
-    ap.add_argument("--max-tokens", type=int, default=192)
-    ap.add_argument("--alpha", type=float, default=0.012)
+    ap.add_argument("--out-dir", default=str(ROOT / "data" / "music_experiment_v3_smoke"))
+    ap.add_argument("--max-tokens", type=int, default=768)
+    ap.add_argument("--alpha", type=float, default=0.008)
+    ap.add_argument("--phase-delay-T", type=float, default=2.4)
     ap.add_argument("--proj-mode", default="pca", choices=["pca", "qr"])
     args = ap.parse_args()
 
@@ -103,8 +104,9 @@ def main() -> None:
                     "regime": ph["regime"],
                     "alpha": args.alpha,
                     "proj_mode": args.proj_mode,
+                    "phase_delay_T": args.phase_delay_T,
                 })
-            print(f"\n=== {ph['phase']} | regime={m_state.get('regime')} active={m_state.get('active')} alpha={m_state.get('alpha')} layers={m_state.get('target_layers')} proj={m_state.get('proj_mode')} ===")
+            print(f"\n=== {ph['phase']} | regime={m_state.get('regime')} active={m_state.get('active')} alpha={m_state.get('alpha')} layers={m_state.get('target_layers')} T={m_state.get('phase_delay_T')} beta_1f={m_state.get('beta_1f')} ===")
 
             for probe_id, prompt in probes:
                 t0 = time.time()
@@ -154,6 +156,8 @@ def main() -> None:
                     "unique_ratio": motor.get("unique_ratio"),
                     "degenerate_flag": motor.get("degenerate_flag"),
                     "music_alpha": (telem.get("music_resonance") or {}).get("alpha"),
+                    "beta_1f": (telem.get("music_resonance") or {}).get("beta_1f"),
+                    "art_vigilance_flag": fb.get("art_vigilance_flag"),
                     "kuramoto_r_music": (telem.get("music_resonance") or {}).get("kuramoto_r_music"),
                     "feedback_verdict": fb.get("verdict"),
                     "resonance_score": fb.get("resonance_score"),

@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Official Music + Erika Torch validation battery (PCA on-manifold, mid-layers).
+"""Official v3 Music + Erika Torch Factorial Battery (The Resonant Brain).
 
-Runs all 4 canonical Psicodiagnostico-V executive tasks (WCST, Stroop, N-back, IGT)
-plus associative reasoning across 7 experimental conditions:
-- F0_silence (baseline)
-- F1_satie_a008, F1_satie_a014 (calm real music, alpha sweep)
-- F2_satie_shuffled_a014 (phase-shuffled sham with identical power spectrum)
-- F1_bach_a008, F1_bach_a014 (rhythmic high-Kuramoto real music, alpha sweep)
-- F3_bach_adaptive (closed-loop endogenous feedback)
+Unconfounded design:
+- Intra-session F0_silence (alpha=0.0)
+- 2 styles (Satie calm, Bach rhythmic) x 3 regimes (F1 real, F2 phase-shuffled, F3 ART-adaptive)
+  x 3 gains alpha in {0.005, 0.008, 0.012} = 18 + 1 = 19 conditions
+- 5 probes per condition (WCST, Stroop, N-back, IGT, reasoning_kuramoto) = 95 trials
+- max_tokens >= 768 (eliminates WCST/IGT truncation artifact)
+- Leisman-Koch phase_delay_T=2.4, ART vigilance rho=0.45, PCA on-manifold [10,15,21]
+- Clean separation of probe_score vs telemetry_state, plus incremental JSONL checkpointing.
 """
 
 from __future__ import annotations
@@ -73,10 +74,11 @@ def _load_canonical_probes() -> list[tuple[str, str, Any]]:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Official Music + Erika Torch Validation Battery")
+    ap = argparse.ArgumentParser(description="Official v3 Factorial Music + Erika Torch Battery")
     ap.add_argument("--url", default="http://127.0.0.1:8099")
-    ap.add_argument("--out-dir", default=str(ROOT / "data" / "music_experiment_official"))
-    ap.add_argument("--max-tokens", type=int, default=256)
+    ap.add_argument("--out-dir", default=str(ROOT / "data" / "music_experiment_official_v3"))
+    ap.add_argument("--max-tokens", type=int, default=768)
+    ap.add_argument("--phase-delay-T", type=float, default=2.4)
     ap.add_argument("--proj-mode", default="pca", choices=["pca", "qr"])
     args = ap.parse_args()
 
@@ -88,21 +90,27 @@ def main() -> None:
     trace_path.write_text("", encoding="utf-8")
 
     health = _http_json(f"{args.url}/health")
-    print(f"Official Battery on {health.get('model')} | vram={health.get('vram_gb')}GB | proj={args.proj_mode}")
+    print(f"Official v3 Battery on {health.get('model')} | vram={health.get('vram_gb')}GB | proj={args.proj_mode} | T={args.phase_delay_T} | max_tokens={args.max_tokens}")
 
     probes = _load_canonical_probes()
     satie = str(CORPUS / "satie_debussy_gymnopedie.wav")
     bach = str(CORPUS / "bach_goldberg_var1.flac")
 
-    conditions = [
-        {"cond": "C0_F0_silence", "regime": "F0", "audio_path": None, "alpha": 0.0},
-        {"cond": "C1_F1_satie_a008", "regime": "F1", "audio_path": satie, "alpha": 0.008},
-        {"cond": "C2_F1_satie_a014", "regime": "F1", "audio_path": satie, "alpha": 0.014},
-        {"cond": "C3_F2_satie_shuffled_a014", "regime": "F2", "audio_path": satie, "alpha": 0.014},
-        {"cond": "C4_F1_bach_a008", "regime": "F1", "audio_path": bach, "alpha": 0.008},
-        {"cond": "C5_F1_bach_a014", "regime": "F1", "audio_path": bach, "alpha": 0.014},
-        {"cond": "C6_F3_bach_adaptive", "regime": "F3", "audio_path": bach, "alpha": 0.014},
+    conditions: list[dict[str, Any]] = [
+        {"cond": "C00_F0_silence", "style": "silence", "regime": "F0", "audio_path": None, "alpha": 0.0}
     ]
+    idx = 1
+    for style, apath in (("satie", satie), ("bach", bach)):
+        for regime in ("F1", "F2", "F3"):
+            for alpha in (0.005, 0.008, 0.012):
+                conditions.append({
+                    "cond": f"C{idx:02d}_{regime}_{style}_a{int(round(alpha*1000)):03d}",
+                    "style": style,
+                    "regime": regime,
+                    "audio_path": apath,
+                    "alpha": alpha,
+                })
+                idx += 1
 
     vec_src_dir = ROOT / "data" / "monitor" / "activation_vectors"
     results: list[dict[str, Any]] = []
@@ -117,8 +125,13 @@ def main() -> None:
                     "regime": c["regime"],
                     "alpha": c["alpha"],
                     "proj_mode": args.proj_mode,
+                    "phase_delay_T": args.phase_delay_T,
                 })
-            print(f"\n=== {c['cond']} | regime={m_state.get('regime')} alpha={m_state.get('alpha')} layers={m_state.get('target_layers')} ===")
+            print(
+                f"\n=== {c['cond']} | regime={m_state.get('regime')} alpha={m_state.get('alpha')} "
+                f"layers={m_state.get('target_layers')} T={m_state.get('phase_delay_T')} beta_1f={m_state.get('beta_1f')} ===",
+                flush=True,
+            )
 
             for probe_id, prompt, scorer in probes:
                 t0 = time.time()
@@ -126,11 +139,13 @@ def main() -> None:
                     "messages": [{"role": "user", "content": prompt}],
                     "max_tokens": args.max_tokens,
                     "temperature": 0.2,
-                    "mode": f"official_{c['cond']}",
+                    "mode": f"v3_{c['cond']}",
                     "task": probe_id,
                 })
                 dt = round(time.time() - t0, 2)
                 text = resp["choices"][0]["message"]["content"]
+                gen_tokens = int((resp.get("usage") or {}).get("completion_tokens") or 0)
+                truncated = gen_tokens >= args.max_tokens
                 telem = resp.get("telemetry") or {}
                 motor = telem.get("motor_layer") or {}
                 mps = telem.get("mps_layer") or {}
@@ -152,36 +167,44 @@ def main() -> None:
 
                 row = {
                     "cond": c["cond"],
+                    "style": c["style"],
                     "regime": c["regime"],
                     "target_alpha": c["alpha"],
                     "probe_id": probe_id,
                     "elapsed_s": dt,
-                    "gen_tokens": (resp.get("usage") or {}).get("completion_tokens"),
-                    "score": score_val,
-                    "attention_entropy_last": telem.get("attention_entropy_last"),
-                    "chi_eff_mean": mps.get("chi_eff_mean"),
-                    "pr_traj": mps.get("pr_traj"),
-                    "svd_entropy_mean": mps.get("svd_entropy_mean"),
-                    "contract_drift": mps.get("contract_drift"),
-                    "ipr_mean": mps.get("ipr_mean"),
-                    "motor_velocity_mean": motor.get("motor_velocity_mean"),
-                    "thinking_chars": motor.get("thinking_chars"),
-                    "unique_ratio": motor.get("unique_ratio"),
-                    "degenerate_flag": motor.get("degenerate_flag"),
-                    "music_alpha": mr.get("alpha"),
-                    "proj_info": mr.get("proj_info"),
-                    "kuramoto_r_music": mr.get("kuramoto_r_music"),
-                    "feedback_verdict": fb.get("verdict"),
-                    "resonance_score": fb.get("resonance_score"),
+                    "gen_tokens": gen_tokens,
+                    "truncated": truncated,
+                    "probe_score": score_val,
+                    "telemetry_state": {
+                        "attention_entropy_last": telem.get("attention_entropy_last"),
+                        "chi_eff_mean": mps.get("chi_eff_mean"),
+                        "pr_traj": mps.get("pr_traj"),
+                        "svd_entropy_mean": mps.get("svd_entropy_mean"),
+                        "contract_drift": mps.get("contract_drift"),
+                        "ipr_mean": mps.get("ipr_mean"),
+                        "motor_velocity_mean": motor.get("motor_velocity_mean"),
+                        "thinking_chars": motor.get("thinking_chars"),
+                        "unique_ratio": motor.get("unique_ratio"),
+                        "degenerate_flag": motor.get("degenerate_flag"),
+                        "music_alpha": mr.get("alpha"),
+                        "beta_1f": mr.get("beta_1f"),
+                        "phase_delay_T": mr.get("phase_delay_T"),
+                        "art_vigilance_flag": fb.get("art_vigilance_flag"),
+                        "kuramoto_r_music": mr.get("kuramoto_r_music"),
+                        "proj_info": mr.get("proj_info"),
+                        "feedback_verdict": fb.get("verdict"),
+                    },
                     "npz_snapshot": latest_npz,
                 }
                 results.append(row)
                 with open(trace_path, "a", encoding="utf-8") as fh:
                     fh.write(json.dumps({**row, "response_text": text}, ensure_ascii=False) + "\n")
+                ts_d = row["telemetry_state"]
                 print(
-                    f"  [{probe_id}] {dt}s | score={score_val} | PR={row['pr_traj']} | "
-                    f"chi={row['chi_eff_mean']} | uniq={row['unique_ratio']} | degen={row['degenerate_flag']} | "
-                    f"verdict={row['feedback_verdict']} ({row['resonance_score']})"
+                    f"  [{probe_id}] {dt}s tok={gen_tokens} trunc={truncated} | score={score_val} | "
+                    f"PR={ts_d['pr_traj']} | chi={ts_d['chi_eff_mean']} | uniq={ts_d['unique_ratio']} | "
+                    f"degen={ts_d['degenerate_flag']} | art_vig={ts_d['art_vigilance_flag']}",
+                    flush=True,
                 )
     finally:
         try:
@@ -189,47 +212,42 @@ def main() -> None:
         except Exception:
             pass
 
-    # Condition-level aggregates
     by_cond: dict[str, dict[str, Any]] = {}
     for c in conditions:
         cid = c["cond"]
         sub = [r for r in results if r["cond"] == cid]
-        cog = [r for r in sub if r["score"] is not None]
+        cog = [r for r in sub if r["probe_score"] is not None]
         by_cond[cid] = {
+            "style": c["style"],
+            "regime": c["regime"],
+            "target_alpha": c["alpha"],
             "n_trials": len(sub),
-            "cog_mean_score": round(sum(r["score"] for r in cog) / max(1, len(cog)), 2),
-            "degen_count": sum(1 for r in sub if r["degenerate_flag"]),
-            "mean_chi_eff": round(sum(r["chi_eff_mean"] for r in sub) / max(1, len(sub)), 4),
-            "mean_pr_traj": round(sum(r["pr_traj"] for r in sub) / max(1, len(sub)), 4),
-            "mean_drift": round(sum(r["contract_drift"] for r in sub) / max(1, len(sub)), 4),
-            "mean_uniq": round(sum(r["unique_ratio"] for r in sub) / max(1, len(sub)), 4),
+            "truncated_count": sum(1 for r in sub if r["truncated"]),
+            "cog_mean_score": round(sum(r["probe_score"] for r in cog) / max(1, len(cog)), 2),
+            "degen_count": sum(1 for r in sub if r["telemetry_state"]["degenerate_flag"]),
+            "mean_chi_eff": round(sum(r["telemetry_state"]["chi_eff_mean"] for r in sub) / max(1, len(sub)), 4),
+            "mean_pr_traj": round(sum(r["telemetry_state"]["pr_traj"] for r in sub) / max(1, len(sub)), 4),
+            "mean_drift": round(sum(r["telemetry_state"]["contract_drift"] for r in sub) / max(1, len(sub)), 4),
+            "mean_uniq": round(sum(r["telemetry_state"]["unique_ratio"] for r in sub) / max(1, len(sub)), 4),
         }
 
     summary = {"model": health.get("model"), "n_trials": len(results), "by_condition": by_cond, "results": results}
-    (out_dir / "official_summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+    (out_dir / "official_v3_summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
 
     md = [
-        f"# Official Music + Erika Torch Battery ({health.get('model')})\n",
-        "## Summary by Condition\n",
-        "| Condition | Cog Mean Score | Degen | Mean `chi_eff` | Mean `PR_traj` | Mean Drift | Mean Uniq |",
-        "|---|---:|---:|---:|---:|---:|---:|",
+        f"# Official v3 Factorial Music + Erika Torch Battery ({health.get('model')})\n",
+        "## Summary by Condition (19 conditions × 5 probes = 95 trials)\n",
+        "| Condition | Style | Regime | Alpha | Cog Mean Score | Trunc | Degen | Mean `chi_eff` | Mean `PR_traj` | Mean Drift | Mean Uniq |",
+        "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for cid, agg in by_cond.items():
         md.append(
-            f"| {cid} | {agg['cog_mean_score']} | {agg['degen_count']}/{agg['n_trials']} | "
+            f"| {cid} | {agg['style']} | {agg['regime']} | {agg['target_alpha']} | {agg['cog_mean_score']} | "
+            f"{agg['truncated_count']}/{agg['n_trials']} | {agg['degen_count']}/{agg['n_trials']} | "
             f"{agg['mean_chi_eff']} | {agg['mean_pr_traj']} | {agg['mean_drift']} | {agg['mean_uniq']} |"
         )
-    md.append("\n## Per-Trial Results\n")
-    md.append("| Condition | Probe | Score | AttnEnt | `chi_eff` | `PR_traj` | Drift | Uniq | Degen | Verdict |")
-    md.append("|---|---|---:|---:|---:|---:|---:|---:|---|---|")
-    for r in results:
-        md.append(
-            f"| {r['cond']} | {r['probe_id']} | {r['score']} | {r['attention_entropy_last']} | "
-            f"{r['chi_eff_mean']} | {r['pr_traj']} | {r['contract_drift']} | {r['unique_ratio']} | "
-            f"{r['degenerate_flag']} | {r['feedback_verdict']} ({r['resonance_score']}) |"
-        )
-    (out_dir / "official_report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
-    print(f"\nDONE Official Battery: {len(results)} trials -> {out_dir}")
+    (out_dir / "official_v3_report.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    print(f"\nDONE Official v3 Battery: {len(results)} trials -> {out_dir}")
 
 
 if __name__ == "__main__":

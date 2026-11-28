@@ -85,12 +85,14 @@ _MUSIC_INJECTOR = ContinuousFrequencyInjector()
 class MusicLoadReq(BaseModel):
     audio_path: str | None = None
     regime: str = "F1"
-    alpha: float = 0.012
+    alpha: float = 0.008
     layer_indices: list[int] | None = None
     step_stride: int = 4
     seed: int = 42
     proj_mode: str = "pca"
     calib_dir: str | None = None
+    phase_delay_T: float = 2.4
+    art_vigilance_rho: float = 0.45
 
 
 class ChatMessage(BaseModel):
@@ -792,6 +794,8 @@ def erika_music_load(req: MusicLoadReq) -> dict[str, Any]:
             seed=req.seed,
             proj_mode=req.proj_mode,
             calib_dir=req.calib_dir,
+            phase_delay_T=req.phase_delay_T,
+            art_vigilance_rho=req.art_vigilance_rho,
         )
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc))

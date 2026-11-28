@@ -37,6 +37,7 @@ class SpectralStream:
     flux: np.ndarray  # shape (T,)
     kuramoto_r: np.ndarray  # shape (T,)
     duration_sec: float
+    beta_1f: float = 0.0
 
 
 def _phase_shuffle_audio(y: np.ndarray, seed: int = 42) -> np.ndarray:
@@ -96,6 +97,18 @@ def extract_spectral_stream(
     phases = np.angle(analytic)
     kuramoto_r = np.abs(np.exp(1j * phases).mean(axis=1)).astype(np.float32)
 
+    # Estimate 1/f^beta spectral exponent over log-log power spectrum (0.5..20 Hz modulation of RMS/centroid)
+    beta_1f = 0.0
+    if rms.shape[0] >= 16:
+        frame_rate = actual_sr / hop_length
+        sig = rms - rms.mean()
+        freqs = np.fft.rfftfreq(len(sig), d=1.0 / frame_rate)
+        psd = (np.abs(np.fft.rfft(sig)) ** 2) + 1e-12
+        mask = (freqs >= 0.5) & (freqs <= min(20.0, frame_rate * 0.45))
+        if int(mask.sum()) >= 5:
+            slope, _ = np.polyfit(np.log10(freqs[mask]), np.log10(psd[mask]), 1)
+            beta_1f = round(float(max(0.0, min(3.0, -slope))), 4)
+
     return SpectralStream(
         track_name=p.name,
         sr=int(actual_sr),
@@ -107,6 +120,7 @@ def extract_spectral_stream(
         flux=flux,
         kuramoto_r=kuramoto_r,
         duration_sec=round(float(len(y) / actual_sr), 3),
+        beta_1f=beta_1f,
     )
 
 
@@ -265,6 +279,10 @@ class ContinuousFrequencyInjector:
     alpha: float = 0.0
     base_alpha: float = 0.0
     target_layers: list[int] = field(default_factory=list)
+    n_layers: int = 42
+    phase_delay_T: float = 2.4
+    art_vigilance_rho: float = 0.45
+    art_vigilance_flag: bool = False
     proj_mode: str = "pca"
     proj_info: str = "uninitialized"
     calib_dir: str = "/content/omni_worker/data/monitor/activation_vectors"
@@ -301,6 +319,8 @@ class ContinuousFrequencyInjector:
         seed: int = 42,
         proj_mode: str = "pca",
         calib_dir: str | None = None,
+        phase_delay_T: float = 2.4,
+        art_vigilance_rho: float = 0.45,
     ) -> dict[str, Any]:
         self.stop()
         reg = regime.upper()
@@ -312,6 +332,9 @@ class ContinuousFrequencyInjector:
         self.alpha = 0.0 if reg == "F0" else self.base_alpha
         self.step_stride = max(1, int(step_stride))
         self.seed = int(seed)
+        self.phase_delay_T = float(max(0.1, phase_delay_T))
+        self.art_vigilance_rho = float(max(0.1, min(art_vigilance_rho, 0.95)))
+        self.art_vigilance_flag = False
         self.proj_mode = proj_mode.lower()
         if calib_dir:
             self.calib_dir = calib_dir
@@ -331,6 +354,7 @@ class ContinuousFrequencyInjector:
 
         layers = _find_decoder_layers(model)
         n_layers = len(layers)
+        self.n_layers = n_layers
         if layer_indices:
             self.target_layers = [idx for idx in layer_indices if 0 <= idx < n_layers]
         else:
@@ -370,7 +394,8 @@ class ContinuousFrequencyInjector:
             if not isinstance(tensor, torch.Tensor) or tensor.ndim < 2:
                 return output
 
-            idx = (self.frame_idx + layer_idx * 3) % self.stream.features.shape[0]
+            effective_T = self.phase_delay_T * (max(1, self.n_layers) / 42.0)
+            idx = (self.frame_idx + int(round(layer_idx * effective_T))) % self.stream.features.shape[0]
             spec_vec = torch.from_numpy(self.stream.features[idx]).to(device=tensor.device, dtype=tensor.dtype)
             proj = self._get_proj(tensor.shape[-1], tensor.device, tensor.dtype)
             delta_dir = spec_vec @ proj  # (hidden_dim,)
@@ -392,8 +417,20 @@ class ContinuousFrequencyInjector:
         if self.active and self.stream is not None:
             self.frame_idx = (self.frame_idx + self.step_stride) % self.stream.features.shape[0]
 
+    def _art_vigilance(self, act: dict[str, Any], ref: dict[str, Any] | None = None) -> bool:
+        """Grossberg ART vigilance gate: flag lexical collapse or severe relative drop."""
+        motor = act.get("motor_layer") or {}
+        if bool(motor.get("degenerate_flag", False)):
+            return True
+        uniq = float(motor.get("unique_ratio") or 1.0)
+        if ref:
+            b_uniq = float((ref.get("motor_layer") or {}).get("unique_ratio") or uniq)
+            # Trigger vigilance if unique_ratio drops more than 25% relative to task F0 baseline
+            return uniq < (b_uniq * (1.0 - (1.0 - self.art_vigilance_rho) * 0.45))
+        return uniq < self.art_vigilance_rho
+
     def update_from_activation(self, act: dict[str, Any]) -> dict[str, Any]:
-        """Record endogenous feedback per task; in F3 mode, adapt alpha based on ajuda vs. atrapalha."""
+        """Record endogenous feedback per task; in F3 mode, adapt alpha based on telemetry_state."""
         task_key = str(act.get("task") or "default")
         if self.regime == "F0":
             self.baselines_by_task[task_key] = act
@@ -401,12 +438,14 @@ class ContinuousFrequencyInjector:
                 self.baseline_act = act
         ref = self.baselines_by_task.get(task_key) or self.baseline_act
         fb = evaluate_endogenous_feedback(act, ref)
+        self.art_vigilance_flag = self._art_vigilance(act, ref)
+        fb["art_vigilance_flag"] = self.art_vigilance_flag
         self.last_feedback = fb
         if self.regime == "F3" and self.active:
-            if fb["verdict"] == "atrapalha":
+            if self.art_vigilance_flag or fb["verdict"] == "atrapalha":
                 self.alpha = round(max(0.003, self.alpha * 0.65), 5)
             elif fb["verdict"] == "ajuda":
-                self.alpha = round(min(0.04, max(self.alpha * 1.1, self.base_alpha)), 5)
+                self.alpha = round(min(0.025, max(self.alpha * 1.1, self.base_alpha)), 5)
         return fb
 
     def state(self) -> dict[str, Any]:
@@ -418,6 +457,9 @@ class ContinuousFrequencyInjector:
             "alpha": self.alpha,
             "base_alpha": self.base_alpha,
             "target_layers": self.target_layers,
+            "phase_delay_T": self.phase_delay_T,
+            "art_vigilance_rho": self.art_vigilance_rho,
+            "art_vigilance_flag": self.art_vigilance_flag,
             "proj_mode": self.proj_mode,
             "proj_info": self.proj_info,
             "track_name": s.track_name if s is not None else None,
@@ -426,6 +468,7 @@ class ContinuousFrequencyInjector:
             "n_frames": int(s.features.shape[0]) if s is not None else 0,
             "centroid_hz": round(float(s.centroid_hz[idx]), 2) if s is not None else 0.0,
             "kuramoto_r_music": round(float(s.kuramoto_r[idx]), 4) if s is not None else 0.0,
+            "beta_1f": float(s.beta_1f) if s is not None else 0.0,
             "rms": round(float(s.rms[idx]), 5) if s is not None else 0.0,
             "last_feedback": self.last_feedback,
         }
