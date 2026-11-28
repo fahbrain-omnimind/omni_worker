@@ -786,17 +786,23 @@ _ALLOWED_AUDIO_EXTS = {".wav", ".flac", ".ogg", ".mp3", ".oga", ".opus"}
 def _resolve_music_path(raw_path: str | None) -> str | None:
     if raw_path is None:
         return None
-    if "\x00" in raw_path:
-        raise HTTPException(status_code=400, detail="invalid audio_path")
-    candidate = Path(raw_path)
-    if not candidate.is_absolute():
-        candidate = _MUSIC_CORPUS_ROOT / candidate
-    resolved = candidate.resolve()
-    if not resolved.is_relative_to(_MUSIC_CORPUS_ROOT):
-        raise HTTPException(status_code=403, detail="audio_path outside allowed music_corpus directory")
-    if resolved.suffix.lower() not in _ALLOWED_AUDIO_EXTS:
+    if "\x00" in raw_path or ".." in raw_path:
+        raise HTTPException(status_code=403, detail="invalid audio_path")
+    cleaned = raw_path.strip()
+    if "/" in cleaned or "\\" in cleaned:
+        parent_str = os.path.dirname(cleaned)
+        if parent_str != str(_MUSIC_CORPUS_ROOT):
+            raise HTTPException(status_code=403, detail="audio_path outside allowed music_corpus directory")
+    basename = os.path.basename(cleaned)
+    ext = os.path.splitext(basename)[1].lower()
+    if ext not in _ALLOWED_AUDIO_EXTS:
         raise HTTPException(status_code=422, detail="unsupported audio extension")
-    return str(resolved)
+    if not _MUSIC_CORPUS_ROOT.is_dir():
+        raise HTTPException(status_code=404, detail="music_corpus directory not found")
+    match = next((f for f in _MUSIC_CORPUS_ROOT.iterdir() if f.is_file() and f.name == basename), None)
+    if match is None:
+        raise HTTPException(status_code=404, detail=f"audio file not found in music_corpus: {basename}")
+    return str(match)
 
 
 @app.post("/erika/music/load")

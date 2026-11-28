@@ -66,14 +66,18 @@ def extract_spectral_stream(
 ) -> SpectralStream:
     """Load real audio and extract continuous normalized spectral & Kuramoto features."""
     import librosa
+    import os
 
-    p = Path(audio_path).resolve()
     if allowed_root is not None:
         root = Path(allowed_root).resolve()
-        if not p.is_relative_to(root):
-            raise ValueError(f"Audio path outside allowed directory: {root}")
-    if not p.is_file():
-        raise FileNotFoundError(f"Audio file not found: {p.name}")
+        basename = os.path.basename(os.fspath(audio_path))
+        p = next((f for f in root.iterdir() if f.is_file() and f.name == basename), None) if root.is_dir() else None
+        if p is None:
+            raise ValueError(f"Audio file not found inside allowed directory: {root}")
+    else:
+        p = Path(audio_path)
+        if not p.is_file():
+            raise FileNotFoundError(f"Audio file not found: {p.name}")
     y, actual_sr = librosa.load(str(p), sr=sr, mono=True, duration=max_duration_sec)
     if y.size == 0:
         raise ValueError(f"Empty audio waveform in {p}")
