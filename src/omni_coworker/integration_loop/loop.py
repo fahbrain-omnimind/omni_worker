@@ -42,6 +42,13 @@ def _publish_modulation(mod, resource_postures=None) -> bool:
         if resource_postures is not None:
             payload["resource_postures"] = resource_postures
         bus.publish("feedback.loop", payload)
+        # Also publish VM-native Dodecatiad houses on shared_workspace when basal scalars exist
+        if all(hasattr(mod, k) for k in ("phi", "psi", "sigma", "epsilon")):
+            from ..soul.dodeca import compute_dodeca
+            dodeca = compute_dodeca(
+                {"phi": mod.phi, "psi": mod.psi, "sigma": mod.sigma, "epsilon": mod.epsilon}
+            )
+            bus.publish("soul.dodeca", dodeca)
         return True
     except Exception:  # noqa: BLE001
         return False

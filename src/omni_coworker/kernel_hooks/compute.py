@@ -117,12 +117,20 @@ def kernel_status() -> dict[str, bool]:
     English: Availability flags for the compiled modules.
     pt-BR: Flags de disponibilidade dos módulos compilados.
     """
-    from . import FREUD_AVAILABLE
+    from . import (
+        DAEMON_AVAILABLE,
+        FREUD_AVAILABLE,
+        KURAMOTO_AVAILABLE,
+        LANGUE_AVAILABLE,
+    )
 
     return {
         "kernel_compute": KERNEL_AVAILABLE,
         "freud10d": FREUD_AVAILABLE,
         "metrics": METRICS_AVAILABLE,
+        "sovereign_kuramoto": KURAMOTO_AVAILABLE,
+        "langue": LANGUE_AVAILABLE,
+        "sovereign_daemon": DAEMON_AVAILABLE,
     }
 
 
@@ -286,3 +294,117 @@ def freud10d_cycle(perception: Sequence[float] | None = None) -> dict[str, Any] 
         }
     except Exception:  # noqa: BLE001
         return None
+
+
+def _clip01(value: float) -> float:
+    return max(0.0, min(1.0, float(value)))
+
+
+def _shadow_result(value: float, source: str, fallback_used: bool) -> dict[str, Any]:
+    return {"value": _clip01(value), "source": source, "fallback_used": fallback_used}
+
+
+def aleph_kuramoto(
+    phi: float,
+    psi: float,
+    sigma: float,
+    epsilon: float,
+    phases: Sequence[float] | None = None,
+) -> dict[str, Any]:
+    """Compute S05 (aleph) via Rust sovereign_kuramoto or VM-native shadow."""
+    from . import KURAMOTO_AVAILABLE, omnimind_sovereign_kuramoto
+
+    if KURAMOTO_AVAILABLE and omnimind_sovereign_kuramoto and phases:
+        try:
+            r_val = float(omnimind_sovereign_kuramoto.order_parameter(list(phases)))
+            return _shadow_result(r_val, "rust:sovereign_kuramoto", False)
+        except Exception:  # noqa: BLE001, S110
+            pass
+    val = 0.4 * float(epsilon) + 0.3 * float(sigma) + 0.3 * float(psi) + 0.0 * float(phi)
+    return _shadow_result(val, "vm_shadow:aleph_kuramoto", True)
+
+
+def lambda_langue(maat: float, text: str | None = None) -> dict[str, Any]:
+    """Compute S06 (lambda) via Rust langue crate or VM-native shadow (1 - maat)."""
+    from . import LANGUE_AVAILABLE, omnimind_langue
+
+    if LANGUE_AVAILABLE and omnimind_langue and text:
+        try:
+            score = float(omnimind_langue.lexical_tension(text))
+            return _shadow_result(score, "rust:langue", False)
+        except Exception:  # noqa: BLE001, S110
+            pass
+    return _shadow_result(1.0 - float(maat), "vm_shadow:lambda_langue", True)
+
+
+def gamma_kuramoto(
+    phi: float,
+    omega: float,
+    triad_phases: Sequence[float] | None = None,
+) -> dict[str, Any]:
+    """Compute S08 (gamma) via Rust hyper-Kuramoto or VM-native shadow."""
+    from . import KURAMOTO_AVAILABLE, omnimind_sovereign_kuramoto
+
+    if KURAMOTO_AVAILABLE and omnimind_sovereign_kuramoto and triad_phases:
+        try:
+            r_triad = float(omnimind_sovereign_kuramoto.triad_synchrony(list(triad_phases)))
+            return _shadow_result(r_triad, "rust:sovereign_kuramoto_triad", False)
+        except Exception:  # noqa: BLE001, S110
+            pass
+    return _shadow_result(0.5 * (float(phi) + float(omega)), "vm_shadow:gamma_kuramoto", True)
+
+
+def zeta_langue(epsilon: float, sigma: float) -> dict[str, Any]:
+    """Compute S09 (zeta) via Rust langue crate or VM-native shadow."""
+    from . import LANGUE_AVAILABLE, omnimind_langue
+
+    if LANGUE_AVAILABLE and omnimind_langue and hasattr(omnimind_langue, "zeta_resilience"):
+        try:
+            z = float(omnimind_langue.zeta_resilience(float(epsilon), float(sigma)))
+            return _shadow_result(z, "rust:langue_zeta", False)
+        except Exception:  # noqa: BLE001, S110
+            pass
+    return _shadow_result(0.6 * float(epsilon) + 0.4 * (1.0 - float(sigma)), "vm_shadow:zeta_langue", True)
+
+
+def aleph_resonance(
+    aleph: float,
+    epsilon: float,
+    maat: float | None = None,
+) -> dict[str, Any]:
+    """Compute S14 (aleph_resonance) via Rust sovereign_daemon or VM-native shadow."""
+    from . import DAEMON_AVAILABLE, omnimind_sovereign_daemon
+
+    if DAEMON_AVAILABLE and omnimind_sovereign_daemon and hasattr(omnimind_sovereign_daemon, "aleph_resonance"):
+        try:
+            val = float(omnimind_sovereign_daemon.aleph_resonance(float(aleph), float(epsilon)))
+            return _shadow_result(val, "rust:sovereign_daemon", False)
+        except Exception:  # noqa: BLE001, S110
+            pass
+    base = 0.7 * float(aleph) + 0.3 * float(epsilon)
+    if maat is not None:
+        base *= 0.5 + 0.5 * _clip01(float(maat))
+    return _shadow_result(base, "vm_shadow:aleph_resonance", True)
+
+
+def axe_vitality(
+    phi: float,
+    psi: float,
+    sigma: float,
+    epsilon: float,
+    brain_affect: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Compute S15 (axe) vitality via Rust sovereign_daemon or VM + Erika GPU shadow."""
+    from . import DAEMON_AVAILABLE, omnimind_sovereign_daemon
+
+    if DAEMON_AVAILABLE and omnimind_sovereign_daemon and hasattr(omnimind_sovereign_daemon, "blit_axe"):
+        try:
+            val = float(omnimind_sovereign_daemon.blit_axe(float(phi), float(psi), float(sigma), float(epsilon)))
+            return _shadow_result(val, "rust:sovereign_daemon_axe", False)
+        except Exception:  # noqa: BLE001, S110
+            pass
+    vitality = (float(phi) + float(psi) + (1.0 - float(sigma)) + float(epsilon)) / 4.0
+    if isinstance(brain_affect, dict) and isinstance(brain_affect.get("phi"), (int, float)):
+        vitality = 0.7 * vitality + 0.3 * _clip01(float(brain_affect["phi"]))
+        return _shadow_result(vitality, "vm_shadow:axe_erika_gpu", True)
+    return _shadow_result(vitality, "vm_shadow:axe_vitality", True)

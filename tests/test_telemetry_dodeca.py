@@ -38,10 +38,27 @@ def test_soma_inject_disabled_env(monkeypatch):
 def test_dodeca_all_houses_present():
     d = soul_dodeca.compute_dodeca({"phi": 0.5, "psi": 0.2, "sigma": 0.1, "epsilon": 0.1})
     assert d["n_total"] == 15
-    for h in ("S01", "S04", "S07", "S10", "S15"):
+    for h in ("S01", "S04", "S05", "S06", "S07", "S08", "S09", "S10", "S14", "S15"):
         assert h in d["houses"]
         assert "formula" in d["houses"][h]
+        assert "fallback_used" in d["houses"][h]
+        assert isinstance(d["houses"][h]["value"], float)
     assert d["active_face"] is not None
+
+
+def test_dodeca_empty_state_marks_unavailable_standalone():
+    d = soul_dodeca.compute_dodeca({})
+    assert d["houses"]["S05"]["value"] is None
+    assert d["houses"]["S05"]["source"] == "unavailable_standalone"
+
+
+def test_kernel_status_reports_vm_native_crates():
+    from omni_coworker.kernel_hooks.compute import kernel_status
+
+    st = kernel_status()
+    for key in ("kernel_compute", "freud10d", "metrics", "sovereign_kuramoto", "langue", "sovereign_daemon"):
+        assert key in st
+        assert isinstance(st[key], bool)
 
 
 def test_dodeca_kernel_families_populate_faces():

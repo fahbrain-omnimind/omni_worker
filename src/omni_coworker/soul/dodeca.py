@@ -88,9 +88,22 @@ def compute_dodeca(state: dict | None = None,
 
     houses: dict[str, dict[str, Any]] = {}
 
-    def put(house: str, axis: str, value, source: str, formula: str):
-        houses[house] = {"axis": axis, "value": _clip01(value) if isinstance(value, (int, float)) else value,
-                         "source": source, "formula": formula}
+    def put(
+        house: str,
+        axis: str,
+        value: Any,
+        source: str,
+        formula: str,
+        *,
+        fallback_used: bool = False,
+    ) -> None:
+        houses[house] = {
+            "axis": axis,
+            "value": _clip01(value) if isinstance(value, (int, float)) else value,
+            "source": source,
+            "formula": formula,
+            "fallback_used": fallback_used,
+        }
 
     put("S01", "sigma_primary", s.get("sigma"),
         "soul.sigma", "kernel: vctr.recalque = clip01(angst - joy + 0.5) | fallback: load1/cpu_count")
@@ -100,22 +113,49 @@ def compute_dodeca(state: dict | None = None,
         "soul.epsilon", "kernel: dominant_affect_score | fallback: brain.epsilon or 0.1")
     put("S04", "phi", s.get("phi"),
         "soul.phi", "kernel: vctr.magnitude = RMS(scores_18) | fallback: 1 - ram_used/ram_total")
-    put("S05", "aleph", None, _NA, "canonical: aleph axis (dodecatiad daemon surface)")
-    put("S06", "lambda", None, _NA, "canonical: lambda axis (dodecatiad daemon surface)")
+
+    has_basal = all(isinstance(s.get(k), (int, float)) for k in ("phi", "psi", "sigma", "epsilon"))
+    phi_v = float(s["phi"]) if isinstance(s.get("phi"), (int, float)) else None
+    psi_v = float(s["psi"]) if isinstance(s.get("psi"), (int, float)) else None
+    sigma_v = float(s["sigma"]) if isinstance(s.get("sigma"), (int, float)) else None
+    eps_v = float(s["epsilon"]) if isinstance(s.get("epsilon"), (int, float)) else None
+
+    from ..kernel_hooks import compute as kh_compute
+
+    aleph_res = (
+        kh_compute.aleph_kuramoto(phi_v, psi_v, sigma_v, eps_v)
+        if has_basal and phi_v is not None and psi_v is not None and sigma_v is not None and eps_v is not None
+        else None
+    )
+    put(
+        "S05",
+        "aleph",
+        aleph_res["value"] if aleph_res else None,
+        aleph_res["source"] if aleph_res else _NA,
+        "rust sovereign_kuramoto | vm_shadow: 0.4*epsilon + 0.3*sigma + 0.3*psi",
+        fallback_used=bool(aleph_res and aleph_res["fallback_used"]),
+    )
 
     maat = None
     try:
-        from ..kernel_hooks.compute import maat_balance
         if all(isinstance(s.get(k), (int, float)) for k in ("phi", "psi", "epsilon")):
-            maat = maat_balance(float(s["phi"]), float(s["psi"]), float(s["epsilon"]))
+            maat = kh_compute.maat_balance(float(s["phi"]), float(s["psi"]), float(s["epsilon"]))
     except Exception:  # noqa: BLE001, S110
         pass
+
+    lambda_res = kh_compute.lambda_langue(maat) if maat is not None else None
+    put(
+        "S06",
+        "lambda",
+        lambda_res["value"] if lambda_res else None,
+        lambda_res["source"] if lambda_res else _NA,
+        "rust langue (TransatlanticProtocol) | vm_shadow: 1.0 - maat_balance (Exu/communication)",
+        fallback_used=bool(lambda_res and lambda_res["fallback_used"]),
+    )
+
     put("S07", "maat", maat,
         "kernel_hooks.maat_balance" if maat is not None else _NA,
         "rust compute_maat_balance | fallback: (phi + psi + (1-epsilon))/3")
-
-    put("S08", "gamma", None, _NA, "canonical: gamma axis (dodecatiad daemon surface)")
-    put("S09", "zeta", None, _NA, "canonical: zeta axis (dodecatiad daemon surface)")
 
     omega = None
     try:
@@ -124,6 +164,35 @@ def compute_dodeca(state: dict | None = None,
         omega = compute_omega_teleology({"missions": missions})
     except Exception:  # noqa: BLE001, S110
         pass
+
+    gamma_res = (
+        kh_compute.gamma_kuramoto(phi_v, omega if omega is not None else 0.5)
+        if phi_v is not None
+        else None
+    )
+    put(
+        "S08",
+        "gamma",
+        gamma_res["value"] if gamma_res else None,
+        gamma_res["source"] if gamma_res else _NA,
+        "rust sovereign_kuramoto (R_triad) | vm_shadow: 0.5*(phi + omega)",
+        fallback_used=bool(gamma_res and gamma_res["fallback_used"]),
+    )
+
+    zeta_res = (
+        kh_compute.zeta_langue(eps_v, sigma_v)
+        if eps_v is not None and sigma_v is not None
+        else None
+    )
+    put(
+        "S09",
+        "zeta",
+        zeta_res["value"] if zeta_res else None,
+        zeta_res["source"] if zeta_res else _NA,
+        "rust langue | vm_shadow: 0.6*epsilon + 0.4*(1 - sigma)",
+        fallback_used=bool(zeta_res and zeta_res["fallback_used"]),
+    )
+
     put("S10", "omega", omega,
         "agency.teleology" if omega is not None else _NA,
         "compute_omega_teleology(missions) — teleological coherence")
@@ -137,8 +206,35 @@ def compute_dodeca(state: dict | None = None,
     put("S13", "isfet", km.get("isfet-afex-chaos"),
         "kernel: isfet-afex-chaos" if "isfet-afex-chaos" in km else _NA,
         "affect_18d: isfet-afex-chaos (isfet — desordem)")
-    put("S14", "aleph_resonance", None, _NA, "canonical: aleph_resonance axis")
-    put("S15", "axe", None, _NA, "canonical: axe axis")
+
+    aleph_val = aleph_res["value"] if aleph_res else None
+    res_14 = (
+        kh_compute.aleph_resonance(aleph_val, eps_v, maat)
+        if aleph_val is not None and eps_v is not None
+        else None
+    )
+    put(
+        "S14",
+        "aleph_resonance",
+        res_14["value"] if res_14 else None,
+        res_14["source"] if res_14 else _NA,
+        "rust sovereign_daemon | vm_shadow: (0.7*aleph + 0.3*epsilon) gated by maat",
+        fallback_used=bool(res_14 and res_14["fallback_used"]),
+    )
+
+    axe_res = (
+        kh_compute.axe_vitality(phi_v, psi_v, sigma_v, eps_v, brain_affect=brain)
+        if has_basal and phi_v is not None and psi_v is not None and sigma_v is not None and eps_v is not None
+        else None
+    )
+    put(
+        "S15",
+        "axe",
+        axe_res["value"] if axe_res else None,
+        axe_res["source"] if axe_res else _NA,
+        "rust sovereign_daemon (blit_axe) | vm_shadow: (phi + psi + (1-sigma) + epsilon)/4 + brain_affect",
+        fallback_used=bool(axe_res and axe_res["fallback_used"]),
+    )
 
     # Dominant face: strongest *computable* house axis.
     computable = {h: d["value"] for h, d in houses.items() if isinstance(d["value"], (int, float))}
