@@ -46,6 +46,7 @@ Machine Public Soul (SSE + UI bilíngue).
 | [OW-STU-019 — Acoplamento LLM–Kernel Triádico e Geometria Espectral (PT)](studies/OW-STU-019_llm_kernel_triadic_coupling_4reps.md) | 144 execuções (`4` repetições calibradas `B0/B1/B2`) com testes-t pareados e `.npz` por camada |
 | [OW-STU-020 — IIT 3.0 (`PyPhi`) sobre Markov Blanket e Cruzamento `omni_node` (PT)](studies/OW-STU-020_pyphi_iit3_gemma_circuit_audit.md) | 15 execuções `Gemma + PyPhi 1.2.0` (`big_phi_iit3`, `major_complex`, `MIP`), auditoria do acervo e continuação |
 | [OW-STU-021 — Sessão Autônoma Dual-Brain 2h e Modelo `CMC + Γ + PRC_i` (PT)](studies/OW-STU-021_autonomous_dual_brain_2h_study.md) | 39 turnos (`20` ciclos, `39/39` `.npz`), auditoria associativa e implementação `cmc_hypergraph.py` |
+| [OW-STU-022 — Rede Neural Basal, Forense de Hardware, Música v3 & Acervo Público (PT-EN)](studies/OW-STU-022_resonant_brain_basal_warehouse_pt_en.md) | Auditoria de `3.957` probes VM, `3.729` ciclos basais, `15` setores Dodecatíade (`9` vivos / `6` `unavailable_standalone`), `95` ensaios Música v3 (`91.08`) e `939,40 GiB` HF públicos + [gráficos Chart.js](studies/resonant_brain_charts.html) |
 
 **Setup & operações**
 

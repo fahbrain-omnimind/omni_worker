@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Omni Worker — Basal, Hardware, Music v3 &amp; Dodecatiad Charts (PT-EN)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    body { background: #05070d; }
+    .glass { background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(8px); }
+  </style>
+</head>
+<body class="text-slate-200 min-h-screen font-sans">
+  <div class="max-w-6xl mx-auto px-4 py-8 space-y-6">
+    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div>
+        <h1 class="text-2xl font-bold text-white">Omni Worker — Basal Telemetry, Hardware &amp; Music v3 (PT-EN)</h1>
+        <p class="text-xs text-slate-400 font-mono mt-1">
+          3,957 Somatic Probes • 3,729 Basal Cycles • 95 Music v3 Trials • 15 Dodecatiad Sectors • 939.40 GiB HF Public Warehouse
+        </p>
+      </div>
+      <div class="flex gap-2">
+        <a href="OW-STU-022_resonant_brain_basal_warehouse_pt_en.md" class="px-3 py-1.5 rounded-lg text-xs font-mono bg-emerald-600/20 text-emerald-200 border border-emerald-500/40 hover:bg-emerald-600/40">
+          OW-STU-022 (PT-EN)
+        </a>
+        <a href="../index.html" class="px-3 py-1.5 rounded-lg text-xs font-mono bg-indigo-600/20 text-indigo-200 border border-indigo-500/40 hover:bg-indigo-600/40">
+          ← Live Dashboard
+        </a>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <section class="glass rounded-2xl border border-slate-800 p-5">
+        <h2 class="text-sm font-semibold text-indigo-300 font-mono mb-3">1. Hardware Forensics (`somatic_probes.sqlite`: 3,957 GCE VM Probes, 0 i5)</h2>
+        <canvas id="hwChart" height="220"></canvas>
+      </section>
+
+      <section class="glass rounded-2xl border border-slate-800 p-5">
+        <h2 class="text-sm font-semibold text-emerald-300 font-mono mb-3">2. Basal Neural Network (`integration_loop`: 3,729 Cycles)</h2>
+        <canvas id="basalChart" height="220"></canvas>
+      </section>
+
+      <section class="glass rounded-2xl border border-slate-800 p-5">
+        <h2 class="text-sm font-semibold text-amber-300 font-mono mb-3">3. Music v3 Inverted-U (`google/gemma-4-E4B-it`: 95 Trials)</h2>
+        <canvas id="musicChart" height="220"></canvas>
+      </section>
+
+      <section class="glass rounded-2xl border border-slate-800 p-5">
+        <h2 class="text-sm font-semibold text-cyan-300 font-mono mb-3">4. Dodecatiad 15 Sectors (`S01–S15`: 9 Live VM vs 6 `unavailable_standalone`)</h2>
+        <canvas id="dodecaChart" height="220"></canvas>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    Chart.defaults.color = '#94a3b8';
+    Chart.defaults.borderColor = 'rgba(148, 163, 184, 0.12)';
+
+    new Chart(document.getElementById('hwChart'), {
+      type: 'bar',
+      data: {
+        labels: ['Kaggle L4', 'Kaggle A100-80GB', 'Kaggle A100-40GB', 'Colab A100-40GB', 'Colab L4 (current)'],
+        datasets: [{
+          label: 'Somatic Probes (GCE VMs)',
+          data: [655, 415, 1504, 247, 1136],
+          backgroundColor: ['#6366f1', '#ec4899', '#8b5cf6', '#f59e0b', '#10b981'],
+          borderRadius: 6
+        }]
+      },
+      options: { plugins: { legend: { display: false } } }
+    });
+
+    new Chart(document.getElementById('basalChart'), {
+      type: 'bar',
+      data: {
+        labels: ['phi (S04)', 'psi (S02)', 'sigma (S01)', 'epsilon (S03)', 'meaning_score', 'curiosity_boost'],
+        datasets: [
+          { label: 'P10', data: [0.2384, 0.4706, 0.0523, 0.5564, 0.7370, 0.2491], backgroundColor: 'rgba(148, 163, 184, 0.45)' },
+          { label: 'Median', data: [0.2945, 0.7059, 0.2509, 0.6000, 0.7390, 0.2610], backgroundColor: 'rgba(16, 185, 129, 0.75)' },
+          { label: 'P90', data: [0.3358, 0.8824, 0.5579, 0.7000, 0.7509, 0.2630], backgroundColor: 'rgba(99, 102, 241, 0.75)' }
+        ]
+      },
+      options: { scales: { y: { min: 0, max: 1 } } }
+    });
+
+    new Chart(document.getElementById('musicChart'), {
+      type: 'line',
+      data: {
+        labels: ['α = 0.0 (Silence)', 'α = 0.005', 'α = 0.008 (Sweet Spot)', 'α = 0.012 (Over-Coupled)'],
+        datasets: [
+          { label: 'Satie F3', data: [88.92, 88.92, 91.08, 87.33], borderColor: '#10b981', tension: 0.25 },
+          { label: 'Bach F1', data: [88.92, 88.58, 89.83, 64.83], borderColor: '#f59e0b', tension: 0.25 },
+          { label: 'Satie F1', data: [88.92, 88.92, 87.67, 72.67], borderColor: '#6366f1', tension: 0.25 },
+          { label: 'Bach F2', data: [88.92, 81.08, 87.67, 82.33], borderColor: '#ec4899', tension: 0.25 }
+        ]
+      },
+      options: { scales: { y: { min: 60, max: 95 } } }
+    });
+
+    new Chart(document.getElementById('dodecaChart'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Live VM Sectors (S01-S04, S07, S10-S13)', 'unavailable_standalone (S05, S06, S08, S09, S14, S15)'],
+        datasets: [{
+          data: [9, 6],
+          backgroundColor: ['#10b981', '#334155'],
+          borderColor: '#05070d',
+          borderWidth: 2
+        }]
+      }
+    });
+  </script>
+</body>
+</html>

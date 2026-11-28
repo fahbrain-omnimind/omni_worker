@@ -17,6 +17,7 @@
 
 **Links Diretos / Direct Navigation:**
 - 📊 **[Interactive 4-View Live Telemetry Dashboard (GitHub Pages)](https://fahbrain-omnimind.github.io/omni_worker/)** ([fonte local `docs/index.html`](docs/index.html)) — alimentado por telemetria real NVIDIA L4 (`docs/data/dashboard/latest.json` + `/soul/state`)
+- 📈 **[OW-STU-022 — Basal Neural Network, Hardware Forensics, Music v3 & 939 GiB HF Warehouse (PT-EN)](docs/studies/OW-STU-022_resonant_brain_basal_warehouse_pt_en.md)** · **[Interactive Chart.js Dark Dashboard](https://fahbrain-omnimind.github.io/omni_worker/studies/resonant_brain_charts.html)** (`3,957` VM probes, `3,729` basal cycles, `15` Dodecatiad sectors, `95` Music v3 trials)
 - 📄 **[Paper Track Submission Writeup (English) (`docs/PAPER_WRITEUP_SUBMIT_EN.md`)](docs/PAPER_WRITEUP_SUBMIT_EN.md)** — official competition submission writeup (~3,000w, empirical evaluation)
 - 📄 **[Paper Track Extended Writeup (Português) (`docs/PAPER_WRITEUP.md`)](docs/PAPER_WRITEUP.md)** — resultados empíricos completos (Psicodiagnóstico-V + `omni_worker` L4)
 - 🧭 **[Documentation & Studies Index (`docs/DOCS_INDEX.md`)](docs/DOCS_INDEX.md)** — mapa linear de `OW-DSN-001..003`, `OW-STU-008..018` e resultados
