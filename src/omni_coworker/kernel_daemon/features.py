@@ -100,8 +100,10 @@ def aggregate(raw: dict[str, Any]) -> dict[str, Any]:
                 drift.setdefault(model, {})[k] = round(m[k] - prev[k], 4)
     bundle["drift"] = drift
     # D5: "void homeostático" — ótimo-em-repouso ≠ ótimo-produzindo;
-    # producing = houve ativação registrada neste ciclo (trabalho real).
-    bundle["producing"] = any(
-        (m.get("n_records") or 0) > 0 for m in per_model.values())
+    # producing = houve ativação registrada neste ciclo OU GPU ativa (>5%) durante geração longa.
+    bundle["producing"] = (
+        any((m.get("n_records") or 0) > 0 for m in per_model.values())
+        or float(gpu.get("util_percent") or 0.0) > 5.0
+    )
     _PREV.update(per_model)
     return bundle

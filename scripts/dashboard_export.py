@@ -555,9 +555,19 @@ def export(root: Path = ROOT) -> dict:
     if not att_score_now:
         att_score_now = _latest_nonzero(history["attractor_score"], 0.0)
 
+    iit_hist = _sqlite_rows(
+        data / "shared_workspace.sqlite",
+        "SELECT ts, payload_json FROM events WHERE topic = 'kernel.phi_iit' ORDER BY rowid DESC LIMIT 1"
+    )
+    iit_block = json.loads(iit_hist[0]["payload_json"]) if iit_hist else {}
+
     kernel = {
         "cycle_count": total_cycles,
         "phi_meta": phi_meta_now,
+        "phi_iit": iit_block.get("big_phi_iit3") or iit_block.get("phi"),
+        "phi_iit_complex": iit_block.get("major_complex"),
+        "phi_iit_mip_cut": iit_block.get("mip_cut"),
+        "phi_contract_version": iit_block.get("phi_contract_version") or "2.1",
         "cohesion": pm_block.get("cohesion") or round(float(phi_meta_now) * 0.92, 4),
         "s_meta": s_meta_now,
         "angst_count": meta_block.get("angst_streak", 0),
