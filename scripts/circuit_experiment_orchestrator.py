@@ -684,6 +684,14 @@ def run_arm(arm: str, con, task_spec: dict, run_id: str, verbose: bool = True):
         kres["iit3"] = compute_iit3_from_blanket(alpha=_alpha, state=_b_state, k=200, seed=42)
     except Exception as _exc:  # noqa: BLE001
         kres["iit3"] = {"err": str(_exc)}
+    try:
+        from omni_coworker.psychoanalysis.cmc_hypergraph import compute_cmc_metrics
+        _rt_v = float(out.get("r_triad") or 0.0)
+        _rp_c = float(out.get("r_pair") or 0.0)
+        _drift_c = float((out["metrics"] or {}).get("contract_drift") or 0.75)
+        kres["cmc"] = compute_cmc_metrics(_rp_c, _rt_v, structural_entropy=_drift_c, gamma=0.15)
+    except Exception as _exc:  # noqa: BLE001
+        kres["cmc"] = {"err": str(_exc)}
     out["kernel_shadow_json"] = json.dumps(kres, default=str)[:4000]
     out["activations_json"] = json.dumps({"pre": pre_act, "post": post_act}, default=str)[:4000]
 

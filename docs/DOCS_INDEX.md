@@ -45,6 +45,7 @@ Machine Public Soul (SSE + UI bilíngue).
 | [OW-EXP-PLE — Avaliação de Engenharia Física no Google PLE (EN)](experiments/ple_physical_engineering_evaluation_en.md) | 60 execuções sobre 29 tarefas do Google PLE com tensores de trajetória `.npz` |
 | [OW-STU-019 — Acoplamento LLM–Kernel Triádico e Geometria Espectral (PT)](studies/OW-STU-019_llm_kernel_triadic_coupling_4reps.md) | 144 execuções (`4` repetições calibradas `B0/B1/B2`) com testes-t pareados e `.npz` por camada |
 | [OW-STU-020 — IIT 3.0 (`PyPhi`) sobre Markov Blanket e Cruzamento `omni_node` (PT)](studies/OW-STU-020_pyphi_iit3_gemma_circuit_audit.md) | 15 execuções `Gemma + PyPhi 1.2.0` (`big_phi_iit3`, `major_complex`, `MIP`), auditoria do acervo e continuação |
+| [OW-STU-021 — Sessão Autônoma Dual-Brain 2h e Modelo `CMC + Γ + PRC_i` (PT)](studies/OW-STU-021_autonomous_dual_brain_2h_study.md) | 39 turnos (`20` ciclos, `39/39` `.npz`), auditoria associativa e implementação `cmc_hypergraph.py` |
 
 **Setup & operações**
 
