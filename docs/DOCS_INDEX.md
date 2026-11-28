@@ -47,6 +47,7 @@ Machine Public Soul (SSE + UI bilíngue).
 | [OW-STU-020 — IIT 3.0 (`PyPhi`) sobre Markov Blanket e Cruzamento `omni_node` (PT)](studies/OW-STU-020_pyphi_iit3_gemma_circuit_audit.md) | 15 execuções `Gemma + PyPhi 1.2.0` (`big_phi_iit3`, `major_complex`, `MIP`), auditoria do acervo e continuação |
 | [OW-STU-021 — Sessão Autônoma Dual-Brain 2h e Modelo `CMC + Γ + PRC_i` (PT)](studies/OW-STU-021_autonomous_dual_brain_2h_study.md) | 39 turnos (`20` ciclos, `39/39` `.npz`), auditoria associativa e implementação `cmc_hypergraph.py` |
 | [OW-STU-022 — Rede Neural Basal, Forense de Hardware, Música v3 & Acervo Público (PT-EN)](studies/OW-STU-022_resonant_brain_basal_warehouse_pt_en.md) | Auditoria de `3.957` probes VM, `3.729` ciclos basais, `15` setores Dodecatíade (`9` vivos / `6` `unavailable_standalone`), `95` ensaios Música v3 (`91.08`) e `939,40 GiB` HF públicos + [gráficos Chart.js](studies/resonant_brain_charts.html) |
+| [OW-STU-023 — Mapeamento por Camada (`12B` 49L & `E4B` 43L) × Consórcios Públicos Upstream (PT-EN)](studies/OW-STU-023_layer_poles_upstream_bio_cross_pt_en.md) | Polos por camada (`L17 somatic` no `12B` vs `L7 associative` no `E4B`) cruzados upstream com Allen Human Cell Types (`r=+0.9614` / `-0.6725`), BHA2 fMRI (`PR=27.61`) e Dodecatiad v3 (`122.485` linhas) |
 
 **Setup & operações**
 
