@@ -779,23 +779,45 @@ def erika_music_state() -> dict[str, Any]:
     return _MUSIC_INJECTOR.state()
 
 
+_MUSIC_CORPUS_ROOT = Path(os.getenv("OMNI_MUSIC_ROOT", "data/music_corpus")).resolve()
+_ALLOWED_AUDIO_EXTS = {".wav", ".flac", ".ogg", ".mp3", ".oga", ".opus"}
+
+
+def _resolve_music_path(raw_path: str | None) -> str | None:
+    if raw_path is None:
+        return None
+    if "\x00" in raw_path:
+        raise HTTPException(status_code=400, detail="invalid audio_path")
+    candidate = Path(raw_path)
+    if not candidate.is_absolute():
+        candidate = _MUSIC_CORPUS_ROOT / candidate
+    resolved = candidate.resolve()
+    if not resolved.is_relative_to(_MUSIC_CORPUS_ROOT):
+        raise HTTPException(status_code=403, detail="audio_path outside allowed music_corpus directory")
+    if resolved.suffix.lower() not in _ALLOWED_AUDIO_EXTS:
+        raise HTTPException(status_code=422, detail="unsupported audio extension")
+    return str(resolved)
+
+
 @app.post("/erika/music/load")
 def erika_music_load(req: MusicLoadReq) -> dict[str, Any]:
     if _MODEL is None:
         raise HTTPException(status_code=503, detail="model unloaded — POST /erika/reload first")
+    safe_audio = _resolve_music_path(req.audio_path)
     try:
         return _MUSIC_INJECTOR.configure(
             _MODEL,
-            audio_path=req.audio_path,
+            audio_path=safe_audio,
             regime=req.regime,
             alpha=req.alpha,
             layer_indices=req.layer_indices,
             step_stride=req.step_stride,
             seed=req.seed,
             proj_mode=req.proj_mode,
-            calib_dir=req.calib_dir,
+            calib_dir=None,
             phase_delay_T=req.phase_delay_T,
             art_vigilance_rho=req.art_vigilance_rho,
+            allowed_music_root=_MUSIC_CORPUS_ROOT,
         )
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc))

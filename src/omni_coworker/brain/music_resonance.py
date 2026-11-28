@@ -62,13 +62,18 @@ def extract_spectral_stream(
     max_duration_sec: float = 120.0,
     phase_shuffle: bool = False,
     seed: int = 42,
+    allowed_root: str | Path | None = None,
 ) -> SpectralStream:
     """Load real audio and extract continuous normalized spectral & Kuramoto features."""
     import librosa
 
-    p = Path(audio_path)
-    if not p.exists():
-        raise FileNotFoundError(f"Audio file not found: {p}")
+    p = Path(audio_path).resolve()
+    if allowed_root is not None:
+        root = Path(allowed_root).resolve()
+        if not p.is_relative_to(root):
+            raise ValueError(f"Audio path outside allowed directory: {root}")
+    if not p.is_file():
+        raise FileNotFoundError(f"Audio file not found: {p.name}")
     y, actual_sr = librosa.load(str(p), sr=sr, mono=True, duration=max_duration_sec)
     if y.size == 0:
         raise ValueError(f"Empty audio waveform in {p}")
@@ -321,6 +326,7 @@ class ContinuousFrequencyInjector:
         calib_dir: str | None = None,
         phase_delay_T: float = 2.4,
         art_vigilance_rho: float = 0.45,
+        allowed_music_root: str | Path | None = None,
     ) -> dict[str, Any]:
         self.stop()
         reg = regime.upper()
@@ -348,6 +354,7 @@ class ContinuousFrequencyInjector:
                 audio_path,
                 phase_shuffle=(reg == "F2"),
                 seed=self.seed,
+                allowed_root=allowed_music_root,
             )
         else:
             self.stream = None
