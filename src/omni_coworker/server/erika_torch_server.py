@@ -103,7 +103,7 @@ class ChatMessage(BaseModel):
 class ChatCompletionReq(BaseModel):
     model: str | None = None
     messages: list[ChatMessage]
-    max_tokens: int | None = Field(default=1024, le=16384)
+    max_tokens: int | None = Field(default=4096, le=32768)
     temperature: float | None = 0.7
     top_p: float | None = 0.9
     stream: bool | None = False
@@ -114,7 +114,7 @@ class ChatCompletionReq(BaseModel):
 class CompletionReq(BaseModel):
     model: str | None = None
     prompt: str
-    max_tokens: int | None = Field(default=1024, le=16384)
+    max_tokens: int | None = Field(default=4096, le=32768)
     temperature: float | None = 0.7
     top_p: float | None = 0.9
     mode: str | None = "basal_assistant"
@@ -531,7 +531,7 @@ def _set_adapter(on: bool) -> None:
 
 @torch.inference_mode()
 def _generate(prompt_ids: torch.Tensor, max_new: int, temperature: float, top_p: float, mode: str = "basal_assistant", task: str | None = None):
-    max_attn_toks = int(os.environ.get("OMNI_MAX_ATTN_TOKENS", "4096"))
+    max_attn_toks = int(os.environ.get("OMNI_MAX_ATTN_TOKENS", "2048"))
     want_attn = int(prompt_ids.shape[1]) <= max_attn_toks
     try:
         gen = _MODEL.generate(
@@ -845,7 +845,7 @@ def chat_completions(req: ChatCompletionReq) -> dict[str, Any]:
     try:
         text, act = _generate(
             ids,
-            req.max_tokens or 1024,
+            req.max_tokens or 4096,
             req.temperature if req.temperature is not None else 0.7,
             req.top_p if req.top_p is not None else 0.9,
             mode=req.mode or "basal_assistant",
@@ -932,7 +932,7 @@ def completions(req: CompletionReq) -> dict[str, Any]:
     try:
         text, act = _generate(
             ids,
-            req.max_tokens or 1024,
+            req.max_tokens or 4096,
             req.temperature if req.temperature is not None else 0.7,
             req.top_p if req.top_p is not None else 0.9,
             mode=req.mode or "basal_assistant",

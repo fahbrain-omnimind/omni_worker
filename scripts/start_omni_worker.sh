@@ -205,7 +205,8 @@ ensure_deps() {
       rm -rf "$REPO/.venv"
       if command -v uv >/dev/null 2>&1; then
         echo -e "${YELLOW}[WARN]${NC} venv/ensurepip indisponível — usando uv venv"
-        uv venv "$REPO/.venv" --system-site-packages --python python3 -q
+        uv venv "$REPO/.venv" --system-site-packages --python python3.13 -q \
+          || uv venv "$REPO/.venv" --system-site-packages --python python3 -q
       else
         python3 -m venv "$REPO/.venv" --system-site-packages --without-pip \
           && python3 -m pip --version >/dev/null 2>&1 || true

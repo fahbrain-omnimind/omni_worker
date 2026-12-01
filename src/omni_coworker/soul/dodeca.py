@@ -115,7 +115,7 @@ def compute_dodeca(state: dict | None = None,
         "soul.phi", "kernel: vctr.magnitude = RMS(scores_18) | fallback: 1 - ram_used/ram_total")
 
     has_basal = all(isinstance(s.get(k), (int, float)) for k in ("phi", "psi", "sigma", "epsilon"))
-    phi_v = float(s["phi"]) if isinstance(s.get("phi"), (int, float)) else None
+    phi_v = _clip01(float(s["phi"])) if isinstance(s.get("phi"), (int, float)) else None
     psi_v = float(s["psi"]) if isinstance(s.get("psi"), (int, float)) else None
     sigma_v = float(s["sigma"]) if isinstance(s.get("sigma"), (int, float)) else None
     eps_v = float(s["epsilon"]) if isinstance(s.get("epsilon"), (int, float)) else None
