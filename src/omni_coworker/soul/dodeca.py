@@ -149,12 +149,11 @@ def compute_dodeca(state: dict | None = None,
         fallback_used=bool(aleph_res and aleph_res["fallback_used"]),
     )
 
-    maat = None
-    try:
-        if all(isinstance(s.get(k), (int, float)) for k in ("phi", "psi", "epsilon")):
-            maat = kh_compute.maat_balance(float(s["phi"]), float(s["psi"]), float(s["epsilon"]))
-    except Exception:  # noqa: BLE001, S110
-        pass
+    maat = (
+        kh_compute.maat_balance(float(s["phi"]), float(s["psi"]), float(s["epsilon"]))
+        if all(isinstance(s.get(k), (int, float)) for k in ("phi", "psi", "epsilon"))
+        else None
+    )
 
     lambda_res = kh_compute.lambda_langue(maat) if maat is not None else None
     put(
@@ -170,13 +169,10 @@ def compute_dodeca(state: dict | None = None,
         "kernel_hooks.maat_balance" if maat is not None else _NA,
         "rust compute_maat_balance | fallback: (phi + psi + (1-epsilon))/3")
 
-    omega = None
-    try:
-        from ..agency.teleology import compute_omega_teleology, generate_missions
-        missions = generate_missions({})
-        omega = compute_omega_teleology({"missions": missions})
-    except Exception:  # noqa: BLE001, S110
-        pass
+    from ..agency.teleology import compute_omega_teleology, generate_missions
+
+    missions = generate_missions({})
+    omega = compute_omega_teleology({"missions": missions})
 
     triad_phases = (
         basal_phases

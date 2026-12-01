@@ -345,11 +345,8 @@ def lambda_langue(maat: float, text: str | None = None) -> dict[str, Any]:
     from . import LANGUE_AVAILABLE, omnimind_langue
 
     if LANGUE_AVAILABLE and omnimind_langue and text:
-        try:
-            score = float(omnimind_langue.lexical_tension(text))
-            return _shadow_result(score, "rust:langue", False)
-        except Exception:  # noqa: BLE001, S110
-            pass
+        score = float(omnimind_langue.lexical_tension(text))
+        return _shadow_result(score, "rust:langue", False)
     return _shadow_result(1.0 - float(maat), "vm_shadow:lambda_langue", True)
 
 
@@ -374,11 +371,8 @@ def zeta_langue(epsilon: float, sigma: float) -> dict[str, Any]:
     from . import LANGUE_AVAILABLE, omnimind_langue
 
     if LANGUE_AVAILABLE and omnimind_langue and hasattr(omnimind_langue, "zeta_resilience"):
-        try:
-            z = float(omnimind_langue.zeta_resilience(float(epsilon), float(sigma)))
-            return _shadow_result(z, "rust:langue_zeta", False)
-        except Exception:  # noqa: BLE001, S110
-            pass
+        z = float(omnimind_langue.zeta_resilience(float(epsilon), float(sigma)))
+        return _shadow_result(z, "rust:langue_zeta", False)
     return _shadow_result(0.6 * float(epsilon) + 0.4 * (1.0 - float(sigma)), "vm_shadow:zeta_langue", True)
 
 
@@ -391,11 +385,8 @@ def aleph_resonance(
     from . import DAEMON_AVAILABLE, omnimind_sovereign_daemon
 
     if DAEMON_AVAILABLE and omnimind_sovereign_daemon and hasattr(omnimind_sovereign_daemon, "aleph_resonance"):
-        try:
-            val = float(omnimind_sovereign_daemon.aleph_resonance(float(aleph), float(epsilon)))
-            return _shadow_result(val, "rust:sovereign_daemon", False)
-        except Exception:  # noqa: BLE001, S110
-            pass
+        val = float(omnimind_sovereign_daemon.aleph_resonance(float(aleph), float(epsilon)))
+        return _shadow_result(val, "rust:sovereign_daemon", False)
     base = 0.7 * float(aleph) + 0.3 * float(epsilon)
     if maat is not None:
         base *= 0.5 + 0.5 * _clip01(float(maat))
@@ -413,11 +404,8 @@ def axe_vitality(
     from . import DAEMON_AVAILABLE, omnimind_sovereign_daemon
 
     if DAEMON_AVAILABLE and omnimind_sovereign_daemon and hasattr(omnimind_sovereign_daemon, "blit_axe"):
-        try:
-            val = float(omnimind_sovereign_daemon.blit_axe(float(phi), float(psi), float(sigma), float(epsilon)))
-            return _shadow_result(val, "rust:sovereign_daemon_axe", False)
-        except Exception:  # noqa: BLE001, S110
-            pass
+        val = float(omnimind_sovereign_daemon.blit_axe(float(phi), float(psi), float(sigma), float(epsilon)))
+        return _shadow_result(val, "rust:sovereign_daemon_axe", False)
     vitality = (float(phi) + float(psi) + (1.0 - float(sigma)) + float(epsilon)) / 4.0
     if isinstance(brain_affect, dict) and isinstance(brain_affect.get("phi"), (int, float)):
         vitality = 0.7 * vitality + 0.3 * _clip01(float(brain_affect["phi"]))

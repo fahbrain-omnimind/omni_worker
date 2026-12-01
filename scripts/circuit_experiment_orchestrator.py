@@ -277,7 +277,11 @@ def kuramoto_run(omega, n_steps=64, dt=0.12, seed=1234, **extend) -> dict:
         return {"err": "kuramoto unavailable"}
     n = len(omega)
     coupling = [0.0] * (n * n)
-    phases = [0.3 * (i % 3) for i in range(n)]
+    from omni_coworker.soma.real_noise import RealNoiseStream
+
+    real_noise = RealNoiseStream(source="auto")
+    phase_noise = real_noise.next_list(n, 0.03)
+    phases = [0.3 * (i % 3) + phase_noise[i] for i in range(n)]
     if extend.get("sigma_psi"):
         psi_mat = []
         for i in range(n):
@@ -288,7 +292,7 @@ def kuramoto_run(omega, n_steps=64, dt=0.12, seed=1234, **extend) -> dict:
         extend["psi_flat"] = psi_mat
         extend["sigma_psi_val"] = extend["sigma_psi"]
     solver = SovereignKuramotoSolver(
-        omega=list(omega), coupling_flat=coupling, initial_phases=phases, noise_amp=0.03
+        omega=list(omega), coupling_flat=coupling, initial_phases=phases, noise_amp=0.0
     )
     for k, v in extend.items():
         if k == "sigma_psi_val":
