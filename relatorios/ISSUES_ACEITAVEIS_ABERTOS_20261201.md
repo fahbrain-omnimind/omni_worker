@@ -1,0 +1,196 @@
+# Issues Abertos — Achados Classificados como Aceitáveis / Degradação Intencional (2026-12-01)
+
+> Mantidos abertos para observabilidade futura, refinamento de regras ou endurecimento gradual (`logger.debug` / fail-closed opcional).
+
+- **Total de issues abertos (únicos):** `189`
+- **Relatórios pendentes:** `nenhum (100% completo)`
+
+- [ ] **[CRITICAL]** `activation_beta/attractor.py:81` (AUDIT_CRITICAL_KILO_1A.md) — | activation_beta/attractor.py:81 | `rehydrate()` — `json.loads(line)` de cada linha do log JSONL | VÁLIDO | Linhas malformadas no tail são esperadas (truncamen
+- [ ] **[CRITICAL]** `activation_beta/dendritic_scan.py:167` (AUDIT_CRITICAL_KILO_1A.md) — | activation_beta/dendritic_scan.py:167 | `dendritic_features()` — `np.load(f)` de sidecars `.npz` recentes | VÁLIDO | Arquivos corrompidos/parciais são esperad
+- [ ] **[CRITICAL]** `activation_beta/hidden_spectral.py:166` (AUDIT_CRITICAL_KILO_1A.md) — | activation_beta/hidden_spectral.py:166 | `spectral_features()` — `bond_dims`/`ipr_dim` por camada; `except Exception: continue` | VÁLIDO | Camada individual c
+- [ ] **[CRITICAL]** `activation_beta/hidden_spectral.py:63` (AUDIT_CRITICAL_KILO_1A.md) — | activation_beta/hidden_spectral.py:63 | `_load_recent()` — `np.load(f)` + extração `vectors` de sidecars por modelo | VÁLIDO | Mesmo padrão do item 12: sideca
+- [ ] **[CRITICAL]** `agency/analyst.py:36` (AUDIT_CRITICAL_KILO_1A.md) — | agency/analyst.py:36 | `analyze_session()` — import/instância `PsychoanalyticAnalyst` canônico + `analyze_session` | VÁLIDO | Fallback explícito para leitura 
+- [ ] **[CRITICAL]** `agency/curiosity.py:38` (AUDIT_CRITICAL_KILO_1A.md) — | agency/curiosity.py:38 | `explore()` — `latest_modulation()` para `curiosity_boost` (feedback loop) | VÁLIDO | *Fail-open*: `boost=0.0` se consumer indisponív
+- [ ] **[CRITICAL]** `agency/dream.py:45` (AUDIT_CRITICAL_KILO_1A.md) — | agency/dream.py:45 | `_load_mark()` — `json.loads()` de `metabolize_state.json` (high-water mark) | VÁLIDO | Arquivo ausente/corrompido → `mark=0.0` (reproces
+- [ ] **[CRITICAL]** `agency/dream.py:67` (AUDIT_CRITICAL_KILO_1A.md) — | agency/dream.py:67 | `_weave_dream()` — `brain_chat()` (role=analyst) para síntese LLM; fallback extrativo | VÁLIDO | Falha do brain → síntese extrativa (linh
+- [ ] **[CRITICAL]** `agency/dunker.py:70` (AUDIT_CRITICAL_KILO_1A.md) — | agency/dunker.py:70 | `_load_canonical_dunker()` — import do módulo vendored `omni_coworker.vendor.dunker_architecture` | VÁLIDO | Estratégia de *fallback cha
+- [ ] **[CRITICAL]** `agency/dunker.py:95` (AUDIT_CRITICAL_KILO_1A.md) — | agency/dunker.py:95 | `_load_canonical_dunker()` — loop de `spec_from_file_location` sobre candidatos de caminho | VÁLIDO | Mesmo padrão do item 21: cada cami
+- [ ] **[CRITICAL]** `agency/witness.py:108` (AUDIT_CRITICAL_KILO_1A.md) — | agency/witness.py:108 | `read_witness()` — `json.loads(line)` de cada linha do JSONL; `continue` em malformadas | VÁLIDO | Linhas legadas/corrompidas no witne
+- [ ] **[CRITICAL]** `agents/_llm.py:81` (AUDIT_CRITICAL_KILO_1A.md) — | agents/_llm.py:81 | `brain_chat()` — `peer_client.post("/erika/unload")` no tratamento de OOM (500/503/507) | VÁLIDO | *Best-effort* peer-swap: descarregar pe
+- [ ] **[CRITICAL]** `agents/_llm.py:85` (AUDIT_CRITICAL_KILO_1A.md) — | agents/_llm.py:85 | `brain_chat()` — `client.post("/erika/reload")` recarregar modelo após OOM | VÁLIDO | *Best-effort* reload: tenta restaurar modelo descarr
+- [ ] **[CRITICAL]** `agents/analyst_agent.py:34` (AUDIT_CRITICAL_KILO_1A.md) — | agents/analyst_agent.py:34 | `AnalystAgent.analyze()` — `analyze_session()` (adapter canônico + brain analyst) | VÁLIDO | Cadeia de fallback: adapter → brain_
+- [ ] **[CRITICAL]** `agents/analyst_agent.py:64` (AUDIT_CRITICAL_KILO_1A.md) — | agents/analyst_agent.py:64 | `AnalystAgent.analyze()` — `brain_chat_json()` (role=analyst) para JSON estruturado | VÁLIDO | Mesmo padrão do item 27: falha do 
+- [ ] **[CRITICAL]** `agents/bus.py:107` (AUDIT_CRITICAL_KILO_1B.md) — | `agents/bus.py:107` | `MessageBus.publish()` — itera handlers e faz `handler(msg)`; em falha faz `continue` p/ próximo handler | **VÁLIDO** | Fail-open delibe
+- [ ] **[CRITICAL]** `agents/external_cli_agent.py:169` (AUDIT_CRITICAL_KILO_1B.md) — | `agents/external_cli_agent.py:169` | `_parse_json()` — 1ª tentativa `json.loads(text)`; em falha `pass` e cai p/ extração heurística `{...}` | **VÁLIDO** | Be
+- [ ] **[CRITICAL]** `agents/external_cli_agent.py:224` (AUDIT_CRITICAL_KILO_1B.md) — | `agents/external_cli_agent.py:224` | `_kill_process_group()` — `os.killpg(SIGKILL)`; em falha tenta `proc.kill()` | **VÁLIDO** | Fallback de sinal: se `killpg
+- [ ] **[CRITICAL]** `agents/external_cli_agent.py:854` (AUDIT_CRITICAL_KILO_1B.md) — | `agents/external_cli_agent.py:854` | `_cb_load()` — lê JSON do breaker; em falha retorna `{}` (fail-open) | **VÁLIDO** | Fail-open intencional: estado corromp
+- [ ] **[CRITICAL]** `agents/external_cli_agent.py:927` (AUDIT_CRITICAL_KILO_1B.md) — | `agents/external_cli_agent.py:927` | `CLICircuitBreaker._load()` — carrega estado do JSON; em falha `pass` (mantém defaults) | **VÁLIDO** | Fail-open: default
+- [ ] **[CRITICAL]** `agents/external_cli_agent.py:956` (AUDIT_CRITICAL_KILO_1B.md) — | `agents/external_cli_agent.py:956` | `CLICircuitBreaker._publish()` — publica mudança de estado no bus; em falha `pass` | **VÁLIDO** | Publicação no bus é bes
+- [ ] **[CRITICAL]** `agents/external_cli_agent.py:979` (AUDIT_CRITICAL_KILO_1B.md) — | `agents/external_cli_agent.py:979` | `CLICircuitBreaker.is_available()` — lê `self.state`; em falha `return True` (fail-open) | **VÁLIDO** | Fail-open explíci
+- [ ] **[CRITICAL]** `agents/modes.py:40` (AUDIT_CRITICAL_KILO_1B.md) — | `agents/modes.py:40` | `_load_state()` — lê JSON de modo; em falha retorna `{}` | **VÁLIDO** | Fail-open: modo padrão `"code"` é seguro; estado corrompido não
+- [ ] **[CRITICAL]** `agents/persona.py:107` (AUDIT_CRITICAL_KILO_1B.md) — | `agents/persona.py:107` | `system_prompt()` — `spec_for(mode)` p/ obter persona do modo; em falha `pass` usa default | **VÁLIDO** | Fallback gracioso: modo in
+- [ ] **[CRITICAL]** `agents/persona.py:81` (AUDIT_CRITICAL_KILO_1B.md) — | `agents/persona.py:81` | `load_persona()` — itera candidatos de config; em falha `continue` p/ próximo | **VÁLIDO** | Best-effort loading: tenta múltiplos pat
+- [ ] **[CRITICAL]** `app.py:174` (AUDIT_CRITICAL_KILO_1A.md) — | app.py:174 | `agency_dunker()` — chamada `affect_state(build_host_state(soma=probe()))` | VÁLIDO | *Graceful degradation*: `kernel_state` permanece `None`; en
+- [ ] **[CRITICAL]** `app.py:194` (AUDIT_CRITICAL_KILO_1A.md) — | app.py:194 | `agency_dunker()` — `collect_kernel_bundle()` para métricas free_energy/psycho/topo | VÁLIDO | *Graceful degradation*: métricas ficam `None`; res
+- [ ] **[CRITICAL]** `app.py:244` (AUDIT_CRITICAL_KILO_1A.md) — | app.py:244 | `dashboard_latest_json()` — `json.loads()` de snapshot de telemetria | VÁLIDO | Arquivo opcional; `except` retorna `{"error": "snapshot_not_gener
+- [ ] **[CRITICAL]** `app.py:29` (AUDIT_CRITICAL_KILO_1A.md) — | app.py:29 | `create_app()` — inclusão do router do brain (`create_brain_router()`) | VÁLIDO | Dependência opcional; falha silenciosa mantém app funcional sem 
+- [ ] **[CRITICAL]** `app.py:34` (AUDIT_CRITICAL_KILO_1A.md) — | app.py:34 | `create_app()` — inclusão do router do safety supervisor | VÁLIDO | Módulo opcional (`safety.supervisor`); falha não bloqueia inicialização. | Man
+- [ ] **[CRITICAL]** `app.py:39` (AUDIT_CRITICAL_KILO_1A.md) — | app.py:39 | `create_app()` — inclusão do router do shared workspace (mesh) | VÁLIDO | Dependência opcional; `mesh_router` só existe se feature ativada. | Mant
+- [ ] **[CRITICAL]** `app.py:55` (AUDIT_CRITICAL_KILO_1A.md) — | app.py:55 | `create_app()` — router + lifecycle do `KernelDaemon` (startup/shutdown) | VÁLIDO | Daemon opcional; `pass` evita crash se `kernel_daemon` ausente
+- [ ] **[CRITICAL]** `app.py:71` (AUDIT_CRITICAL_KILO_1A.md) — | app.py:71 | `create_app()` — router + lifecycle do `IntegrationLoop` | VÁLIDO | Loop opcional; falha isolada não derruba a aplicação principal. | Manter; loga
+- [ ] **[CRITICAL]** `audit/immutable_audit.py:113` (AUDIT_CRITICAL_KILO_1B.md) — | `audit/immutable_audit.py:113` | `ImmutableAudit._read_last_hash_from_log()` — lê último hash da chain; em falha retorna `GENESIS_HASH` | **VÁLIDO** | Fail-sa
+- [ ] **[CRITICAL]** `brain/music_resonance.py:185` (AUDIT_CRITICAL_KILO_1B.md) — | `brain/music_resonance.py:185` | `build_projection_from_calibration()` — carrega `.npz` de calibração; em falha `continue` p/ próximo arquivo | **VÁLIDO** | B
+- [ ] **[CRITICAL]** `brain/music_resonance.py:312` (AUDIT_CRITICAL_KILO_1B.md) — | `brain/music_resonance.py:312` | `ResonanceController.stop()` — remove hooks PyTorch; em falha `pass` | **VÁLIDO** | Cleanup best-effort: hook já removido ou 
+- [ ] **[CRITICAL]** `brain/server.py:174` (AUDIT_CRITICAL_KILO_1B.md) — | `brain/server.py:174` | `affect_gate` — injeta nota de sistema no payload; em falha `pass` | **VÁLIDO** | Injeção de contexto é best-effort; falha não bloquei
+- [ ] **[CRITICAL]** `brain/server.py:203` (AUDIT_CRITICAL_KILO_1B.md) — | `brain/server.py:203` | `glial_gate` — injeta contexto glial no payload; em falha `pass` | **VÁLIDO** | Mesmo raciocínio: contexto transparente; falha não afe
+- [ ] **[CRITICAL]** `brain/server.py:237` (AUDIT_CRITICAL_KILO_1B.md) — | `brain/server.py:237` | `memtrias` recall — `get_memtrias()`; em falha `mem = None` | **VÁLIDO** | Fail-open: memória indisponível → prossegue sem recall; não
+- [ ] **[CRITICAL]** `brain/server.py:251` (AUDIT_CRITICAL_KILO_1B.md) — | `brain/server.py:251` | `symbolic_recall` — `search_hypergraph()`; em falha `pass` | **VÁLIDO** | Best-effort enriquecimento; falha não bloqueia geração | Nen
+- [ ] **[CRITICAL]** `brain/server.py:266` (AUDIT_CRITICAL_KILO_1B.md) — | `brain/server.py:266` | `memtrias` recall — `mem.recall()`; em falha `pass` | **VÁLIDO** | Mesmo raciocínio: recall opcional; falha não afeta resposta base | 
+- [ ] **[CRITICAL]** `brain/server.py:282` (AUDIT_CRITICAL_KILO_1B.md) — | `brain/server.py:282` | `acervo_recall` — `mem.acervo_search()`; em falha `pass` | **VÁLIDO** | Best-effort conhecimento sob demanda; falha não quebra request
+- [ ] **[CRITICAL]** `integration_loop/loop.py:247` (AUDIT_CRITICAL_KILO_1C.md) — | integration_loop/loop.py:247 | `detect_quilting_point(*_narrative_history())` — detecção de ponto de costura narrativa | **VÁLIDO** | Falha aberta (fail-open)
+- [ ] **[CRITICAL]** `integration_loop/loop.py:255` (AUDIT_CRITICAL_KILO_1C.md) — | integration_loop/loop.py:255 | `_phylo_signature().ingest_from_activation_windows()` — assinatura filogenética | **VÁLIDO** | Fail-open explícito no docstring
+- [ ] **[CRITICAL]** `integration_loop/quilting.py:98` (AUDIT_CRITICAL_KILO_1C.md) — | integration_loop/quilting.py:98 | `cosine_similarity(arr[i], arr[i+1])` via `kernel_hooks.compute` — similaridade de cosseno entre ativações consecutivas | **
+- [ ] **[CRITICAL]** `kernel_hooks/compute.py:106` (AUDIT_CRITICAL_HERMES_PART2.md) — - **VÁLIDO**: o `except Exception` é (a) a mecânica de fallback intencional (kernel→Python), (b) isolamento de canal suplementar/canário cuja falha não altera o
+- [ ] **[CRITICAL]** `kernel_hooks/compute.py:52` (AUDIT_CRITICAL_KILO_1C.md) — | kernel_hooks/compute.py:52 | `omnimind_kernel_compute.compute_maat_balance(...)` — Ma'at balance via kernel Rust | **VÁLIDO** | Fallback Python idêntico nas l
+- [ ] **[CRITICAL]** `kernel_hooks/compute.py:92` (AUDIT_CRITICAL_KILO_1C.md) — | kernel_hooks/compute.py:92 | `omnimind_kernel_compute.calculate_shadow_phi(...)` — Shadow Phi via kernel Rust | **VÁLIDO** | Fallback Python na linha 94 (`log
+- [ ] **[HIGH]** `_.py` (AUDIT_HIGH_KILO_1B.md) — | 31-36 | 12,19,26,33,40,47 | unlogged-broad-except | **ACEITÁVEL** | Seis blocos `try: import omnimind_* except Exception: *_AVAILABLE = False`. Padrão canônic
+- [ ] **[HIGH]** `bion_alpha_function.py:45` (AUDIT_HIGH_2A2.md) — | bion_alpha_function.py:45 | fallback-return-in-except | ACEITÁVEL | Fallback deliberado: `_default_llm_symbolize` retorna `str(raw_data)` como última instânci
+- [ ] **[HIGH]** `bion_alpha_function.py:78` (AUDIT_HIGH_2A2.md) — | bion_alpha_function.py:78 | fallback-return-in-except | ACEITÁVEL | `transform()` retorna `None` em erro com `logger.error`; falha propagada via retorno `None
+- [ ] **[HIGH]** `bion_symbolizer.py:168` (AUDIT_HIGH_2A2.md) — | bion_symbolizer.py:168 | fallback-return-in-except | ACEITÁVEL | `_brain_symbolize` retorna `None` em erro de `brain_chat`; loga `debug`; chamador (`_symboliz
+- [ ] **[HIGH]** `bion_symbolizer.py:186` (AUDIT_HIGH_2A2.md) — | bion_symbolizer.py:186 | fallback-return-in-except | ACEITÁVEL | `_symbolize_worker` captura erro no worker thread, loga `debug`, retorna `_simple_fallback`; 
+- [ ] **[HIGH]** `bion_symbolizer.py:227` (AUDIT_HIGH_2A2.md) — | bion_symbolizer.py:227 | fallback-return-in-except | ACEITÁVEL | `BionAsyncSymbolizer.symbolize` em timeout/erro de future retorna `_allmini_fallback`; loga i
+- [ ] **[HIGH]** `bion_symbolizer.py:73` (AUDIT_HIGH_2A2.md) — | bion_symbolizer.py:73 | unlogged-broad-except | ACEITÁVEL | `_content_hash` falha no `json.dumps` → usa `str(raw_data)`; fallback benigno p/ hash de cache, se
+- [ ] **[HIGH]** `bion_symbolizer.py:96` (AUDIT_HIGH_2A2.md) — | bion_symbolizer.py:96 | fallback-return-in-except | ACEITÁVEL | `_cosine_similarity` tenta `kernel_hooks.compute.cosine_similarity` → cai para implementação n
+- [ ] **[HIGH]** `desire_engine.py:169` (AUDIT_HIGH_2A2.md) — | desire_engine.py:169 | fallback-return-in-except | ACEITÁVEL | `ingest_observables` retorna `self.lack_of_being` atual se `_ingest` falha; estado preservado, 
+- [ ] **[HIGH]** `desire_engine.py:193` (AUDIT_HIGH_2A2.md) — | desire_engine.py:193 | fallback-return-in-except | ACEITÁVEL | `epsilon_desire` retorna `self.epsilon_desire_value` atual se `compute_epsilon_desire` falha; v
+- [ ] **[HIGH]** `e.py` (AUDIT_HIGH_KILO_1B.md) — | 39 | 37 | fallback-return-in-except | **ACEITÁVEL** | `affect_state()`: `except Exception: return None` — crate `omnimind_kernel_compute` opcional. Fallback P
+- [ ] **[HIGH]** `hawking_motivation.py:75` (AUDIT_HIGH_2A2.md) — | hawking_motivation.py:75 | fallback-return-in-except | ACEITÁVEL | `_dt` retorna `datetime.now(UTC)` em falha de parse ISO; fallback seguro p/ timestamp, não 
+- [ ] **[HIGH]** `i.py` (AUDIT_HIGH_KILO_1B.md) — | 3 | 87 | fallback-return-in-except | **ACEITÁVEL** | Endpoint `POST /loop/run` sanitiza erro para HTTP (CWE-209). Comentário explica: "Internal error details 
+- [ ] **[HIGH]** `markov_blanket.py:4` (AUDIT_HIGH_2A2.md) — | markov_blanket.py:4 | mock-keyword | ACEITÁVEL | Comentário documental citando arquivo soberano de origem (`poincare_markov_blanket.py + simulate_prior_confli
+- [ ] **[HIGH]** `markov_blanket.py:43` (AUDIT_HIGH_2A2.md) — | markov_blanket.py:43 | mock-keyword | ACEITÁVEL | Constantes soberanas documentadas (`# DO NOT tune: they reproduce the livro §19/B§9 simulation`); valores ca
+- [ ] **[HIGH]** `markov_blanket.py:44` (AUDIT_HIGH_2A2.md) — | markov_blanket.py:44 | mock-keyword | ACEITÁVEL | Mesmo item anterior — continuação do comentário de calibração. | Nenhum. |
+- [ ] **[HIGH]** `memory/memtrias_ai.py:699` (AUDIT_HIGH_2A1.md) — | memory/memtrias_ai.py:699 | fallback-return-in-except | ACEITÁVEL | `_acervo_faiss_search` — busca vetorial opcional; retornar `[]` em falha é fail-open docum
+- [ ] **[HIGH]** `memory/memtrias_ai.py:739` (AUDIT_HIGH_2A1.md) — | memory/memtrias_ai.py:739 | fallback-return-in-except | ACEITÁVEL | `_acervo_lexical_search` — fallback léxico opcional; `[]` é comportamento seguro. Falta lo
+- [ ] **[HIGH]** `memory/provenance.py:51` (AUDIT_HIGH_2A1.md) — | memory/provenance.py:51 | unlogged-broad-except | ACEITÁVEL | `quarantine_check` trata `decode` de bytes non-UTF-8 propositalmente (anexa `"non_utf8_bytes"`).
+- [ ] **[HIGH]** `memory/provenance.py:63` (AUDIT_HIGH_2A1.md) — | memory/provenance.py:63 | unlogged-broad-except | ACEITÁVEL | Guarda externa de `quarantine_check` retorna `["guard_error"]` — fail-safe para função de segura
+- [ ] **[HIGH]** `mesh_464d.py:168` (AUDIT_HIGH_2A2.md) — | mesh_464d.py:168 | fallback-return-in-except | ACEITÁVEL | `read_anchor` retorna `None` em qualquer erro SQL/IO; loga implícito via retorno; anchor é opcional
+- [ ] **[HIGH]** `mesh_464d.py:44` (AUDIT_HIGH_2A2.md) — | mesh_464d.py:44 | fallback-return-in-except | ACEITÁVEL | `sqlite_conn` retorna `None` em falha de conexão/arquivo; padrão fail-open explícito p/ anchor opcio
+- [ ] **[HIGH]** `narrative/lalangue.py:92` (AUDIT_HIGH_2A1.md) — | narrative/lalangue.py:92 | fallback-return-in-except | ACEITÁVEL | `_cosine` cai para cálculo manual se hook de kernel (`cosine_similarity`) indisponível — de
+- [ ] **[HIGH]** `narrative/phylogenetic_signature.py:183` (AUDIT_HIGH_2A1.md) — | narrative/phylogenetic_signature.py:183 | fallback-return-in-except | ACEITÁVEL | `ingest_from_activation_windows` — docstring linha 177: "Fail-open: sem feat
+- [ ] **[HIGH]** `narrative/phylogenetic_signature.py:342` (AUDIT_HIGH_2A1.md) — | narrative/phylogenetic_signature.py:342 | fallback-return-in-except | ACEITÁVEL | `load` retorna `False` em falha de leitura/parse — sinaliza falha de carrega
+- [ ] **[HIGH]** `orchestration/agent_orchestrator.py:180` (AUDIT_HIGH_2A1.md) — | orchestration/agent_orchestrator.py:180 | unlogged-broad-except | ACEITÁVEL | Judge 1 captura exceção e registra erro no resultado (`judges.append` com `reaso
+- [ ] **[HIGH]** `orchestration/agent_orchestrator.py:191` (AUDIT_HIGH_2A1.md) — | orchestration/agent_orchestrator.py:191 | unlogged-broad-except | ACEITÁVEL | Import opcional de `latest_modulation`; `_rec = None` desliga modulação — featur
+- [ ] **[HIGH]** `orchestration/agent_orchestrator.py:203` (AUDIT_HIGH_2A1.md) — | orchestration/agent_orchestrator.py:203 | unlogged-broad-except | ACEITÁVEL | `_role_up` health-check retorna `False` assumindo role down — fail-safe correto 
+- [ ] **[HIGH]** `orchestration/agent_orchestrator.py:357` (AUDIT_HIGH_2A1.md) — | orchestration/agent_orchestrator.py:357 | fallback-return-in-except | ACEITÁVEL | `_module_exists` retorna `False` se `importlib` falhar — verificação de exis
+- [ ] **[HIGH]** `orchestration/agent_orchestrator.py:366` (AUDIT_HIGH_2A1.md) — | orchestration/agent_orchestrator.py:366 | mock-keyword | ACEITÁVEL | Comentário "metrics instead of hardcoded values" — documenta propósito da auditoria real,
+- [ ] **[HIGH]** `orchestration/agent_orchestrator.py:369` (AUDIT_HIGH_2A1.md) — | orchestration/agent_orchestrator.py:369 | mock-keyword | ACEITÁVEL | Comentário pt-BR "métricas honestas em vez de valores hardcoded" — mesma documentação aci
+- [ ] **[HIGH]** `orchestration/agent_orchestrator.py:379` (AUDIT_HIGH_2A1.md) — | orchestration/agent_orchestrator.py:379 | unlogged-broad-except | ACEITÁVEL | `run_auduit` carrega task opcional; `task = {}` em falha permite auditoria pross
+- [ ] **[HIGH]** `orchestration/agent_orchestrator.py:415` (AUDIT_HIGH_2A1.md) — | orchestration/agent_orchestrator.py:415 | unlogged-broad-except | ACEITÁVEL | Leitura de arquivo de fonte; `""` vazio permite AST continuar nos demais arquivo
+- [ ] **[HIGH]** `orchestration/agent_orchestrator.py:52` (AUDIT_HIGH_2A1.md) — | orchestration/agent_orchestrator.py:52 | fallback-return-in-except | ACEITÁVEL | `_load_stall` retorna `0` se arquivo de estado ausente/corrompido — default s
+- [ ] **[HIGH]** `orchestration/agent_orchestrator.py:553` (AUDIT_HIGH_2A1.md) — | orchestration/agent_orchestrator.py:553 | unlogged-broad-except | ACEITÁVEL | `execute_task` obtém `prompt_suffix` opcional; `""` default não quebra execução.
+- [ ] **[HIGH]** `orchestration/governance.py:610` (AUDIT_HIGH_2A1.md) — | orchestration/governance.py:610 | unlogged-broad-except | ACEITÁVEL | `MetricsCollector.__init__` fallback para engine local se canonical indisponível — degra
+- [ ] **[HIGH]** `orchestration/swap_scheduler.py:48` (AUDIT_HIGH_2A1.md) — | orchestration/swap_scheduler.py:48 | fallback-return-in-except | ACEITÁVEL | `_executor_activations` retorna `None` se health-check falhar — `None` sinaliza "
+- [ ] **[HIGH]** `p.py` (AUDIT_HIGH_KILO_1B.md) — | 10 | 98 | unlogged-broad-except | **ACEITÁVEL** | `_gov()`: fiação lazy de governança (EventBus, TrustSystem, Quarantine). `except Exception: _GOV = {}` — dep
+- [ ] **[HIGH]** `psychology/hawking_motivation.py:222` (AUDIT_HIGH_2B1.md) — | psychology/hawking_motivation.py:222 | random-synthetic-value | ACEITÁVEL | Uso intencional de `random.random()` para simulação estocástica de evaporação de c
+- [ ] **[HIGH]** `r.py` (AUDIT_HIGH_KILO_1B.md) — | 22 | 62 | silent-except | **ACEITÁVEL** | `_read_new_activations()`: `except json.JSONDecodeError: continue` — linha malformada no JSONL de ativações é pulada
+- [ ] **[HIGH]** `safety/gate.py:168` (AUDIT_HIGH_2B1.md) — | safety/gate.py:168 | fallback-return-in-except | ACEITÁVEL | Registro de veredito "best-effort" — falha não deve bloquear caminho principal; `record_verdict` 
+- [ ] **[HIGH]** `safety/gate.py:189` (AUDIT_HIGH_2B1.md) — | safety/gate.py:189 | fallback-return-in-except | ACEITÁVEL | Igual ao acima: `record_verdict` best-effort após avaliação do gate canônico. | Opcional: logar e
+- [ ] **[HIGH]** `safety/gate.py:199` (AUDIT_HIGH_2B1.md) — | safety/gate.py:199 | fallback-return-in-except | ACEITÁVEL | `except Exception as e` captura erro do `gate.evaluate()`, usa `type(e).__name__` no retorno e re
+- [ ] **[HIGH]** `safety/gate.py:205` (AUDIT_HIGH_2B1.md) — | safety/gate.py:205 | fallback-return-in-except | ACEITÁVEL | Best-effort de `record_verdict` após erro do gate; falha não afeta retorno ao chamador. | Opciona
+- [ ] **[HIGH]** `safety/jail.py:11` (AUDIT_HIGH_2B1.md) — | safety/jail.py:11 | mock-keyword | ACEITÁVEL (falso positivo) | Comentário diz explicitamente "real policy — no placeholder" / "política real — sem placeholde
+- [ ] **[HIGH]** `safety/matrix.py:73` (AUDIT_HIGH_2B1.md) — | safety/matrix.py:73 | fallback-return-in-except | ACEITÁVEL | `except Exception as e` loga `logger.warning` com a exceção; tem fallback explícito com `OMNI_GA
+- [ ] **[HIGH]** `safety/matrix.py:89` (AUDIT_HIGH_2B1.md) — | safety/matrix.py:89 | fallback-return-in-except | ACEITÁVEL | `_record_matrix_verdict` é best-effort; `pass` silencioso aceitável para telemetria não bloquean
+- [ ] **[HIGH]** `safety/supervisor.py:56` (AUDIT_HIGH_2B1.md) — | safety/supervisor.py:56 | fallback-return-in-except | ACEITÁVEL | `except Exception as e` retorna `{"affect_level": "L0", "reasons": [type(e).__name__]}` — ex
+- [ ] **[HIGH]** `safety/supervisor.py:60` (AUDIT_HIGH_2B1.md) — | safety/supervisor.py:60 | fallback-return-in-except | ACEITÁVEL | Falha ao importar `fastapi`/`APIRouter` cria router mínimo com `/health` retornando `supervi
+- [ ] **[HIGH]** `server/erika_torch_server.py:15` (AUDIT_HIGH_2B1.md) — | server/erika_torch_server.py:15 | mock-keyword | ACEITÁVEL (falso positivo) | Mesmo item acima, versão pt-BR do comentário histórico. | Idem anterior. |
+- [ ] **[HIGH]** `server/erika_torch_server.py:581` (AUDIT_HIGH_2B1.md) — | server/erika_torch_server.py:581 | unlogged-broad-except | ACEITÁVEL | Erro ao computar atenção em janela tail capturado em `attn_tail_note` ("attn_skipped:Ty
+- [ ] **[HIGH]** `server/erika_torch_server.py:642` (AUDIT_HIGH_2B1.md) — | server/erika_torch_server.py:642 | unlogged-broad-except | ACEITÁVEL | `_chat_prompt`: falha no `apply_chat_template` cai para template manual funcional; fall
+- [ ] **[HIGH]** `server/erika_torch_server.py:8` (AUDIT_HIGH_2B1.md) — | server/erika_torch_server.py:8 | mock-keyword | ACEITÁVEL (falso positivo) | Comentário histórico: "the previous stub never loaded a model" — documenta versão
+- [ ] **[HIGH]** `shared_workspace/store.py:105` (AUDIT_HIGH_2B1.md) — | shared_workspace/store.py:105 | fallback-return-in-except | ACEITÁVEL | `_unpack_provenance`: linha legada (NULL) ou JSON inválido cai para envelope `legacy`;
+- [ ] **[HIGH]** `soma/fluid_storage.py:100` (AUDIT_HIGH_2B1.md) — | soma/fluid_storage.py:100 | unlogged-broad-except | ACEITÁVEL | Teste de escrita falha define status `READ_ONLY`; erro não logado mas status reflete causa. | 
+- [ ] **[HIGH]** `soma/fluid_storage.py:110` (AUDIT_HIGH_2B1.md) — | soma/fluid_storage.py:110 | unlogged-broad-except | ACEITÁVEL | Erro genérico em `psutil.disk_usage` define status `ERROR` com mensagem; estado observável. | 
+- [ ] **[HIGH]** `soma/fluid_storage.py:166` (AUDIT_HIGH_2B1.md) — | soma/fluid_storage.py:166 | fallback-return-in-except | ACEITÁVEL | `_transplant`: `except Exception as e` loga `logger.error` com órgão e erro; retorna `Fals
+- [ ] **[HIGH]** `soma/fluid_storage.py:175` (AUDIT_HIGH_2B1.md) — | soma/fluid_storage.py:175 | unlogged-broad-except | ACEITÁVEL | `_update_map`: erro ao ler mapa corrompido reseta para `{}` e sobrescreve; recuperação automát
+- [ ] **[HIGH]** `soma/fluid_storage.py:92` (AUDIT_HIGH_2B1.md) — | soma/fluid_storage.py:92 | unlogged-broad-except | ACEITÁVEL | `get_disk_health`: falha ao criar pool loga `warning` e define status `READ_ONLY/ACCESS_DENIED`
+- [ ] **[HIGH]** `soma/probe.py:96` (AUDIT_HIGH_2B1.md) — | soma/probe.py:96 | fallback-return-in-except | ACEITÁVEL | Fallback completo do `_gpu_probe` (pynvml + nvidia-smi) retorna `None`; chamador trata ausência de 
+- [ ] **[HIGH]** `src/omni_coworker/soma/probe.py:123` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/soma/probe.py:123 | unlogged-broad-except | ACEITÁVEL | Fallback gracioso em `_virt_probe()`: se leitura de `/proc/1/cgroup` falhar, usa `/.
+- [ ] **[HIGH]** `src/omni_coworker/soma/probe.py:176` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/soma/probe.py:176 | silent-except | ACEITÁVEL | `except OSError:` em `_psi_probe()` ignora arquivos `/proc/pressure/*` ausentes (kernel pode
+- [ ] **[HIGH]** `src/omni_coworker/soma/probe.py:203` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/soma/probe.py:203 | fallback-return-in-except | ACEITÁVEL | `_disk_probe()` retorna `None` se `psutil` ou disco falhar. Função de telemetria
+- [ ] **[HIGH]** `src/omni_coworker/soma/probe.py:221` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/soma/probe.py:221 | fallback-return-in-except | ACEITÁVEL | `_net_probe()` wrapper externo retorna `None` em qualquer erro. Telemetria de re
+- [ ] **[HIGH]** `src/omni_coworker/soma/probe.py:234` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/soma/probe.py:234 | silent-except | ACEITÁVEL | `except (psutil.NoSuchProcess, psutil.AccessDenied):` em `_proc_probe()` — exceções **especí
+- [ ] **[HIGH]** `src/omni_coworker/soma/probe.py:285` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/soma/probe.py:285 | unlogged-broad-except | ACEITÁVEL | `_custom_probes()` isola falhas de sondas do usuário: `out[name] = {"error": str(e)[
+- [ ] **[HIGH]** `src/omni_coworker/soma/probe.py:357` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/soma/probe.py:357 | fallback-return-in-except | ACEITÁVEL | `soma_context_line()` retorna `None` se `probe()` falhar. Linha de contexto para
+- [ ] **[HIGH]** `src/omni_coworker/soma/probe.py:375` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/soma/probe.py:375 | fallback-return-in-except | ACEITÁVEL | `probe_recorded()`: se persistência SQLite falhar, retorna sonda com `recorded=F
+- [ ] **[HIGH]** `src/omni_coworker/soma/probe.py:400` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/soma/probe.py:400 | unlogged-broad-except | ACEITÁVEL | `probe_with_brain()`: integração com brain server é opcional (`pass` silencia falha)
+- [ ] **[HIGH]** `src/omni_coworker/soma/somatic_store.py:148` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/soma/somatic_store.py:148 | unlogged-broad-except | ACEITÁVEL | `recent()`: se `json.loads(extra_json)` falhar (dado corrompido), usa string
+- [ ] **[HIGH]** `src/omni_coworker/soul/api.py:35` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/soul/api.py:35 | unlogged-broad-except | ACEITÁVEL | `_compute_state()`: se `soma.probe()` falhar, `soma={}`. Endpoint `/soul/state` continu
+- [ ] **[HIGH]** `src/omni_coworker/soul/api.py:45` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/soul/api.py:45 | unlogged-broad-except | ACEITÁVEL | `_compute_state()`: se `derive_affect_from_brain()` falhar, `affect={}`. Fallback para 
+- [ ] **[HIGH]** `src/omni_coworker/store/audit_adapter.py:27` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/store/audit_adapter.py:27 | unlogged-broad-except | ACEITÁVEL | `audit_append()`: cadeia de fallback **por design** — canonical → witness → 
+- [ ] **[HIGH]** `src/omni_coworker/store/audit_adapter.py:35` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/store/audit_adapter.py:35 | fallback-return-in-except | ACEITÁVEL | Segundo nível do fallback (witness): se falhar, retorna `{"source": None
+- [ ] **[HIGH]** `src/omni_coworker/store/audit_adapter.py:53` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/store/audit_adapter.py:53 | fallback-return-in-except | ACEITÁVEL | `audit_verify()`: mesmo padrão — canonical → witness → erro estruturado.
+- [ ] **[HIGH]** `src/omni_coworker/store/code_index.py:149` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/store/code_index.py:149 | unlogged-broad-except | ACEITÁVEL | `build_index()`: cache incremental corrompido → `cached_vecs.clear()` e rebuil
+- [ ] **[HIGH]** `src/omni_coworker/store/code_index.py:238` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/store/code_index.py:238 | unlogged-broad-except | ACEITÁVEL | `_load()`: falha ao ler índice faiss → fallback para `embeddings.npy` (numpy).
+- [ ] **[HIGH]** `src/omni_coworker/store/code_index.py:440` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/store/code_index.py:440 | unlogged-broad-except | ACEITÁVEL | `search_hypergraph()`: JSON corrompido → `[]`. Busca simbólica opcional; falha
+- [ ] **[HIGH]** `src/omni_coworker/store/code_index.py:94` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/store/code_index.py:94 | unlogged-broad-except | ACEITÁVEL | `_chunk_file()`: `ast.parse` falha → retorna `[]` (arquivo ignorado no index). 
+- [ ] **[HIGH]** `src/omni_coworker/store/evaporation.py:43` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/store/evaporation.py:43 | unlogged-broad-except | ACEITÁVEL | `_to_epoch()`: parse de timestamp falha → `time.time()` (agora). Função pura d
+- [ ] **[HIGH]** `src/omni_coworker/store/node_db.py:244` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/store/node_db.py:244 | unlogged-broad-except | ACEITÁVEL | `get_quarantine_records()`: `json.loads(evidence_json)` falha → `ev = {}`. Evidên
+- [ ] **[HIGH]** `src/omni_coworker/store/state_guard.py:128` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/store/state_guard.py:128 | unlogged-broad-except | ACEITÁVEL | `snapshot()`: verifica se head da cadeia de snapshots é legível antes de poda
+- [ ] **[HIGH]** `src/omni_coworker/store/state_guard.py:173` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/store/state_guard.py:173 | fallback-return-in-except | ACEITÁVEL | `restore()`: `manifest.json` ausente/inválido → retorna `{"restored": Fal
+- [ ] **[HIGH]** `src/omni_coworker/store/state_guard.py:206` (AUDIT_HIGH_2B2.md) — | src/omni_coworker/store/state_guard.py:206 | unlogged-broad-except | ACEITÁVEL | `restore()`: catch-all externo retorna `{"restored": False, "reason": str(e),
+- [ ] **[MEDIUM]** `_.py` (AUDIT_MEDIUM_2.md) — | 20 | 7 | `elética com degraded reverie) e CreativePsychotization* (classificador` | **FALSO POSITIVO** | Docstring do pacote: menciona **`degraded reverie`** 
+- [ ] **[MEDIUM]** `a.py` (AUDIT_MEDIUM_2.md) — | 58 | 5 | `present, fallback telemetry otherwise) and resolves the dominant face.` | **FALSO POSITIVO** | Docstring do módulo: descreve que casas usam **kernel
+- [ ] **[MEDIUM]** `activation_beta/dendritic_morphology.py:10` (AUDIT_MEDIUM_1.md) — ### 2. `activation_beta/dendritic_morphology.py:10` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `activation_beta/dendritic_morphology.py:213` (AUDIT_MEDIUM_1.md) — ### 3. `activation_beta/dendritic_morphology.py:213` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `activation_beta/dendritic_morphology.py:216` (AUDIT_MEDIUM_1.md) — ### 4. `activation_beta/dendritic_morphology.py:216` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agency/affect_tracer.py:107` (AUDIT_MEDIUM_1.md) — ### 11. `agency/affect_tracer.py:107` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agency/affect_tracer.py:130` (AUDIT_MEDIUM_1.md) — ### 13. `agency/affect_tracer.py:130` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agency/affect_tracer.py:29` (AUDIT_MEDIUM_1.md) — ### 6. `agency/affect_tracer.py:29` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agency/affect_tracer.py:66` (AUDIT_MEDIUM_1.md) — ### 7. `agency/affect_tracer.py:66` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agency/affect_tracer.py:70` (AUDIT_MEDIUM_1.md) — ### 8. `agency/affect_tracer.py:70` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agency/affect_tracer.py:81` (AUDIT_MEDIUM_1.md) — ### 9. `agency/affect_tracer.py:81` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agency/affect_tracer.py:91` (AUDIT_MEDIUM_1.md) — ### 10. `agency/affect_tracer.py:91` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agency/analyst.py:39` (AUDIT_MEDIUM_1.md) — ### 14. `agency/analyst.py:39` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agency/curiosity.py:25` (AUDIT_MEDIUM_1.md) — ### 17. `agency/curiosity.py:25` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agency/curiosity.py:27` (AUDIT_MEDIUM_1.md) — ### 18. `agency/curiosity.py:27` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agency/dream.py:133` (AUDIT_MEDIUM_1.md) — ### 20. `agency/dream.py:133` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agency/dream.py:138` (AUDIT_MEDIUM_1.md) — ### 21. `agency/dream.py:138` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agency/dream.py:51` (AUDIT_MEDIUM_1.md) — ### 19. `agency/dream.py:51` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agency/dunker.py:56` (AUDIT_MEDIUM_1.md) — ### 22. `agency/dunker.py:56` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agents/analyst_agent.py:32` (AUDIT_MEDIUM_1.md) — ### 24. `agents/analyst_agent.py:32` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agents/external_cli_agent.py:1` (AUDIT_MEDIUM_1.md) — ### 28. `agents/external_cli_agent.py:1` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agents/external_cli_agent.py:15` (AUDIT_MEDIUM_1.md) — ### 30. `agents/external_cli_agent.py:15` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agents/external_cli_agent.py:194` (AUDIT_MEDIUM_1.md) — ### 31. `agents/external_cli_agent.py:194` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agents/external_cli_agent.py:340` (AUDIT_MEDIUM_1.md) — ### 32. `agents/external_cli_agent.py:340` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agents/external_cli_agent.py:344` (AUDIT_MEDIUM_1.md) — ### 33. `agents/external_cli_agent.py:344` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agents/external_cli_agent.py:6` (AUDIT_MEDIUM_1.md) — ### 29. `agents/external_cli_agent.py:6` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agents/persona.py:10` (AUDIT_MEDIUM_1.md) — ### 37. `agents/persona.py:10` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agents/persona.py:6` (AUDIT_MEDIUM_1.md) — ### 36. `agents/persona.py:6` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agents/persona.py:61` (AUDIT_MEDIUM_1.md) — ### 38. `agents/persona.py:61` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agents/persona.py:64` (AUDIT_MEDIUM_1.md) — ### 39. `agents/persona.py:64` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agents/reviewer_agent.py:29` (AUDIT_MEDIUM_1.md) — ### 41. `agents/reviewer_agent.py:29` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `agents/reviewer_agent.py:30` (AUDIT_MEDIUM_1.md) — ### 42. `agents/reviewer_agent.py:30` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `cli.py:94` (AUDIT_MEDIUM_1.md) — ### 1. `cli.py:94` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `d.py` (AUDIT_MEDIUM_2.md) — | 24 | 8 | `5× capacidade) e oferece degraded reverie (metabolização parcial,` | **FALSO POSITIVO** | Docstring da classe: **conceito teórico** (Bion) — contenç
+- [ ] **[MEDIUM]** `e.py` (AUDIT_MEDIUM_2.md) — | 1 | 331 | `"""Compute S05 (aleph) via Rust sovereign_kuramoto; errors propagate instead of silent fallback."""` | **FALSO POSITIVO** | Docstring descreve **in
+- [ ] **[MEDIUM]** `i.py` (AUDIT_MEDIUM_2.md) — | 6 | 162 | `Carrega lazy; fallback hash_embedder quando ST indisponível —` | **FALSO POSITIVO** | Comentário de **docstring da função `minilm_embedder`**. O fa
+- [ ] **[MEDIUM]** `integration_loop/adapters.py:14` (AUDIT_MEDIUM_1.md) — ### 55. `integration_loop/adapters.py:14` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `integration_loop/adapters.py:36` (AUDIT_MEDIUM_1.md) — ### 56. `integration_loop/adapters.py:36` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `integration_loop/adapters.py:6` (AUDIT_MEDIUM_1.md) — ### 54. `integration_loop/adapters.py:6` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `integration_loop/bion_bridge.py:120` (AUDIT_MEDIUM_1.md) — ### 57. `integration_loop/bion_bridge.py:120` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `kernel_daemon/features.py:13` (AUDIT_MEDIUM_1.md) — ### 61. `kernel_daemon/features.py:13` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `kernel_daemon/feedback.py:16` (AUDIT_MEDIUM_1.md) — ### 62. `kernel_daemon/feedback.py:16` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `kernel_daemon/metastability.py:100` (AUDIT_MEDIUM_1.md) — ### 64. `kernel_daemon/metastability.py:100` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `kernel_daemon/metastability.py:99` (AUDIT_MEDIUM_1.md) — ### 63. `kernel_daemon/metastability.py:99` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `kernel_hooks/compute.py:1` (AUDIT_MEDIUM_1.md) — ### 66. `kernel_hooks/compute.py:1` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `kernel_hooks/compute.py:100` (AUDIT_MEDIUM_1.md) — ### 71. `kernel_hooks/compute.py:100` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `kernel_hooks/compute.py:101` (AUDIT_MEDIUM_1.md) — ### 72. `kernel_hooks/compute.py:101` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `kernel_hooks/compute.py:142` (AUDIT_MEDIUM_1.md) — ### 73. `kernel_hooks/compute.py:142` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `kernel_hooks/compute.py:44` (AUDIT_MEDIUM_1.md) — ### 67. `kernel_hooks/compute.py:44` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `kernel_hooks/compute.py:45` (AUDIT_MEDIUM_1.md) — ### 68. `kernel_hooks/compute.py:45` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `kernel_hooks/compute.py:75` (AUDIT_MEDIUM_1.md) — ### 69. `kernel_hooks/compute.py:75` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `kernel_hooks/compute.py:76` (AUDIT_MEDIUM_1.md) — ### 70. `kernel_hooks/compute.py:76` — FALSO POSITIVO
+- [ ] **[MEDIUM]** `l.py` (AUDIT_MEDIUM_2.md) — | 48 | 208 | `# Fallback para Recusa Ética (Haverá silêncio onde houver falta de sentido)` | FALLBACK | **FALSO POSITIVO** | Comentário teórico (Freire): **recu
+- [ ] **[MEDIUM]** `n.py` (AUDIT_MEDIUM_2.md) — | 21 | 5 | `com cadeia de fallback LLM→MiniLM→heurístico. Sem efeitos colaterais` | **FALSO POSITIVO** | Docstring do módulo: descreve **arquitetura de simboliz
+- [ ] **[MEDIUM]** `r.py` (AUDIT_MEDIUM_2.md) — | 11 | 140 | `else the synchronous shell fallback, else a "none" failure` | FALLBACK | **FALSO POSITIVO** | Docstring de `run_external`: descreve **cadeia de fa
+- [ ] **[MEDIUM]** `x.py` (AUDIT_MEDIUM_2.md) — | 46 | 45 | `# Fallback standalone — espelha a política do canônico sem` | **FALSO POSITIVO** | Comentário: implementação **standalone** quando `PermissionMatri
+- [ ] **[LOW]** `e.py:38` (AUDIT_LOW_2.md) — ## ITENS CLASSIFICADOS COMO **FALSO POSITIVO / ACEITÁVEL** (56 itens)

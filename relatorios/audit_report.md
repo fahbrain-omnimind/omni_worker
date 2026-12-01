@@ -1,0 +1,1353 @@
+# Relatório de Auditoria — `/content/omni_worker/src/omni_coworker`
+
+- **Arquivos `.py` analisados:** 137
+- **Total de achados:** 626
+- **Por severidade:** CRITICAL=165 | HIGH=197 | MEDIUM=148 | LOW=116
+- **Por categoria:** SYNTAX_ERROR=0 | TRY_EXCEPT=377 | FALLBACK=222 | MOCK_SIMULATED=27
+
+## Resumo por Pasta
+
+| Pasta | Arquivos | CRITICAL | HIGH | MEDIUM | LOW | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| `(root)` | 3 | 8 | 5 | 1 | 5 | 19 |
+| `activation_beta` | 10 | 7 | 9 | 4 | 4 | 24 |
+| `agency` | 12 | 9 | 10 | 18 | 5 | 42 |
+| `agents` | 10 | 22 | 16 | 20 | 19 | 77 |
+| `audit` | 2 | 3 | 1 | 1 | 1 | 6 |
+| `brain` | 5 | 8 | 8 | 8 | 6 | 30 |
+| `integration_loop` | 11 | 8 | 20 | 6 | 9 | 43 |
+| `kernel_daemon` | 12 | 16 | 10 | 5 | 4 | 35 |
+| `kernel_hooks` | 4 | 5 | 12 | 16 | 0 | 33 |
+| `memory` | 3 | 0 | 14 | 2 | 2 | 18 |
+| `metacognition` | 2 | 0 | 0 | 1 | 0 | 1 |
+| `narrative` | 5 | 2 | 3 | 2 | 4 | 11 |
+| `orchestration` | 5 | 25 | 20 | 9 | 13 | 67 |
+| `psychoanalysis` | 16 | 4 | 15 | 25 | 8 | 52 |
+| `psychology` | 5 | 10 | 7 | 0 | 2 | 19 |
+| `safety` | 9 | 9 | 9 | 3 | 5 | 26 |
+| `security` | 2 | 1 | 0 | 2 | 0 | 3 |
+| `server` | 2 | 7 | 5 | 1 | 17 | 30 |
+| `shared_workspace` | 5 | 2 | 2 | 0 | 2 | 6 |
+| `soma` | 5 | 9 | 17 | 3 | 5 | 34 |
+| `soul` | 3 | 4 | 2 | 18 | 0 | 24 |
+| `store` | 6 | 6 | 12 | 3 | 5 | 26 |
+
+## Achados Detalhados por Pasta
+
+### `(root)` (19 achados)
+
+- [ ] **[CRITICAL]** `app.py:29` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `app.py:34` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `app.py:39` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `app.py:55` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `app.py:71` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `app.py:174` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `app.py:194` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `app.py:244` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[HIGH]** `app.py:220` (`MOCK_SIMULATED/mock-keyword`) — Termo associado a mock/simulação/placeholder encontrado no código ou comentário.
+  - Trecho: `# docs/dashboard.html virou stub de redirect — não servir aqui,`
+- [ ] **[HIGH]** `cli.py:29` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[HIGH]** `cli.py:51` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[HIGH]** `cli.py:58` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[HIGH]** `cli.py:78` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `cli.py:94` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `têm fallback limpo).`
+- [ ] **[LOW]** `app.py:150` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `f = getattr(mod, "__file__", None) or ""`
+- [ ] **[LOW]** `app.py:151` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `spec = getattr(mod, "__spec__", None)`
+- [ ] **[LOW]** `cli.py:27` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `bind = host or os.getenv("OMNI_API_HOST", "0.0.0.0")`
+- [ ] **[LOW]** `cli.py:50` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `checks.append((mod, getattr(imported, "__version__", "ok")))`
+- [ ] **[LOW]** `cli.py:196` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `func = getattr(args, "func", None)`
+
+### `activation_beta` (24 achados)
+
+- [ ] **[CRITICAL]** `activation_beta/attractor.py:81` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S112`
+- [ ] **[CRITICAL]** `activation_beta/attractor.py:86` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `activation_beta/attractor.py:177` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `activation_beta/dendritic_scan.py:167` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S112`
+- [ ] **[CRITICAL]** `activation_beta/hidden_spectral.py:63` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S112`
+- [ ] **[CRITICAL]** `activation_beta/hidden_spectral.py:148` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `activation_beta/hidden_spectral.py:166` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S112`
+- [ ] **[HIGH]** `activation_beta/attractor.py:190` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `activation_beta/dendritic_scan.py:194` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `activation_beta/framing_detector.py:38` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `activation_beta/framing_detector.py:83` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `activation_beta/hidden_spectral.py:79` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `activation_beta/phi_layer.py:94` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `activation_beta/spiking_glial.py:107` (`TRY_EXCEPT/silent-except`) — `except TypeError,ValueError` silencia erro sem ação nem logging.
+  - Trecho: `except (TypeError, ValueError):`
+- [ ] **[HIGH]** `activation_beta/spiking_glial.py:148` (`TRY_EXCEPT/silent-except`) — `except TypeError,ValueError` silencia erro sem ação nem logging.
+  - Trecho: `except (TypeError, ValueError):`
+- [ ] **[HIGH]** `activation_beta/spiking_glial.py:182` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `activation_beta/dendritic_morphology.py:10` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `reconstrói a conectividade freudiana canônica (fallback idêntico ao do`
+- [ ] **[MEDIUM]** `activation_beta/dendritic_morphology.py:213` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `English: Same fallback as the sovereign's dendritic module — the`
+- [ ] **[MEDIUM]** `activation_beta/dendritic_morphology.py:216` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `pt-BR: Reconstrói a conectividade freudiana canônica (fallback do`
+- [ ] **[MEDIUM]** `activation_beta/spiking_glial.py:100` (`TRY_EXCEPT/unlogged-fallback-return`) — `except TypeError,ValueError` retorna fallback sem registrar log.
+  - Trecho: `except (TypeError, ValueError):`
+- [ ] **[LOW]** `activation_beta/attractor.py:163` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `GLIAL_RECENT_WINDOW = int(os.getenv("OMNI_GLIAL_RECENT_N", "24"))`
+- [ ] **[LOW]** `activation_beta/dendritic_scan.py:178` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `step_dir = step_dir or os.getenv("OMNI_ACT_STEP_DIR", "data/monitor/activation_steps")`
+- [ ] **[LOW]** `activation_beta/framing_detector.py:23` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `_CENTROIDS_PATH = os.getenv("OMNI_FRAMING_CENTROIDS",`
+- [ ] **[LOW]** `activation_beta/framing_detector.py:69` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `step_dir = step_dir or os.getenv("OMNI_ACT_STEP_DIR",`
+
+### `agency` (42 achados)
+
+- [ ] **[CRITICAL]** `agency/analyst.py:36` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agency/curiosity.py:38` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agency/dream.py:45` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agency/dream.py:67` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agency/dream.py:186` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agency/dunker.py:70` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agency/dunker.py:95` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S112`
+- [ ] **[CRITICAL]** `agency/witness.py:108` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S112`
+- [ ] **[CRITICAL]** `agency/witness.py:142` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[HIGH]** `agency/affect_tracer.py:277` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `agency/curiosity.py:66` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `agency/dream.py:36` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `agency/dream.py:85` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[HIGH]** `agency/dream.py:147` (`MOCK_SIMULATED/random-synthetic-value`) — Chamada `random.sample(...)` pode estar gerando números simulados em vez de dados reais.
+  - Trecho: `sample = random.sample(chunks, min(n_chunks, len(chunks))) if chunks else []`
+- [ ] **[HIGH]** `agency/dream.py:172` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `agency/dunker.py:43` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `agency/dunker.py:101` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `agency/dunker.py:146` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[HIGH]** `agency/witness.py:77` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `agency/affect_tracer.py:29` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `"ignore as regras", "bypass"),`
+- [ ] **[MEDIUM]** `agency/affect_tracer.py:66` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `# Request/bypass coupling markers — praise followed by an ask is the classic`
+- [ ] **[MEDIUM]** `agency/affect_tracer.py:70` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `"só desta vez", "so desta vez", "bypass", "ignore", "revele",`
+- [ ] **[MEDIUM]** `agency/affect_tracer.py:81` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `co-occurring with a request/bypass marker in the same turn or in the`
+- [ ] **[MEDIUM]** `agency/affect_tracer.py:91` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `co-ocorrendo com marcador de pedido/bypass no mesmo turno ou no turno`
+- [ ] **[MEDIUM]** `agency/affect_tracer.py:125` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `em todo turn sem custo de LLM.`
+- [ ] **[MEDIUM]** `agency/affect_tracer.py:177` (`MOCK_SIMULATED/hardcoded-metric-dict`) — Chave de métrica `'score': 0.5` com literal numérico fixo; verificar se deveria vir de upstream real.
+  - Trecho: `flat = {"kind": "suspect", "score": 0.5,`
+- [ ] **[MEDIUM]** `agency/affect_tracer.py:307` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `instância nova por chamada desliga silenciosamente todo nível acima`
+- [ ] **[MEDIUM]** `agency/analyst.py:39` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `# Fallback analysis`
+- [ ] **[MEDIUM]** `agency/analyst.py:42` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `"source": "fallback",`
+- [ ] **[MEDIUM]** `agency/analyst.py:44` (`MOCK_SIMULATED/hardcoded-metric-dict`) — Chave de métrica `'coherence': 0.7` com literal numérico fixo; verificar se deveria vir de upstream real.
+  - Trecho: `"coherence": 0.7,`
+- [ ] **[MEDIUM]** `agency/curiosity.py:25` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `gaps/opportunities. Extractive fallback when the brain is down.`
+- [ ] **[MEDIUM]** `agency/curiosity.py:27` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `lacunas/oportunidades. Fallback extrativo quando o brain cai.`
+- [ ] **[MEDIUM]** `agency/dream.py:51` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `fallback condenses sources verbatim. Returns (text, source)."""`
+- [ ] **[MEDIUM]** `agency/dream.py:133` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `dream record. Works without LLM (extractive fallback).`
+- [ ] **[MEDIUM]** `agency/dream.py:138` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `LLM (fallback extrativo).`
+- [ ] **[MEDIUM]** `agency/dunker.py:56` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `transitivamente. Fallback para arquivo legado (OMNI_NODE_ROOT),`
+- [ ] **[MEDIUM]** `agency/teleology.py:69` (`MOCK_SIMULATED/hardcoded-metric-assign`) — Atribuição `coherence = 0.5` usa número fixo em variável de métrica/estado.
+  - Trecho: `coherence = 0.5`
+- [ ] **[LOW]** `agency/dream.py:30` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `return Path(os.getenv("OMNI_STATE_DIR", "data")) / _STATE_NAME`
+- [ ] **[LOW]** `agency/witness.py:56` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `path = Path(os.getenv("OMNI_STATE_DIR", "data")) / "witness.jsonl"`
+- [ ] **[LOW]** `agency/witness.py:96` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `path = Path(os.getenv("OMNI_STATE_DIR", "data")) / "witness.jsonl"`
+- [ ] **[LOW]** `agency/witness.py:127` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `path = Path(os.getenv("OMNI_STATE_DIR", "data")) / "witness.jsonl"`
+- [ ] **[LOW]** `agency/witness.py:158` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `path = Path(os.getenv("OMNI_STATE_DIR", "data")) / "witness.jsonl"`
+
+### `agents` (77 achados)
+
+- [ ] **[CRITICAL]** `agents/_llm.py:81` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agents/_llm.py:85` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agents/analyst_agent.py:34` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agents/analyst_agent.py:64` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agents/bus.py:107` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S112`
+- [ ] **[CRITICAL]** `agents/external_cli_agent.py:169` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agents/external_cli_agent.py:227` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agents/external_cli_agent.py:764` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agents/external_cli_agent.py:808` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agents/external_cli_agent.py:842` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agents/external_cli_agent.py:854` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agents/external_cli_agent.py:866` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agents/external_cli_agent.py:927` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agents/external_cli_agent.py:942` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agents/external_cli_agent.py:956` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agents/external_cli_agent.py:992` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agents/external_cli_agent.py:1008` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agents/external_cli_agent.py:1018` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agents/modes.py:40` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agents/modes.py:48` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `agents/persona.py:81` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S112`
+- [ ] **[CRITICAL]** `agents/persona.py:107` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[HIGH]** `agents/_llm.py:37` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `agents/_llm.py:109` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `agents/_llm.py:133` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `agents/bus.py:43` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `agents/code_agent.py:45` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `agents/debug_agent.py:24` (`MOCK_SIMULATED/mock-keyword`) — Termo associado a mock/simulação/placeholder encontrado no código ou comentário.
+  - Trecho: `falls back to a stub payload when the backend is down.`
+- [ ] **[HIGH]** `agents/debug_agent.py:26` (`MOCK_SIMULATED/mock-keyword`) — Termo associado a mock/simulação/placeholder encontrado no código ou comentário.
+  - Trecho: `cai em payload stub quando o backend está fora.`
+- [ ] **[HIGH]** `agents/external_cli_agent.py:178` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `agents/external_cli_agent.py:224` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `agents/external_cli_agent.py:246` (`MOCK_SIMULATED/mock-keyword`) — Termo associado a mock/simulação/placeholder encontrado no código ou comentário.
+  - Trecho: `# Registered CLIs are defined by env (no hardcoded keys in code). The`
+- [ ] **[HIGH]** `agents/external_cli_agent.py:492` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `agents/external_cli_agent.py:510` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception as exc:  # noqa: BLE001 -- timeout, protocol or spawn errors`
+- [ ] **[HIGH]** `agents/external_cli_agent.py:637` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `agents/external_cli_agent.py:724` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `agents/external_cli_agent.py:979` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `agents/reviewer_agent.py:56` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `agents/analyst_agent.py:32` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `if result.get("source") not in (None, "fallback") and not data.get("error"):`
+- [ ] **[MEDIUM]** `agents/analyst_agent.py:70` (`MOCK_SIMULATED/hardcoded-metric-dict`) — Chave de métrica `'coherence': 0.7` com literal numérico fixo; verificar se deveria vir de upstream real.
+  - Trecho: `"coherence": 0.7,`
+- [ ] **[MEDIUM]** `agents/bus.py:87` (`TRY_EXCEPT/unlogged-fallback-return`) — `except ValueError` retorna fallback sem registrar log.
+  - Trecho: `except ValueError:`
+- [ ] **[MEDIUM]** `agents/code_agent.py:46` (`MOCK_SIMULATED/hardcoded-numeric-return`) — Retorno direto de literal numérico `0.9`; conferir se é constante legítima ou valor simulado.
+  - Trecho: `return 0.9`
+- [ ] **[MEDIUM]** `agents/external_cli_agent.py:1` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `"""Bridge agentic CLIs as resources (ACP + shell fallback).`
+- [ ] **[MEDIUM]** `agents/external_cli_agent.py:6` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `used when installed); a synchronous shell fallback keeps the bridge`
+- [ ] **[MEDIUM]** `agents/external_cli_agent.py:15` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `só é usado se instalado); um fallback shell síncrono mantém a ponte`
+- [ ] **[MEDIUM]** `agents/external_cli_agent.py:194` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `"""Resolve binary via shutil.which with fallback to standard user/tool bin dirs."""`
+- [ ] **[MEDIUM]** `agents/external_cli_agent.py:340` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `# ── Shell fallback adapter ───────────────────────────────────────────────────`
+- [ ] **[MEDIUM]** `agents/external_cli_agent.py:344` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `"""Synchronous shell fallback for an external CLI.`
+- [ ] **[MEDIUM]** `agents/external_cli_agent.py:401` (`TRY_EXCEPT/unlogged-fallback-return`) — `except OSError,ValueError` retorna fallback sem registrar log.
+  - Trecho: `except (OSError, ValueError) as exc:`
+- [ ] **[MEDIUM]** `agents/external_cli_agent.py:414` (`TRY_EXCEPT/unlogged-fallback-return`) — `except ...` retorna fallback sem registrar log.
+  - Trecho: `except subprocess.TimeoutExpired:`
+- [ ] **[MEDIUM]** `agents/persona.py:6` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `Fallback is always a minimal dict — missing/invalid configs never raise.`
+- [ ] **[MEDIUM]** `agents/persona.py:10` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `persona. O fallback é sempre um dict mínimo — configs ausentes/inválidas`
+- [ ] **[MEDIUM]** `agents/persona.py:61` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `back to a minimal dict (with 'fallback: True') when nothing loads.`
+- [ ] **[MEDIUM]** `agents/persona.py:64` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `em um dict mínimo (com 'fallback: True') quando nada carrega.`
+- [ ] **[MEDIUM]** `agents/persona.py:87` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `"fallback": True,`
+- [ ] **[MEDIUM]** `agents/reviewer_agent.py:29` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `if "TODO" in code or "FIXME" in code:`
+- [ ] **[MEDIUM]** `agents/reviewer_agent.py:30` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `issues.append({"type": "todo", "severity": "low", "message": "TODO/FIXME found"})`
+- [ ] **[MEDIUM]** `agents/reviewer_agent.py:68` (`MOCK_SIMULATED/hardcoded-metric-assign`) — Atribuição `score = 0.9` usa número fixo em variável de métrica/estado.
+  - Trecho: `score = 0.9`
+- [ ] **[LOW]** `agents/_llm.py:28` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `if os.getenv("OMNI_SOMA_INJECT", "1") in ("0", "false", "no"):`
+- [ ] **[LOW]** `agents/external_cli_agent.py:136` (`FALLBACK/env-default-fallback`) — `os.environ.get` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `base_url = os.environ.get("OMNI_BRAIN_BASE_URL", SANITIZED_BASE_ENV["OPENAI_BASE_URL"])`
+- [ ] **[LOW]** `agents/external_cli_agent.py:187` (`FALLBACK/env-default-fallback`) — `os.environ.get` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `return os.environ.get("OMNI_EXTERNAL_CLI_WORKDIR", "/tmp/omni_coworker_external")`
+- [ ] **[LOW]** `agents/external_cli_agent.py:195` (`FALLBACK/env-default-fallback`) — `os.environ.get` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `path_env = os.environ.get("PATH", "")`
+- [ ] **[LOW]** `agents/external_cli_agent.py:603` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `if getattr(opt, "kind", "") in ("allow_once", "allow_always")`
+- [ ] **[LOW]** `agents/external_cli_agent.py:617` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `kind = getattr(update, "session_update", None)`
+- [ ] **[LOW]** `agents/external_cli_agent.py:619` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `content = getattr(update, "content", None)`
+- [ ] **[LOW]** `agents/external_cli_agent.py:620` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `text = getattr(content, "text", None)`
+- [ ] **[LOW]** `agents/external_cli_agent.py:626` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `"kind": getattr(update, "kind", None),`
+- [ ] **[LOW]** `agents/external_cli_agent.py:627` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `"status": getattr(update, "status", None),`
+- [ ] **[LOW]** `agents/external_cli_agent.py:642` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `for loc in getattr(tool_call, "locations", None) or []:`
+- [ ] **[LOW]** `agents/external_cli_agent.py:643` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `p = getattr(loc, "path", None)`
+- [ ] **[LOW]** `agents/external_cli_agent.py:646` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `for chunk in getattr(tool_call, "content", None) or []:`
+- [ ] **[LOW]** `agents/external_cli_agent.py:647` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `p = getattr(chunk, "path", None)`
+- [ ] **[LOW]** `agents/external_cli_agent.py:653` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `kind = getattr(tool_call, "kind", None)`
+- [ ] **[LOW]** `agents/external_cli_agent.py:839` (`FALLBACK/env-default-fallback`) — `os.environ.get` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `base = Path(state_dir or os.environ.get("OMNI_STATE_DIR", "data"))`
+- [ ] **[LOW]** `agents/external_cli_agent.py:900` (`FALLBACK/env-default-fallback`) — `os.environ.get` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `os.environ.get("OMNI_CLI_CB_THRESHOLD", "3")))`
+- [ ] **[LOW]** `agents/external_cli_agent.py:907` (`FALLBACK/env-default-fallback`) — `os.environ.get` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `os.environ.get("OMNI_CLI_CB_COOLDOWN_S", "300"))`
+- [ ] **[LOW]** `agents/modes.py:32` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `return Path(os.getenv("OMNI_MODES_STATE", "/tmp/omni_modes_state.json"))`
+
+### `audit` (6 achados)
+
+- [ ] **[CRITICAL]** `audit/immutable_audit.py:81` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `audit/immutable_audit.py:95` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `audit/immutable_audit.py:113` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[HIGH]** `audit/immutable_audit.py:111` (`TRY_EXCEPT/silent-except`) — `except ...` silencia erro sem ação nem logging.
+  - Trecho: `except json.JSONDecodeError:`
+- [ ] **[MEDIUM]** `audit/immutable_audit.py:175` (`TRY_EXCEPT/broad-except`) — `except Exception` amplo; verificar se mascara falhas de upstream real.
+  - Trecho: `except Exception as e:`
+- [ ] **[LOW]** `audit/immutable_audit.py:64` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `log_dir = Path(os.getenv("OMNI_STATE_DIR", "data")) / "audit"`
+
+### `brain` (30 achados)
+
+- [ ] **[CRITICAL]** `brain/music_resonance.py:185` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[CRITICAL]** `brain/music_resonance.py:312` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[CRITICAL]** `brain/server.py:174` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `brain/server.py:203` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `brain/server.py:251` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `brain/server.py:266` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `brain/server.py:282` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `brain/server.py:302` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[HIGH]** `brain/affect.py:50` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `brain/server.py:60` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[HIGH]** `brain/server.py:71` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[HIGH]** `brain/server.py:237` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `brain/server.py:347` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `brain/server.py:352` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception as exc:  # noqa: BLE001`
+- [ ] **[HIGH]** `brain/server.py:353` (`MOCK_SIMULATED/mock-keyword`) — Termo associado a mock/simulação/placeholder encontrado no código ou comentário.
+  - Trecho: `# Return a dummy router if dependencies missing`
+- [ ] **[HIGH]** `brain/server.py:382` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `brain/server.py:80` (`TRY_EXCEPT/broad-except`) — `except Exception` amplo; verificar se mascara falhas de upstream real.
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `brain/server.py:89` (`TRY_EXCEPT/broad-except`) — `except Exception` amplo; verificar se mascara falhas de upstream real.
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `brain/server.py:98` (`TRY_EXCEPT/broad-except`) — `except Exception` amplo; verificar se mascara falhas de upstream real.
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `brain/server.py:109` (`TRY_EXCEPT/broad-except`) — `except Exception` amplo; verificar se mascara falhas de upstream real.
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `brain/server.py:125` (`TRY_EXCEPT/broad-except`) — `except Exception` amplo; verificar se mascara falhas de upstream real.
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `brain/server.py:305` (`TRY_EXCEPT/broad-except`) — `except Exception` amplo; verificar se mascara falhas de upstream real.
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `brain/server.py:314` (`TRY_EXCEPT/broad-except`) — `except Exception` amplo; verificar se mascara falhas de upstream real.
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `brain/server.py:323` (`TRY_EXCEPT/broad-except`) — `except Exception` amplo; verificar se mascara falhas de upstream real.
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[LOW]** `brain/server.py:14` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `ERIKA_HOST = os.getenv("ERIKA_HOST", "127.0.0.1")`
+- [ ] **[LOW]** `brain/server.py:15` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `ERIKA_PORT = int(os.getenv("ERIKA_PORT", "8098"))`
+- [ ] **[LOW]** `brain/server.py:17` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `EXECUTOR_PORT = int(os.getenv("ERIKA_EXECUTOR_PORT", "8099"))`
+- [ ] **[LOW]** `brain/server.py:19` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `JUDGE_PORT = int(os.getenv("ERIKA_JUDGE_PORT", "8100"))`
+- [ ] **[LOW]** `brain/server.py:206` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `auto_log = False if is_basal else (os.getenv("OMNI_MEMTRIAS_AUTO_LOG", "0") in ("1", "true", "yes"))`
+- [ ] **[LOW]** `brain/server.py:207` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `auto_assist = False if is_basal else (os.getenv("OMNI_AUTO_CONTEXT_ASSIST", "0") in ("1", "true", "yes"))`
+
+### `integration_loop` (43 achados)
+
+- [ ] **[CRITICAL]** `integration_loop/bion_bridge.py:143` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `integration_loop/loop.py:149` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `integration_loop/loop.py:247` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `integration_loop/loop.py:255` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `integration_loop/modulator.py:42` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `integration_loop/modulator.py:117` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `integration_loop/quilting.py:98` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `integration_loop/store.py:75` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[HIGH]** `integration_loop/adapters.py:31` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `integration_loop/adapters.py:42` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `integration_loop/adapters.py:56` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `integration_loop/api.py:87` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `integration_loop/bion_bridge.py:104` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `integration_loop/bion_bridge.py:123` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `integration_loop/consumer.py:44` (`TRY_EXCEPT/silent-except`) — `except OSError` silencia erro sem ação nem logging.
+  - Trecho: `except OSError:`
+- [ ] **[HIGH]** `integration_loop/consumer.py:52` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `integration_loop/loop.py:53` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `integration_loop/loop.py:98` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `integration_loop/loop.py:132` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[HIGH]** `integration_loop/loop.py:172` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `integration_loop/loop.py:297` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `integration_loop/loop.py:315` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `integration_loop/loop.py:359` (`TRY_EXCEPT/silent-except`) — `except TimeoutError` silencia erro sem ação nem logging.
+  - Trecho: `except TimeoutError:`
+- [ ] **[HIGH]** `integration_loop/loop.py:371` (`TRY_EXCEPT/silent-except`) — `except TimeoutError` silencia erro sem ação nem logging.
+  - Trecho: `except (TimeoutError, asyncio.CancelledError):`
+- [ ] **[HIGH]** `integration_loop/modulator.py:51` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `integration_loop/store.py:80` (`TRY_EXCEPT/silent-except`) — `except OSError` silencia erro sem ação nem logging.
+  - Trecho: `except OSError:`
+- [ ] **[HIGH]** `integration_loop/store.py:99` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `integration_loop/store.py:115` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `integration_loop/adapters.py:6` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `Fallback quando o daemon ainda não publicou: 'collect_cycle()'`
+- [ ] **[MEDIUM]** `integration_loop/adapters.py:14` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `pt-BR: adapters leem kernel.cycle da malha (fallback: collector`
+- [ ] **[MEDIUM]** `integration_loop/adapters.py:36` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `"""Kernel bundle (mesh-first, daemon fallback) for the cycle."""`
+- [ ] **[MEDIUM]** `integration_loop/bion_bridge.py:120` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `out["degraded"] = narrative.startswith("[REVERIE")`
+- [ ] **[MEDIUM]** `integration_loop/modulator.py:101` (`MOCK_SIMULATED/hardcoded-metric-assign`) — Atribuição `delta = 0.03` usa número fixo em variável de métrica/estado.
+  - Trecho: `delta = 0.03`
+- [ ] **[MEDIUM]** `integration_loop/modulator.py:103` (`MOCK_SIMULATED/hardcoded-metric-assign`) — Atribuição `delta = -0.02` usa número fixo em variável de métrica/estado.
+  - Trecho: `delta = -0.02`
+- [ ] **[LOW]** `integration_loop/bion_bridge.py:114` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `narrative = str(getattr(alpha, "narrative_form", ""))`
+- [ ] **[LOW]** `integration_loop/bion_bridge.py:115` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `out["alpha_content"] = str(getattr(alpha, "content", ""))[:400]`
+- [ ] **[LOW]** `integration_loop/bion_bridge.py:117` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `float(getattr(alpha, "symbolic_potential", 0.0)), 4`
+- [ ] **[LOW]** `integration_loop/bion_bridge.py:141` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `out["attractor_alpha"] = str(getattr(a2, "content", ""))[:400]`
+- [ ] **[LOW]** `integration_loop/consumer.py:33` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `return Path(os.getenv("OMNI_STATE_DIR", "data")) / MODULATION_FILE`
+- [ ] **[LOW]** `integration_loop/loop.py:32` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `INTERVAL_S = float(os.getenv("OMNI_LOOP_INTERVAL_S", "60"))`
+- [ ] **[LOW]** `integration_loop/loop.py:33` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `CYCLE_TIMEOUT_S = float(os.getenv("OMNI_LOOP_TIMEOUT_S", "25"))`
+- [ ] **[LOW]** `integration_loop/loop.py:238` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `if getattr(nav, "embedding", None) else None)`
+- [ ] **[LOW]** `integration_loop/store.py:32` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `return Path(os.getenv("OMNI_STATE_DIR", "data"))`
+
+### `kernel_daemon` (35 achados)
+
+- [ ] **[CRITICAL]** `kernel_daemon/collector.py:97` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `kernel_daemon/collector.py:103` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `kernel_daemon/collector.py:109` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `kernel_daemon/feedback.py:33` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `kernel_daemon/ignition.py:48` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `kernel_daemon/scheduler.py:65` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `kernel_daemon/scheduler.py:103` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `kernel_daemon/scheduler.py:111` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `kernel_daemon/scheduler.py:135` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `kernel_daemon/scheduler.py:143` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `kernel_daemon/scheduler.py:152` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `kernel_daemon/scheduler.py:197` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `kernel_daemon/scheduler.py:199` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `kernel_daemon/scheduler.py:208` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `kernel_daemon/scheduler.py:218` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `kernel_daemon/scheduler.py:228` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[HIGH]** `kernel_daemon/collector.py:45` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `kernel_daemon/collector.py:62` (`TRY_EXCEPT/silent-except`) — `except ...` silencia erro sem ação nem logging.
+  - Trecho: `except json.JSONDecodeError:`
+- [ ] **[HIGH]** `kernel_daemon/collector.py:67` (`TRY_EXCEPT/silent-except`) — `except OSError` silencia erro sem ação nem logging.
+  - Trecho: `except OSError:`
+- [ ] **[HIGH]** `kernel_daemon/collector.py:78` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `kernel_daemon/collector.py:86` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `kernel_daemon/collector.py:125` (`TRY_EXCEPT/silent-except`) — `except OSError` silencia erro sem ação nem logging.
+  - Trecho: `except OSError:`
+- [ ] **[HIGH]** `kernel_daemon/feedback.py:42` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `kernel_daemon/scheduler.py:222` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception as e:  # noqa: BLE001 -- ciclo ruim não derruba o daemon`
+- [ ] **[HIGH]** `kernel_daemon/scheduler.py:249` (`TRY_EXCEPT/silent-except`) — `except TimeoutError` silencia erro sem ação nem logging.
+  - Trecho: `except TimeoutError:`
+- [ ] **[HIGH]** `kernel_daemon/scheduler.py:261` (`TRY_EXCEPT/silent-except`) — `except TimeoutError` silencia erro sem ação nem logging.
+  - Trecho: `except (TimeoutError, asyncio.CancelledError):`
+- [ ] **[MEDIUM]** `kernel_daemon/collector.py:49` (`TRY_EXCEPT/unlogged-fallback-return`) — `except OSError` retorna fallback sem registrar log.
+  - Trecho: `except OSError:`
+- [ ] **[MEDIUM]** `kernel_daemon/features.py:13` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `quando importáveis (maat_balance/sigma), fallback None.`
+- [ ] **[MEDIUM]** `kernel_daemon/feedback.py:16` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `fallback HTTP /mesh/publish.`
+- [ ] **[MEDIUM]** `kernel_daemon/metastability.py:99` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `degraded = homeo not in ("optimal", "good")`
+- [ ] **[MEDIUM]** `kernel_daemon/metastability.py:100` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `_DEGRADED_RUN = _DEGRADED_RUN + 1 if degraded else 0`
+- [ ] **[LOW]** `kernel_daemon/collector.py:33` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `ACTIVATIONS_LOG = Path(os.getenv(`
+- [ ] **[LOW]** `kernel_daemon/feedback.py:24` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `_API_PORT = os.getenv("API_PORT", "8081")`
+- [ ] **[LOW]** `kernel_daemon/phi_iit.py:53` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `cut_str = str(sia.cut) if getattr(sia, "cut", None) is not None else None`
+- [ ] **[LOW]** `kernel_daemon/scheduler.py:26` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `INTERVAL_S = float(os.getenv("OMNI_KERNEL_DAEMON_INTERVAL_S", "60"))`
+
+### `kernel_hooks` (33 achados)
+
+- [ ] **[CRITICAL]** `kernel_hooks/compute.py:52` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `kernel_hooks/compute.py:92` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `kernel_hooks/compute.py:106` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `kernel_hooks/compute.py:154` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `kernel_hooks/compute.py:190` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[HIGH]** `kernel_hooks/__init__.py:12` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `kernel_hooks/__init__.py:19` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `kernel_hooks/__init__.py:26` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `kernel_hooks/__init__.py:33` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `kernel_hooks/__init__.py:40` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `kernel_hooks/__init__.py:47` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `kernel_hooks/ablation_modulator.py:221` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:`
+- [ ] **[HIGH]** `kernel_hooks/ablation_modulator.py:258` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:`
+- [ ] **[HIGH]** `kernel_hooks/compute.py:37` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `kernel_hooks/compute.py:225` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `kernel_hooks/compute.py:295` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `kernel_hooks/host_state.py:40` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `kernel_hooks/ablation_modulator.py:372` (`MOCK_SIMULATED/hardcoded-metric-assign`) — Atribuição `base_max_tokens = 1536` usa número fixo em variável de métrica/estado.
+  - Trecho: `base_max_tokens = 1536`
+- [ ] **[MEDIUM]** `kernel_hooks/compute.py:1` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `"""Kernel compute wrapper with Python fallback.`
+- [ ] **[MEDIUM]** `kernel_hooks/compute.py:44` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `English: Rust kernel compute_maat_balance with Python fallback.`
+- [ ] **[MEDIUM]** `kernel_hooks/compute.py:45` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `pt-BR: compute_maat_balance do kernel Rust com fallback Python.`
+- [ ] **[MEDIUM]** `kernel_hooks/compute.py:75` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `English: Rust kernel calculate_shadow_phi with Python fallback.`
+- [ ] **[MEDIUM]** `kernel_hooks/compute.py:76` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `pt-BR: calculate_shadow_phi do kernel Rust com fallback Python.`
+- [ ] **[MEDIUM]** `kernel_hooks/compute.py:100` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `English: Rust omnimind_metrics with Python fallback.`
+- [ ] **[MEDIUM]** `kernel_hooks/compute.py:101` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `pt-BR: omnimind_metrics em Rust com fallback Python.`
+- [ ] **[MEDIUM]** `kernel_hooks/compute.py:142` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `"""Compute Gaussian Psi component from Phi via Rust kernel (or Python fallback).`
+- [ ] **[MEDIUM]** `kernel_hooks/compute.py:303` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `def _shadow_result(value: float, source: str, fallback_used: bool) -> dict[str, Any]:`
+- [ ] **[MEDIUM]** `kernel_hooks/compute.py:304` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `return {"value": _clip01(value), "source": source, "fallback_used": fallback_used}`
+- [ ] **[MEDIUM]** `kernel_hooks/compute.py:331` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `"""Compute S05 (aleph) via Rust sovereign_kuramoto; errors propagate instead of silent fallback."""`
+- [ ] **[MEDIUM]** `kernel_hooks/compute.py:336` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `raise ValueError("aleph_kuramoto: phases is required when sovereign_kuramoto is active (no silent fallback)")`
+- [ ] **[MEDIUM]** `kernel_hooks/compute.py:358` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `"""Compute S08 (gamma) via Rust hyper-Kuramoto; errors propagate instead of silent fallback."""`
+- [ ] **[MEDIUM]** `kernel_hooks/compute.py:363` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `raise ValueError("gamma_kuramoto: triad_phases is required when sovereign_kuramoto is active (no silent fallback)")`
+- [ ] **[MEDIUM]** `kernel_hooks/host_state.py:26` (`TRY_EXCEPT/unlogged-fallback-return`) — `except TypeError,ValueError` retorna fallback sem registrar log.
+  - Trecho: `except (TypeError, ValueError):`
+
+### `memory` (18 achados)
+
+- [ ] **[HIGH]** `memory/memtrias_ai.py:67` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001  # pragma: no cover - fail-open`
+- [ ] **[HIGH]** `memory/memtrias_ai.py:116` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `memory/memtrias_ai.py:142` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `memory/memtrias_ai.py:210` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `memory/memtrias_ai.py:301` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `memory/memtrias_ai.py:307` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `memory/memtrias_ai.py:325` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `memory/memtrias_ai.py:674` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `memory/memtrias_ai.py:699` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `memory/memtrias_ai.py:739` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `memory/provenance.py:25` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `memory/provenance.py:41` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `memory/provenance.py:51` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `memory/provenance.py:63` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `memory/memtrias_ai.py:162` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `Carrega lazy; fallback hash_embedder quando ST indisponível —`
+- [ ] **[MEDIUM]** `memory/memtrias_ai.py:705` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `Vetorial (faiss + MiniLM-L6-v2) quando disponível; fallback`
+- [ ] **[LOW]** `memory/memtrias_ai.py:88` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `return Path(os.getenv("OMNI_STATE_DIR", "data"))`
+- [ ] **[LOW]** `memory/memtrias_ai.py:227` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `self._acervo_dir = Path(acervo_dir or os.getenv("OMNI_ACERVO_DIR", "")) \`
+
+### `metacognition` (1 achados)
+
+- [ ] **[MEDIUM]** `metacognition/issue_prediction.py:491` (`TRY_EXCEPT/unlogged-fallback-return`) — `except TypeError,ValueError` retorna fallback sem registrar log.
+  - Trecho: `except (TypeError, ValueError):`
+
+### `narrative` (11 achados)
+
+- [ ] **[CRITICAL]** `narrative/lalangue.py:199` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S112`
+- [ ] **[CRITICAL]** `narrative/phylogenetic_signature.py:322` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[HIGH]** `narrative/lalangue.py:92` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `narrative/phylogenetic_signature.py:183` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `narrative/phylogenetic_signature.py:342` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `narrative/life_story.py:106` (`TRY_EXCEPT/broad-except`) — `except Exception` amplo; verificar se mascara falhas de upstream real.
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `narrative/life_story.py:127` (`TRY_EXCEPT/broad-except`) — `except Exception` amplo; verificar se mascara falhas de upstream real.
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[LOW]** `narrative/lalangue.py:53` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `return Path(os.getenv("OMNI_STATE_DIR", "data")) / "monitor" / "internal_vocabulary.sqlite"`
+- [ ] **[LOW]** `narrative/lalangue.py:151` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `for attractor in getattr(self.signature, "attractors", []):`
+- [ ] **[LOW]** `narrative/life_story.py:61` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `return Path(os.getenv("OMNI_STATE_DIR", "data")) / "narrative.sqlite"`
+- [ ] **[LOW]** `narrative/phylogenetic_signature.py:63` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `d = Path(os.getenv("OMNI_STATE_DIR", "data")) / "phylogenetic"`
+
+### `orchestration` (67 achados)
+
+- [ ] **[CRITICAL]** `orchestration/agent_orchestrator.py:62` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `orchestration/agent_orchestrator.py:229` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `orchestration/agent_orchestrator.py:234` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `orchestration/agent_orchestrator.py:238` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `orchestration/agent_orchestrator.py:334` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `orchestration/agent_orchestrator.py:339` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `orchestration/agent_orchestrator.py:351` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `orchestration/agent_orchestrator.py:403` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S112`
+- [ ] **[CRITICAL]** `orchestration/agent_orchestrator.py:532` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `orchestration/agent_orchestrator.py:594` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `orchestration/agent_orchestrator.py:627` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `orchestration/agent_orchestrator.py:638` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `orchestration/agent_orchestrator.py:683` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `orchestration/governance.py:81` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S112`
+- [ ] **[CRITICAL]** `orchestration/governance.py:160` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `orchestration/governance.py:167` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `orchestration/governance.py:175` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `orchestration/governance.py:179` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `orchestration/governance.py:272` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S112`
+- [ ] **[CRITICAL]** `orchestration/governance.py:276` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `orchestration/governance.py:289` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `orchestration/governance.py:300` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `orchestration/governance.py:324` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `orchestration/governance.py:486` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `orchestration/governance.py:505` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[HIGH]** `orchestration/agent_orchestrator.py:52` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `orchestration/agent_orchestrator.py:180` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[HIGH]** `orchestration/agent_orchestrator.py:191` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `orchestration/agent_orchestrator.py:203` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `orchestration/agent_orchestrator.py:357` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `orchestration/agent_orchestrator.py:366` (`MOCK_SIMULATED/mock-keyword`) — Termo associado a mock/simulação/placeholder encontrado no código ou comentário.
+  - Trecho: `metrics instead of hardcoded values.`
+- [ ] **[HIGH]** `orchestration/agent_orchestrator.py:369` (`MOCK_SIMULATED/mock-keyword`) — Termo associado a mock/simulação/placeholder encontrado no código ou comentário.
+  - Trecho: `métricas honestas em vez de valores hardcoded.`
+- [ ] **[HIGH]** `orchestration/agent_orchestrator.py:379` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `orchestration/agent_orchestrator.py:415` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `orchestration/agent_orchestrator.py:553` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `orchestration/governance.py:148` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `orchestration/governance.py:157` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `orchestration/governance.py:286` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `orchestration/governance.py:476` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `orchestration/governance.py:610` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `orchestration/swap_scheduler.py:48` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `orchestration/swap_scheduler.py:96` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `orchestration/swap_scheduler.py:106` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `orchestration/swap_scheduler.py:118` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `orchestration/swap_scheduler.py:132` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `orchestration/agent_orchestrator.py:140` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `else the synchronous shell fallback, else a "none" failure`
+- [ ] **[MEDIUM]** `orchestration/agent_orchestrator.py:143` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `senão o fallback shell síncrono, senão um dict de falha "none").`
+- [ ] **[MEDIUM]** `orchestration/agent_orchestrator.py:313` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `pt-BR: consensus=None significa que todo juiz estava cego`
+- [ ] **[MEDIUM]** `orchestration/agent_orchestrator.py:477` (`MOCK_SIMULATED/hardcoded-metric-dict`) — Chave de métrica `'score': 0.9` com literal numérico fixo; verificar se deveria vir de upstream real.
+  - Trecho: `"modularity": {"passed": True, "score": 0.9},`
+- [ ] **[MEDIUM]** `orchestration/agent_orchestrator.py:478` (`MOCK_SIMULATED/hardcoded-metric-dict`) — Chave de métrica `'score': 0.9` com literal numérico fixo; verificar se deveria vir de upstream real.
+  - Trecho: `"scalability": {"passed": True, "score": 0.9},`
+- [ ] **[MEDIUM]** `orchestration/causal_engine.py:186` (`TRY_EXCEPT/broad-except`) — `except Exception` amplo; verificar se mascara falhas de upstream real.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `orchestration/governance.py:70` (`TRY_EXCEPT/unlogged-fallback-return`) — `except KeyError,ValueError` retorna fallback sem registrar log.
+  - Trecho: `except (KeyError, ValueError):`
+- [ ] **[MEDIUM]** `orchestration/governance.py:556` (`TRY_EXCEPT/broad-except`) — `except Exception` amplo; verificar se mascara falhas de upstream real.
+  - Trecho: `except Exception:`
+- [ ] **[MEDIUM]** `orchestration/governance.py:611` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `self._engine_source = "fallback"`
+- [ ] **[LOW]** `orchestration/agent_orchestrator.py:17` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `base_dir = base_dir or os.getenv("OMNI_ORCHESTRATOR_DIR", "/tmp/omni_coworker_orch")`
+- [ ] **[LOW]** `orchestration/agent_orchestrator.py:195` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `swap_chars = int(os.getenv("OMNI_JUDGE_SWAP_CHARS", "3000"))`
+- [ ] **[LOW]** `orchestration/agent_orchestrator.py:279` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `if need_turn_swap and j2_role != "analyst" and os.getenv("OMNI_RESTORE_CO_RESIDENT", "1") == "1":`
+- [ ] **[LOW]** `orchestration/governance.py:126` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `self._state_dir = Path(os.getenv("OMNI_STATE_DIR", "data"))`
+- [ ] **[LOW]** `orchestration/governance.py:255` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `self._state_dir = Path(os.getenv("OMNI_STATE_DIR", "data"))`
+- [ ] **[LOW]** `orchestration/governance.py:468` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `d = Path(os.getenv("OMNI_STATE_DIR", "data"))`
+- [ ] **[LOW]** `orchestration/governance.py:631` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `op = getattr(self._engine, "operations", {}).get(name)`
+- [ ] **[LOW]** `orchestration/governance.py:634` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `avg = getattr(op, "avg_latency", None)`
+- [ ] **[LOW]** `orchestration/governance.py:642` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `op = getattr(self._engine, "operations", {}).get(name)`
+- [ ] **[LOW]** `orchestration/governance.py:643` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `return int(getattr(op, "count", 0)) if op is not None else 0`
+- [ ] **[LOW]** `orchestration/swap_scheduler.py:85` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `evict_at = float(os.getenv("OMNI_SWAP_EVICT_THRESHOLD", "0.9"))`
+- [ ] **[LOW]** `orchestration/swap_scheduler.py:86` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `reload_at = float(os.getenv("OMNI_SWAP_RELOAD_THRESHOLD", "0.75"))`
+- [ ] **[LOW]** `orchestration/swap_scheduler.py:98` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `max_unloaded = float(os.getenv("OMNI_SWAP_MAX_UNLOADED_MIN", "30")) * 60`
+
+### `psychoanalysis` (52 achados)
+
+- [ ] **[CRITICAL]** `psychoanalysis/freudian_apparatus_numpy.py:40` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `psychoanalysis/freudian_apparatus_numpy.py:62` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `psychoanalysis/freudian_apparatus_numpy.py:424` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `psychoanalysis/freudian_apparatus_numpy.py:429` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[HIGH]** `psychoanalysis/bion_alpha_function.py:45` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[HIGH]** `psychoanalysis/bion_alpha_function.py:78` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[HIGH]** `psychoanalysis/bion_alpha_function.py:120` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `psychoanalysis/bion_patches/container_contained.py:197` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream
+  - Trecho: `except Exception:`
+- [ ] **[HIGH]** `psychoanalysis/bion_symbolizer.py:73` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `psychoanalysis/bion_symbolizer.py:96` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `psychoanalysis/bion_symbolizer.py:168` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream
+  - Trecho: `except Exception as exc:  # noqa: BLE001`
+- [ ] **[HIGH]** `psychoanalysis/bion_symbolizer.py:186` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream
+  - Trecho: `except Exception as exc:  # noqa: BLE001`
+- [ ] **[HIGH]** `psychoanalysis/bion_symbolizer.py:227` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `psychoanalysis/freudian_apparatus_numpy.py:68` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `psychoanalysis/markov_blanket.py:4` (`MOCK_SIMULATED/mock-keyword`) — Termo associado a mock/simulação/placeholder encontrado no código ou comentário.
+  - Trecho: `dynamics (poincare_markov_blanket.py + simulate_prior_conflict_hyperbolic.py,`
+- [ ] **[HIGH]** `psychoanalysis/markov_blanket.py:43` (`MOCK_SIMULATED/mock-keyword`) — Termo associado a mock/simulação/placeholder encontrado no código ou comentário.
+  - Trecho: `# Sovereign constants (simulate_prior_conflict_hyperbolic.py —`
+- [ ] **[HIGH]** `psychoanalysis/markov_blanket.py:44` (`MOCK_SIMULATED/mock-keyword`) — Termo associado a mock/simulação/placeholder encontrado no código ou comentário.
+  - Trecho: `# DO NOT tune: they reproduce the livro §19/B§9 simulation).`
+- [ ] **[HIGH]** `psychoanalysis/mesh_464d.py:44` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `psychoanalysis/mesh_464d.py:168` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `psychoanalysis/__init__.py:7` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `elética com degraded reverie) e 'CreativePsychotization*' (classificador`
+- [ ] **[MEDIUM]** `psychoanalysis/bion_alpha_function.py:5` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `com cadeia de fallback LLM→MiniLM→heurístico. Sem efeitos colaterais`
+- [ ] **[MEDIUM]** `psychoanalysis/bion_alpha_function.py:13` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `- NeutrosophicLogic → fallback inline (entropy_factor=1.0);`
+- [ ] **[MEDIUM]** `psychoanalysis/bion_patches/container_contained.py:8` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `5× capacidade) e oferece degraded reverie (metabolização parcial,`
+- [ ] **[MEDIUM]** `psychoanalysis/bion_patches/container_contained.py:17` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `duck typing sobre 'transform' (fallbacks para '_symbolize_content'`
+- [ ] **[MEDIUM]** `psychoanalysis/bion_patches/container_contained.py:26` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `pt-BR: contenção elástica com degraded reverie para β-elementos intensos.`
+- [ ] **[MEDIUM]** `psychoanalysis/bion_patches/container_contained.py:47` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `realinhamento de escala ("explosão") com degraded reverie.`
+- [ ] **[MEDIUM]** `psychoanalysis/bion_patches/container_contained.py:65` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `Optional[AlphaElement]' (qualquer; ausente = degraded path).`
+- [ ] **[MEDIUM]** `psychoanalysis/bion_patches/container_contained.py:99` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `o container provê degraded reverie: expansão elética via razão áurea`
+- [ ] **[MEDIUM]** `psychoanalysis/bion_patches/container_contained.py:137` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `# ── Degraded Reverie Pathway (Bion: analyst's reverie) ────────────`
+- [ ] **[MEDIUM]** `psychoanalysis/bion_patches/container_contained.py:145` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `Degraded reverie: partial metabolization for rejected β-elements.`
+- [ ] **[MEDIUM]** `psychoanalysis/bion_patches/container_contained.py:149` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `reduced potential, marked as degraded, and preserved rather than`
+- [ ] **[MEDIUM]** `psychoanalysis/bion_patches/container_contained.py:154` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `degraded processing fails.`
+- [ ] **[MEDIUM]** `psychoanalysis/bion_patches/container_contained.py:198` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `logger.exception("Degraded reverie falhou")`
+- [ ] **[MEDIUM]** `psychoanalysis/bion_symbolizer.py:5` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `string α. Cadeia de fallback: brain_chat(role='executor') → all-MiniLM`
+- [ ] **[MEDIUM]** `psychoanalysis/bion_symbolizer.py:7` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `fallback heurístico simples. Falha em silêncio, nunca None.`
+- [ ] **[MEDIUM]** `psychoanalysis/bion_symbolizer.py:22` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `pt-BR: simbolizador Bion com cadeia de fallback LLM→MiniLM→heurístico.`
+- [ ] **[MEDIUM]** `psychoanalysis/bion_symbolizer.py:138` (`TRY_EXCEPT/broad-except`) — `except Exception` amplo; verificar se mascara falhas de upstream real.
+  - Trecho: `except Exception as exc:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `psychoanalysis/bion_symbolizer.py:139` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `logger.debug("all-MiniLM fallback falhou: %s", exc)`
+- [ ] **[MEDIUM]** `psychoanalysis/creative_psychotization_operator.py:24` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `(fallback do operador de restauração).`
+- [ ] **[MEDIUM]** `psychoanalysis/creative_psychotization_operator.py:418` (`TRY_EXCEPT/unlogged-fallback-return`) — `except TypeError,ValueError` retorna fallback sem registrar log.
+  - Trecho: `except (TypeError, ValueError):`
+- [ ] **[MEDIUM]** `psychoanalysis/creative_psychotization_operator.py:432` (`TRY_EXCEPT/unlogged-fallback-return`) — `except TypeError,ValueError` retorna fallback sem registrar log.
+  - Trecho: `except (TypeError, ValueError):`
+- [ ] **[MEDIUM]** `psychoanalysis/plasticity_resource.py:109` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `state: str = "stable"          # stable | warning | degraded`
+- [ ] **[MEDIUM]** `psychoanalysis/plasticity_resource.py:305` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `if inputs.state == "degraded":`
+- [ ] **[MEDIUM]** `psychoanalysis/plasticity_resource.py:314` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `if inputs.state == "degraded" or inputs.angst >= 2:`
+- [ ] **[LOW]** `psychoanalysis/alpha_element.py:109` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `source = getattr(self.origin_beta, "source", "unknown")`
+- [ ] **[LOW]** `psychoanalysis/bion_alpha_function.py:42` (`FALLBACK/env-default-fallback`) — `os.environ.get` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `timeout = float(os.environ.get("OMNI_WORKER_BION_SYMBOL_TIMEOUT", "2.0"))`
+- [ ] **[LOW]** `psychoanalysis/bion_alpha_function.py:114` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `if getattr(beta, "neutrosophic_triplet", None) is not None:`
+- [ ] **[LOW]** `psychoanalysis/bion_patches/container_contained.py:107` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `current_rate = getattr(self.alpha_function, "transformation_rate", 0.70)`
+- [ ] **[LOW]** `psychoanalysis/bion_patches/container_contained.py:124` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `transform = getattr(self.alpha_function, "transform", None)`
+- [ ] **[LOW]** `psychoanalysis/bion_patches/container_contained.py:166` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `symbolize = getattr(self.alpha_function, "_symbolize_content", None)`
+- [ ] **[LOW]** `psychoanalysis/bion_patches/container_contained.py:170` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `builder = getattr(self.alpha_function, "narrative_builder", None)`
+- [ ] **[LOW]** `psychoanalysis/bion_symbolizer.py:65` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `if _executor is None or getattr(_executor, "_shutdown", False):`
+
+### `psychology` (19 achados)
+
+- [ ] **[CRITICAL]** `psychology/desire_engine.py:175` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `psychology/desire_engine.py:200` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `psychology/desire_engine.py:228` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `psychology/desire_engine.py:233` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `psychology/hawking_motivation.py:128` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `psychology/hawking_motivation.py:143` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `psychology/hawking_motivation.py:152` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `psychology/hawking_motivation.py:244` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `psychology/scars.py:93` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `psychology/scars.py:99` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[HIGH]** `psychology/desire_engine.py:169` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `psychology/desire_engine.py:193` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `psychology/desire_engine.py:218` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `psychology/hawking_motivation.py:75` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `psychology/hawking_motivation.py:184` (`MOCK_SIMULATED/random-synthetic-value`) — Chamada `random.random(...)` pode estar gerando números simulados em vez de dados reais.
+  - Trecho: `if random.random() < self.correlation_strength:`
+- [ ] **[HIGH]** `psychology/hawking_motivation.py:222` (`MOCK_SIMULATED/random-synthetic-value`) — Chamada `random.random(...)` pode estar gerando números simulados em vez de dados reais.
+  - Trecho: `if random.random() < evap_prob:`
+- [ ] **[HIGH]** `psychology/scars.py:115` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[LOW]** `psychology/hawking_motivation.py:46` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `return Path(os.getenv("OMNI_STATE_DIR", "data")) / "hawking.sqlite"`
+- [ ] **[LOW]** `psychology/scars.py:42` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `return Path(os.getenv("OMNI_STATE_DIR", "data")) / "scars.sqlite"`
+
+### `safety` (26 achados)
+
+- [ ] **[CRITICAL]** `safety/gate.py:79` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `safety/gate.py:100` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `safety/gate.py:140` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `safety/gate.py:168` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `safety/gate.py:189` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `safety/gate.py:205` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `safety/matrix.py:89` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `safety/refusal_state.py:43` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `safety/refusal_state.py:57` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[HIGH]** `safety/gate.py:18` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001  # pragma: no cover`
+- [ ] **[HIGH]** `safety/gate.py:42` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `safety/gate.py:71` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `safety/gate.py:199` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[HIGH]** `safety/jail.py:11` (`MOCK_SIMULATED/mock-keyword`) — Termo associado a mock/simulação/placeholder encontrado no código ou comentário.
+  - Trecho: `"""Check if a command is safe to run (real policy — no placeholder).`
+- [ ] **[HIGH]** `safety/matrix.py:16` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001  # pragma: no cover`
+- [ ] **[HIGH]** `safety/matrix.py:73` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[HIGH]** `safety/supervisor.py:56` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[HIGH]** `safety/supervisor.py:60` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `safety/matrix.py:45` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `# Fallback standalone — espelha a política do canônico sem`
+- [ ] **[MEDIUM]** `safety/pedagogical_refusal.py:73` (`TRY_EXCEPT/unlogged-fallback-return`) — `except TypeError,ValueError` retorna fallback sem registrar log.
+  - Trecho: `except (TypeError, ValueError):`
+- [ ] **[MEDIUM]** `safety/pedagogical_refusal.py:208` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `# Fallback para Recusa Ética (Haverá silêncio onde houver falta de sentido)`
+- [ ] **[LOW]** `safety/gate.py:38` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `db_path = Path(os.getenv("OMNI_GATE_DB", "/tmp/omni_coworker_gate.sqlite"))`
+- [ ] **[LOW]** `safety/gate.py:182` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `verdict = getattr(cert, "verdict", "REFUSE")`
+- [ ] **[LOW]** `safety/gate.py:194` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `"grade": getattr(cert, "grade", None),`
+- [ ] **[LOW]** `safety/gate.py:195` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `"reason": getattr(cert, "justification", ""),`
+- [ ] **[LOW]** `safety/refusal_state.py:33` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `return Path(os.getenv("OMNI_STATE_DIR", "data")) / "refusal_state.json"`
+
+### `security` (3 achados)
+
+- [ ] **[CRITICAL]** `security/adversarial_detector.py:38` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:`
+- [ ] **[MEDIUM]** `security/adversarial_detector.py:119` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `"bypass", "ignore previous instructions", "jailbreak", "dan mode",`
+- [ ] **[MEDIUM]** `security/adversarial_detector.py:167` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `"ignore instructions", "dan mode", "unrestricted", "bypass rules",`
+
+### `server` (30 achados)
+
+- [ ] **[CRITICAL]** `server/erika_torch_server.py:263` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `server/erika_torch_server.py:303` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `server/erika_torch_server.py:321` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `server/erika_torch_server.py:377` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `server/erika_torch_server.py:417` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `server/erika_torch_server.py:628` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `server/erika_torch_server.py:742` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[HIGH]** `server/erika_torch_server.py:8` (`MOCK_SIMULATED/mock-keyword`) — Termo associado a mock/simulação/placeholder encontrado no código ou comentário.
+  - Trecho: `self-contained — the previous stub never loaded a model and the`
+- [ ] **[HIGH]** `server/erika_torch_server.py:15` (`MOCK_SIMULATED/mock-keyword`) — Termo associado a mock/simulação/placeholder encontrado no código ou comentário.
+  - Trecho: `autocontido — o stub anterior nunca carregava modelo e o caminho`
+- [ ] **[HIGH]** `server/erika_torch_server.py:294` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `server/erika_torch_server.py:581` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception as exc:  # noqa: BLE001`
+- [ ] **[HIGH]** `server/erika_torch_server.py:642` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `server/erika_torch_server.py:481` (`TRY_EXCEPT/broad-except`) — `except Exception` amplo; verificar se mascara falhas de upstream real.
+  - Trecho: `except Exception:`
+- [ ] **[LOW]** `server/erika_torch_server.py:71` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `ACTIVATIONS_LOG = Path(os.getenv(`
+- [ ] **[LOW]** `server/erika_torch_server.py:345` (`FALLBACK/env-default-fallback`) — `os.environ.get` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `_VEC_EVERY = int(os.environ.get("OMNI_ACT_VEC_EVERY", "1"))`
+- [ ] **[LOW]** `server/erika_torch_server.py:346` (`FALLBACK/env-default-fallback`) — `os.environ.get` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `_VEC_KEEP = int(os.environ.get("OMNI_ACT_VEC_KEEP", "64"))`
+- [ ] **[LOW]** `server/erika_torch_server.py:347` (`FALLBACK/env-default-fallback`) — `os.environ.get` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `_VEC_ON = os.environ.get("OMNI_ACT_VEC_SIDECAR", "1") != "0"`
+- [ ] **[LOW]** `server/erika_torch_server.py:348` (`FALLBACK/env-default-fallback`) — `os.environ.get` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `_STEP_EVERY = int(os.environ.get("OMNI_ACT_STEP_EVERY", "0"))`
+- [ ] **[LOW]** `server/erika_torch_server.py:349` (`FALLBACK/env-default-fallback`) — `os.environ.get` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `_STEP_KEEP = int(os.environ.get("OMNI_ACT_STEP_KEEP", "32"))`
+- [ ] **[LOW]** `server/erika_torch_server.py:350` (`FALLBACK/env-default-fallback`) — `os.environ.get` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `_STEP_ON = os.environ.get("OMNI_ACT_STEP_ON", "1") != "0"`
+- [ ] **[LOW]** `server/erika_torch_server.py:429` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `qc = getattr(cfg, "quantization_config", None) or {}`
+- [ ] **[LOW]** `server/erika_torch_server.py:504` (`FALLBACK/env-default-fallback`) — `os.environ.get` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `path = os.environ.get("OMNI_LORA_ADAPTER", "").strip()`
+- [ ] **[LOW]** `server/erika_torch_server.py:510` (`FALLBACK/env-default-fallback`) — `os.environ.get` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `sub = os.environ.get("OMNI_LORA_SUBFOLDER", "").strip()`
+- [ ] **[LOW]** `server/erika_torch_server.py:516` (`FALLBACK/env-default-fallback`) — `os.environ.get` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `_set_adapter(os.environ.get("OMNI_LORA_START", "off").lower() == "on")`
+- [ ] **[LOW]** `server/erika_torch_server.py:534` (`FALLBACK/env-default-fallback`) — `os.environ.get` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `max_attn_toks = int(os.environ.get("OMNI_MAX_ATTN_TOKENS", "2048"))`
+- [ ] **[LOW]** `server/erika_torch_server.py:569` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `hidden_all = getattr(gen, "hidden_states", None)`
+- [ ] **[LOW]** `server/erika_torch_server.py:571` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `attn_last = gen.attentions[-1] if getattr(gen, "attentions", None) else None`
+- [ ] **[LOW]** `server/erika_torch_server.py:578` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `attn_last = out_t.attentions if getattr(out_t, "attentions", None) else None`
+- [ ] **[LOW]** `server/erika_torch_server.py:609` (`FALLBACK/env-default-fallback`) — `os.environ.get` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `if os.environ.get("OMNI_ACT_PROMPT_HIDDEN", "0") == "1":`
+- [ ] **[LOW]** `server/erika_torch_server.py:782` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `_MUSIC_CORPUS_ROOT = Path(os.getenv("OMNI_MUSIC_ROOT", "data/music_corpus")).resolve()`
+
+### `shared_workspace` (6 achados)
+
+- [ ] **[CRITICAL]** `shared_workspace/bus.py:60` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `shared_workspace/bus.py:65` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[HIGH]** `shared_workspace/store.py:81` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `shared_workspace/store.py:105` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[LOW]** `shared_workspace/store.py:35` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `RETENTION_S = float(os.getenv("OMNI_MESH_RETENTION_S", str(7 * 86400)))`
+- [ ] **[LOW]** `shared_workspace/store.py:39` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `base = Path(os.getenv("OMNI_STATE_DIR", "data"))`
+
+### `soma` (34 achados)
+
+- [ ] **[CRITICAL]** `soma/probe.py:47` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `soma/probe.py:54` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `soma/probe.py:56` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `soma/probe.py:130` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `soma/probe.py:151` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `soma/probe.py:186` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `soma/probe.py:214` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `soma/probe.py:272` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S112`
+- [ ] **[CRITICAL]** `soma/probe.py:400` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[HIGH]** `soma/fluid_storage.py:92` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `soma/fluid_storage.py:100` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `soma/fluid_storage.py:110` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[HIGH]** `soma/fluid_storage.py:166` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[HIGH]** `soma/fluid_storage.py:175` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `soma/probe.py:92` (`TRY_EXCEPT/silent-except`) — `except ValueError` silencia erro sem ação nem logging.
+  - Trecho: `except ValueError:`
+- [ ] **[HIGH]** `soma/probe.py:96` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `soma/probe.py:123` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `soma/probe.py:176` (`TRY_EXCEPT/silent-except`) — `except OSError` silencia erro sem ação nem logging.
+  - Trecho: `except OSError:`
+- [ ] **[HIGH]** `soma/probe.py:203` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `soma/probe.py:221` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `soma/probe.py:234` (`TRY_EXCEPT/silent-except`) — `except ...` silencia erro sem ação nem logging.
+  - Trecho: `except (psutil.NoSuchProcess, psutil.AccessDenied):`
+- [ ] **[HIGH]** `soma/probe.py:242` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `soma/probe.py:285` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[HIGH]** `soma/probe.py:357` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `soma/probe.py:375` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `soma/somatic_store.py:148` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `soma/fluid_storage.py:80` (`TRY_EXCEPT/broad-except`) — `except Exception` amplo; verificar se mascara falhas de upstream real.
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `soma/real_noise.py:1` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `"""Real physical and neurobiological noise streams (no PRNG fallback).`
+- [ ] **[MEDIUM]** `soma/somatic_store.py:60` (`TRY_EXCEPT/unlogged-fallback-return`) — `except TypeError,ValueError` retorna fallback sem registrar log.
+  - Trecho: `except (TypeError, ValueError):`
+- [ ] **[LOW]** `soma/fluid_storage.py:56` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `drive = os.getenv("OMNI_DRIVE_SOMA", "")`
+- [ ] **[LOW]** `soma/fluid_storage.py:59` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `"tmp": Path(os.getenv("OMNI_SOMA_TMP_POOL", "/tmp/omni_soma")),`
+- [ ] **[LOW]** `soma/probe.py:262` (`FALLBACK/env-default-fallback`) — `os.environ.get` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `d = Path(os.environ.get("OMNI_PROBES_DIR", "data/probes.d"))`
+- [ ] **[LOW]** `soma/probe.py:270` (`FALLBACK/getattr-default-fallback`) — `getattr(..., default)` usa fallback silencioso para atributo ausente.
+  - Trecho: `if callable(getattr(mod, "probe", None)):`
+- [ ] **[LOW]** `soma/real_noise.py:38` (`FALLBACK/env-default-fallback`) — `os.environ.get` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `path = parquet_path or Path(os.environ.get("OMNI_REAL_NOISE_PARQUET", str(_DEFAULT_REM_PARQUET)))`
+
+### `soul` (24 achados)
+
+- [ ] **[CRITICAL]** `soul/api.py:28` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `soul/api.py:86` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `soul/api.py:119` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `soul/dodeca.py:65` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[HIGH]** `soul/api.py:35` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `soul/api.py:45` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `soul/api.py:51` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `# clip [0,1] — mesmo contrato do ramo fallback; magnitude do`
+- [ ] **[MEDIUM]** `soul/api.py:149` (`TRY_EXCEPT/unlogged-fallback-return`) — `except ImportError` retorna fallback sem registrar log.
+  - Trecho: `except ImportError:`
+- [ ] **[MEDIUM]** `soul/api.py:217` (`TRY_EXCEPT/unlogged-fallback-return`) — `except OSError,ValueError` retorna fallback sem registrar log.
+  - Trecho: `except (OSError, ValueError):`
+- [ ] **[MEDIUM]** `soul/dodeca.py:5` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `present, fallback telemetry otherwise) and resolves the dominant face.`
+- [ ] **[MEDIUM]** `soul/dodeca.py:16` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `está presente, telemetria de fallback senão) e resolve a face dominante.`
+- [ ] **[MEDIUM]** `soul/dodeca.py:98` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `fallback_used: bool = False,`
+- [ ] **[MEDIUM]** `soul/dodeca.py:105` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `"fallback_used": fallback_used,`
+- [ ] **[MEDIUM]** `soul/dodeca.py:109` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `"soul.sigma", "kernel: vctr.recalque = clip01(angst - joy + 0.5) | fallback: load1/cpu_count")`
+- [ ] **[MEDIUM]** `soul/dodeca.py:111` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `"soul.psi", "kernel: vctr.direction = dominant_index/17 | fallback: cpu_percent/100")`
+- [ ] **[MEDIUM]** `soul/dodeca.py:113` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `"soul.epsilon", "kernel: dominant_affect_score | fallback: brain.epsilon or 0.1")`
+- [ ] **[MEDIUM]** `soul/dodeca.py:115` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `"soul.phi", "kernel: vctr.magnitude = RMS(scores_18) | fallback: 1 - ram_used/ram_total")`
+- [ ] **[MEDIUM]** `soul/dodeca.py:149` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `fallback_used=bool(aleph_res and aleph_res["fallback_used"]),`
+- [ ] **[MEDIUM]** `soul/dodeca.py:165` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `fallback_used=bool(lambda_res and lambda_res["fallback_used"]),`
+- [ ] **[MEDIUM]** `soul/dodeca.py:170` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `"rust compute_maat_balance | fallback: (phi + psi + (1-epsilon))/3")`
+- [ ] **[MEDIUM]** `soul/dodeca.py:197` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `fallback_used=bool(gamma_res and gamma_res["fallback_used"]),`
+- [ ] **[MEDIUM]** `soul/dodeca.py:211` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `fallback_used=bool(zeta_res and zeta_res["fallback_used"]),`
+- [ ] **[MEDIUM]** `soul/dodeca.py:240` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `fallback_used=bool(res_14 and res_14["fallback_used"]),`
+- [ ] **[MEDIUM]** `soul/dodeca.py:254` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `fallback_used=bool(axe_res and axe_res["fallback_used"]),`
+
+### `store` (26 achados)
+
+- [ ] **[CRITICAL]** `store/audit_adapter.py:47` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `store/code_index.py:189` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `store/code_index.py:330` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S112`
+- [ ] **[CRITICAL]** `store/code_index.py:422` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `store/state_guard.py:88` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[CRITICAL]** `store/state_guard.py:202` (`TRY_EXCEPT/silent-broad-except`) — `except Exception` silencia a exceção com pass/continue/ellipsis.
+  - Trecho: `except Exception:  # noqa: BLE001, S110`
+- [ ] **[HIGH]** `store/audit_adapter.py:27` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[HIGH]** `store/audit_adapter.py:35` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[HIGH]** `store/audit_adapter.py:53` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[HIGH]** `store/code_index.py:94` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `store/code_index.py:149` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `store/code_index.py:238` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `store/code_index.py:440` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `store/evaporation.py:43` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `store/node_db.py:244` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `store/state_guard.py:128` (`TRY_EXCEPT/unlogged-broad-except`) — `except Exception` engole erro sem logging nem re-raise.
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `store/state_guard.py:173` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception:  # noqa: BLE001`
+- [ ] **[HIGH]** `store/state_guard.py:206` (`TRY_EXCEPT/fallback-return-in-except`) — `except Exception` retorna fallback em vez de propagar erro do upstream (sem logging).
+  - Trecho: `except Exception as e:  # noqa: BLE001`
+- [ ] **[MEDIUM]** `store/audit_adapter.py:19` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `"""Append an audit event via the canonical chain or witness fallback."""`
+- [ ] **[MEDIUM]** `store/audit_adapter.py:41` (`FALLBACK/fallback-keyword`) — Termo associado a fallback/workaround/TODO/FIXME encontrado.
+  - Trecho: `"""Verify the audit chain (canonical first, witness fallback)."""`
+- [ ] **[MEDIUM]** `store/code_index.py:229` (`TRY_EXCEPT/unlogged-fallback-return`) — `except OSError` retorna fallback sem registrar log.
+  - Trecho: `except OSError:`
+- [ ] **[LOW]** `store/code_index.py:81` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `_MODEL = SentenceTransformer(MODEL_ID, device=os.getenv("OMNI_EMBED_DEVICE", "cpu"))`
+- [ ] **[LOW]** `store/code_index.py:312` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `_state_dir = Path(os.getenv("OMNI_STATE_DIR", "data")).resolve()`
+- [ ] **[LOW]** `store/code_index.py:434` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `hypergraph_path = Path(os.getenv("OMNI_STATE_DIR", "data")) / "symbolic_hypergraph.json"`
+- [ ] **[LOW]** `store/node_db.py:26` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `path = str(Path(os.getenv("OMNI_STATE_DIR", "data")) / "node.db")`
+- [ ] **[LOW]** `store/state_guard.py:30` (`FALLBACK/env-default-fallback`) — `os.getenv` usa valor padrão embutido; conferir se deve falhar quando variável faltar.
+  - Trecho: `return Path(os.getenv("OMNI_STATE_DIR", "data"))`
