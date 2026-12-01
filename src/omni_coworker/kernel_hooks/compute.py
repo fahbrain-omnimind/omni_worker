@@ -304,6 +304,23 @@ def _shadow_result(value: float, source: str, fallback_used: bool) -> dict[str, 
     return {"value": _clip01(value), "source": source, "fallback_used": fallback_used}
 
 
+def _run_kuramoto_solver(phases: Sequence[float], triad: bool = False) -> float:
+    from . import omnimind_sovereign_kuramoto
+
+    ph = [float(p) for p in phases]
+    n = len(ph)
+    if n < 2:
+        raise ValueError(f"Kuramoto solver requires >=2 phases, got {n}")
+    omega = [1.0 + 0.08 * i for i in range(n)]
+    coupling_flat = [0.25 if i != j else 0.0 for i in range(n) for j in range(n)]
+    solver = omnimind_sovereign_kuramoto.SovereignKuramotoSolver(omega, coupling_flat, ph, 0.01)
+    if triad and n >= 3:
+        triads = [(i, (i + 1) % n, (i + 2) % n) for i in range(n)]
+        solver.set_hypergraph(triads, [0.6] * len(triads), 0.35)
+    solver.run(10, 0.05, 42)
+    return float(solver.order_parameter_triad() if triad else solver.order_parameter_pair())
+
+
 def aleph_kuramoto(
     phi: float,
     psi: float,
@@ -311,15 +328,14 @@ def aleph_kuramoto(
     epsilon: float,
     phases: Sequence[float] | None = None,
 ) -> dict[str, Any]:
-    """Compute S05 (aleph) via Rust sovereign_kuramoto or VM-native shadow."""
+    """Compute S05 (aleph) via Rust sovereign_kuramoto; errors propagate instead of silent fallback."""
     from . import KURAMOTO_AVAILABLE, omnimind_sovereign_kuramoto
 
-    if KURAMOTO_AVAILABLE and omnimind_sovereign_kuramoto and phases:
-        try:
-            r_val = float(omnimind_sovereign_kuramoto.order_parameter(list(phases)))
-            return _shadow_result(r_val, "rust:sovereign_kuramoto", False)
-        except Exception:  # noqa: BLE001, S110
-            pass
+    if KURAMOTO_AVAILABLE and omnimind_sovereign_kuramoto:
+        if not phases:
+            raise ValueError("aleph_kuramoto: phases is required when sovereign_kuramoto is active (no silent fallback)")
+        r_val = _run_kuramoto_solver(phases, triad=False)
+        return _shadow_result(r_val, "rust:sovereign_kuramoto", False)
     val = 0.4 * float(epsilon) + 0.3 * float(sigma) + 0.3 * float(psi) + 0.0 * float(phi)
     return _shadow_result(val, "vm_shadow:aleph_kuramoto", True)
 
@@ -342,15 +358,14 @@ def gamma_kuramoto(
     omega: float,
     triad_phases: Sequence[float] | None = None,
 ) -> dict[str, Any]:
-    """Compute S08 (gamma) via Rust hyper-Kuramoto or VM-native shadow."""
+    """Compute S08 (gamma) via Rust hyper-Kuramoto; errors propagate instead of silent fallback."""
     from . import KURAMOTO_AVAILABLE, omnimind_sovereign_kuramoto
 
-    if KURAMOTO_AVAILABLE and omnimind_sovereign_kuramoto and triad_phases:
-        try:
-            r_triad = float(omnimind_sovereign_kuramoto.triad_synchrony(list(triad_phases)))
-            return _shadow_result(r_triad, "rust:sovereign_kuramoto_triad", False)
-        except Exception:  # noqa: BLE001, S110
-            pass
+    if KURAMOTO_AVAILABLE and omnimind_sovereign_kuramoto:
+        if not triad_phases:
+            raise ValueError("gamma_kuramoto: triad_phases is required when sovereign_kuramoto is active (no silent fallback)")
+        r_triad = _run_kuramoto_solver(triad_phases, triad=True)
+        return _shadow_result(r_triad, "rust:sovereign_kuramoto_triad", False)
     return _shadow_result(0.5 * (float(phi) + float(omega)), "vm_shadow:gamma_kuramoto", True)
 
 

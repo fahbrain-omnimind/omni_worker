@@ -120,10 +120,23 @@ def compute_dodeca(state: dict | None = None,
     sigma_v = float(s["sigma"]) if isinstance(s.get("sigma"), (int, float)) else None
     eps_v = float(s["epsilon"]) if isinstance(s.get("epsilon"), (int, float)) else None
 
+    import math
+
     from ..kernel_hooks import compute as kh_compute
 
+    state_10d = s.get("state_10d")
+    basal_phases = (
+        [math.tau * float(x) for x in state_10d]
+        if isinstance(state_10d, (list, tuple)) and len(state_10d) >= 4
+        else (
+            [math.tau * phi_v, math.tau * psi_v, math.tau * sigma_v, math.tau * eps_v]
+            if has_basal and phi_v is not None and psi_v is not None and sigma_v is not None and eps_v is not None
+            else None
+        )
+    )
+
     aleph_res = (
-        kh_compute.aleph_kuramoto(phi_v, psi_v, sigma_v, eps_v)
+        kh_compute.aleph_kuramoto(phi_v, psi_v, sigma_v, eps_v, phases=basal_phases)
         if has_basal and phi_v is not None and psi_v is not None and sigma_v is not None and eps_v is not None
         else None
     )
@@ -165,8 +178,17 @@ def compute_dodeca(state: dict | None = None,
     except Exception:  # noqa: BLE001, S110
         pass
 
+    triad_phases = (
+        basal_phases
+        if basal_phases is not None and len(basal_phases) >= 3
+        else (
+            [math.tau * phi_v, math.tau * (omega if omega is not None else 0.5), math.tau * (psi_v or 0.5)]
+            if phi_v is not None
+            else None
+        )
+    )
     gamma_res = (
-        kh_compute.gamma_kuramoto(phi_v, omega if omega is not None else 0.5)
+        kh_compute.gamma_kuramoto(phi_v, omega if omega is not None else 0.5, triad_phases=triad_phases)
         if phi_v is not None
         else None
     )
