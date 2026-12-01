@@ -13,7 +13,8 @@ logger = logging.getLogger(__name__)
 
 try:
     from src.orchestration.permission_matrix import PermissionMatrix
-except Exception:  # noqa: BLE001  # pragma: no cover
+except Exception:  # pragma: no cover
+    logger.warning("PermissionMatrix unavailable", exc_info=True)
     PermissionMatrix = None  # type: ignore
 
 

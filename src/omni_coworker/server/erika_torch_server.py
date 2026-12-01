@@ -260,8 +260,8 @@ def _compute_motor_and_mps_telemetry(hidden_states: tuple | None, text: str) -> 
             mps["contract_drift"] = round(float(d_res.get("contract_drift") or 0.0), 4)
             mps["ipr_mean"] = round(float(d_res.get("ipr_dim_mean") or d_res.get("ipr_mean") or 0.0), 6)
             mps["morphology_score"] = round(float(d_res.get("morphology_score") or 0.0), 4)
-    except Exception:  # noqa: BLE001, S110
-        pass
+    except Exception:
+        logger.exception("motor/mps telemetry failed")
 
     return motor, mps
 
@@ -291,7 +291,8 @@ def _summarize_attention(attentions: tuple | None) -> dict[str, Any]:
         p = p / p.sum(dim=-1, keepdim=True)
         entropy = float((-(p * p.log())).sum(-1).mean())
         return {"attention_entropy_last": round(entropy, 4), "n_layers": len(attentions)}
-    except Exception:  # noqa: BLE001
+    except Exception:
+        logger.exception("attention summary failed")
         return {}
 
 
@@ -625,8 +626,8 @@ def _generate(prompt_ids: torch.Tensor, max_new: int, temperature: float, top_p:
                                 task=_capture_cfg("OMNI_ACT_TASK", ""),
                                 ts=act["ts"])
             act["prompt_hidden_file"] = f"{ts}_{safe}.npz"
-        except Exception:  # noqa: BLE001, S110
-            pass
+        except Exception:
+            logger.debug("prompt_hidden capture failed", exc_info=True)
     del gen, last_step, attn_last, seq, new_ids, hidden_all
     import gc
     gc.collect()

@@ -26,6 +26,7 @@ import os
 import random
 import sqlite3
 import threading
+import zlib
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -181,7 +182,9 @@ class HawkingMotivationEngine:
     def _extract_correlations(self, item: KnowledgeItem) -> list[str]:
         preserved = []
         for corr_id in item.correlations:
-            if random.random() < self.correlation_strength:
+            # deterministic per-id hash — reproducible evaporation decisions
+            if zlib.crc32(str(corr_id).encode("utf-8")) % 1000 \
+                    < self.correlation_strength * 1000:
                 preserved.append(corr_id)
         return preserved
 

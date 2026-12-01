@@ -17,12 +17,15 @@ puro-Python mínimo em vez de forçar async no loop do coworker.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, ClassVar
+
+logger = logging.getLogger(__name__)
 
 __all__ = [
     "CircuitBreaker",
@@ -145,8 +148,10 @@ class TrustSystem:
                     }
             if not self._scores:
                 self._scores = self._node_db().get_trust_scores()
-        except Exception:  # noqa: BLE001
-            self._scores = {}
+        except Exception:
+            logger.exception("trust scores load failed")
+            if not self._scores:
+                self._scores = {}
 
     def _save_scores(self) -> None:
         try:
@@ -154,7 +159,8 @@ class TrustSystem:
             tmp = self._scores_path.with_name(self._scores_path.name + ".tmp")
             tmp.write_text(json.dumps(self._scores, ensure_ascii=False), encoding="utf-8")
             os.replace(tmp, self._scores_path)
-        except Exception:  # noqa: BLE001
+        except Exception:
+            logger.exception("trust scores save failed")
             try:
                 tmp.unlink(missing_ok=True)
             except Exception:  # noqa: BLE001, S110
@@ -283,7 +289,8 @@ class QuarantineSystem:
                 tmp = p.with_name(p.name + ".tmp")
                 tmp.write_text(json.dumps(self._records, ensure_ascii=False, default=str), encoding="utf-8")
                 os.replace(tmp, p)
-            except Exception:  # noqa: BLE001
+            except Exception:
+                logger.exception("quarantine persist failed")
                 try:
                     tmp.unlink(missing_ok=True)
                 except Exception:  # noqa: BLE001, S110
@@ -472,8 +479,12 @@ class CircuitBreaker:
     @classmethod
     def _read_store(cls) -> dict:
         try:
-            return json.loads(cls._store_path().read_text(encoding="utf-8"))
-        except Exception:  # noqa: BLE001
+            path = cls._store_path()
+            if not path.exists():
+                return {}
+            return json.loads(path.read_text(encoding="utf-8"))
+        except Exception:
+            logger.exception("circuit breaker store read failed")
             return {}
 
     def _load(self) -> None:

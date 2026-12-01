@@ -21,11 +21,14 @@ Arquitetura / Architecture:
 
 from __future__ import annotations
 
+import logging
 import os
 from collections import deque
 from typing import Any
 
 import numpy as np
+
+logger = logging.getLogger(__name__)
 
 
 class SpikingGlialVagusBridge:
@@ -98,6 +101,7 @@ def _raw_signal(item) -> float:
         try:
             return float(item)
         except (TypeError, ValueError):
+            logger.debug("spiking_glial._raw_signal failed", exc_info=True)
             return 0.0
     for key in ("entropy", "attention_entropy_last", "signal", "value",
                 "norm", "norm_drift_mean", "attractor_score"):

@@ -81,36 +81,46 @@ class LifeStory:
         self.current_narratives: list[str] = []
         self._load_from_disk()
 
-    def _persist(self, ev: NarrativeEvent) -> None:
+    def _persist(self, ev: NarrativeEvent) -> bool:
         """INSERT new event; UPDATE in place when row_id is set
-        (resignification rewrites meaning, not the event itself)."""
+        (resignification rewrites meaning, not the event itself).
+
+        English: Returns True on persistence success, False on failure.
+        pt-BR: Retorna True se persistir com sucesso, False em caso de falha.
+        """
         try:
             with _LOCK:
                 con = _con()
-                data = {"original_event": ev.original_event,
-                        "retroactive_signifier": ev.retroactive_signifier,
-                        "resignification": ev.resignification,
-                        "narrative_charge": ev.narrative_charge,
-                        "open_ended": ev.open_ended,
-                        "timestamp": ev.timestamp.isoformat()}
-                if ev.row_id is None:
-                    cur = con.execute(
-                        "INSERT INTO narrative_events(ts, data) VALUES (?, ?)",
-                        (ev.timestamp.isoformat(), json.dumps(data, ensure_ascii=False)))
-                    ev.row_id = cur.lastrowid
-                else:
-                    con.execute("UPDATE narrative_events SET data=? WHERE id=?",
-                                (json.dumps(data, ensure_ascii=False), ev.row_id))
-                con.commit()
-                con.close()
-        except Exception as e:  # noqa: BLE001
-            logger.error("Failed to persist narrative event: %s", e)
+                try:
+                    data = {"original_event": ev.original_event,
+                            "retroactive_signifier": ev.retroactive_signifier,
+                            "resignification": ev.resignification,
+                            "narrative_charge": ev.narrative_charge,
+                            "open_ended": ev.open_ended,
+                            "timestamp": ev.timestamp.isoformat()}
+                    if ev.row_id is None:
+                        cur = con.execute(
+                            "INSERT INTO narrative_events(ts, data) VALUES (?, ?)",
+                            (ev.timestamp.isoformat(), json.dumps(data, ensure_ascii=False)))
+                        ev.row_id = cur.lastrowid
+                    else:
+                        con.execute("UPDATE narrative_events SET data=? WHERE id=?",
+                                    (json.dumps(data, ensure_ascii=False), ev.row_id))
+                    con.commit()
+                finally:
+                    con.close()
+            return True
+        except Exception:
+            logger.exception("Failed to persist narrative event")
+            return False
 
     def _load_from_disk(self) -> None:
         try:
             con = _con()
-            rows = con.execute("SELECT id, data FROM narrative_events ORDER BY id").fetchall()
-            con.close()
+            try:
+                rows = con.execute("SELECT id, data FROM narrative_events ORDER BY id").fetchall()
+            finally:
+                con.close()
             for rid, raw in rows:
                 data = json.loads(raw)
                 if "timestamp" in data:
@@ -124,8 +134,10 @@ class LifeStory:
                 self.narrative_events.append(NarrativeEvent(**data))
             for ev in self.narrative_events[-5:]:
                 self._update_current_narratives(ev.resignification)
-        except Exception as e:  # noqa: BLE001
-            logger.error("Failed to load Life Story: %s", e)
+        except json.JSONDecodeError:
+            logger.exception("life story load failed: corrupt JSON")
+        except Exception:
+            logger.exception("life story load failed")
 
     def inscribe_narrative_event(self, context: dict[str, Any]) -> NarrativeEvent:
         """Inscribe an event: original reading + retroactive signifier

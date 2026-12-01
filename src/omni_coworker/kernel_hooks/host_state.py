@@ -17,13 +17,17 @@ Este módulo mapeia os sinais vivos do worker (soma + bundle kernel.cycle
 
 from __future__ import annotations
 
+import logging
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 
 def _f(x: Any, default: float = 0.0) -> float:
     try:
         return float(x)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError) as e:
+        logger.debug("host_state._f failed value=%r: %s", x, e)
         return default
 
 
@@ -37,7 +41,8 @@ def collect_kernel_bundle() -> dict[str, Any]:
         from ..shared_workspace import bus
         ev = bus.latest("kernel.cycle")
         return (ev or {}).get("payload") or {}
-    except Exception:  # noqa: BLE001
+    except Exception:
+        logger.debug("kernel.cycle bundle unavailable", exc_info=True)
         return {}
 
 
@@ -130,7 +135,7 @@ def build_host_state(
         # circularidade virtuosa: freud10d -> kernel -> dunker [INTERP]
         "freud_tension": _clip01(_f((bundle.get("freud10d") or {}).get("tension")) / 10.0),
         "klein_polarization": _clip01(
-            _f((((bundle.get("freud10d") or {}).get("structural") or {}).get("conflict_intensity")))
+            _f(((bundle.get("freud10d") or {}).get("structural") or {}).get("conflict_intensity"))
         ),
         "nasio_comocao": _clip01(abs(_f((bundle.get("freud10d") or {}).get("pleasure")))),
 

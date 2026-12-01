@@ -27,12 +27,15 @@ pt-BR: cicatrizes persistentes consultadas antes de decisões.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import sqlite3
 import threading
 import time
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 _LOCK = threading.RLock()
 _SINGLETON: TraumaIntegration | None = None
@@ -112,7 +115,8 @@ class TraumaIntegration:
                          "severity": r[3], "failure": json.loads(r[4]),
                          "defense_rule": json.loads(r[5]), "status": r[6]}
                         for r in rows]
-            except Exception:  # noqa: BLE001
+            except Exception:
+                logger.exception("scars query failed")
                 return []
 
     def consult_scars_before_decision(self, context: dict[str, Any]) -> dict[str, Any]:

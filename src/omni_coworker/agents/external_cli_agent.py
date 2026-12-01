@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import os
 import shlex
 import shutil
@@ -33,6 +34,8 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 __all__ = [
     "ALLOWED_ENV_NAMES",
@@ -224,8 +227,8 @@ def _kill_process_group(proc: subprocess.Popen) -> None:
     except Exception:  # noqa: BLE001
         try:
             proc.kill()
-        except Exception:  # noqa: BLE001, S110
-            pass
+        except Exception:
+            logger.warning("kill failed pid=%s", getattr(proc, "pid", "?"), exc_info=True)
 
 
 # ── CLI registry ─────────────────────────────────────────────────────────────
@@ -399,6 +402,7 @@ class ShellCLIAdapter:
                 start_new_session=True,
             )
         except (OSError, ValueError) as exc:
+            logger.warning("cli spawn failed: %s", exc, exc_info=True)
             return {
                 "ok": False,
                 "output": "",
@@ -412,6 +416,7 @@ class ShellCLIAdapter:
         try:
             stdout, stderr = proc.communicate(timeout=timeout)
         except subprocess.TimeoutExpired:
+            logger.warning("cli run timeout", exc_info=True)
             _kill_process_group(proc)
             stdout, stderr = proc.communicate()
             return {
@@ -761,8 +766,16 @@ class ExternalCLIAgent:
                 }
                 self.last_result = payload
                 return payload
-        except Exception:  # noqa: BLE001, S110
-            pass
+        except Exception:
+            logger.warning("circuit breaker check failed; treating as open", exc_info=True)
+            payload = {
+                "agent": self.name, "ok": False, "output": "",
+                "llm": False, "adapter": self.adapter, "json": None,
+                "stderr": "circuit breaker check failed",
+                "exit": -1, "timed_out": False,
+            }
+            self.last_result = payload
+            return payload
         if self.adapter == "acp":
             client = ACPClient(
                 self.name, self.cmd, self.args_factory, timeout=self.timeout, cwd=self.cwd
@@ -805,8 +818,8 @@ class ExternalCLIAgent:
                 failed = (not payload["ok"] or payload.get("timed_out")
                           or not payload["output"].strip())
                 (cb.record_failure if failed else cb.record_success)()
-        except Exception:  # noqa: BLE001, S110
-            pass
+        except Exception:
+            logger.warning("circuit breaker record failed", exc_info=True)
         return payload
 
     def publish_to_bus(self, channel: str, result: dict[str, Any] | None = None) -> dict[str, Any] | None:
@@ -839,8 +852,9 @@ def _cb_state_path(state_dir: str | Path | None = None) -> Path:
     base = Path(state_dir or os.environ.get("OMNI_STATE_DIR", "data"))
     try:
         base.mkdir(parents=True, exist_ok=True)
-    except Exception:  # noqa: BLE001, S110
-        pass
+    except Exception:
+        logger.exception("cb state dir unavailable")
+        base = Path("/tmp")
     return base / "cli_circuit_breaker.json"
 
 
@@ -863,8 +877,10 @@ def _cb_save(path: Path, data: dict[str, Any]) -> None:
         tmp.write_text(json.dumps(data, ensure_ascii=False, default=str),
                        encoding="utf-8")
         os.replace(tmp, path)
-    except Exception:  # noqa: BLE001, S110
-        pass
+    except Exception:
+        logger.exception("cb state save failed")
+        if os.getenv("OMNI_GATE_FAIL_CLOSED"):
+            raise RuntimeError("cb state save failed")
 
 
 class CLICircuitBreaker:
@@ -912,10 +928,13 @@ class CLICircuitBreaker:
         self._state = "closed"
         self._failures = 0
         self._last_failure_time: float | None = None
+        self._persist_failed = False
         self._load()
 
     # -- persistence ---------------------------------------------------------
     def _load(self) -> None:
+        if self._persist_failed:
+            return  # memória é autoritativa enquanto a persistência falha
         try:
             with _CB_LOCK:
                 entry = _cb_load(self._path).get(self.agent) or {}
@@ -924,8 +943,8 @@ class CLICircuitBreaker:
             lft = entry.get("last_failure_time")
             self._last_failure_time = float(lft) \
                 if isinstance(lft, (int, float)) else None
-        except Exception:  # noqa: BLE001, S110
-            pass
+        except Exception:
+            logger.debug("cb state load failed", exc_info=True)
 
     def _save(self) -> None:
         try:
@@ -939,8 +958,10 @@ class CLICircuitBreaker:
                     "cooldown": self.cooldown,
                 }
                 _cb_save(self._path, data)
-        except Exception:  # noqa: BLE001, S110
-            pass
+            self._persist_failed = False
+        except Exception:
+            self._persist_failed = True
+            logger.exception("cb state persist failed")
 
     def _publish(self, new_state: str) -> None:
         try:
@@ -953,8 +974,8 @@ class CLICircuitBreaker:
                             {"from": self.agent,
                              "reason": "circuit_breaker_open "
                                        f"after {self._failures} failures"})
-        except Exception:  # noqa: BLE001, S110
-            pass
+        except Exception:
+            logger.debug("cb publish failed", exc_info=True)
 
     # -- state machine -------------------------------------------------------
     @property
@@ -986,11 +1007,14 @@ class CLICircuitBreaker:
             self._failures = 0
             prev, self._state = self._state, \
                 ("closed" if self._state == "half_open" else self._state)
-            self._save()
+            try:
+                self._save()
+            except Exception:
+                logger.exception("cb state persist failed")
             if prev != self._state:
                 self._publish(self._state)
-        except Exception:  # noqa: BLE001, S110
-            pass
+        except Exception:
+            logger.exception("record_success failed")
 
     def record_failure(self) -> None:
         """Falha consecutiva: abre o circuito no threshold."""
@@ -1002,11 +1026,14 @@ class CLICircuitBreaker:
             if self._state == "half_open" \
                     or self._failures >= self.threshold:
                 self._state = "open"
-            self._save()
+            try:
+                self._save()
+            except Exception:
+                logger.exception("cb state persist failed")
             if prev != self._state:
                 self._publish(self._state)
-        except Exception:  # noqa: BLE001, S110
-            pass
+        except Exception:
+            logger.exception("record_failure failed")
 
     def reset(self) -> None:
         try:
@@ -1014,9 +1041,12 @@ class CLICircuitBreaker:
             self._failures = 0
             self._state = "closed"
             self._last_failure_time = None
-            self._save()
-        except Exception:  # noqa: BLE001, S110
-            pass
+            try:
+                self._save()
+            except Exception:
+                logger.exception("cb state persist failed")
+        except Exception:
+            logger.exception("reset failed")
 
     def get_stats(self) -> dict[str, Any]:
         return {"agent": self.agent, "state": self.state,

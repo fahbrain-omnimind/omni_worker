@@ -10,10 +10,13 @@ Apenas métricas — sem interpretação.
 
 from __future__ import annotations
 
+import logging
 import os
 import sys
 import time
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 
 def _gpu_probe() -> dict | None:
@@ -89,8 +92,8 @@ def _gpu_probe() -> dict | None:
             if len(row) > 5 and row[5].strip() not in ("[N/A]", "N/A"):
                 try:
                     g["power_w"] = float(row[5])
-                except ValueError:
-                    pass
+                except ValueError as e:
+                    logger.debug("nvidia-smi power_w parse failed: %s", e)
             gpus.append(g)
         return {"gpus": gpus} if gpus else None
     except Exception:  # noqa: BLE001

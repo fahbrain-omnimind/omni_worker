@@ -117,7 +117,8 @@ class BionAlphaFunction:
                 # sarannya entropy approx: I + |T-F| normalized
                 entropy = (nt.I + abs(nt.T - nt.F)) / 2.0
                 entropy_factor = max(0.01, 1.0 - entropy)
-            except Exception:  # noqa: BLE001
+            except Exception as e:  # noqa: BLE001
+                logger.debug("entropy_factor fallback: %s", e)
                 entropy_factor = 1.0
 
         base = self.transformation_rate * entropy_factor

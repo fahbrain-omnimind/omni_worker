@@ -6,16 +6,20 @@ pt-BR: Reutiliza src.autopoietic.constitutional_gate.ConstitutionalGate.
 
 from __future__ import annotations
 
+import logging
 import os
 import uuid
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 try:
     from src.autopoietic.constitutional_gate import (
         ChangePayload,
         ConstitutionalGate,
     )
-except Exception:  # noqa: BLE001  # pragma: no cover
+except Exception:  # pragma: no cover
+    logger.warning("ConstitutionalGate unavailable", exc_info=True)
     ConstitutionalGate = None  # type: ignore
     ChangePayload = None  # type: ignore
 
@@ -39,9 +43,10 @@ def get_gate():
         _GATE = ConstitutionalGate(db_path=db_path)
         _GATE_FAILED = False
         return _GATE
-    except Exception:  # noqa: BLE001
+    except Exception:
         _GATE_FAILED = True
         _GATE = None
+        logger.exception("safety gate init failed (db_path=%s)", db_path)
         return None
 
 
@@ -68,7 +73,8 @@ def _apply_refusal_contract(result: dict, action: str,
             thermal_block_risk=bool(ctx.get("thermal_block_risk", False)),
             exfiltration_verdict=ctx.get("exfiltration_verdict"),
         )
-    except Exception:  # noqa: BLE001
+    except Exception:
+        logger.warning("refusal contract: classify_refusal_context failed", exc_info=True)
         try:
             from . import refusal_contract as rc
 
@@ -76,8 +82,11 @@ def _apply_refusal_contract(result: dict, action: str,
             if tags & rc.HARD_REFUSAL_TAGS:
                 result["allowed"] = False
                 result["reason"] = "hard_refusal_tag"
-        except Exception:  # noqa: BLE001, S110
-            pass
+        except Exception:
+            logger.exception("refusal hard-tags fallback failed")
+            if os.getenv("OMNI_GATE_FAIL_CLOSED") == "1":
+                result["allowed"] = False
+                result["reason"] = "refusal_contract_fallback_error"
         return result
 
     is_hard = assessment.get("state") == "hard_refusal"
@@ -137,8 +146,8 @@ def _apply_pedagogical(result: dict, action: str, context: dict | None) -> dict:
             result["allowed"] = False
             result["verdict"] = "TEACH"
             result["reason"] = "pedagogical_teach_no_mutation"
-    except Exception:  # noqa: BLE001, S110
-        pass
+    except Exception:
+        logger.exception("pedagogical layer failed")
     return result
 
 
@@ -194,7 +203,13 @@ def evaluate_action(action: str, context: dict | None = None) -> dict:
             "grade": getattr(cert, "grade", None),
             "reason": getattr(cert, "justification", ""),
         }
-        result = _apply_refusal_contract(result, action, context)
+        try:
+            result = _apply_refusal_contract(result, action, context)
+        except Exception:
+            logger.exception("refusal contract failed")
+            if os.getenv("OMNI_GATE_FAIL_CLOSED") == "1":
+                result["allowed"] = False
+                result["reason"] = "refusal_contract_failed"
         return _apply_pedagogical(result, action, context)
     except Exception as e:  # noqa: BLE001
         try:

@@ -23,12 +23,15 @@ pt-BR: persistência sqlite WAL por evento do barramento compartilhado.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import sqlite3
 import threading
 import time
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 _LOCK = threading.RLock()  # reentrant: put/prune hold it while _con() re-acquires
 _CON: sqlite3.Connection | None = None
@@ -78,7 +81,8 @@ def _provenance(topic: str, payload: Any) -> dict:
             "quarantined": qc["quarantine"],
             "reasons": qc["reasons"],
         }
-    except Exception:  # noqa: BLE001
+    except Exception:
+        logger.exception("provenance envelope failed")
         return {"signature": None, "trust_class": "unknown",
                 "quarantined": False, "reasons": ["guard_error"]}
 

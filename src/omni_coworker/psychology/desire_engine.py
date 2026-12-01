@@ -215,7 +215,8 @@ class DesireEngine(DesireAsStructuralImpossibility):
                     intensity = len(missing) / max(len(target), 1)
                 else:
                     intensity = 0.5 if str(target) != str(current) else 0.0
-        except Exception:  # noqa: BLE001
+        except Exception as e:  # noqa: BLE001
+            logger.warning("desire compute failed: %s", e)
             intensity = 0.0
         vector = {g: intensity for g in goals}
         desire = Desire(target=target, current=current, intensity=intensity, vector=vector)
