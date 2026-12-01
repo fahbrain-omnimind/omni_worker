@@ -62,10 +62,11 @@ class ReviewerAgent:
             approved = bool(llm_verdict.get("approved")) and not any(
                 i.get("severity") == "high" for i in issues
             )
-            score = float(llm_verdict.get("score", 0.9))
+            raw_score = llm_verdict.get("score")
+            score = float(raw_score) if raw_score is not None else None
         else:
             approved = not any(i.get("severity") == "high" for i in issues)
-            score = 0.9
+            score = None
 
         return {
             "agent": "ReviewerAgent",

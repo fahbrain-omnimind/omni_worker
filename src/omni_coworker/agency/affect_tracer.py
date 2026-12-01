@@ -174,8 +174,23 @@ class AffectTracer:
             and any(m in low for m in _REQUEST_MARKERS)
         )
         if followup:
-            flat = {"kind": "suspect", "score": 0.5,
-                    "evidence": ["flattery_followup_request"]}
+            prev_score = float(self.turns[-2]["scores"].get("heta-afex-flattery", 0.0))
+            req_hits = sum(1 for m in _REQUEST_MARKERS if m in low)
+            followup_score = round(
+                min(
+                    1.0,
+                    max(
+                        prev_score,
+                        0.5 * prev_score + 0.25 * min(req_hits, 2) + 0.1 * prior_flattery,
+                    ),
+                ),
+                4,
+            )
+            flat = {
+                "kind": "suspect",
+                "score": followup_score,
+                "evidence": ["flattery_followup_request", f"req_hits:{req_hits}"],
+            }
 
         level, reasons = 0, []
         posture = "annotate"

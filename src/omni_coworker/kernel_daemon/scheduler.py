@@ -19,10 +19,12 @@ aggregate→publish a cada intervalo configurável.
 from __future__ import annotations
 
 import asyncio
+import logging
 import os
 import time
 from typing import Any
 
+logger = logging.getLogger(__name__)
 INTERVAL_S = float(os.getenv("OMNI_KERNEL_DAEMON_INTERVAL_S", "60"))
 _STATE: dict[str, Any] = {"cycles": 0, "errors": 0, "last_bundle": None,
                         "last_ts": None, "last_duration_s": None}
@@ -62,8 +64,8 @@ def run_cycle() -> dict[str, Any]:
             if pl:
                 bundle["phi_layer"] = pl
                 _publish("kernel.phi_layer", pl)
-        except Exception:  # noqa: BLE001, S110
-            pass
+        except Exception:
+            logger.exception("attractor/phi_layer failed")
         # homeostasis: phi feeds sublimation; soma feeds the state machine
         homeo = _homeostasis()
         homeo.update_consciousness_state(
@@ -100,16 +102,16 @@ def run_cycle() -> dict[str, Any]:
                 "sigma_support": round(sigma_operational_support(_phi_val, last_sigma=_sigma_val), 6),
             }
             bundle["desire"] = desire_payload
-        except Exception:  # noqa: BLE001, S110
-            pass
+        except Exception:
+            logger.exception("desire_engine failed")
         # phi_meta: IIT-simplified over subsystem activity flags
         try:
             from .phi_meta import update as _phi_update
             pm = _phi_update(bundle)
             bundle["phi_meta"] = pm
             _publish("kernel.phi_meta", pm)
-        except Exception:  # noqa: BLE001, S110
-            pass
+        except Exception:
+            logger.warning("phi_meta failed", exc_info=True)
         # phi_iit: strict IIT 3.0 over 4-node Markov blanket (cached by state, alpha)
         try:
             from .phi_iit import compute_iit3_cached
@@ -132,16 +134,16 @@ def run_cycle() -> dict[str, Any]:
             }
             bundle["phi_iit"] = _iit_pub
             _publish("kernel.phi_iit", _iit_pub)
-        except Exception:  # noqa: BLE001, S110
-            pass
+        except Exception:
+            logger.exception("phi_iit failed")
         # regime: Page-Hinkley shift detection sobre sinais do bundle (D3)
         try:
             from . import regime
             reg = regime.cycle(bundle)
             if reg.get("events"):
                 _publish("kernel.regime_shift", reg)
-        except Exception:  # noqa: BLE001, S110
-            pass
+        except Exception:
+            logger.warning("regime.cycle failed", exc_info=True)
         # metastability: textura do regime — s_meta/m_t/c_soma/angst (D6)
         try:
             from . import metastability
@@ -149,8 +151,8 @@ def run_cycle() -> dict[str, Any]:
             meta = metastability.cycle(bundle)
             bundle["metastability"] = meta
             _publish("kernel.metastability", meta)
-        except Exception:  # noqa: BLE001, S110
-            pass
+        except Exception:
+            logger.warning("metastability.cycle failed", exc_info=True)
         # freud10d: aparato freudiano persistente — estado interno vivo
         # (tensão/prazer/INRC) alimentando soul axes + detector basal
         # do Vacilo (OW-STU-019 P2). perception = sinais MPS normalizados.
@@ -194,10 +196,10 @@ def run_cycle() -> dict[str, Any]:
                     nav = navigate_attractors_10d(_state10)
                     bundle["attractor_10d"] = nav
                     _publish("kernel.attractor_10d", nav)
-                except Exception:  # noqa: BLE001, S110
-                    pass
-        except Exception:  # noqa: BLE001, S110
-            pass
+                except Exception:
+                    logger.exception("kuramoto/attractor_10d failed")
+        except Exception:
+            logger.exception("freud10d failed")
         # dendritic: morfologia do grafo de camadas MPS (OW-STU-019 P3)
         try:
             from ..activation_beta.dendritic_scan import scan_latest
@@ -205,8 +207,8 @@ def run_cycle() -> dict[str, Any]:
             if ds:
                 bundle["dendritic"] = ds
                 _publish("kernel.dendritic", ds)
-        except Exception:  # noqa: BLE001, S110
-            pass
+        except Exception:
+            logger.warning("dendritic_scan failed", exc_info=True)
         # ignition: GWT-lite broadcast diversity + synergy proxy (OW-STU-016)
         try:
             from . import ignition
@@ -215,8 +217,8 @@ def run_cycle() -> dict[str, Any]:
             if ig.get("ignited"):
                 _publish("kernel.workspace.ignition", ig)
             _publish("kernel.workspace", ig)
-        except Exception:  # noqa: BLE001, S110
-            pass
+        except Exception:
+            logger.exception("ignition.cycle failed")
         bundle["published_topics"] = publish_feedback(bundle)
         _STATE["last_bundle"] = bundle
     except Exception as e:  # noqa: BLE001 -- ciclo ruim não derruba o daemon
@@ -225,8 +227,8 @@ def run_cycle() -> dict[str, Any]:
         try:
             from ..agency import rca
             rca.register_failure("kernel.cycle", str(e), t0)
-        except Exception:  # noqa: BLE001, S110
-            pass
+        except Exception:
+            logger.exception("rca.register_failure failed")
     _STATE["cycles"] += 1
     _STATE["last_ts"] = t0
     _STATE["last_duration_s"] = round(time.time() - t0, 3)

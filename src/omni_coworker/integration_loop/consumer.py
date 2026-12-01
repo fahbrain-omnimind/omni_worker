@@ -20,11 +20,13 @@ pt-BR: snapshot atômico + frescor; fail-open quando ausente/velho.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import time
 from pathlib import Path
 from typing import Any
 
+logger = logging.getLogger(__name__)
 MODULATION_FILE = "integration_loop_modulation.json"
 DEFAULT_MAX_AGE_S = 300.0
 
@@ -42,14 +44,15 @@ def write_modulation(mod: dict[str, Any]) -> None:
         tmp.write_text(json.dumps(mod, default=str))
         os.replace(tmp, p)
     except OSError:
-        pass
+        logger.exception("modulation snapshot write failed: %s", p)
 
 
 def latest_modulation(max_age_s: float = DEFAULT_MAX_AGE_S) -> dict[str, Any] | None:
     """Fresh modulation dict, or None when absent/stale/corrupt."""
     try:
         d = json.loads(modulation_path().read_text())
-    except Exception:  # noqa: BLE001
+    except Exception:
+        logger.warning("modulation read failed", exc_info=True)
         return None
     ts = d.get("ts")
     if not isinstance(ts, (int, float)) or (time.time() - ts) > max_age_s:

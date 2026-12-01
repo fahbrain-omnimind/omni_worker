@@ -19,6 +19,7 @@ publish feedback.loop; wrapper asyncio com cadência configurável.
 from __future__ import annotations
 
 import asyncio
+import logging
 import os
 import time
 from typing import Any
@@ -28,6 +29,8 @@ import numpy as np
 from . import adapters, bion_bridge, stages, store
 from .modulator import derive_modulation
 from .schema import CycleResult, ModuleState, new_cycle_id
+
+logger = logging.getLogger(__name__)
 
 INTERVAL_S = float(os.getenv("OMNI_LOOP_INTERVAL_S", "60"))
 CYCLE_TIMEOUT_S = float(os.getenv("OMNI_LOOP_TIMEOUT_S", "25"))
@@ -50,7 +53,8 @@ def _publish_modulation(mod, resource_postures=None) -> bool:
             )
             bus.publish("soul.dodeca", dodeca)
         return True
-    except Exception:  # noqa: BLE001
+    except Exception:
+        logger.warning("modulation publish failed", exc_info=True)
         return False
 
 
@@ -146,8 +150,8 @@ def _run_stage(gov: dict[str, Any], name: str, fn) -> tuple[Any, str | None]:
                 witness_event("stage_quarantined",
                               {"stage": name, "error": err_name,
                                "failures": br.failure_count})
-            except Exception:  # noqa: BLE001, S110
-                pass
+            except Exception:
+                logger.exception("witness_event stage_quarantined failed")
         return None, err_name
     if br is not None:
         br.record_success()
@@ -244,16 +248,16 @@ def run_once(bundle: dict[str, Any] | None = None) -> dict[str, Any]:
                 qp = detect_quilting_point(*_narrative_history())
                 if qp:
                     nav.metadata["quilting_point"] = qp
-            except Exception:  # noqa: BLE001, S110
-                pass
+            except Exception:
+                logger.debug("quilting_point skipped", exc_info=True)
             # filogenética: produção matricial alimenta a assinatura
             try:
                 sig = _phylo_signature()
                 if sig is not None and not sig.state.emergence_complete:
                     n_att = sig.ingest_from_activation_windows()
                     nav.metadata["phylo_attractors"] = n_att
-            except Exception:  # noqa: BLE001, S110
-                pass
+            except Exception:
+                logger.debug("phylo_ingest skipped", exc_info=True)
 
             hint = ",".join((ctx.get("bundle") or {}).get("mesh_topics") or
                             (ctx.get("bundle") or {}).get("models") or ["omni"])

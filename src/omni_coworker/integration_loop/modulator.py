@@ -20,10 +20,12 @@ feedback.loop.
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
 from .schema import CycleResult, Modulation
 
+logger = logging.getLogger(__name__)
 HIGH_ERR = 0.5
 HIGH_AROUSAL = 0.7
 
@@ -39,8 +41,8 @@ def _resource_postures(cycle: CycleResult, bundle: dict[str, Any]) -> list[dict[
             if hasattr(rp, "to_dict"):
                 try:
                     out.append(rp.to_dict())
-                except Exception:  # noqa: BLE001, S110
-                    pass
+                except Exception:
+                    logger.warning("resource_posture.to_dict failed", exc_info=True)
             elif isinstance(rp, dict):
                 out.append(dict(rp))
         if out:
@@ -48,7 +50,8 @@ def _resource_postures(cycle: CycleResult, bundle: dict[str, Any]) -> list[dict[
     try:
         from ..psychoanalysis.plasticity_resource import assess_worker_bundle
         return [a.to_dict() for a in assess_worker_bundle(bundle or {})]
-    except Exception:  # noqa: BLE001
+    except Exception:
+        logger.warning("resource_postures extraction failed", exc_info=True)
         return []
 
 
@@ -114,8 +117,8 @@ def derive_modulation(cycle: CycleResult, bundle: dict[str, Any]) -> Modulation:
         if _has_hold(postures, {"vram_pressure", "thermal"}) or _has_hold(postures):
             delta = round(delta + 0.05, 4)
             delta = max(-0.1, min(0.1, delta))
-    except Exception:  # noqa: BLE001, S110
-        pass
+    except Exception:
+        logger.exception("resource_postures failed")
 
     return Modulation(
         cycle_id=cycle.cycle_id, ts=cycle.ts, meaning_score=ms,

@@ -25,10 +25,13 @@ pt-BR: coleta por ciclo — tail incremental do jsonl de ativações,
 from __future__ import annotations
 
 import json
+import logging
 import os
 import time
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 ACTIVATIONS_LOG = Path(os.getenv(
     "ERIKA_ACTIVATIONS_LOG",
@@ -42,7 +45,8 @@ def _read_new_activations(log: Path = ACTIVATIONS_LOG) -> list[dict]:
     off_path = log.with_suffix(log.suffix + ".offset")
     try:
         offset = int(off_path.read_text().strip())
-    except Exception:  # noqa: BLE001
+    except Exception:
+        logger.warning("offset file read failed, resetting to 0: %s", off_path, exc_info=True)
         offset = 0
     try:
         size = log.stat().st_size
@@ -65,7 +69,7 @@ def _read_new_activations(log: Path = ACTIVATIONS_LOG) -> list[dict]:
     try:
         off_path.write_text(str(new_offset))
     except OSError:
-        pass
+        logger.warning("offset file write failed: %s", off_path, exc_info=True)
     return records
 
 
@@ -75,7 +79,8 @@ def _http_json(url: str) -> dict | None:
         import httpx
         r = httpx.get(url, timeout=_HTTP_TIMEOUT_S)
         return r.json() if r.status_code == 200 else None
-    except Exception:  # noqa: BLE001
+    except Exception:
+        logger.warning("brain affect http failed (%s)", url, exc_info=True)
         return None
 
 
@@ -83,7 +88,8 @@ def _brain_affect(role: str) -> dict | None:
     try:
         from ..brain.server import _base_for_role
         return _http_json(f"{_base_for_role(role)}/erika/affect")
-    except Exception:  # noqa: BLE001
+    except Exception:
+        logger.warning("brain affect fetch failed (%s)", role, exc_info=True)
         return None
 
 
@@ -94,20 +100,20 @@ def collect_cycle(log: Path | None = None) -> dict[str, Any]:
     try:
         from ..soul.api import _compute_state
         soul = _compute_state()
-    except Exception:  # noqa: BLE001, S110
-        pass
+    except Exception:
+        logger.exception("soul._compute_state failed")
     soma = None
     try:
         from ..soma.probe import probe_recorded
         soma = probe_recorded()
-    except Exception:  # noqa: BLE001, S110
-        pass
+    except Exception:
+        logger.exception("soma.probe_recorded failed")
     mesh = None
     try:
         from ..shared_workspace import bus
         mesh = bus.snapshot()
-    except Exception:  # noqa: BLE001, S110
-        pass
+    except Exception:
+        logger.warning("bus.snapshot failed", exc_info=True)
     return {
         "ts": time.time(),
         "activations": _read_new_activations(log or ACTIVATIONS_LOG),

@@ -6,7 +6,10 @@ pt-BR: Reutiliza src.erika.erika_torch_server como substrato cerebral.
 
 from __future__ import annotations
 
+import logging
 import os
+
+logger = logging.getLogger(__name__)
 
 __all__ = ["ERIKA_HOST", "ERIKA_PORT", "create_brain_router", "get_brain_client"]
 
@@ -299,8 +302,8 @@ def create_brain_router():
                                 mem.remember("interaction",
                                              f"u: {user_turn}\na: {ans}",
                                              **meta)
-                        except Exception:  # noqa: BLE001, S110
-                            pass
+                        except Exception:
+                            logger.warning("mem.remember failed for role=%s", role, exc_info=True)
                     return out
             except Exception as e:  # noqa: BLE001
                 raise HTTPException(status_code=503, detail=f"Brain server unavailable: {e}")

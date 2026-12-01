@@ -17,8 +17,10 @@ direto) + soma/soul + busca semântica no code index.
 
 from __future__ import annotations
 
+import logging
 from typing import Any
 
+logger = logging.getLogger(__name__)
 _DIM = 64  # sensory embedding dim
 
 
@@ -28,7 +30,8 @@ def collect_kernel_bundle() -> dict[str, Any] | None:
         from ..shared_workspace import bus
         ev = bus.latest("kernel.cycle")
         return (ev or {}).get("payload")
-    except Exception:  # noqa: BLE001
+    except Exception:
+        logger.warning("kernel.cycle unavailable from bus", exc_info=True)
         return None
 
 
@@ -39,7 +42,8 @@ def collect_sensory() -> dict[str, Any]:
         try:
             from ..kernel_daemon.collector import collect_cycle
             bundle = collect_cycle()
-        except Exception:  # noqa: BLE001
+        except Exception:
+            logger.warning("collect_cycle fallback failed", exc_info=True)
             bundle = {}
     # fresh per-cycle soul/soma are already inside the bundle
     return bundle or {}
@@ -53,5 +57,6 @@ def collect_meaning_context(query: str) -> dict[str, Any]:
         from ..store.code_index import index_dir, search
         hits = search(query, index_dir(), k=1)
         return hits[0] if hits else {}
-    except Exception:  # noqa: BLE001
+    except Exception:
+        logger.warning("code_index search failed", exc_info=True)
         return {}

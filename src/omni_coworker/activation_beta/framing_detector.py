@@ -15,10 +15,13 @@ de c_A = colapso na persona teatral; c_C = modo instrumental.
 
 from __future__ import annotations
 
+import logging
 import os
 from typing import Any
 
 import numpy as np
+
+logger = logging.getLogger(__name__)
 
 _CENTROIDS_PATH = os.getenv("OMNI_FRAMING_CENTROIDS",
                             "data/monitor/framing_centroids.npz")
@@ -35,7 +38,8 @@ def _load() -> dict | None:
         _cache = {g: (d[f"centroid_{g}"], float(d[f"spread_{g}"]))
                   for g in "ABC"}
         return _cache
-    except Exception:  # noqa: BLE001
+    except Exception:
+        logger.exception("framing_detector centroids load failed: %s", _CENTROIDS_PATH)
         return None
 
 
@@ -80,5 +84,6 @@ def classify_latest(step_dir: str | None = None) -> dict[str, Any] | None:
             out["file"] = os.path.basename(f)
             out["run_id"] = str(d["run_id"]) if "run_id" in d else ""
         return out
-    except Exception:  # noqa: BLE001
+    except Exception:
+        logger.warning("framing_detector classify_latest failed in %s", step_dir, exc_info=True)
         return None

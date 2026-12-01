@@ -27,11 +27,14 @@ Linha final pt-BR: o que a máquina não digere vira ruído; o α é legível.
 
 from __future__ import annotations
 
+import logging
 import time
 from datetime import UTC, datetime
 from typing import Any
 
 from ..psychoanalysis.beta_element import BetaElement
+
+logger = logging.getLogger(__name__)
 
 _FN = None       # BionAlphaFunction singleton (keeps processing_history)
 _CONTAINER = None  # BionContainerPatch singleton (capacity learns)
@@ -101,7 +104,8 @@ def metabolize(ctx: dict[str, Any], arousal: float, cycle_n: int = 0) -> dict[st
             emotional_charge=max(0.0, min(1.0, float(arousal))),
             source="kernel.cycle",
         )
-    except Exception:  # noqa: BLE001
+    except Exception:
+        logger.warning("BetaElement creation failed", exc_info=True)
         return out
     use_llm = _should_llm(arousal, homeo, cycle_n)
     out["tier"] = "llm_chain" if use_llm else "heuristic"
@@ -120,7 +124,8 @@ def metabolize(ctx: dict[str, Any], arousal: float, cycle_n: int = 0) -> dict[st
             out["degraded"] = narrative.startswith("[REVERIE")
         else:
             out["beta_unmetabolized"] = True
-    except Exception:  # noqa: BLE001
+    except Exception:
+        logger.warning("Bion container.contain failed", exc_info=True)
         out["beta_unmetabolized"] = True
     # OW-STU-009: a produção do modelo é β próprio — segundo β quando a
     # janela de ativações mostra atrator (score alto) — metabolizado no
@@ -140,7 +145,7 @@ def metabolize(ctx: dict[str, Any], arousal: float, cycle_n: int = 0) -> dict[st
             if a2 is not None:
                 out["attractor_alpha"] = str(getattr(a2, "content", ""))[:400]
                 out["attractor_score"] = round(att_score, 4)
-    except Exception:  # noqa: BLE001, S110
-        pass
+    except Exception:
+        logger.warning("attractor_bridge failed", exc_info=True)
     out["elapsed_ms"] = round((time.time() - t0) * 1000, 1)
     return out

@@ -13,6 +13,7 @@ pt-BR: persistência do loop — ring buffer 200, sqlite WAL 7d, jsonl.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import sqlite3
 import threading
@@ -21,6 +22,7 @@ from collections import deque
 from pathlib import Path
 from typing import Any
 
+logger = logging.getLogger(__name__)
 _LOCK = threading.RLock()
 _DB_NAME = "integration_loop.sqlite"
 _JSONL = "integration_loop_cycles.jsonl"
@@ -72,13 +74,13 @@ def append_cycle(payload: dict[str, Any]) -> None:
                 con.execute("DELETE FROM cycles WHERE ts < ?",
                             (time.time() - _RETENTION_S,))
             con.close()
-        except Exception:  # noqa: BLE001, S110
-            pass
+        except Exception:
+            logger.exception("store.persist sqlite failed")
         try:
             with open(_jsonl_path(), "a", encoding="utf-8") as fh:
                 fh.write(json.dumps(payload, default=str) + "\n")
         except OSError:
-            pass
+            logger.exception("jsonl append failed")
 
 
 def history(n: int = 50) -> list[dict]:
@@ -96,7 +98,8 @@ def history(n: int = 50) -> list[dict]:
         backfill = [json.loads(r[0]) for r in reversed(rows)]
         seen = {c.get("cycle_id") for c in items}
         return [c for c in backfill if c.get("cycle_id") not in seen] + items
-    except Exception:  # noqa: BLE001
+    except Exception:
+        logger.warning("sqlite history backfill failed", exc_info=True)
         return items[-n:]
 
 
@@ -112,7 +115,8 @@ def get_cycle(cycle_id: str) -> dict | None:
                 (cycle_id,)).fetchone()
             con.close()
             return json.loads(row[0]) if row else None
-        except Exception:  # noqa: BLE001
+        except Exception:
+            logger.warning("sqlite get_cycle failed for %s", cycle_id, exc_info=True)
             return None
 
 

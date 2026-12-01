@@ -28,11 +28,14 @@ pt-BR: SVD effective rank + bond dimension MPS sobre hidden vectors.
 
 from __future__ import annotations
 
+import logging
 import os
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+logger = logging.getLogger(__name__)
 
 _MAX_FILES = 8        # últimas K gerações por modelo
 _MAX_DIM_SITES = 11   # cap de sítios MPS (D = odd × 2^10)
@@ -76,7 +79,8 @@ def _eff_rank(vecs: list[np.ndarray], layer: int) -> tuple[float, float] | None:
     """(eff_rank, spec_entropy) for `layer` across recent generations."""
     try:
         m = np.stack([v[layer] for v in vecs if layer < v.shape[0]])
-    except Exception:  # noqa: BLE001
+    except Exception:
+        logger.debug("hidden_spectral._eff_rank failed for layer %d", layer, exc_info=True)
         return None
     if m.shape[0] < 2:
         return None
@@ -145,8 +149,8 @@ def spectral_features() -> dict[str, Any]:
             try:
                 m = np.load(f)["model"]
                 model = str(m.item() if hasattr(m, "item") else m)
-            except Exception:  # noqa: BLE001, S110
-                pass
+            except Exception:
+                logger.debug("hidden_spectral model metadata missing in %s; using safe=%s", f, safe, exc_info=True)
         vecs = _load_recent(model)
         if len(vecs) < 2:
             continue

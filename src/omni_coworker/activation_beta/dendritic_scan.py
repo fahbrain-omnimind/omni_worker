@@ -35,11 +35,14 @@ pt-BR: varredura dendrítica e IPR sobre vetores/trajetórias de camadas.
 
 from __future__ import annotations
 
+import logging
 import os
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+
+logger = logging.getLogger(__name__)
 
 from ..kernel_hooks.compute import cosine_similarity
 from .dendritic_morphology import dendritic_depth
@@ -191,5 +194,6 @@ def scan_latest(step_dir: str | None = None) -> dict[str, Any] | None:
         out["n_layers"] = int(traj.shape[0])
         out["n_steps"] = int(traj.shape[1])
         return out
-    except Exception:  # noqa: BLE001
+    except Exception:
+        logger.warning("dendritic_scan.scan_file failed in %s", step_dir, exc_info=True)
         return None

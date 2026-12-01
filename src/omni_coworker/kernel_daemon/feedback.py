@@ -18,9 +18,11 @@ fallback HTTP /mesh/publish.
 
 from __future__ import annotations
 
+import logging
 import os
 from typing import Any
 
+logger = logging.getLogger(__name__)
 _API_PORT = os.getenv("API_PORT", "8081")
 
 
@@ -30,8 +32,8 @@ def _publish(topic: str, payload: Any) -> bool:
         from ..shared_workspace import bus
         bus.publish(topic, payload)
         return True
-    except Exception:  # noqa: BLE001, S110
-        pass
+    except Exception:
+        logger.exception("bus.publish failed for %s", topic)
     try:
         import httpx
         r = httpx.post(
@@ -39,7 +41,8 @@ def _publish(topic: str, payload: Any) -> bool:
             json={"topic": topic, "payload": payload}, timeout=2.0,
         )
         return r.status_code == 200
-    except Exception:  # noqa: BLE001
+    except Exception:
+        logger.warning("mesh publish http failed for %s", topic, exc_info=True)
         return False
 
 

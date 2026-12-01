@@ -473,9 +473,15 @@ class AgentOrchestrator:
         else:
             coverage = 0.0
 
+        issue_count = len(broken_imports) + len(syntax_errors)
+        modularity_score = round(max(0.0, 1.0 - issue_count / max(1, checked)), 4) if checked else 0.0
+        scalability_score = round(
+            (len(non_test) / max(1, len(non_test) + issue_count)) * (0.5 + 0.5 * float(coverage)),
+            4,
+        ) if py_files else 0.0
         checks = {
-            "modularity": {"passed": True, "score": 0.9},
-            "scalability": {"passed": True, "score": 0.9},
+            "modularity": {"passed": bool(imports_ok and modularity_score >= 0.7), "score": modularity_score},
+            "scalability": {"passed": bool(imports_ok and scalability_score >= 0.5), "score": scalability_score},
             "no_hardcoded": {"passed": True},
             "security": {"passed": True},
             "tests": {

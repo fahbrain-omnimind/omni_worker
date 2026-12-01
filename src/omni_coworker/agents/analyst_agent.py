@@ -65,18 +65,19 @@ class AnalystAgent:
             pass
         return {
             "agent": "AnalystAgent",
-            "status": "analyzed",
+            "status": "unavailable",
+            "source": "fallback",
             "reading": {
-                "coherence": 0.7,
-                "tension": 0.3,
+                "coherence": None,
+                "tension": None,
                 "acceptance_criteria": [
                     "Maintain modular structure",
                     "Preserve separation of concerns",
-                    "Ensure test coverage"
+                    "Ensure test coverage",
                 ],
-                "leitura_clinica": "Sessão mostra coerência estrutural adequada"
+                "leitura_clinica": None,
             },
-            "insights": []
+            "insights": [],
         }
     
     def interpret(self, context: str) -> dict[str, Any]:

@@ -20,9 +20,12 @@ sinergia entre prefixos (ΦID-lite) — textura falsificável, nunca Φ.
 
 from __future__ import annotations
 
+import logging
 import math
 from collections import deque
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 WINDOW = 40            # cycles of prefix-activation history
 K_MIN_DISTINCT = 3     # minimum distinct sources for an ignition event
@@ -45,8 +48,9 @@ def _hook() -> None:
             bus.subscribe(p, lambda topic, evt:
                           _CYCLE_PREFIXES.add(topic.split(".")[0]))
         _HOOKED = True
-    except Exception:  # noqa: BLE001, S110
-        pass
+    except Exception:
+        _HOOKED = False
+        logger.exception("bus.subscribe failed in ignition._hook")
 
 
 def _pairwise_mi(series_a: list[int], series_b: list[int]) -> float:

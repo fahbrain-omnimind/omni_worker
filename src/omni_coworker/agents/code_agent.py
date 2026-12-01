@@ -24,16 +24,16 @@ class CodeAgent:
         self.config = config or {}
         self.mode = "code"
         # Injected trust source (duck-typed: get_trust(agent=...) -> float).
-        # Defaults to the governance TrustSystem; 0.9 if unavailable.
+        # Defaults to the governance TrustSystem; None if unavailable.
         self.trust_provider = trust_provider
 
-    def _trust_level(self) -> float:
+    def _trust_level(self) -> float | None:
         """Resolve the agent's current trust level.
 
         English: Uses the injected trust_provider, else the governance
-        TrustSystem; falls back to 0.9 when no provider is usable.
+        TrustSystem; returns None when no provider is usable.
         pt-BR: Usa o trust_provider injetado, senão o TrustSystem de
-        governança; cai em 0.9 quando nenhum provider é utilizável.
+        governança; retorna None quando nenhum provider é utilizável.
         """
         try:
             provider = self.trust_provider
@@ -43,7 +43,7 @@ class CodeAgent:
                 provider = get_trust_system()
             return float(provider.get_trust(agent="CodeAgent"))
         except Exception:  # noqa: BLE001
-            return 0.9
+            return None
 
     def generate(self, spec: str, context: dict[str, Any] | None = None) -> dict[str, Any]:
         """Generate code for a spec via the executor brain.
@@ -111,6 +111,13 @@ class CodeAgent:
         # modify_code exige trust>=0.8 na matriz — testes passando + revisão
         # prévia são a evidência que eleva a confiança do agente (TrustSystem).
         trust_level = self._trust_level()
+        if trust_level is None:
+            return {
+                "agent": "CodeAgent",
+                "submitted": False,
+                "reason": "trust_unavailable",
+                "trust_level": None,
+            }
         if not check_permission("modify_code", {"trust_level": trust_level}):
             return {
                 "agent": "CodeAgent",

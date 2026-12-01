@@ -21,11 +21,14 @@ Linha final pt-BR: a produção do modelo vira sinal observável.
 
 from __future__ import annotations
 
+import logging
 import os
 from collections import deque
 from typing import Any
 
 import numpy as np
+
+logger = logging.getLogger(__name__)
 
 from ..activation_beta import spiking_glial
 
@@ -83,8 +86,8 @@ def rehydrate(log_path: Any | None = None, tail_bytes: int = 1 << 19) -> int:
             model = str(r.get("model") or "unknown")
             kept.setdefault(model, deque(maxlen=_MAXLEN)).append(r)
         _WINDOWS.update(kept)
-    except Exception:  # noqa: BLE001, S110
-        pass
+    except Exception:
+        logger.warning("attractor.rehydrate failed", exc_info=True)
     return window_size()
 
 
@@ -172,10 +175,7 @@ def glial_verdict(window=None, recent_n: int | None = None) -> dict[str, Any]:
     """
     global _REHYDRATED
     if not _REHYDRATED:
-        try:
-            rehydrate()
-        except Exception:  # noqa: BLE001, S110
-            pass
+        rehydrate()
         _REHYDRATED = True
     n = recent_n or GLIAL_RECENT_WINDOW
     if window is None:

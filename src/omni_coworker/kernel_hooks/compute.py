@@ -6,6 +6,7 @@ pt-BR: Usa módulos de kernel Rust compilados quando disponíveis, senão Python
 
 from __future__ import annotations
 
+import logging
 import math
 from collections.abc import Sequence
 from typing import Any
@@ -18,6 +19,8 @@ from . import (
     omnimind_kernel_compute,
     omnimind_metrics,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def affect_state(host_state: dict[str, Any] | None = None) -> dict[str, Any] | None:
@@ -34,7 +37,8 @@ def affect_state(host_state: dict[str, Any] | None = None) -> dict[str, Any] | N
     try:
         result = omnimind_kernel_compute.compute_affect_vector_28d(host_state or {})
         return result if isinstance(result, dict) else None
-    except Exception:  # noqa: BLE001
+    except (RuntimeError, OSError, ValueError, TypeError):
+        logger.exception("kernel compute_affect_vector_28d failed")
         return None
 
 

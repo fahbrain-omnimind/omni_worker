@@ -16,10 +16,13 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 __all__ = ["append_witness", "read_witness", "verify_witness", "witness_event"]
 
@@ -139,8 +142,12 @@ def witness_event(event_type: str, data: dict[str, Any] | None = None, path: str
             task_id=f"witness:{event_type}", kind="witness",
             content=_json.dumps(event, ensure_ascii=False),
         )
-    except Exception:  # noqa: BLE001, S110
-        pass
+    except Exception:
+        logger.warning(
+            "NodeDB dual-write failed for witness event %s",
+            event_type,
+            exc_info=True,
+        )
 
 
 def verify_witness(path: str | Path | None = None) -> dict[str, Any]:

@@ -36,20 +36,20 @@ def analyze_session(session: dict | None = None) -> dict[str, Any]:
         except Exception:  # noqa: BLE001, S110
             pass
     
-    # Fallback analysis
+    # Fallback analysis — do not fabricate coherence/tension scores
     return {
-        "status": "analyzed",
+        "status": "unavailable",
         "source": "fallback",
         "reading": {
-            "coherence": 0.7,
-            "tension": 0.3,
+            "coherence": None,
+            "tension": None,
             "acceptance_criteria": [
                 "Maintain modular structure",
                 "Preserve separation of concerns",
-                "Ensure test coverage"
+                "Ensure test coverage",
             ],
-            "leitura_clinica": "Sessão mostra coerência estrutural adequada"
-        }
+            "leitura_clinica": None,
+        },
     }
 
 

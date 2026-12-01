@@ -12,9 +12,12 @@ gravado automaticamente. Estado persiste em JSON pequeno.
 from __future__ import annotations
 
 import json
+import logging
 import os
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 MODES: dict[str, dict[str, Any]] = {
     "architect": {"persona": "architect", "role": "analyst", "desc": "Planejamento e decomposição"},
@@ -45,8 +48,8 @@ def _load_state() -> dict[str, str]:
 def _save_state(state: dict[str, str]) -> None:
     try:
         state_path().write_text(json.dumps(state, indent=2))
-    except Exception:  # noqa: BLE001, S110
-        pass
+    except Exception:
+        logger.warning("Failed to persist modes state to %s", state_path(), exc_info=True)
 
 
 def current_mode() -> str:

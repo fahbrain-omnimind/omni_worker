@@ -18,9 +18,12 @@ zero.
 from __future__ import annotations
 
 import json
+import logging
 import os
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 _STATE_NAME = "metabolize_state.json"
 _MAX_SOURCES = 50
@@ -137,14 +140,16 @@ def dream_cycle(
     JSONL de testemunho e retorna o registro do sonho. Funciona sem
     LLM (fallback extrativo).
     """
-    import random
-
     from ..store import code_index
     from .witness import witness_event
 
     out_dir = out_dir or code_index.index_dir()
     chunks = code_index.search("architecture agency safety soul store brain", out_dir, k=n_chunks * 2)
-    sample = random.sample(chunks, min(n_chunks, len(chunks))) if chunks else []
+    sorted_chunks = sorted(
+        chunks,
+        key=lambda c: (-float(c.get("score", 0.0)), str(c.get("path", "")), str(c.get("name", ""))),
+    )
+    sample = sorted_chunks[: min(n_chunks, len(sorted_chunks))] if chunks else []
 
     corpus = "\n".join(f"- [{c['kind']}] {c['path']}::{c['name']}: {c['text'][:200]}" for c in sample)
     dream_text = None
@@ -183,6 +188,6 @@ def dream_cycle(
     }
     try:
         witness_event("dream_cycle", record, path=witness_path)
-    except Exception:  # noqa: BLE001, S110
-        pass
+    except Exception:
+        logger.exception("witness_event failed during dream_cycle")
     return record

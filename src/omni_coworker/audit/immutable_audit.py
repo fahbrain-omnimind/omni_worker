@@ -37,11 +37,14 @@ import contextlib
 import fcntl
 import hashlib
 import json
+import logging
 import os
 import threading
 import time
 from datetime import UTC, datetime
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 from typing import Any
 
 GENESIS_HASH = "0" * 64
@@ -76,10 +79,7 @@ class ImmutableAuditSystem:
     def _acquire_audit_lock(self, exclusive: bool = True):
         """Inter-process lock on a dedicated sidecar file."""
         if not self.lock_file.exists():
-            try:
-                self.lock_file.touch()
-            except Exception:  # noqa: BLE001, S110
-                pass
+            self.lock_file.touch(exist_ok=True)
         with open(self.lock_file, "r+") as f:
             fcntl.flock(f, fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)
             try:
@@ -92,8 +92,9 @@ class ImmutableAuditSystem:
             with open(self.security_log, "a", encoding="utf-8") as f:
                 f.write(json.dumps({"ts": datetime.now(UTC).isoformat(),
                                     "msg": msg}) + "\n")
-        except Exception:  # noqa: BLE001, S110
-            pass
+        except OSError:
+            logger.exception("Failed to write immutable security event to %s", self.security_log)
+            raise
 
     def _read_last_hash_from_log(self) -> str:
         """Last current_hash in the log (source of truth for chaining)."""
