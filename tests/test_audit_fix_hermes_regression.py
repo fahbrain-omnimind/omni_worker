@@ -15,8 +15,6 @@ import logging
 import sys
 import types
 
-import pytest
-
 from omni_coworker.safety import gate
 from omni_coworker.safety import refusal_contract as _rc_module
 
@@ -102,7 +100,7 @@ class TestSafetyGate:
         # _apply_refusal_contract call is wrapped so an unexpected escape is
         # logged ("refusal contract failed") and honours OMNI_GATE_FAIL_CLOSED.
         monkeypatch.setattr(gate, "get_gate", lambda: None)
-        monkeypatch.setattr(gate, "_apply_refusal_contract", _boom_classify)
+        monkeypatch.setattr(gate, "_apply_refusal_contract", _boom)
 
         monkeypatch.delenv("OMNI_GATE_FAIL_CLOSED", raising=False)
         with caplog.at_level(logging.ERROR, logger=gate.__name__):
@@ -184,7 +182,7 @@ class TestHawkingMotivation:
         from omni_coworker.psychology.hawking_motivation import HawkingMotivationEngine
 
         engine = HawkingMotivationEngine(correlation_strength=0.7)
-        item = type("Item", (), {"correlations": ["a%d" % i for i in range(20)]})()
+        item = type("Item", (), {"correlations": [f"a{i}" for i in range(20)]})()
         first = engine._extract_correlations(item)
         second = engine._extract_correlations(item)
         assert first == second

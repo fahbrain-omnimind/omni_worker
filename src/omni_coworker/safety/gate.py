@@ -166,7 +166,13 @@ def evaluate_action(action: str, context: dict | None = None) -> dict:
         fail_closed = os.getenv("OMNI_GATE_FAIL_CLOSED") == "1"
         result = {"allowed": not fail_closed,
                   "reason": "no_gate_fail_closed" if fail_closed else "no_gate"}
-        result = _apply_refusal_contract(result, action, context)
+        try:
+            result = _apply_refusal_contract(result, action, context)
+        except Exception:
+            logger.exception("refusal contract failed")
+            if os.getenv("OMNI_GATE_FAIL_CLOSED") == "1":
+                result["allowed"] = False
+                result["reason"] = "refusal_contract_failed"
         result = _apply_pedagogical(result, action, context)
         try:
             from .refusal_state import record_verdict

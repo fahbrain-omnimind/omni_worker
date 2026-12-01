@@ -132,6 +132,7 @@ def test_swap_scheduler_logs_modulation_health_and_post_failures(monkeypatch, ca
 
 
 def test_erika_torch_server_telemetry_and_attention_log_on_failure(tmp_path, monkeypatch, caplog):
+    pytest.importorskip("torch")  # erika_torch_server requires torch (GPU VM only)
     monkeypatch.setenv("ERIKA_ACTIVATIONS_LOG", str(tmp_path / "acts.jsonl"))
     from omni_coworker.server import erika_torch_server as ets
 
@@ -153,7 +154,7 @@ def test_erika_torch_server_telemetry_and_attention_log_on_failure(tmp_path, mon
 
 
 def test_erika_torch_server_prompt_hidden_logs_debug_on_failure(tmp_path, monkeypatch, caplog):
-    import torch
+    torch = pytest.importorskip("torch")  # erika_torch_server requires torch (GPU VM only)
 
     monkeypatch.setenv("ERIKA_ACTIVATIONS_LOG", str(tmp_path / "acts.jsonl"))
     monkeypatch.setenv("OMNI_ACT_PROMPT_HIDDEN", "1")
