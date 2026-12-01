@@ -33,6 +33,8 @@ from typing import Any
 
 import numpy as np
 
+from omni_coworker.soma.real_noise import RealNoiseStream
+
 
 class Hopfield:
     """Rede de Hopfield clássica (bipolar ±1, recall síncrono, energia real)."""
@@ -163,14 +165,15 @@ def bench_dmn_proxy(
     Proxy DMN: conta trocas de atrator dominante e dwell time médio.
     Wander saudável → várias trocas; colapso → dwell ≈ n_steps.
     """
-    rng = np.random.default_rng(seed)
+    del seed  # kept for API compatibility; perturbation comes from RealNoiseStream
+    real_noise = RealNoiseStream(source="auto")
     if not hopfield.patterns:
         return {"switches": 0, "mean_dwell": 0.0, "dominant": []}
     s = hopfield.patterns[0].copy()
     dwells, cur_dwell, dominant = [], 0, -1
     for _ in range(n_steps):
         s = np.where(hopfield.W @ s +
-                     rng.normal(0, noise * hopfield.n ** 0.5, hopfield.n)
+                     real_noise.next_vector(hopfield.n, noise * hopfield.n ** 0.5)
                      >= 0, 1.0, -1.0)
         dists = [int(np.sum(s != p)) for p in hopfield.patterns]
         dom = int(np.argmin(dists))

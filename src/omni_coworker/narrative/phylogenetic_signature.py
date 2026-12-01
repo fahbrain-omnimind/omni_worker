@@ -48,6 +48,8 @@ from typing import Any
 
 import numpy as np
 
+from omni_coworker.soma.real_noise import RealNoiseStream
+
 DIM = 256
 STABILITY_THRESHOLD = 0.85
 MIN_COHERENCE = 0.3
@@ -213,14 +215,14 @@ class PhylogeneticSignature:
                           ) -> PhylogeneticState:
         """Auto-organização da assinatura a partir de ruído (convergência
         acumulativa para as bacias atratoriais)."""
-        rng = np.random.default_rng()
+        real_noise = RealNoiseStream(source="auto")
         if np.sum(np.abs(self.state.signature_vector)) < 0.01:
             seed_vec = (self._attractors[0].copy() if self._attractors
-                        else rng.normal(0, 1, self.dimension))
+                        else real_noise.next_vector(self.dimension, 1.0))
             self.state.signature_vector = seed_vec / np.linalg.norm(seed_vec)
 
         for i in range(iterations):
-            noise = rng.normal(0, _NOISE, self.dimension)
+            noise = real_noise.next_vector(self.dimension, _NOISE)
             current = self.state.signature_vector.copy()
             entropy_before = float(np.var(current))
 

@@ -9,6 +9,15 @@ from __future__ import annotations
 
 from . import somatic_store
 from .probe import probe, probe_recorded, probe_with_brain
+from .real_noise import RealNoiseError, RealNoiseStream
 from .somatic_store import SomaticStore
 
-__all__ = ["SomaticStore", "probe", "probe_recorded", "probe_with_brain", "somatic_store"]
+__all__ = [
+    "RealNoiseError",
+    "RealNoiseStream",
+    "SomaticStore",
+    "probe",
+    "probe_recorded",
+    "probe_with_brain",
+    "somatic_store",
+]

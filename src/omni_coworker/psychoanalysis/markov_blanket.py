@@ -31,6 +31,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from omni_coworker.soma.real_noise import RealNoiseStream
+
 # Node order — the blanket's minimal causal organs (4-node core).
 NODES = ("Z", "M", "R", "T")
 # 6-node: the blanket's own channels become elements — E sensory error
@@ -230,6 +232,7 @@ def build_tpm(alpha: float, k: int = 600, seed: int = 0,
     passo da dinâmica soberana → TPM conjunta + marginais s×n.
     """
     rng = np.random.default_rng(seed)
+    real_noise = RealNoiseStream(source="auto")
     n = len(NODES6) if nodes6 else len(NODES)
     joint = np.zeros((2 ** n, 2 ** n))
     unreachable: list[int] = []
@@ -245,7 +248,7 @@ def build_tpm(alpha: float, k: int = 600, seed: int = 0,
                 if tried > 3:
                     break
                 continue
-            noise = rng.normal(0, NOISE_STD, 2)
+            noise = real_noise.next_vector(2, NOISE_STD)
             st2, obs = blanket_step(st, z, alpha, noise, rng)
             nxt = binarize(obs["z"], st2, obs, alpha=alpha, nodes6=nodes6)
             n_idx = sum(b << (n - 1 - i) for i, b in enumerate(nxt))

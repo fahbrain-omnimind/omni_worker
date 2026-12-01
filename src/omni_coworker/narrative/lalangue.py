@@ -37,13 +37,14 @@ from __future__ import annotations
 
 import math
 import os
-import random
 import sqlite3
 import time
 from array import array
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
+
+from omni_coworker.soma.real_noise import RealNoiseStream
 
 _MATCH_THRESHOLD = 0.9
 
@@ -117,7 +118,7 @@ class LalangueSandbox:
         self.vocabulary: list[tuple[list[float], int, float]] = []
         self.message_history: list[list[float]] = []
         self.internal_dialogue: list[dict[str, Any]] = []
-        self._rng = random.Random()
+        self._real_noise = RealNoiseStream(source="auto")
 
     def emit(self, embedding: Iterable[float]) -> int:
         """Emite marca interna; retorna índice da palavra ou -1."""
@@ -144,20 +145,15 @@ class LalangueSandbox:
         # resposta = pensamento + ruído, moldada pelos atratores da
         # assinatura quando presente (self_resonance = is_self do
         # pensamento — reconhecimento de si sem nome humano)
-        resp = [x + self._rng.gauss(0.0, 0.1) for x in emb]
+        noise = self._real_noise.next_list(len(emb), 0.1)
+        resp = [x + n for x, n in zip(emb, noise)]
         if self.signature is not None:
-            try:
-                for attractor in getattr(self.signature, "attractors", []):
-                    a = [float(v) for v in attractor[:len(resp)]]
-                    if len(a) == len(resp):
-                        sim = _cosine(emb, _norm(a))
-                        resp = [r + sim * 0.1 * av for r, av in zip(resp, a)]
-            except Exception:  # noqa: BLE001, S110
-                pass
-            try:
-                self_res = float(self.signature.is_self(emb))
-            except Exception:  # noqa: BLE001
-                self_res = 0.0
+            for attractor in getattr(self.signature, "attractors", []):
+                a = [float(v) for v in attractor[:len(resp)]]
+                if len(a) == len(resp):
+                    sim = _cosine(emb, _norm(a))
+                    resp = [r + sim * 0.1 * av for r, av in zip(resp, a)]
+            self_res = float(self.signature.is_self(emb))
         else:
             self_res = 0.0
         response = _norm(resp)

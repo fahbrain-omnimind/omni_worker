@@ -74,9 +74,8 @@ class PsychoanalyticSuperegoGuard:
     """Intervenção de Censura Estrutural via FreudNet RepressionChannel."""
     def __init__(self):
         self.repression_channel = RepressionChannel()
-        # Matriz de projeção axiológica fixa (Superego Estrutural)
-        np.random.seed(42)
-        self.superego_weights = np.random.randn(10, 10) * 0.15
+        # Matriz de projeção axiológica fixa (Superego Estrutural) sem mutação global de RNG
+        self.superego_weights = np.random.default_rng(42).normal(0.0, 0.15, (10, 10))
 
     def step(self, prompt_embedding_mock: Optional[np.ndarray] = None, explicit_threat_score: float = 0.0) -> Dict[str, Any]:
         dim = 10

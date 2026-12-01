@@ -44,6 +44,8 @@ from typing import Any
 
 import numpy as np
 
+from omni_coworker.soma.real_noise import RealNoiseStream
+
 _N = 10
 _MAX_DEPTH = float(_N - 1)
 
@@ -162,8 +164,9 @@ def evolve_morphology(
 
 
 def _snr_discrimination(W: np.ndarray, n_steps: int = 30, seed: int = 0) -> float:
-    """Discrimination SNR between two attractors under tanh dynamics."""
-    rng = np.random.default_rng(seed)
+    """Discrimination SNR between two attractors under tanh dynamics with real noise."""
+    del seed  # kept for API compatibility; perturbation comes from RealNoiseStream
+    real_noise = RealNoiseStream(source="auto")
     n = W.shape[0]
     attractor_A = np.zeros(n)
     attractor_A[0] = 0.9
@@ -175,14 +178,13 @@ def _snr_discrimination(W: np.ndarray, n_steps: int = 30, seed: int = 0) -> floa
     def _run(x0: np.ndarray) -> np.ndarray:
         x = x0.copy()
         for _ in range(n_steps):
-            x = np.tanh(W @ x + 0.05 * rng.standard_normal(n))
+            x = np.tanh(W @ x + real_noise.next_vector(n, 0.05))
         return x
 
     sep_total = 0.0
-    for s in range(5):
-        rng2 = np.random.default_rng(seed + s)
-        xA = _run(attractor_A + 0.1 * rng2.standard_normal(n))
-        xB = _run(attractor_B + 0.1 * rng2.standard_normal(n))
+    for _ in range(5):
+        xA = _run(attractor_A + real_noise.next_vector(n, 0.1))
+        xB = _run(attractor_B + real_noise.next_vector(n, 0.1))
         sep_total += float(np.linalg.norm(xA - xB))
     return sep_total / 5.0
 
