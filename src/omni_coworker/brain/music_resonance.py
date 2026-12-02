@@ -58,22 +58,26 @@ def _load_audio_mono(path: Path, sr: int, max_duration_sec: float) -> tuple[np.n
     import subprocess
     import wave
 
+    safe_sr = max(8000, min(int(sr), 192000))
+    safe_dur = max(0.0, float(max_duration_sec))
+
     if path.suffix.lower() == ".wav":
         with wave.open(str(path), "rb") as wf:
             ch = wf.getnchannels()
             file_sr = wf.getframerate()
             sw = wf.getsampwidth()
-            if file_sr == sr and ch == 1 and sw == 2:
-                max_frames = int(max_duration_sec * sr) if max_duration_sec > 0 else wf.getnframes()
+            if file_sr == safe_sr and ch == 1 and sw == 2:
+                max_frames = int(safe_dur * safe_sr) if safe_dur > 0 else wf.getnframes()
                 raw = wf.readframes(min(wf.getnframes(), max_frames))
-                return (np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0), sr
+                return (np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0), safe_sr
 
-    cmd = ["ffmpeg", "-v", "error", "-i", str(path), "-f", "f32le", "-ac", "1", "-ar", str(sr)]
-    if max_duration_sec > 0:
-        cmd += ["-t", str(max_duration_sec)]
+    cmd = ["ffmpeg", "-v", "error", "-i", "pipe:0", "-f", "f32le", "-ac", "1", "-ar", str(safe_sr)]
+    if safe_dur > 0:
+        cmd += ["-t", f"{safe_dur:.3f}"]
     cmd.append("pipe:1")
-    out = subprocess.check_output(cmd)
-    return np.frombuffer(out, dtype=np.float32).copy(), sr
+    with open(path, "rb") as fh:
+        out = subprocess.check_output(cmd, stdin=fh)
+    return np.frombuffer(out, dtype=np.float32).copy(), safe_sr
 
 
 def _mel_filterbank(sr: int, n_fft: int, n_mels: int) -> np.ndarray:
@@ -113,16 +117,12 @@ def extract_spectral_stream(
 
     from scipy.signal import hilbert, stft
 
-    if allowed_root is not None:
-        root = Path(allowed_root).resolve()
-        basename = os.path.basename(os.fspath(audio_path))
-        p = next((f for f in root.iterdir() if f.is_file() and f.name == basename), None) if root.is_dir() else None
-        if p is None:
-            raise ValueError(f"Audio file not found inside allowed directory: {root}")
-    else:
-        p = Path(audio_path)
-        if not p.is_file():
-            raise FileNotFoundError(f"Audio file not found: {p.name}")
+    default_root = Path(__file__).resolve().parents[3] / "data" / "music_corpus"
+    root = Path(allowed_root if allowed_root is not None else default_root).resolve()
+    basename = os.path.basename(os.fspath(audio_path))
+    p = next((f for f in root.iterdir() if f.is_file() and f.name == basename), None) if root.is_dir() else None
+    if p is None:
+        raise ValueError(f"Audio file not found inside allowed directory: {root}")
     y, actual_sr = _load_audio_mono(p, sr=sr, max_duration_sec=max_duration_sec)
     if y.size == 0:
         raise ValueError(f"Empty audio waveform in {p}")
