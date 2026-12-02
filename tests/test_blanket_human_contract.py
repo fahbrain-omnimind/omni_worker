@@ -27,10 +27,13 @@ MODULE_EMPIRICAL = "omni_coworker.psychoanalysis.worker_blanket_empirical"
 MODULE_HUMAN_DATA = "omni_coworker.psychoanalysis.human_neural_data"
 
 # Clinical constants that belong to the sovereign markov_blanket module and
-# MUST NOT appear as literals in the empirical worker module.
-CLINICAL_CONSTANTS = (
-    ["TARGET", "ETA", "DECAY", "RHO", "TAU0", "Z_FLIP_P", "NOISE_STD", "Z_THRESH", "M_THRESH", "R_THRESH", "E_THRESH"]
-)
+# MUST NOT appear as literals in the empirical worker module. Each name is a
+# plain string so the check is a real grep of the module source (a list
+# literal would make the check vacuous).
+CLINICAL_CONSTANTS = [
+    "TARGET", "ETA", "DECAY", "RHO", "TAU0", "Z_FLIP_P", "NOISE_STD",
+    "Z_THRESH", "M_THRESH", "R_THRESH", "E_THRESH",
+]
 
 # Stable names the contract promises for the empirical module.
 EMPIRICAL_ATTRS = (
@@ -161,8 +164,8 @@ def test_no_simulation_constants():
     """The empirical worker module must NOT embed the sovereign clinical
     constants (TARGET/ETA/DECAY/RHO/TAU0/Z_FLIP_P/NOISE_STD/thresholds).
     Those belong to markov_blanket (offline [EXP]), not to the data/Empiricist
-    layer. This is a grep-style source scan; if the module does not exist
-    yet, the check is vacuous and the test is reported as skipped."""
+    layer. This is a source scan for the constant names; if the module does
+    not exist yet, the test is skipped and the gap is reported."""
     try:
         source = _source_of(MODULE_EMPIRICAL)
     except pytest.skip.Exception:
@@ -238,15 +241,17 @@ def test_pipeline_synthetic():
 def test_real_data_smoke():
     """Smoke on real parquet data, when the human-data loader and the parquet
     files exist. Data-layer part runs against the real files (marked
-    [DADO]); the TPM/phi part needs worker_blanket_empirical, which is not
-    built yet -- that part is skipped and reported as a contract gap.
+    [DADO]); the TPM/phi part runs against the empirical worker module and
+    asserts the output contract (tpm_source/label, coverage > 0,
+    phi_above_null). If either partner module is missing, the corresponding
+    part is skipped with its reason recorded in RESULTS.md.
 
     Runs:
       1) fmri_node_series() / fmri_segment_meta() / eeg_state_series() with
          defaults -> shapes > 0, float32 numeric, meta aligned;
       2) estimate_joint_tpm + compute_phi_empirical(use_pyphi=False) on a
          subset of 3 segments -> tpm_source/label, coverage > 0,
-         phi_above_null float.
+         phi_above_null (float when PyPhi is available, None otherwise).
     """
     _import(MODULE_HUMAN_DATA)
     from omni_coworker.psychoanalysis import human_neural_data as human_mod
