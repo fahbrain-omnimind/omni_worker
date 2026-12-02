@@ -99,12 +99,17 @@ class MusicLoadReq(BaseModel):
 
 class ChatMessage(BaseModel):
     role: str
-    content: str
+    content: str | list[Any] | None = ""
+    tool_calls: list[dict[str, Any]] | None = None
+    tool_call_id: str | None = None
+    name: str | None = None
 
 
 class ChatCompletionReq(BaseModel):
     model: str | None = None
     messages: list[ChatMessage]
+    tools: list[dict[str, Any]] | None = None
+    tool_choice: Any = None
     max_tokens: int | None = Field(default=4096, le=32768)
     temperature: float | None = 0.7
     top_p: float | None = 0.9
@@ -627,16 +632,73 @@ def _generate(prompt_ids: torch.Tensor, max_new: int, temperature: float, top_p:
     gc.collect()
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
+    act["_raw_text"] = raw_text
     return text, act
 
 
-def _chat_prompt(messages: list[ChatMessage]) -> torch.Tensor:
-    msgs = [{"role": m.role, "content": m.content} for m in messages]
+def _flatten_content(c: str | list[Any] | None) -> str:
+    if c is None:
+        return ""
+    if isinstance(c, str):
+        return c
+    parts: list[str] = []
+    for item in c:
+        if isinstance(item, dict) and item.get("type") == "text":
+            parts.append(str(item.get("text") or ""))
+        elif isinstance(item, str):
+            parts.append(item)
+    return "\n".join(parts)
+
+
+def _chat_prompt(messages: list[ChatMessage], tools: list[dict[str, Any]] | None = None) -> torch.Tensor:
+    msgs: list[dict[str, Any]] = []
+    for m in messages:
+        d: dict[str, Any] = {"role": m.role, "content": _flatten_content(m.content)}
+        if m.tool_calls:
+            d["tool_calls"] = m.tool_calls
+        if m.tool_call_id:
+            d["tool_call_id"] = m.tool_call_id
+        if m.name:
+            d["name"] = m.name
+        msgs.append(d)
     try:
-        text = _TOKENIZER.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+        kw: dict[str, Any] = {"tokenize": False, "add_generation_prompt": True}
+        if tools:
+            kw["tools"] = tools
+        text = _TOKENIZER.apply_chat_template(msgs, **kw)
     except Exception:  # noqa: BLE001
         text = "".join(f"[{m['role']}] {m['content']}\n" for m in msgs) + "[assistant] "
     return _TOKENIZER(text, return_tensors="pt").input_ids
+
+
+def _extract_gemma_response(raw_text: str, fallback_text: str) -> tuple[str, list[dict[str, Any]]]:
+    """Strip Gemma4 thought blocks and parse <|tool_call>call:NAME{...}<tool_call|>."""
+    import re
+
+    cleaned = re.sub(r"<\|channel>thought\s*\n?.*?(?:<channel\|>|$)", "", raw_text, flags=re.DOTALL)
+    tool_calls: list[dict[str, Any]] = []
+    tc_pat = re.compile(r"<\|tool_call>call:([A-Za-z0-9_.-]+)(\{.*?\})<tool_call\|>", flags=re.DOTALL)
+    for m in tc_pat.finditer(cleaned):
+        name, raw_args = m.group(1), m.group(2)
+        norm = raw_args.replace("<|\"|>", '"')
+        norm = re.sub(r'([{\[,]\s*)([A-Za-z_][A-Za-z0-9_]*)\s*:', r'\1"\2":', norm)
+        try:
+            args_obj = json.loads(norm)
+            args_str = json.dumps(args_obj)
+        except Exception:  # noqa: BLE001
+            args_str = norm
+        tool_calls.append({
+            "id": f"call_{uuid.uuid4().hex[:12]}",
+            "type": "function",
+            "function": {"name": name, "arguments": args_str},
+        })
+    cleaned = tc_pat.sub("", cleaned)
+    for tok in ("<turn|>", "<eos>", "<|channel>", "<channel|>"):
+        cleaned = cleaned.replace(tok, "")
+    cleaned = cleaned.strip()
+    if not cleaned and not tool_calls:
+        cleaned = fallback_text
+    return cleaned, tool_calls
 
 
 # ── API ──────────────────────────────────────────────────────────────────────
@@ -851,7 +913,7 @@ def _clear_cuda_oom(exc: BaseException) -> str:
 def chat_completions(req: ChatCompletionReq, request: Request) -> dict[str, Any]:
     if _MODEL is None:
         raise HTTPException(status_code=503, detail="model unloaded — POST /erika/reload first")
-    ids = _chat_prompt(req.messages)
+    ids = _chat_prompt(req.messages, tools=req.tools)
     hdr_mode = (request.headers.get("x-omni-mode") or "").strip().lower()
     eff_mode = req.mode or (hdr_mode if hdr_mode else "basal_assistant")
     cli_mode = (eff_mode == "cli") or (hdr_mode == "cli")
@@ -870,22 +932,29 @@ def chat_completions(req: ChatCompletionReq, request: Request) -> dict[str, Any]
         del e
         logger.warning("CUDA OOM em /v1/chat/completions: %s", err_msg)
         raise HTTPException(status_code=507, detail=f"CUDA OOM — evict peer model and retry: {err_msg}")
+    raw_text = act.pop("_raw_text", text)
+    visible_text, tool_calls = _extract_gemma_response(raw_text, text)
+    finish_reason = "tool_calls" if tool_calls else "stop"
     model_name = req.model or _MODEL_ID
     if req.stream:
         def _sse():
             cid = f"chatcmpl-{uuid.uuid4().hex[:12]}"
             created = int(time.time())
+            delta: dict[str, Any] = {"role": "assistant"}
+            if visible_text:
+                delta["content"] = visible_text
+            if tool_calls:
+                delta["tool_calls"] = [{"index": i, **tc} for i, tc in enumerate(tool_calls)]
             first = {
                 "id": cid, "object": "chat.completion.chunk", "created": created,
                 "model": model_name,
-                "choices": [{"index": 0, "delta": {"role": "assistant", "content": text},
-                             "finish_reason": None}],
+                "choices": [{"index": 0, "delta": delta, "finish_reason": None}],
             }
             yield f"data: {json.dumps(first)}\n\n"
             last = {
                 "id": cid, "object": "chat.completion.chunk", "created": created,
                 "model": model_name,
-                "choices": [{"index": 0, "delta": {}, "finish_reason": "stop"}],
+                "choices": [{"index": 0, "delta": {}, "finish_reason": finish_reason}],
                 "usage": {
                     "prompt_tokens": act["prompt_tokens"],
                     "completion_tokens": act["gen_tokens"],
@@ -895,12 +964,15 @@ def chat_completions(req: ChatCompletionReq, request: Request) -> dict[str, Any]
             yield f"data: {json.dumps(last)}\n\n"
             yield "data: [DONE]\n\n"
         return StreamingResponse(_sse(), media_type="text/event-stream")
+    msg: dict[str, Any] = {"role": "assistant", "content": visible_text or None}
+    if tool_calls:
+        msg["tool_calls"] = tool_calls
     return {
         "id": f"chatcmpl-{uuid.uuid4().hex[:12]}",
         "object": "chat.completion",
         "created": int(time.time()),
         "model": model_name,
-        "choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": "stop"}],
+        "choices": [{"index": 0, "message": msg, "finish_reason": finish_reason}],
         "usage": {
             "prompt_tokens": act["prompt_tokens"],
             "completion_tokens": act["gen_tokens"],
