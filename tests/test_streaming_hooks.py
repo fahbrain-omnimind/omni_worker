@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
-import torch
-from torch import nn
+import pytest
+
+torch = pytest.importorskip("torch")
+nn = torch.nn
 
 from omni_coworker.server.quantized_loader import detect_runtime_profile
 from omni_coworker.server.streaming_hooks import (
