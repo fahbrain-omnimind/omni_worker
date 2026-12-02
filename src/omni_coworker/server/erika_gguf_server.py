@@ -18,6 +18,7 @@ import struct
 import subprocess
 import threading
 import time
+import urllib.error
 import urllib.request
 from collections import deque
 from datetime import UTC, datetime
@@ -27,7 +28,7 @@ from typing import Any
 import numpy as np
 import uvicorn
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel
 
 from ..activation_beta.hidden_spectral import _bond_dims
@@ -61,6 +62,36 @@ class MusicLoadReq(BaseModel):
     audio_path: str | None = None
     regime: str = "F1"
     alpha: float = 0.008
+    proj_mode: str = "pca"
+    phase_delay_T: float = 2.4
+    step_stride: int = 4
+    seed: int = 42
+    realtime: bool = False
+
+
+def _read_mps_meta() -> tuple[int, int]:
+    meta_path = Path(str(_SERVER_MPS_BIN) + ".meta")
+    if meta_path.is_file():
+        parts = meta_path.read_text(encoding="utf-8").strip().split()
+        if len(parts) >= 2:
+            return int(parts[0]), int(parts[1])
+    return 30, 2816
+
+
+def _write_music_steer_bin() -> None:
+    if not _MUSIC_ACTIVE or _MUSIC_INJECTOR.regime == "F0" or _MUSIC_INJECTOR.stream is None:
+        _SERVER_STEER_BIN.unlink(missing_ok=True)
+        return
+    n_layers, hidden_dim = _read_mps_meta()
+    if _MUSIC_INJECTOR.n_layers != n_layers:
+        _MUSIC_INJECTOR.n_layers = n_layers
+        _MUSIC_INJECTOR.target_layers = sorted({n_layers // 4, (3 * n_layers) // 8, n_layers // 2})
+    vecs = _MUSIC_INJECTOR.build_steering_matrix(hidden_dim)
+    tmp_steer = Path(str(_SERVER_STEER_BIN) + ".tmp")
+    with open(tmp_steer, "wb") as sf:
+        sf.write(struct.pack("<iif", n_layers, hidden_dim, float(_MUSIC_INJECTOR.alpha)))
+        sf.write(vecs.tobytes())
+    tmp_steer.replace(_SERVER_STEER_BIN)
 
 
 def _vec_dir() -> Path:
@@ -220,6 +251,7 @@ def _capture_matrices_and_emit(prompt_tokens: int, gen_tokens: int, mode: str, t
         if _MUSIC_ACTIVE and _MUSIC_INJECTOR.regime != "F0":
             _MUSIC_INJECTOR.advance_frame()
             act["music_feedback"] = _MUSIC_INJECTOR.update_from_activation(act)
+            _write_music_steer_bin()
             act["music_resonance"] = {**_MUSIC_INJECTOR.state(), "active": True}
         else:
             _MUSIC_INJECTOR.update_from_activation(act)
@@ -314,29 +346,24 @@ def music_state() -> dict[str, Any]:
 @app.post("/erika/music/load")
 def music_load(req: MusicLoadReq) -> dict[str, Any]:
     global _MUSIC_ACTIVE
-    _MUSIC_INJECTOR.regime = req.regime
-    _MUSIC_INJECTOR.alpha = req.alpha
-    _MUSIC_ACTIVE = req.regime != "F0"
-    if _MUSIC_ACTIVE:
-        n_layers, hidden_dim = 30, 2816
-        meta_path = Path(str(_SERVER_MPS_BIN) + ".meta")
-        if meta_path.is_file():
-            parts = meta_path.read_text(encoding="utf-8").strip().split()
-            if len(parts) >= 2:
-                n_layers, hidden_dim = int(parts[0]), int(parts[1])
-        seed = sum(ord(c) for c in f"{req.regime}:{req.audio_path or ''}") + 42
-        rng = np.random.default_rng(seed)
-        vecs = rng.standard_normal((n_layers, hidden_dim)).astype(np.float32)
-        norms = np.linalg.norm(vecs, axis=1, keepdims=True) + 1e-8
-        vecs = vecs / norms
-        tmp_steer = Path(str(_SERVER_STEER_BIN) + ".tmp")
-        with open(tmp_steer, "wb") as sf:
-            sf.write(struct.pack("<iif", n_layers, hidden_dim, float(req.alpha)))
-            sf.write(vecs.tobytes())
-        tmp_steer.replace(_SERVER_STEER_BIN)
-    else:
-        _SERVER_STEER_BIN.unlink(missing_ok=True)
-    return {**_MUSIC_INJECTOR.state(), "active": _MUSIC_ACTIVE}
+    n_layers, _ = _read_mps_meta()
+    try:
+        state = _MUSIC_INJECTOR.configure_stream(
+            n_layers,
+            audio_path=req.audio_path,
+            regime=req.regime,
+            alpha=req.alpha,
+            step_stride=req.step_stride,
+            seed=req.seed,
+            proj_mode=req.proj_mode,
+            phase_delay_T=req.phase_delay_T,
+            realtime=req.realtime,
+        )
+    except (ValueError, FileNotFoundError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    _MUSIC_ACTIVE = _MUSIC_INJECTOR.active
+    _write_music_steer_bin()
+    return {**state, "active": _MUSIC_ACTIVE}
 
 
 @app.post("/erika/music/stop")
@@ -381,15 +408,33 @@ def chat_completions(body: dict[str, Any]) -> Any:
         method="POST",
     )
     if is_stream:
+        try:
+            resp = urllib.request.urlopen(upstream_req, timeout=300)
+        except urllib.error.HTTPError as exc:
+            err_body = exc.read().decode("utf-8", errors="replace")
+            logger.warning("llama-server HTTP %s (stream): %s", exc.code, err_body[:500])
+            try:
+                return JSONResponse(status_code=exc.code, content=json.loads(err_body))
+            except json.JSONDecodeError:
+                return JSONResponse(status_code=exc.code, content={"error": {"message": err_body}})
+
         def _iter():
-            with urllib.request.urlopen(upstream_req, timeout=300) as resp:
+            with resp:
                 yield from resp
             _capture_matrices_and_emit(len(prompt_text) // 4, 0, mode, task)
 
         return StreamingResponse(_iter(), media_type="text/event-stream")
 
-    with urllib.request.urlopen(upstream_req, timeout=300) as resp:
-        raw_out = resp.read()
+    try:
+        with urllib.request.urlopen(upstream_req, timeout=300) as resp:
+            raw_out = resp.read()
+    except urllib.error.HTTPError as exc:
+        err_body = exc.read().decode("utf-8", errors="replace")
+        logger.warning("llama-server HTTP %s: %s", exc.code, err_body[:500])
+        try:
+            return JSONResponse(status_code=exc.code, content=json.loads(err_body))
+        except json.JSONDecodeError:
+            return JSONResponse(status_code=exc.code, content={"error": {"message": err_body}})
     data = json.loads(raw_out.decode("utf-8"))
     usage = data.get("usage") or {}
     act = _capture_matrices_and_emit(

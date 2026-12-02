@@ -78,6 +78,8 @@ def main() -> None:
     ap.add_argument("--url", default="http://127.0.0.1:8099")
     ap.add_argument("--out-dir", default=str(ROOT / "data" / "music_experiment_official_v3"))
     ap.add_argument("--max-tokens", type=int, default=768)
+    ap.add_argument("--include-afro", action="store_true")
+    ap.add_argument("--alphas", default="0.005,0.008,0.012")
     ap.add_argument("--phase-delay-T", type=float, default=2.4)
     ap.add_argument("--proj-mode", default="pca", choices=["pca", "qr"])
     args = ap.parse_args()
@@ -93,16 +95,28 @@ def main() -> None:
     print(f"Official v3 Battery on {health.get('model')} | vram={health.get('vram_gb')}GB | proj={args.proj_mode} | T={args.phase_delay_T} | max_tokens={args.max_tokens}")
 
     probes = _load_canonical_probes()
-    satie = str(CORPUS / "satie_debussy_gymnopedie.wav")
-    bach = str(CORPUS / "bach_goldberg_var1.flac")
+    tracks: list[tuple[str, str]] = [
+        ("satie", str(CORPUS / "satie_debussy_gymnopedie.wav")),
+        ("bach", str(CORPUS / "bach_goldberg_var1.flac")),
+    ]
+    if args.include_afro:
+        tracks.extend([
+            ("afro_xango", str(CORPUS / "afro_xango_kao_kabecile.wav")),
+            ("afro_iemanja", str(CORPUS / "afro_iemanja_odoya.wav")),
+            ("afro_ogum", str(CORPUS / "afro_ogum_caminhos.wav")),
+            ("afro_pai_joaquim", str(CORPUS / "afro_pai_joaquim_tempo_cafe.wav")),
+            ("afro_vo_maria", str(CORPUS / "afro_vo_maria_conga_cafe_silencio.wav")),
+            ("afro_vovo_catarina", str(CORPUS / "afro_vovo_catarina_conselho.wav")),
+        ])
+    alphas = tuple(float(x.strip()) for x in args.alphas.split(",") if x.strip())
 
     conditions: list[dict[str, Any]] = [
         {"cond": "C00_F0_silence", "style": "silence", "regime": "F0", "audio_path": None, "alpha": 0.0}
     ]
     idx = 1
-    for style, apath in (("satie", satie), ("bach", bach)):
+    for style, apath in tracks:
         for regime in ("F1", "F2", "F3"):
-            for alpha in (0.005, 0.008, 0.012):
+            for alpha in alphas:
                 conditions.append({
                     "cond": f"C{idx:02d}_{regime}_{style}_a{round(alpha*1000):03d}",
                     "style": style,

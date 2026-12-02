@@ -13,8 +13,8 @@ Implements two coupled experimental modes without passing audio tokens or text:
 
 from __future__ import annotations
 
-import hashlib
 import math
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -53,20 +53,65 @@ def _phase_shuffle_audio(y: np.ndarray, seed: int = 42) -> np.ndarray:
     return np.fft.irfft(shuffled, n=len(y)).astype(np.float32)
 
 
+def _load_audio_mono(path: Path, sr: int, max_duration_sec: float) -> tuple[np.ndarray, int]:
+    """Decode any audio file to mono float32 at ``sr`` Hz via wave or ffmpeg."""
+    import subprocess
+    import wave
+
+    if path.suffix.lower() == ".wav":
+        with wave.open(str(path), "rb") as wf:
+            ch = wf.getnchannels()
+            file_sr = wf.getframerate()
+            sw = wf.getsampwidth()
+            if file_sr == sr and ch == 1 and sw == 2:
+                max_frames = int(max_duration_sec * sr) if max_duration_sec > 0 else wf.getnframes()
+                raw = wf.readframes(min(wf.getnframes(), max_frames))
+                return (np.frombuffer(raw, dtype=np.int16).astype(np.float32) / 32768.0), sr
+
+    cmd = ["ffmpeg", "-v", "error", "-i", str(path), "-f", "f32le", "-ac", "1", "-ar", str(sr)]
+    if max_duration_sec > 0:
+        cmd += ["-t", str(max_duration_sec)]
+    cmd.append("pipe:1")
+    out = subprocess.check_output(cmd)
+    return np.frombuffer(out, dtype=np.float32).copy(), sr
+
+
+def _mel_filterbank(sr: int, n_fft: int, n_mels: int) -> np.ndarray:
+    """Slaney-free HTK mel filterbank matrix (n_mels, n_fft // 2 + 1)."""
+    def _hz_to_mel(hz: np.ndarray | float) -> np.ndarray | float:
+        return 2595.0 * np.log10(1.0 + np.asarray(hz) / 700.0)
+
+    def _mel_to_hz(mel: np.ndarray) -> np.ndarray:
+        return 700.0 * (10.0 ** (mel / 2595.0) - 1.0)
+
+    mel_pts = np.linspace(float(_hz_to_mel(0.0)), float(_hz_to_mel(sr / 2.0)), n_mels + 2)
+    hz_pts = _mel_to_hz(mel_pts)
+    bins = np.floor((n_fft + 1) * hz_pts / sr).astype(int)
+    fb = np.zeros((n_mels, n_fft // 2 + 1), dtype=np.float32)
+    for m in range(1, n_mels + 1):
+        left, center, right = bins[m - 1], bins[m], bins[m + 1]
+        if center > left:
+            fb[m - 1, left:center] = (np.arange(left, center) - left) / (center - left)
+        if right > center:
+            fb[m - 1, center:right] = (right - np.arange(center, right)) / (right - center)
+    return fb
+
+
 def extract_spectral_stream(
     audio_path: str | Path,
     *,
     sr: int = 22050,
     n_mels: int = 64,
     hop_length: int = 512,
-    max_duration_sec: float = 120.0,
+    max_duration_sec: float = 360.0,
     phase_shuffle: bool = False,
     seed: int = 42,
     allowed_root: str | Path | None = None,
 ) -> SpectralStream:
     """Load real audio and extract continuous normalized spectral & Kuramoto features."""
-    import librosa
     import os
+
+    from scipy.signal import hilbert, stft
 
     if allowed_root is not None:
         root = Path(allowed_root).resolve()
@@ -78,28 +123,42 @@ def extract_spectral_stream(
         p = Path(audio_path)
         if not p.is_file():
             raise FileNotFoundError(f"Audio file not found: {p.name}")
-    y, actual_sr = librosa.load(str(p), sr=sr, mono=True, duration=max_duration_sec)
+    y, actual_sr = _load_audio_mono(p, sr=sr, max_duration_sec=max_duration_sec)
     if y.size == 0:
         raise ValueError(f"Empty audio waveform in {p}")
     if phase_shuffle:
         y = _phase_shuffle_audio(y, seed=seed)
 
-    mel = librosa.feature.melspectrogram(y=y, sr=actual_sr, n_fft=2048, hop_length=hop_length, n_mels=n_mels)
-    log_mel = librosa.power_to_db(mel + 1e-9, ref=np.max).T.astype(np.float32)  # (T, n_mels)
+    n_fft = 2048
+    freqs_stft, _, zxx = stft(
+        y,
+        fs=actual_sr,
+        window="hann",
+        nperseg=n_fft,
+        noverlap=n_fft - hop_length,
+        boundary="zeros",
+        padded=True,
+    )
+    power = (np.abs(zxx) ** 2).astype(np.float32)  # (n_freq, T)
+    fb = _mel_filterbank(actual_sr, n_fft, n_mels)
+    mel = fb @ power  # (n_mels, T)
+    mel_ref = max(float(np.max(mel)), 1e-12)
+    log_mel = (10.0 * np.log10(np.maximum(mel, 1e-9) / mel_ref)).T.astype(np.float32)  # (T, n_mels)
     # Center and L2-normalize each frame so projection amplitude is strictly controlled by alpha
     log_mel = log_mel - log_mel.mean(axis=1, keepdims=True)
     norms = np.linalg.norm(log_mel, axis=1, keepdims=True)
     norms = np.maximum(norms, 1e-6)
     features = (log_mel / norms).astype(np.float32)
 
-    centroid = librosa.feature.spectral_centroid(y=y, sr=actual_sr, hop_length=hop_length)[0].astype(np.float32)
-    rms = librosa.feature.rms(y=y, hop_length=hop_length)[0].astype(np.float32)
+    mag = np.abs(zxx).astype(np.float32)
+    mag_sum = np.maximum(mag.sum(axis=0), 1e-8)
+    centroid = ((freqs_stft[:, None] * mag).sum(axis=0) / mag_sum).astype(np.float32)
+    rms = np.sqrt(np.maximum(power.mean(axis=0), 1e-12)).astype(np.float32)
     flux = np.zeros_like(rms)
     if features.shape[0] > 1:
         flux[1:] = np.linalg.norm(np.diff(features, axis=0), axis=1).astype(np.float32)
 
     # Inter-band Kuramoto phase synchrony via Hilbert analytic phase across 8 macro-bands
-    from scipy.signal import hilbert
 
     band_signals = features.reshape(features.shape[0], 8, n_mels // 8).mean(axis=2)  # (T, 8)
     analytic = hilbert(band_signals, axis=0)
@@ -182,7 +241,7 @@ def _make_pca_proj(
                 for li in layer_indices:
                     if 0 <= li < vecs.shape[0]:
                         rows.append(vecs[li].astype(np.float32))
-        except Exception:  # noqa: BLE001
+        except Exception:  # noqa: BLE001, S112
             continue
     if len(rows) < 4:
         return _make_orthogonal_proj(in_dim, out_dim, seed=seed), f"qr_fallback_few_rows({len(rows)})"
@@ -302,6 +361,8 @@ class ContinuousFrequencyInjector:
     baseline_act: dict[str, Any] | None = None
     baselines_by_task: dict[str, dict[str, Any]] = field(default_factory=dict)
     last_feedback: dict[str, Any] = field(default_factory=dict)
+    realtime: bool = False
+    _start_wall_ts: float = 0.0
     _hooks: list[Any] = field(default_factory=list, repr=False)
     _proj_cache: dict[tuple[int, str, str], torch.Tensor] = field(default_factory=dict, repr=False)
 
@@ -309,12 +370,91 @@ class ContinuousFrequencyInjector:
         for h in self._hooks:
             try:
                 h.remove()
-            except Exception:  # noqa: BLE001
+            except Exception:  # noqa: BLE001, S110
                 pass
         self._hooks.clear()
         self.active = False
         self.regime = "F0"
         self.alpha = 0.0
+
+    def configure_stream(
+        self,
+        n_layers: int,
+        *,
+        audio_path: str | Path | None = None,
+        regime: str = "F1",
+        alpha: float = 0.012,
+        layer_indices: list[int] | None = None,
+        step_stride: int = 4,
+        seed: int = 42,
+        proj_mode: str = "pca",
+        calib_dir: str | None = None,
+        phase_delay_T: float = 2.4,
+        art_vigilance_rho: float = 0.45,
+        allowed_music_root: str | Path | None = None,
+        realtime: bool = False,
+    ) -> dict[str, Any]:
+        """Configure spectral stream and target layers without requiring a PyTorch model."""
+        self.stop()
+        reg = regime.upper()
+        if reg not in ("F0", "F1", "F2", "F3"):
+            raise ValueError(f"Unsupported regime '{regime}'. Expected F0|F1|F2|F3.")
+
+        self.regime = reg
+        self.base_alpha = float(max(0.0, min(alpha, 0.25)))
+        self.alpha = 0.0 if reg == "F0" else self.base_alpha
+        self.step_stride = max(1, int(step_stride))
+        self.seed = int(seed)
+        self.phase_delay_T = float(max(0.1, phase_delay_T))
+        self.art_vigilance_rho = float(max(0.1, min(art_vigilance_rho, 0.95)))
+        self.art_vigilance_flag = False
+        self.proj_mode = proj_mode.lower()
+        if calib_dir:
+            self.calib_dir = calib_dir
+        self.frame_idx = 0
+        self.realtime = bool(realtime)
+        self._start_wall_ts = time.monotonic()
+        self._proj_cache.clear()
+
+        if reg != "F0":
+            if not audio_path:
+                raise ValueError("audio_path is required for regimes F1, F2, and F3")
+            self.stream = extract_spectral_stream(
+                audio_path,
+                phase_shuffle=(reg == "F2"),
+                seed=self.seed,
+                allowed_root=allowed_music_root,
+            )
+        else:
+            self.stream = None
+
+        self.n_layers = max(1, int(n_layers))
+        if layer_indices:
+            self.target_layers = [idx for idx in layer_indices if 0 <= idx < self.n_layers]
+        else:
+            # Mid-associative layers only (spares late executive/motor layer 31+)
+            self.target_layers = sorted({self.n_layers // 4, (3 * self.n_layers) // 8, self.n_layers // 2})
+
+        self.active = reg != "F0" and self.alpha > 0.0
+        return self.state()
+
+    def build_steering_matrix(self, hidden_dim: int) -> np.ndarray:
+        """Build (n_layers, hidden_dim) float32 steering matrix for the current spectral frame."""
+        mat = np.zeros((self.n_layers, hidden_dim), dtype=np.float32)
+        if not self.active or self.stream is None or self.alpha <= 0.0:
+            return mat
+        proj = self._get_proj(hidden_dim, torch.device("cpu"), torch.float32).numpy()
+        effective_T = self.phase_delay_T * (max(1, self.n_layers) / 42.0)
+        n_frames = self.stream.features.shape[0]
+        for layer_idx in self.target_layers:
+            if 0 <= layer_idx < self.n_layers:
+                idx = (self.frame_idx + round(layer_idx * effective_T)) % n_frames
+                delta_dir = self.stream.features[idx] @ proj
+                norm = float(np.linalg.norm(delta_dir))
+                if norm > 1e-8:
+                    delta_dir = delta_dir / norm
+                mat[layer_idx] = delta_dir.astype(np.float32)
+        return mat
 
     def configure(
         self,
@@ -406,7 +546,7 @@ class ContinuousFrequencyInjector:
                 return output
 
             effective_T = self.phase_delay_T * (max(1, self.n_layers) / 42.0)
-            idx = (self.frame_idx + int(round(layer_idx * effective_T))) % self.stream.features.shape[0]
+            idx = (self.frame_idx + round(layer_idx * effective_T)) % self.stream.features.shape[0]
             spec_vec = torch.from_numpy(self.stream.features[idx]).to(device=tensor.device, dtype=tensor.dtype)
             proj = self._get_proj(tensor.shape[-1], tensor.device, tensor.dtype)
             delta_dir = spec_vec @ proj  # (hidden_dim,)
@@ -426,7 +566,12 @@ class ContinuousFrequencyInjector:
 
     def advance_frame(self) -> None:
         if self.active and self.stream is not None:
-            self.frame_idx = (self.frame_idx + self.step_stride) % self.stream.features.shape[0]
+            n_frames = self.stream.features.shape[0]
+            if self.realtime and self.stream.duration_sec > 0.0:
+                elapsed = max(0.0, time.monotonic() - self._start_wall_ts)
+                self.frame_idx = int((elapsed / self.stream.duration_sec) * n_frames) % n_frames
+            else:
+                self.frame_idx = (self.frame_idx + self.step_stride) % n_frames
 
     def _art_vigilance(self, act: dict[str, Any], ref: dict[str, Any] | None = None) -> bool:
         """Grossberg ART vigilance gate: flag lexical collapse or severe relative drop."""
