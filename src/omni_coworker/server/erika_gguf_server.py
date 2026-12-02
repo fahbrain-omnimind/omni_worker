@@ -364,6 +364,8 @@ def chat_completions(body: dict[str, Any]) -> Any:
     mode = str(body.get("mode") or "basal_assistant")
     task = str(body.get("task") or "chat")
     is_stream = bool(body.get("stream", False))
+    if "chat_template_kwargs" not in body and os.environ.get("OMNI_ENABLE_THINKING", "0") != "1":
+        body["chat_template_kwargs"] = {"enable_thinking": False}
 
     upstream_req = urllib.request.Request(
         f"{_CFG['llama_url']}/v1/chat/completions",
