@@ -185,22 +185,22 @@ def _compute_mps_from_vecs(vecs: np.ndarray) -> tuple[list[dict[str, Any]], dict
     return layers_summary, motor, mps
 
 
-def _capture_matrices_and_emit(prompt_tokens: int, gen_tokens: int, mode: str, task: str) -> None:
+def _capture_matrices_and_emit(prompt_tokens: int, gen_tokens: int, mode: str, task: str) -> dict[str, Any] | None:
     global _VEC_COUNT
     if os.environ.get("OMNI_ACT_VEC_SIDECAR", "1") == "0":
-        return
+        return None
     meta_path = Path(str(_SERVER_MPS_BIN) + ".meta")
     if not (_SERVER_MPS_BIN.is_file() and meta_path.is_file()):
-        return
+        return None
     try:
         parts = meta_path.read_text(encoding="utf-8").strip().split()
         if len(parts) < 2:
-            return
+            return None
         n_layers, hidden_dim = int(parts[0]), int(parts[1])
         raw = np.fromfile(_SERVER_MPS_BIN, dtype=np.float32)
         expected = n_layers * hidden_dim
         if raw.size < expected:
-            return
+            return None
         vecs = raw[:expected].reshape(n_layers, hidden_dim).astype(np.float16)
         layers_sum, motor_layer, mps_layer = _compute_mps_from_vecs(vecs)
 
@@ -237,8 +237,10 @@ def _capture_matrices_and_emit(prompt_tokens: int, gen_tokens: int, mode: str, t
         _ACTIVATIONS.append(act)
         with open(ACTIVATIONS_LOG, "a", encoding="utf-8") as fh:
             fh.write(json.dumps(act, ensure_ascii=False) + "\n")
+        return act
     except Exception:
         logger.debug("gguf cb_eval capture failed", exc_info=True)
+        return None
 
 
 app = FastAPI(title="erika-gguf", version="0.1.0")
@@ -390,12 +392,14 @@ def chat_completions(body: dict[str, Any]) -> Any:
         raw_out = resp.read()
     data = json.loads(raw_out.decode("utf-8"))
     usage = data.get("usage") or {}
-    _capture_matrices_and_emit(
+    act = _capture_matrices_and_emit(
         int(usage.get("prompt_tokens") or 0),
         int(usage.get("completion_tokens") or 0),
         mode,
         task,
     )
+    if act is not None:
+        data["telemetry"] = act
     return data
 
 
