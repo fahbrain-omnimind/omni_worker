@@ -255,7 +255,10 @@ def test_real_data_smoke():
     fmri_segment_meta = human_mod.fmri_segment_meta
     eeg_state_series = human_mod.eeg_state_series
 
-    sources = human_mod.available_sources()
+    try:
+        sources = human_mod.available_sources()
+    except FileNotFoundError as exc:
+        pytest.skip(f"real parquet sources not present on this host: {exc}")
     assert sources, "available_sources() returned empty dict"
     fmri_path = sources.get("fmri")
     eeg_path = sources.get("eeg")
