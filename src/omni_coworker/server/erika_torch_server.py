@@ -910,47 +910,83 @@ def _clear_cuda_oom(exc: BaseException) -> str:
 
 
 @app.post("/v1/chat/completions")
-def chat_completions(req: ChatCompletionReq, request: Request) -> dict[str, Any]:
+def chat_completions(req: ChatCompletionReq, request: Request) -> Any:
     if _MODEL is None:
         raise HTTPException(status_code=503, detail="model unloaded — POST /erika/reload first")
     ids = _chat_prompt(req.messages, tools=req.tools)
     hdr_mode = (request.headers.get("x-omni-mode") or "").strip().lower()
     eff_mode = req.mode or (hdr_mode if hdr_mode else "basal_assistant")
     cli_mode = (eff_mode == "cli") or (hdr_mode == "cli")
-    try:
-        text, act = _generate(
-            ids,
-            req.max_tokens or 4096,
-            req.temperature if req.temperature is not None else 0.7,
-            req.top_p if req.top_p is not None else 0.9,
-            mode=eff_mode,
-            task=req.task,
-            cli_mode=cli_mode,
-        )
-    except torch.OutOfMemoryError as e:
-        err_msg = _clear_cuda_oom(e)
-        del e
-        logger.warning("CUDA OOM em /v1/chat/completions: %s", err_msg)
-        raise HTTPException(status_code=507, detail=f"CUDA OOM — evict peer model and retry: {err_msg}")
-    raw_text = act.pop("_raw_text", text)
-    visible_text, tool_calls = _extract_gemma_response(raw_text, text)
-    finish_reason = "tool_calls" if tool_calls else "stop"
     model_name = req.model or _MODEL_ID
+    max_tok = req.max_tokens or 4096
+    temp = req.temperature if req.temperature is not None else 0.7
+    top_p = req.top_p if req.top_p is not None else 0.9
+
     if req.stream:
+        import threading
+
         def _sse():
             cid = f"chatcmpl-{uuid.uuid4().hex[:12]}"
             created = int(time.time())
-            delta: dict[str, Any] = {"role": "assistant"}
+            # Send initial role chunk immediately so client never hits first-byte timeout
+            init_chunk = {
+                "id": cid, "object": "chat.completion.chunk", "created": created,
+                "model": model_name,
+                "choices": [{"index": 0, "delta": {"role": "assistant"}, "finish_reason": None}],
+            }
+            yield f"data: {json.dumps(init_chunk)}\n\n"
+
+            box: dict[str, Any] = {}
+            done = threading.Event()
+
+            def _worker() -> None:
+                try:
+                    t, a = _generate(
+                        ids, max_tok, temp, top_p,
+                        mode=eff_mode, task=req.task, cli_mode=cli_mode,
+                    )
+                    box["text"] = t
+                    box["act"] = a
+                except torch.OutOfMemoryError as exc:
+                    err_msg = _clear_cuda_oom(exc)
+                    logger.warning("CUDA OOM em /v1/chat/completions: %s", err_msg)
+                    box["error"] = f"CUDA OOM: {err_msg}"
+                except Exception as exc:  # noqa: BLE001
+                    logger.exception("Erro em /v1/chat/completions stream")
+                    box["error"] = f"{type(exc).__name__}: {exc}"
+                finally:
+                    done.set()
+
+            threading.Thread(target=_worker, daemon=True).start()
+            while not done.wait(timeout=2.0):
+                yield ": keepalive\n\n"
+
+            if "error" in box:
+                err_chunk = {
+                    "id": cid, "object": "chat.completion.chunk", "created": created,
+                    "model": model_name,
+                    "choices": [{"index": 0, "delta": {"content": f"\n[server error: {box['error']}]"}, "finish_reason": "stop"}],
+                }
+                yield f"data: {json.dumps(err_chunk)}\n\n"
+                yield "data: [DONE]\n\n"
+                return
+
+            text, act = box["text"], box["act"]
+            raw_text = act.pop("_raw_text", text)
+            visible_text, tool_calls = _extract_gemma_response(raw_text, text)
+            finish_reason = "tool_calls" if tool_calls else "stop"
+            delta: dict[str, Any] = {}
             if visible_text:
                 delta["content"] = visible_text
             if tool_calls:
                 delta["tool_calls"] = [{"index": i, **tc} for i, tc in enumerate(tool_calls)]
-            first = {
-                "id": cid, "object": "chat.completion.chunk", "created": created,
-                "model": model_name,
-                "choices": [{"index": 0, "delta": delta, "finish_reason": None}],
-            }
-            yield f"data: {json.dumps(first)}\n\n"
+            if delta:
+                mid = {
+                    "id": cid, "object": "chat.completion.chunk", "created": created,
+                    "model": model_name,
+                    "choices": [{"index": 0, "delta": delta, "finish_reason": None}],
+                }
+                yield f"data: {json.dumps(mid)}\n\n"
             last = {
                 "id": cid, "object": "chat.completion.chunk", "created": created,
                 "model": model_name,
@@ -963,7 +999,22 @@ def chat_completions(req: ChatCompletionReq, request: Request) -> dict[str, Any]
             }
             yield f"data: {json.dumps(last)}\n\n"
             yield "data: [DONE]\n\n"
+
         return StreamingResponse(_sse(), media_type="text/event-stream")
+
+    try:
+        text, act = _generate(
+            ids, max_tok, temp, top_p,
+            mode=eff_mode, task=req.task, cli_mode=cli_mode,
+        )
+    except torch.OutOfMemoryError as e:
+        err_msg = _clear_cuda_oom(e)
+        del e
+        logger.warning("CUDA OOM em /v1/chat/completions: %s", err_msg)
+        raise HTTPException(status_code=507, detail=f"CUDA OOM — evict peer model and retry: {err_msg}")
+    raw_text = act.pop("_raw_text", text)
+    visible_text, tool_calls = _extract_gemma_response(raw_text, text)
+    finish_reason = "tool_calls" if tool_calls else "stop"
     msg: dict[str, Any] = {"role": "assistant", "content": visible_text or None}
     if tool_calls:
         msg["tool_calls"] = tool_calls
