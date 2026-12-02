@@ -691,6 +691,72 @@
                 </div>
             </div>
 
+            <!-- Row 3b: Camada MPS & Motor por geração (erika_torch /brain/motor + /brain/activations) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Painel MPS: métricas vivas por brain -->
+                <div class="lg:col-span-5 glass-card rounded-2xl p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-sm font-bold text-white uppercase tracking-wider font-mono">
+                                Camada MPS & Motor (/brain/motor • /erika/activations)
+                            </h3>
+                            <p class="text-xs text-slate-400">
+                                Telemetria por geração: entropia de entrelaçamento χ_eff, contract_drift, ipr, velocidade motora
+                            </p>
+                        </div>
+                        <span id="mpsLiveBadge" class="text-xs font-mono font-semibold px-2.5 py-1 rounded bg-purple-500/20 text-purple-300 border border-purple-500/40">
+                            aguardando gerações
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-mono">
+                        <div class="p-3 rounded-xl bg-slate-900/80 border border-purple-500/20 space-y-1.5">
+                            <span class="text-purple-300 font-bold">ANALYST :8098 (12B)</span>
+                            <div class="flex justify-between"><span class="text-slate-400">chi_eff mean/max:</span><span id="mpsAChi" class="text-white">—</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">svd_entropy:</span><span id="mpsASvd" class="text-white">—</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">contract_drift:</span><span id="mpsADrift" class="text-amber-300">—</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">ipr_mean:</span><span id="mpsAIpr" class="text-cyan-300">—</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">motor vel/drift:</span><span id="mpsAVel" class="text-white">—</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">degen / tokens:</span><span id="mpsATokens" class="text-white">—</span></div>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-900/80 border border-cyan-500/20 space-y-1.5">
+                            <span class="text-cyan-300 font-bold">EXECUTOR :8099 (4B)</span>
+                            <div class="flex justify-between"><span class="text-slate-400">chi_eff mean/max:</span><span id="mpsEChi" class="text-white">—</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">svd_entropy:</span><span id="mpsESvd" class="text-white">—</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">contract_drift:</span><span id="mpsEDrift" class="text-amber-300">—</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">ipr_mean:</span><span id="mpsEIpr" class="text-cyan-300">—</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">motor vel/drift:</span><span id="mpsEVel" class="text-white">—</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">degen / tokens:</span><span id="mpsETokens" class="text-white">—</span></div>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-400 border-t border-slate-800 pt-2">
+                        χ_eff = exp(S_vN) da bipartição central nas camadas hub; ipr = participação efetiva (rank); contract_drift = deriva do operador de contração. Fontes: <code>data/monitor/erika_torch_activations.jsonl</code> + sidecars <code>.npz</code>.
+                    </p>
+                </div>
+
+                <!-- Painel MPS: série temporal por geração -->
+                <div class="lg:col-span-7 glass-card rounded-2xl p-5 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-sm font-bold text-white uppercase tracking-wider font-mono">
+                                MPS por Geração — Analyst (últimas ativações)
+                            </h3>
+                            <p class="text-xs text-slate-400">
+                                χ_eff (esq) × svd_entropy × contract_drift (dir) — cada ponto = 1 resposta do modelo
+                            </p>
+                        </div>
+                        <span id="mpsSeriesBadge" class="text-xs font-mono font-semibold px-2.5 py-1 rounded bg-slate-700/60 text-slate-300 border border-slate-600">
+                            0 ativações
+                        </span>
+                    </div>
+                    <div class="relative h-64 w-full">
+                        <canvas id="mpsChart"></canvas>
+                    </div>
+                    <div id="mpsLastGen" class="text-[11px] font-mono text-slate-400 border-t border-slate-800 pt-2">
+                        Última geração: —
+                    </div>
+                </div>
+            </div>
+
             <!-- Row 4: Integration Loop (5 Stages + Bion + Quilting) & Shared Workspace Mesh (11 Topics) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <!-- Integration Loop 5 Stages -->
@@ -1061,6 +1127,7 @@
             witness: null,
             spectral: null,
             battery: null,
+            mps: { analyst: null, executor: null, series: [] },
             soul: {
                 phi: 0.6420,
                 psi: 0.4118,
@@ -1358,6 +1425,7 @@
         let telemetryChartInstance = null;
         let dodecaChartInstance = null;
         let batteryChartInstance = null;
+        let mpsChartInstance = null;
 
         function initCharts() {
             const ctxTel = document.getElementById('telemetryChart');
@@ -1464,6 +1532,80 @@
                                 grid: { color: 'rgba(51, 65, 85, 0.5)' },
                                 pointLabels: { color: '#cbd5e1', font: { family: 'JetBrains Mono', size: 9 } },
                                 ticks: { display: false }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const ctxMps = document.getElementById('mpsChart');
+            if (ctxMps && window.Chart) {
+                mpsChartInstance = new Chart(ctxMps, {
+                    type: 'line',
+                    data: {
+                        labels: [],
+                        datasets: [
+                            {
+                                label: 'chi_eff_mean (entanglement)',
+                                data: [],
+                                borderColor: '#a78bfa',
+                                backgroundColor: 'rgba(167, 139, 250, 0.10)',
+                                borderWidth: 2,
+                                tension: 0.3,
+                                fill: true,
+                                pointRadius: 2,
+                                yAxisID: 'y'
+                            },
+                            {
+                                label: 'svd_entropy_mean',
+                                data: [],
+                                borderColor: '#22d3ee',
+                                borderWidth: 1.5,
+                                tension: 0.3,
+                                fill: false,
+                                pointRadius: 2,
+                                yAxisID: 'y'
+                            },
+                            {
+                                label: 'contract_drift',
+                                data: [],
+                                borderColor: '#f59e0b',
+                                borderDash: [4, 4],
+                                borderWidth: 1.5,
+                                tension: 0.3,
+                                fill: false,
+                                pointRadius: 2,
+                                yAxisID: 'y1'
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { mode: 'index', intersect: false },
+                        plugins: {
+                            legend: {
+                                labels: { color: '#cbd5e1', font: { family: 'JetBrains Mono', size: 10 } }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                ticks: { color: '#64748b', font: { family: 'JetBrains Mono', size: 9 }, maxTicksLimit: 12 },
+                                grid: { color: 'rgba(30, 41, 59, 0.5)' }
+                            },
+                            y: {
+                                type: 'linear',
+                                position: 'left',
+                                ticks: { color: '#a78bfa', font: { family: 'JetBrains Mono', size: 10 } },
+                                grid: { color: 'rgba(30, 41, 59, 0.5)' }
+                            },
+                            y1: {
+                                type: 'linear',
+                                position: 'right',
+                                min: 0,
+                                max: 1.0,
+                                ticks: { color: '#f59e0b', font: { family: 'JetBrains Mono', size: 10 } },
+                                grid: { drawOnChartArea: false }
                             }
                         }
                     }
@@ -1637,7 +1779,80 @@
                 telemetryChartInstance.update('none');
             }
 
+            updateMpsPanel();
+
             renderMeshTopics();
+        }
+
+        function _mpsSet(id, text, cls) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.textContent = text;
+            if (cls) el.className = cls;
+        }
+
+        function _fillMpsCard(prefix, motor) {
+            if (!motor || motor.status === 'no_data' || !motor.mps_chi_eff_mean) {
+                _mpsSet('mps' + prefix + 'Chi', 'no_data');
+                _mpsSet('mps' + prefix + 'Svd', '—');
+                _mpsSet('mps' + prefix + 'Drift', '—');
+                _mpsSet('mps' + prefix + 'Ipr', '—');
+                _mpsSet('mps' + prefix + 'Vel', '—');
+                _mpsSet('mps' + prefix + 'Tokens', '—');
+                return;
+            }
+            const lm = motor.latest_mps_layer || {};
+            const lv = motor.latest_motor_layer || {};
+            _mpsSet('mps' + prefix + 'Chi',
+                `${(+motor.mps_chi_eff_mean).toFixed(2)} / ${lm.chi_eff_max != null ? (+lm.chi_eff_max).toFixed(2) : '—'}`);
+            _mpsSet('mps' + prefix + 'Svd',
+                lm.svd_entropy_mean != null ? (+lm.svd_entropy_mean).toFixed(3) : '—');
+            _mpsSet('mps' + prefix + 'Drift', (+motor.mps_contract_drift_mean).toFixed(3), 'text-amber-300');
+            _mpsSet('mps' + prefix + 'Ipr', lm.ipr_mean != null ? (+lm.ipr_mean).toFixed(4) : '—', 'text-cyan-300');
+            _mpsSet('mps' + prefix + 'Vel',
+                lv.motor_velocity_mean != null ? `${(+lv.motor_velocity_mean).toFixed(1)} / ${(lv.motor_cosine_drift ?? 0).toFixed(3)}` : '—');
+            _mpsSet('mps' + prefix + 'Tokens',
+                lv.degenerate_flag === true ? 'DEGEN' : (lv.degenerate_flag === false ? 'ok' : '—'));
+        }
+
+        function updateMpsPanel() {
+            const mps = appState.mps || {};
+            _fillMpsCard('A', mps.analyst);
+            _fillMpsCard('E', mps.executor);
+
+            const series = Array.isArray(mps.series) ? mps.series : [];
+            const badge = document.getElementById('mpsSeriesBadge');
+            if (badge) badge.textContent = `${series.length} ativações`;
+
+            if (mpsChartInstance) {
+                const labels = series.map((a, i) => {
+                    const ts = a && a.ts ? String(a.ts).slice(11, 19) : '#' + (i + 1);
+                    return ts;
+                });
+                const pick = (fn) => series.map(a => {
+                    const v = fn(a || {});
+                    return typeof v === 'number' && isFinite(v) ? +v.toFixed(4) : null;
+                });
+                mpsChartInstance.data.labels = labels;
+                mpsChartInstance.data.datasets[0].data = pick(a => a.mps_layer && a.mps_layer.chi_eff_mean);
+                mpsChartInstance.data.datasets[1].data = pick(a => a.mps_layer && a.mps_layer.svd_entropy_mean);
+                mpsChartInstance.data.datasets[2].data = pick(a => a.mps_layer && a.mps_layer.contract_drift);
+                mpsChartInstance.update('none');
+            }
+
+            const last = series[series.length - 1];
+            const lastEl = document.getElementById('mpsLastGen');
+            if (lastEl) {
+                if (last && last.mps_layer) {
+                    const lm = last.mps_layer, mt = last.motor_layer || {};
+                    lastEl.textContent = `Última geração ${String(last.ts || '').slice(0, 19)}Z • mode=${last.mode || '?'} • ` +
+                        `tokens=${last.gen_tokens ?? '?'} • chi_eff=${lm.chi_eff_mean ?? '—'} • ` +
+                        `drift=${lm.contract_drift ?? '—'} • ipr=${lm.ipr_mean ?? '—'} • ` +
+                        `vel=${mt.motor_velocity_mean ?? '—'} • degen=${mt.degenerate_flag ?? '—'}`;
+                } else {
+                    lastEl.textContent = 'Última geração: — (nenhuma ativação remota ainda; dados históricos em erika_torch_activations.jsonl)';
+                }
+            }
         }
 
         function renderMeshTopics() {
@@ -2197,6 +2412,25 @@
             } catch (e) {
                 // Silent when viewed on GitHub/GitLab Pages
             }
+            // 3. Brain MPS/Motor telemetry — per-generation series + per-role aggregates
+            try {
+                const brainBase = (window.location.port === '8081' ? '' : appState.apiBaseUrl);
+                const motorA = await window.fetch(`${brainBase}/brain/motor?role=analyst&limit=8`, { cache: 'no-store' });
+                if (motorA.ok) appState.mps.analyst = await motorA.json();
+            } catch (e) { /* brain offline — panel shows stale/no_data */ }
+            try {
+                const brainBase = (window.location.port === '8081' ? '' : appState.apiBaseUrl);
+                const motorE = await window.fetch(`${brainBase}/brain/motor?role=executor&limit=8`, { cache: 'no-store' });
+                if (motorE.ok) appState.mps.executor = await motorE.json();
+            } catch (e) { /* brain offline */ }
+            try {
+                const brainBase = (window.location.port === '8081' ? '' : appState.apiBaseUrl);
+                const acts = await window.fetch(`${brainBase}/brain/activations?limit=32`, { cache: 'no-store' });
+                if (acts.ok) {
+                    const data = await acts.json();
+                    appState.mps.series = Array.isArray(data) ? data.slice(-32) : [];
+                }
+            } catch (e) { /* brain offline */ }
             updateDashboardDOM();
         }
 

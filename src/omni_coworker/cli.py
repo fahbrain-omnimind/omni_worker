@@ -139,6 +139,28 @@ def soul_export(out: str | None = None) -> int:
     return 0
 
 
+def remember(fmt: str = "text") -> int:
+    """Print the system-remember digest (model-facing self-state).
+
+    English: Same payload as GET /soul/remember, computed locally (no
+    server needed): soul affect, dominant dodeca house, brain MPS/Motor
+    telemetry and affect-lexicon level. `--format json` for the
+    structured payload; default is the prompt-injectable text block.
+    pt-BR: Mesmo payload de GET /soul/remember, computado localmente
+    (sem servidor): afeto da soul, casa dominante da dodecatíade,
+    telemetria MPS/Motor dos brains e nível do léxico afetivo.
+    `--format json` para o payload estruturado; default é o bloco de
+    texto injetável em prompt.
+    """
+    from .soul.remember import build_remember, render_remember_text
+
+    if fmt == "json":
+        print(json.dumps(build_remember(), indent=2, default=str))
+    else:
+        print(render_remember_text())
+    return 0
+
+
 def missions() -> int:
     """List teleology missions.
 
@@ -188,6 +210,12 @@ def main(argv: list[str] | None = None) -> int:
     p_soul = sub.add_parser("soul-export", help="Print /soul/state as JSON")
     p_soul.add_argument("--out", default=None)
     p_soul.set_defaults(func=lambda a: soul_export(a.out))
+
+    p_remember = sub.add_parser(
+        "remember",
+        help="Print the system-remember digest (soul+dodeca+MPS+afex)")
+    p_remember.add_argument("--format", choices=["text", "json"], default="text")
+    p_remember.set_defaults(func=lambda a: remember(a.format))
 
     p_missions = sub.add_parser("missions", help="Print teleology missions as JSON")
     p_missions.set_defaults(func=lambda a: missions())

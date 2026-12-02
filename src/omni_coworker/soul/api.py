@@ -125,6 +125,29 @@ def dodeca() -> dict:
     )
 
 
+@router.get("/remember")
+def remember(format: str = "text"):
+    """System remember — model-facing self-state digest.
+
+    English: Compact digest of the OmniMind mesh (soul affect, dominant
+    dodecatiad house, brain MPS/Motor telemetry, affect-lexicon level).
+    `format=text` (default) returns a prompt-injectable <omni_state>
+    block; `format=json` returns the structured payload. All sources
+    fail soft.
+    pt-BR: Digest compacto da malha OmniMind (afeto da soul, casa
+    dominante da dodecatíade, telemetria MPS/Motor dos brains, nível do
+    léxico afetivo). `format=text` (default) retorna bloco
+    <omni_state> injetável em prompt; `format=json` retorna o payload
+    estruturado. Todas as fontes falham suave.
+    """
+    from .remember import build_remember, render_remember_text
+
+    if format == "json":
+        return build_remember()
+    from fastapi.responses import PlainTextResponse
+    return PlainTextResponse(render_remember_text())
+
+
 @router.get("/stream")
 async def stream():
     """SSE stream of soul state.

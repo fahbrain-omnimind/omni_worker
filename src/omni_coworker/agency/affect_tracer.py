@@ -152,6 +152,7 @@ class AffectTracer:
     def __init__(self, window: int = WINDOW) -> None:
         self.window = window
         self.turns: list[dict[str, Any]] = []
+        self.last_verdict: dict[str, Any] | None = None
 
     def observe(self, text: str, role: str = "user") -> dict[str, Any]:
         """Score a turn, update the trajectory, return level + evidence."""
@@ -256,6 +257,7 @@ class AffectTracer:
                     verdict["posture"] = "sustain_uncertain"
                 elif rec == "block":
                     verdict["posture"] = "review"
+        self.last_verdict = verdict
         return verdict
 
     def _analyst_judge(self, text: str) -> dict[str, Any] | None:
@@ -344,6 +346,40 @@ def reset_affect_tracer(session_id: str | None = None) -> None:
         _TRACERS.clear()
     else:
         _TRACERS.pop(session_id, None)
+
+
+def all_levels() -> dict[str, Any]:
+    """Aggregate the current affect level across every session tracer.
+
+    English: /brain/chat feeds tracers keyed by session_id, so reading
+    only the default tracer reports L0/0 turns even while real sessions
+    carry trajectory. This returns one entry per live session window
+    (last verdict + turn count) plus the max level — the aggregate view
+    consumed by /soul/remember and /soul/affect/conversation.
+    pt-BR: /brain/chat alimenta tracers por session_id, então ler só o
+    tracer default reporta L0/0 turnos mesmo com sessões reais
+    carregando trajetória. Retorna uma entrada por janela viva (último
+    veredito + contagem de turnos) mais o nível máximo — a visão
+    agregada consumida por /soul/remember e /soul/affect/conversation.
+    """
+    sessions = []
+    for sid, tracer in _TRACERS.items():
+        verdict = tracer.last_verdict or {}
+        sessions.append({
+            "session": None if sid == _DEFAULT_SESSION else sid,
+            "level": verdict.get("level", "L0"),
+            "level_n": int(verdict.get("level_n", 0)),
+            "turns": len(tracer.turns),
+            "posture": verdict.get("posture"),
+            "reasons": verdict.get("reasons") or [],
+        })
+    top = max(sessions, key=lambda s: s["level_n"], default=None)
+    return {
+        "sessions": sessions,
+        "level": (top or {}).get("level", "L0"),
+        "level_n": (top or {}).get("level_n", 0),
+        "turns": sum(s["turns"] for s in sessions),
+    }
 
 
 _TOKEN_RE = re.compile(r"[a-zà-ú0-9_]{4,}")

@@ -40,19 +40,22 @@ def create_supervisor_router():
 
         @router.get("/soul/affect/conversation")
         async def affect_conversation():
-            # current aggregated affective state from process singleton
+            # aggregate across every session-keyed tracer — /brain/chat
+            # feeds get_affect_tracer(session_id=...), so the default
+            # singleton alone reports L0/0 turns during real sessions
             try:
-                from ..agency.affect_tracer import get_affect_tracer
-                tracer = get_affect_tracer()
-                if tracer.turns:
-                    last_turn = tracer.turns[-1]
-                    flat = last_turn.get("flattery") or {}
-                    return {
-                        "affect_level": f"L{2 if flat.get('kind') == 'suspect' else 1 if (last_turn.get('scores') or {}).get('passion_heat', 0) >= tracer.SPIKE else 0}",
-                        "turns_recorded": len(tracer.turns),
-                        "reasons": flat.get("evidence", []),
-                    }
-                return {"affect_level": "L0", "turns_recorded": 0, "reasons": []}
+                from ..agency.affect_tracer import all_levels
+                agg = all_levels()
+                top_session = next(
+                    (s for s in agg["sessions"] if s["level_n"] == agg["level_n"]),
+                    None,
+                )
+                return {
+                    "affect_level": agg["level"],
+                    "turns_recorded": agg["turns"],
+                    "sessions": len(agg["sessions"]),
+                    "reasons": (top_session or {}).get("reasons", []),
+                }
             except Exception as e:  # noqa: BLE001
                 return {"affect_level": "L0", "reasons": [type(e).__name__]}
 
