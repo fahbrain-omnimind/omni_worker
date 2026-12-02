@@ -43,6 +43,8 @@ pub mod sigma;
 pub mod temporal;
 pub mod phi_engine;
 pub mod phi_constants;
+pub mod phi_star;
+pub mod phi_star_py;
 pub mod neutrosophic;
 pub mod scoring;
 
@@ -87,6 +89,9 @@ fn omnimind_kernel_compute(m: &Bound<'_, PyModule>) -> PyResult<()> {
 
     // scoring (F7: writer snapshot scoring)
     m.add_function(wrap_pyfunction!(scoring::score_live_writer_snapshot, m)?)?;
+
+    // phi_star (Gaussian Φ* — Oizumi 2016 cheap online metric)
+    phi_star_py::register(m)?;
 
     Ok(())
 }
