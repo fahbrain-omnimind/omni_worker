@@ -101,6 +101,9 @@ beat() {
   fi
 
   cd "$REPO" || return 1
+  # Consolidated blanket snapshots: parquet por dia/hora (idempotente).
+  PYTHONPATH="$REPO/src" "$VENV_PYTHON" "$REPO/scripts/blanket_snapshot.py" --scan \
+    2>&1 | sed "s/^/  [snapshot] /" || true
   git add -- "$DOCS_JSON_REL"
   if git diff --cached --quiet -- "$DOCS_JSON_REL"; then
     echo "$LOG_PREFIX latest.json sem alteração — nada a commitar"
