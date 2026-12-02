@@ -1,0 +1,420 @@
+#!/usr/bin/env python3
+"""Erika GGUF Server — llama.cpp backend with automatic cb_eval matrix & MPS capture.
+
+Exposes the exact same HTTP contract as ``erika_torch_server.py`` on ``--port``
+(default 8098) while delegating fast CUDA inference to ``llama-server`` on
+``--llama-port`` (default 18098) and capturing ``l_out-*`` hidden matrices via
+``llama-eval-callback`` (``cb_eval``) into ``data/monitor/activation_vectors/*.npz``.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import math
+import os
+import re
+import subprocess
+import tempfile
+import threading
+import time
+import urllib.request
+from collections import deque
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import uvicorn
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
+
+from ..activation_beta.hidden_spectral import _bond_dims
+from ..brain.music_resonance import ContinuousFrequencyInjector
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s [erika-gguf] %(message)s")
+logger = logging.getLogger("erika_gguf")
+
+ACTIVATIONS_LOG = Path(os.getenv(
+    "ERIKA_ACTIVATIONS_LOG",
+    "data/monitor/erika_torch_activations.jsonl",
+))
+ACTIVATIONS_LOG.parent.mkdir(parents=True, exist_ok=True)
+
+_LLAMA_DIR = Path(os.getenv("OMNI_LLAMA_DIR", "/content/llama.cpp"))
+_LLAMA_SERVER_BIN = _LLAMA_DIR / "build/bin/llama-server"
+_LLAMA_CB_BIN = _LLAMA_DIR / "build/bin/llama-eval-callback"
+
+_ACTIVATIONS: deque[dict[str, Any]] = deque(maxlen=256)
+_MUSIC_INJECTOR = ContinuousFrequencyInjector()
+_CAPTURE_POOL = ThreadPoolExecutor(max_workers=1, thread_name_prefix="cb_eval_mps")
+_PROC_LOCK = threading.Lock()
+_LLAMA_PROC: subprocess.Popen[bytes] | None = None
+_CFG: dict[str, Any] = {}
+_VEC_COUNT = 0
+_VEC_KEEP = int(os.environ.get("OMNI_ACT_VEC_KEEP", "64"))
+
+
+class MusicLoadReq(BaseModel):
+    audio_path: str | None = None
+    regime: str = "F1"
+    alpha: float = 0.008
+
+
+def _vec_dir() -> Path:
+    override = os.environ.get("OMNI_ACT_VEC_DIR", "").strip()
+    if override:
+        return Path(override)
+    return ACTIVATIONS_LOG.parent / "activation_vectors"
+
+
+def _query_vram_gb() -> tuple[float, float]:
+    try:
+        out = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=memory.used,memory.total", "--format=csv,noheader,nounits"],
+            text=True,
+            timeout=3,
+        ).strip()
+        used_mb, _ = [float(x.strip()) for x in out.splitlines()[0].split(",")]
+        return round(used_mb / 1024.0, 2), round(used_mb / 1024.0, 2)
+    except (subprocess.SubprocessError, OSError, ValueError):
+        return 0.0, 0.0
+
+
+def _start_llama_server() -> None:
+    global _LLAMA_PROC
+    with _PROC_LOCK:
+        if _LLAMA_PROC is not None and _LLAMA_PROC.poll() is None:
+            return
+        cmd = [
+            str(_LLAMA_SERVER_BIN),
+            "-m", str(_CFG["model_path"]),
+            "--port", str(_CFG["llama_port"]),
+            "--host", "127.0.0.1",
+            "-ngl", str(_CFG["n_gpu_layers"]),
+            "-c", str(_CFG["ctx_size"]),
+            "-fa", "on",
+            "--cache-type-k", "q8_0",
+            "--cache-type-v", "q8_0",
+        ]
+        with open("logs/llama_backend_internal.log", "ab") as log_fh:
+            _LLAMA_PROC = subprocess.Popen(cmd, stdout=log_fh, stderr=subprocess.STDOUT)
+        deadline = time.time() + 120
+        while time.time() < deadline:
+            if _LLAMA_PROC.poll() is not None:
+                raise RuntimeError(f"llama-server exited early with code {_LLAMA_PROC.returncode}")
+            try:
+                with urllib.request.urlopen(f"{_CFG['llama_url']}/health", timeout=2) as r:
+                    if r.status == 200:
+                        logger.info("llama-server ready on %s (%s)", _CFG["llama_url"], _CFG["model_id"])
+                        return
+            except OSError:
+                time.sleep(1.5)
+        raise RuntimeError("llama-server health timeout")
+
+
+def _stop_llama_server() -> bool:
+    global _LLAMA_PROC
+    with _PROC_LOCK:
+        if _LLAMA_PROC is None or _LLAMA_PROC.poll() is not None:
+            _LLAMA_PROC = None
+            return False
+        _LLAMA_PROC.terminate()
+        try:
+            _LLAMA_PROC.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            _LLAMA_PROC.kill()
+        _LLAMA_PROC = None
+        return True
+
+
+def _compute_mps_from_vecs(vecs: np.ndarray) -> tuple[list[dict[str, Any]], dict[str, Any], dict[str, Any]]:
+    n_layers, d_dim = vecs.shape
+    layers_summary = []
+    for i in range(n_layers):
+        v = vecs[i].astype(np.float32)
+        layers_summary.append({
+            "layer": i,
+            "norm": round(float(np.linalg.norm(v)), 4),
+            "mean": round(float(np.mean(v)), 6),
+            "std": round(float(np.std(v)), 4),
+        })
+
+    hub_idxs = sorted({0, n_layers // 4, n_layers // 2, (3 * n_layers) // 4, n_layers - 1})
+    d1 = math.isqrt(d_dim)
+    while d1 > 1 and (d_dim % d1) != 0:
+        d1 -= 1
+    d2 = d_dim // max(1, d1)
+
+    chi_vals, ent_vals, bond_max_vals, ipr_vals = [], [], [], []
+    for l_idx in hub_idxs:
+        v = vecs[l_idx].astype(np.float32)
+        s = np.linalg.svd(v.reshape(d1, d2), compute_uv=False)
+        p = s ** 2
+        p_sum = float(p.sum())
+        if p_sum > 1e-12:
+            p_norm = p / p_sum
+            p_pos = p_norm[p_norm > 1e-12]
+            svn = float(-(p_pos * np.log(p_pos)).sum())
+            ent_vals.append(svn)
+            chi_vals.append(math.exp(svn))
+        bdims = _bond_dims(v)
+        if bdims:
+            bond_max_vals.append(max(bdims))
+        v2 = v ** 2
+        s2 = float(v2.sum())
+        s4 = float((v2 ** 2).sum())
+        if s4 > 1e-12:
+            ipr_vals.append((s2 ** 2) / s4 / d_dim)
+
+    mps = {
+        "chi_eff_mean": round(float(np.mean(chi_vals)), 4) if chi_vals else None,
+        "chi_eff_max": round(float(np.max(chi_vals)), 4) if chi_vals else None,
+        "svd_entropy_mean": round(float(np.mean(ent_vals)), 4) if ent_vals else None,
+        "bond_dim_max_mean": round(float(np.mean(bond_max_vals)), 2) if bond_max_vals else None,
+        "ipr_dim_mean": round(float(np.mean(ipr_vals)), 6) if ipr_vals else None,
+    }
+    motor = {"motor_norm": round(float(np.linalg.norm(vecs[-1].astype(np.float32))), 4)}
+    return layers_summary, motor, mps
+
+
+def _capture_matrices_and_emit(prompt_text: str, prompt_tokens: int, gen_tokens: int, mode: str, task: str) -> None:
+    global _VEC_COUNT
+    if os.environ.get("OMNI_ACT_VEC_SIDECAR", "1") == "0":
+        return
+    if not _LLAMA_CB_BIN.is_file():
+        return
+    snippet = prompt_text[-1500:] if len(prompt_text) > 1500 else prompt_text
+    if not snippet.strip():
+        snippet = "omni"
+    with tempfile.NamedTemporaryFile(suffix=".bin", delete=False) as tf:
+        bin_path = Path(tf.name)
+    try:
+        env = {**os.environ, "OMNI_MPS_BIN": str(bin_path)}
+        proc = subprocess.run(
+            [str(_LLAMA_CB_BIN), "-m", str(_CFG["model_path"]), "-ngl", "0", "-p", snippet],
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=90,
+            check=False,
+        )
+        m = re.search(r"OMNI_MPS_META n_layers=(\d+) hidden_dim=(\d+)", proc.stdout + proc.stderr)
+        if not m:
+            logger.debug("cb_eval meta not found: rc=%s", proc.returncode)
+            return
+        n_layers, hidden_dim = int(m.group(1)), int(m.group(2))
+        raw = np.fromfile(bin_path, dtype=np.float32)
+        expected = n_layers * hidden_dim
+        if raw.size < expected:
+            return
+        vecs = raw[-expected:].reshape(n_layers, hidden_dim).astype(np.float16)
+        layers_sum, motor_layer, mps_layer = _compute_mps_from_vecs(vecs)
+
+        ts = datetime.now(UTC).isoformat()
+        act: dict[str, Any] = {
+            "ts": ts,
+            "model": _CFG["model_id"],
+            "mode": mode,
+            "task": task,
+            "prompt_tokens": prompt_tokens,
+            "gen_tokens": gen_tokens,
+            "motor_layer": motor_layer,
+            "mps_layer": mps_layer,
+            "layers": layers_sum,
+            "attn_source": "gguf_cb_eval",
+        }
+        if _MUSIC_INJECTOR.regime != "F0":
+            _MUSIC_INJECTOR.advance_frame()
+            act["music_feedback"] = _MUSIC_INJECTOR.update_from_activation(act)
+            act["music_resonance"] = _MUSIC_INJECTOR.state()
+        else:
+            _MUSIC_INJECTOR.update_from_activation(act)
+
+        _VEC_COUNT += 1
+        _vec_dir().mkdir(parents=True, exist_ok=True)
+        ts_file = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%f")
+        safe = "".join(c if c.isalnum() else "_" for c in _CFG["model_id"])
+        npz_path = _vec_dir() / f"{ts_file}_{safe}.npz"
+        np.savez_compressed(npz_path, vectors=vecs, model=_CFG["model_id"], ts=ts, task=task)
+        files = sorted(_vec_dir().glob(f"*_{safe}.npz"))
+        for old in files[:-_VEC_KEEP]:
+            old.unlink(missing_ok=True)
+
+        _ACTIVATIONS.append(act)
+        with open(ACTIVATIONS_LOG, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(act, ensure_ascii=False) + "\n")
+    except Exception:
+        logger.debug("gguf cb_eval capture failed", exc_info=True)
+    finally:
+        bin_path.unlink(missing_ok=True)
+
+
+def _schedule_capture(prompt_text: str, prompt_tokens: int, gen_tokens: int, mode: str, task: str) -> None:
+    if os.environ.get("OMNI_GGUF_SYNC_CAPTURE", "0") == "1":
+        _capture_matrices_and_emit(prompt_text, prompt_tokens, gen_tokens, mode, task)
+    else:
+        _CAPTURE_POOL.submit(_capture_matrices_and_emit, prompt_text, prompt_tokens, gen_tokens, mode, task)
+
+
+app = FastAPI(title="erika-gguf", version="0.1.0")
+
+
+@app.get("/health")
+def health() -> dict[str, Any]:
+    loaded = _LLAMA_PROC is not None and _LLAMA_PROC.poll() is None
+    vram_used, vram_res = _query_vram_gb()
+    return {
+        "status": "ok" if loaded else "unloaded",
+        "model": _CFG.get("model_id", ""),
+        "quant_method": "gguf-q4_0",
+        "model_loaded": loaded,
+        "cuda": True,
+        "vram_gb": vram_used,
+        "vram_reserved_gb": vram_res,
+        "activations_buffered": len(_ACTIVATIONS),
+        "backend": "llama-server+cb_eval",
+    }
+
+
+@app.get("/v1/models")
+def list_models() -> dict[str, Any]:
+    return {"object": "list", "data": [{"id": _CFG.get("model_id", ""), "object": "model", "owned_by": "omnimind"}]}
+
+
+@app.get("/erika/activations")
+def activations(limit: int = 16) -> list[dict[str, Any]]:
+    return list(_ACTIVATIONS)[-limit:]
+
+
+@app.get("/erika/affect")
+def affect() -> dict[str, Any]:
+    if not _ACTIVATIONS:
+        return {"status": "no_data"}
+    recent = list(_ACTIVATIONS)[-32:]
+    norms = [layer["norm"] for a in recent for layer in a.get("layers", [])]
+    return {
+        "status": "ok",
+        "n_activations": len(recent),
+        "attention_entropy_mean": None,
+        "hidden_norm_mean": round(sum(norms) / len(norms), 4) if norms else None,
+        "last_ts": recent[-1]["ts"],
+    }
+
+
+@app.get("/erika/motor")
+def erika_motor(limit: int = 16) -> dict[str, Any]:
+    if not _ACTIVATIONS:
+        return {"status": "no_data", "model": _CFG.get("model_id", "")}
+    recent = list(_ACTIVATIONS)[-limit:]
+    chi = [a["mps_layer"]["chi_eff_mean"] for a in recent if isinstance(a.get("mps_layer"), dict) and a["mps_layer"].get("chi_eff_mean") is not None]
+    return {
+        "status": "ok",
+        "model": _CFG.get("model_id", ""),
+        "n_recent": len(recent),
+        "mps_chi_eff_mean": round(sum(chi) / len(chi), 4) if chi else 1.0,
+        "latest_motor_layer": recent[-1].get("motor_layer", {}),
+        "latest_mps_layer": recent[-1].get("mps_layer", {}),
+        "latest_mode": recent[-1].get("mode", "basal_assistant"),
+        "last_ts": recent[-1]["ts"],
+    }
+
+
+@app.get("/erika/music/state")
+def music_state() -> dict[str, Any]:
+    return _MUSIC_INJECTOR.state()
+
+
+@app.post("/erika/music/load")
+def music_load(req: MusicLoadReq) -> dict[str, Any]:
+    _MUSIC_INJECTOR.regime = req.regime
+    _MUSIC_INJECTOR.alpha = req.alpha
+    return _MUSIC_INJECTOR.state()
+
+
+@app.post("/erika/music/stop")
+def music_stop() -> dict[str, Any]:
+    _MUSIC_INJECTOR.regime = "F0"
+    return _MUSIC_INJECTOR.state()
+
+
+@app.post("/erika/unload")
+def unload() -> dict[str, Any]:
+    stopped = _stop_llama_server()
+    vram_used, _ = _query_vram_gb()
+    return {"status": "unloaded" if stopped else "already_unloaded", "model": _CFG.get("model_id", ""), "vram_gb": vram_used}
+
+
+@app.post("/erika/reload")
+def reload() -> dict[str, Any]:
+    _start_llama_server()
+    vram_used, _ = _query_vram_gb()
+    return {"status": "loaded", "model": _CFG.get("model_id", ""), "vram_gb": vram_used}
+
+
+@app.post("/v1/chat/completions")
+def chat_completions(body: dict[str, Any]) -> Any:
+    if _LLAMA_PROC is None or _LLAMA_PROC.poll() is not None:
+        raise HTTPException(status_code=503, detail="llama-server unloaded")
+    msgs = body.get("messages") or []
+    prompt_text = "\n".join(str(m.get("content") or "") for m in msgs)
+    mode = str(body.get("mode") or "basal_assistant")
+    task = str(body.get("task") or "chat")
+    is_stream = bool(body.get("stream", False))
+
+    upstream_req = urllib.request.Request(
+        f"{_CFG['llama_url']}/v1/chat/completions",
+        data=json.dumps(body).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    if is_stream:
+        def _iter():
+            with urllib.request.urlopen(upstream_req, timeout=300) as resp:
+                yield from resp
+            _schedule_capture(prompt_text, len(prompt_text) // 4, 0, mode, task)
+
+        return StreamingResponse(_iter(), media_type="text/event-stream")
+
+    with urllib.request.urlopen(upstream_req, timeout=300) as resp:
+        raw_out = resp.read()
+    data = json.loads(raw_out.decode("utf-8"))
+    usage = data.get("usage") or {}
+    _schedule_capture(
+        prompt_text,
+        int(usage.get("prompt_tokens") or 0),
+        int(usage.get("completion_tokens") or 0),
+        mode,
+        task,
+    )
+    return data
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model-path", required=True)
+    ap.add_argument("--model-id", default="google/gemma-4-26B-A4B-it-qat-q4_0-gguf")
+    ap.add_argument("--port", type=int, default=8098)
+    ap.add_argument("--llama-port", type=int, default=18098)
+    ap.add_argument("--n-gpu-layers", type=int, default=99)
+    ap.add_argument("--ctx-size", type=int, default=8192)
+    args = ap.parse_args()
+
+    _CFG.update({
+        "model_path": args.model_path,
+        "model_id": args.model_id,
+        "port": args.port,
+        "llama_port": args.llama_port,
+        "llama_url": f"http://127.0.0.1:{args.llama_port}",
+        "n_gpu_layers": args.n_gpu_layers,
+        "ctx_size": args.ctx_size,
+    })
+    _start_llama_server()
+    uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="info")
+
+
+if __name__ == "__main__":
+    main()
