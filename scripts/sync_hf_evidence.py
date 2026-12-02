@@ -100,9 +100,12 @@ def _collect_sources() -> list[tuple[Path, str]]:
     for p in sorted(ret.glob("bench_*.json")):
         items.append((p, f"data/reports/{p.name}"))
 
-    # 6. Governance / AGENTS.md
+    # 6. Governance / AGENTS.md + Working Paper reference
     if (ROOT / "AGENTS.md").is_file():
         items.append((ROOT / "AGENTS.md", "provenance/AGENTS.md"))
+    wp = Path("/content/Computacao_Psicanalitica_v3.1.md")
+    if wp.is_file():
+        items.append((wp, "docs/working_paper/Computacao_Psicanalitica_v3.1.md"))
 
     return items
 
@@ -176,11 +179,29 @@ def _stage_tree(stage_dir: Path, repo_id: str, tag: str) -> dict[str, Any]:
     (stage_dir / "manifest.json").write_text(json.dumps(rel_manifest, indent=2), encoding="utf-8")
     (stage_dir / ".gitattributes").write_text("*.npz filter=lfs diff=lfs merge=lfs -text\n*.sqlite filter=lfs diff=lfs merge=lfs -text\n", encoding="utf-8")
     (stage_dir / "README.md").write_text(
+        "---\n"
+        "license: cc-by-nc-nd-4.0\n"
+        "language:\n"
+        "- pt\n"
+        "- en\n"
+        "pretty_name: OmniWorker Public Evidence\n"
+        "size_categories:\n"
+        "- 1K<n<10K\n"
+        "task_categories:\n"
+        "- other\n"
+        "tags:\n"
+        "- mechanistic-interpretability\n"
+        "- gemma-4\n"
+        "- matrix-product-states\n"
+        "- computational-psychoanalysis\n"
+        "- neuro-symbolic\n"
+        "---\n\n"
         f"# OmniWorker Public Evidence (`{repo_id}`)\n\n"
         f"Sanitized experimental artifacts (`.npz`, `.sqlite`, `.json`, `.md`) mirrored from `omni_worker` (`{git_sha}`).\n\n"
         f"- **Latest release tag:** `{tag}` (`{now}`)\n"
         f"- **Files included:** `{len(records)}` (`{rel_manifest['total_bytes'] / (1024*1024):.2f} MiB`)\n"
-        f"- **Integrity & provenance:** see `SANITIZE_REPORT.json`, `manifest.json`, and `provenance/AGENTS.md`.\n",
+        "- **Working & Inspirational Paper:** `docs/working_paper/Computacao_Psicanalitica_v3.1.md` + `data/reports/ADENDO_GEMMA4_20261202.md`\n"
+        "- **Integrity & provenance:** see `SANITIZE_REPORT.json`, `manifest.json`, and `provenance/AGENTS.md`.\n",
         encoding="utf-8",
     )
     return rel_manifest
