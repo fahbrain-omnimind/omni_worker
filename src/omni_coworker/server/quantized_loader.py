@@ -17,6 +17,39 @@ logger = logging.getLogger("erika_torch.quantized")
 SUPPORTED_BACKENDS = ("auto", "bnb-4bit", "compressed-tensors", "awq", "gptq", "fp16")
 
 
+def detect_runtime_profile() -> dict[str, Any]:
+    """Detect GPU tier & runtime defaults without forcing BF16."""
+    if not torch.cuda.is_available():
+        return {
+            "tier": "cpu",
+            "vram_gb": 0.0,
+            "sm": 0,
+            "n_gpus": 0,
+            "capture_mode": "streaming_cpu",
+            "kv_cache_quant": False,
+            "max_attn_tokens": 512,
+        }
+    props = torch.cuda.get_device_properties(0)
+    vram_gb = round(props.total_memory / (1024**3), 2)
+    sm = props.major * 10 + props.minor
+    n_gpus = torch.cuda.device_count()
+    if vram_gb <= 6.0:
+        tier = "tier0_edge"
+    elif vram_gb <= 16.0:
+        tier = "tier1_t4"
+    else:
+        tier = "tier2_l4"
+    return {
+        "tier": tier,
+        "vram_gb": vram_gb,
+        "sm": sm,
+        "n_gpus": n_gpus,
+        "capture_mode": "streaming_cpu",
+        "kv_cache_quant": sm >= 75,
+        "max_attn_tokens": 2048 if vram_gb >= 16.0 else 1024,
+    }
+
+
 def detect_quantization(cfg: Any, quant_backend: str = "auto", load_4bit: bool = False) -> dict[str, Any]:
     """Return resolved quantization metadata for a HuggingFace config."""
     qc = getattr(cfg, "quantization_config", None) or {}

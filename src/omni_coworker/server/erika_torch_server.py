@@ -64,7 +64,16 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from ..brain.music_resonance import ContinuousFrequencyInjector
-from .quantized_loader import SUPPORTED_BACKENDS, build_load_kwargs
+from .quantized_loader import (
+    SUPPORTED_BACKENDS,
+    build_load_kwargs,
+    detect_runtime_profile,
+)
+from .streaming_hooks import (
+    InterventionRegistry,
+    StreamingLayerRecorder,
+    find_decoder_layers,
+)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [erika-torch] %(message)s")
 logger = logging.getLogger("erika_torch")
@@ -82,6 +91,8 @@ _LOAD_KWARGS: dict[str, Any] = {}
 _QUANT_METHOD: str | None = None
 _ACTIVATIONS: deque[dict[str, Any]] = deque(maxlen=256)
 _MUSIC_INJECTOR = ContinuousFrequencyInjector()
+_INTERVENTIONS = InterventionRegistry()
+_RUNTIME_PROFILE = detect_runtime_profile()
 
 
 class MusicLoadReq(BaseModel):
@@ -511,67 +522,78 @@ def _set_adapter(on: bool) -> None:
 
 @torch.inference_mode()
 def _generate(prompt_ids: torch.Tensor, max_new: int, temperature: float, top_p: float, mode: str = "basal_assistant", task: str | None = None, cli_mode: bool = False):
-    max_attn_toks = int(os.environ.get("OMNI_MAX_ATTN_TOKENS", "2048"))
-    want_attn = (not cli_mode) and (int(prompt_ids.shape[1]) <= max_attn_toks)
-    want_hidden = not cli_mode
+    has_hooks = bool(find_decoder_layers(_MODEL))
+    use_streaming_hooks = has_hooks and os.environ.get("OMNI_DISABLE_STREAMING_HOOKS", "0") != "1"
     prev_attn_impl = getattr(getattr(_MODEL, "config", None), "_attn_implementation", None)
     switched_sdpa = False
-    if cli_mode and hasattr(_MODEL, "set_attn_implementation") and prev_attn_impl == "eager":
+    if hasattr(_MODEL, "set_attn_implementation") and prev_attn_impl == "eager" and os.environ.get("OMNI_KEEP_EAGER_GEN", "0") != "1":
         try:
             _MODEL.set_attn_implementation("sdpa")
             switched_sdpa = True
         except Exception:  # noqa: BLE001
             switched_sdpa = False
+
     gen_kw: dict[str, Any] = {
         "max_new_tokens": max_new,
         "do_sample": temperature > 0,
         "temperature": max(temperature, 1e-4),
         "top_p": top_p,
-        "output_hidden_states": want_hidden,
-        "output_attentions": want_attn,
+        "output_hidden_states": not use_streaming_hooks,
+        "output_attentions": False,
         "return_dict_in_generate": True,
         "pad_token_id": _TOKENIZER.eos_token_id,
     }
-    if cli_mode:
+    if cli_mode or use_streaming_hooks:
         gen_kw["logits_to_keep"] = 1
+    if os.environ.get("OMNI_KV_CACHE_QUANT", "0") == "1":
+        gen_kw["cache_implementation"] = "quantized"
+        gen_kw["cache_config"] = {"backend": os.environ.get("OMNI_KV_CACHE_BACKEND", "quanto"), "nbits": int(os.environ.get("OMNI_KV_CACHE_NBITS", "8"))}
+
+    step_stride = int(_capture_cfg("OMNI_ACT_STEP_EVERY", "0") or "8")
+    if step_stride <= 0:
+        step_stride = 8
+    recorder = StreamingLayerRecorder(
+        _MODEL,
+        sample_every=step_stride,
+        max_sampled_steps=int(_capture_cfg("OMNI_ACT_STEP_KEEP", "32") or "32"),
+        interventions=_INTERVENTIONS,
+    ) if use_streaming_hooks else None
+
     try:
-        gen = _MODEL.generate(prompt_ids.to(_MODEL.device), **gen_kw)
+        if recorder is not None:
+            with recorder:
+                gen = _MODEL.generate(prompt_ids.to(_MODEL.device), **gen_kw)
+        else:
+            gen = _MODEL.generate(prompt_ids.to(_MODEL.device), **gen_kw)
     except torch.OutOfMemoryError:
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
-        if not want_attn:
-            raise
-        gen_kw["output_attentions"] = False
-        gen = _MODEL.generate(prompt_ids.to(_MODEL.device), **gen_kw)
+        raise
     finally:
         if switched_sdpa and prev_attn_impl:
             try:
                 _MODEL.set_attn_implementation(prev_attn_impl)
-            except Exception:  # noqa: BLE001
-                pass
+            except Exception as exc:  # noqa: BLE001
+                logger.debug("restore attn_implementation skipped: %s", exc)
+
     seq = gen.sequences
     new_ids = seq[0, prompt_ids.shape[1]:]
     text = _TOKENIZER.decode(new_ids, skip_special_tokens=True)
     raw_text = _TOKENIZER.decode(new_ids, skip_special_tokens=False)
 
-    hidden_all = getattr(gen, "hidden_states", None)
-    last_step = hidden_all[-1] if hidden_all else None
-    attn_last = gen.attentions[-1] if getattr(gen, "attentions", None) else None
-    attn_tail_note = None
-    if cli_mode:
-        # CLI mode: avoid retaining 48-layer prompt/step hidden states during generate();
-        # extract last-step hidden + tail attention in a single 256-token pass.
-        try:
-            tail = seq[:, -256:].to(_MODEL.device)
-            out_t = _MODEL(tail, output_hidden_states=True, output_attentions=True)
-            last_step = out_t.hidden_states if getattr(out_t, "hidden_states", None) else None
-            attn_last = out_t.attentions if getattr(out_t, "attentions", None) else None
-            attn_tail_note = "cli_tail_256" if last_step is not None else "cli_tail_unavailable"
-            del out_t
-        except Exception as exc:  # noqa: BLE001
-            attn_tail_note = "cli_tail_skipped:" + type(exc).__name__
-    elif attn_last is None:
-        # long prompt: cheap 1-pass attention on the tail window only
+    if recorder is not None:
+        last_step = recorder.last_step
+        hidden_all = tuple(recorder.sampled_steps) if recorder.sampled_steps else None
+    else:
+        hidden_all = getattr(gen, "hidden_states", None)
+        last_step = hidden_all[-1] if hidden_all else None
+
+    attn_last = None
+    attn_tail_note = "streaming_hooks_cpu" if recorder is not None else None
+    want_tail_attn = (not cli_mode and os.environ.get("OMNI_TAIL_ATTN", "1") == "1") or (
+        cli_mode and os.environ.get("OMNI_CLI_TAIL_ATTN", "0") == "1"
+    )
+    if want_tail_attn:
         try:
             tail = seq[:, -256:].to(_MODEL.device)
             out_t = _MODEL(tail, output_attentions=True)
@@ -951,7 +973,7 @@ def chat_completions(req: ChatCompletionReq, request: Request) -> Any:
                     err_msg = _clear_cuda_oom(exc)
                     logger.warning("CUDA OOM em /v1/chat/completions: %s", err_msg)
                     box["error"] = f"CUDA OOM: {err_msg}"
-                except Exception as exc:  # noqa: BLE001
+                except Exception as exc:
                     logger.exception("Erro em /v1/chat/completions stream")
                     box["error"] = f"{type(exc).__name__}: {exc}"
                 finally:
