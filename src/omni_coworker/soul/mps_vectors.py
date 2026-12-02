@@ -192,15 +192,15 @@ def vector_curves(file: str | None = None) -> dict[str, Any]:
     d = _vec_dir()
     if not d.is_dir():
         return {"status": "absent"}
+    files = sorted(d.glob("*.npz"), key=lambda p: p.name)
+    if not files:
+        return {"status": "absent"}
     if file:
         safe_name = Path(file).name
-        target = d / safe_name
-        if not target.is_file():
+        target = next((p for p in files if p.name == safe_name), None)
+        if target is None:
             return {"status": "not_found", "file": safe_name}
     else:
-        files = sorted(d.glob("*.npz"), key=lambda p: p.name)
-        if not files:
-            return {"status": "absent"}
         target = files[-1]
     try:
         data = np.load(target, allow_pickle=False)
