@@ -137,7 +137,10 @@ archive_once() {
   checkpoint_sqlite
   # runtime artifacts the git history does NOT cover; secrets + sqlite
   # transient sidecars excluded (state já consolidado via checkpoint)
-  local members=(data logs omni_code_index runtime_config)
+  # staging/ incluído para proteger reports/audits pequenos não commitados,
+  # MAS os datasets científicos grandes são excluídos: são re-baixáveis do
+  # HuggingFace e inflariam cada ciclo horário (decisão 2026-12-02).
+  local members=(data logs omni_code_index runtime_config staging)
   [ -d "$REPO/state" ] && members+=(state)
   local db
   for db in "$REPO"/scripts/*/*.sqlite "$REPO"/scripts/*/*.db; do
@@ -148,6 +151,11 @@ archive_once() {
     --exclude='*.pem' --exclude='*.key' --exclude='*credential*' \
     --exclude='*id_rsa*' --exclude='*id_ed25519*' \
     --exclude='*-wal' --exclude='*-shm' --exclude='*-journal' \
+    --exclude='staging/neuro_nano_01_12' \
+    --exclude='staging/neuro_nano_01_12_parquets' \
+    --exclude='staging/neuro_nano_01_12_txt' \
+    --exclude='staging/fmri_parquets' \
+    --exclude='staging/rem_parquets' \
     -C "$REPO" \
     --ignore-failed-read \
     "${members[@]}" \
