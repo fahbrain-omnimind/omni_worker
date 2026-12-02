@@ -125,7 +125,12 @@ PY
 
 archive_once() {
   local target_dir="$DRIVE_BACKUP_DIR"
-  if [ ! -d "$target_dir" ] && ! mkdir -p "$target_dir" 2>/dev/null; then
+  if [[ "$target_dir" == /content/drive/* ]] && ! mountpoint -q /content/drive 2>/dev/null; then
+    target_dir="$REPO/data/backups"
+    mkdir -p "$target_dir" 2>/dev/null || {
+      echo "[archive] destino indisponível ($target_dir) — skip"; return 1; }
+    echo "[archive] Drive não montado — fallback para diretório local: $target_dir"
+  elif [ ! -d "$target_dir" ] && ! mkdir -p "$target_dir" 2>/dev/null; then
     target_dir="$REPO/data/backups"
     mkdir -p "$target_dir" 2>/dev/null || {
       echo "[archive] destino indisponível ($target_dir) — skip"; return 1; }

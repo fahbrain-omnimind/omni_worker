@@ -179,6 +179,13 @@ def mps_steps(limit: int = 16):
     return {"steps": mv.list_steps(min(limit, 64))}
 
 
+@router.get("/mps/curves")
+def mps_curves(file: str | None = None):
+    """Safe 1D per-layer curves (norms, adjacent cosines, centroid distances)."""
+    from . import mps_vectors as mv
+    return mv.vector_curves(file)
+
+
 @router.get("/stream")
 async def stream():
     """SSE stream of soul state.

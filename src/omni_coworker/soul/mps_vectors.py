@@ -187,6 +187,44 @@ def list_steps(limit: int = 16) -> list[dict[str, Any]]:
     return [summarize_steps(p) for p in files]
 
 
+def vector_curves(file: str | None = None) -> dict[str, Any]:
+    """Return safe 1D per-layer curves for an activation_vectors npz (no raw tensors)."""
+    d = _vec_dir()
+    if not d.is_dir():
+        return {"status": "absent"}
+    if file:
+        safe_name = Path(file).name
+        target = d / safe_name
+        if not target.is_file():
+            return {"status": "not_found", "file": safe_name}
+    else:
+        files = sorted(d.glob("*.npz"), key=lambda p: p.name)
+        if not files:
+            return {"status": "absent"}
+        target = files[-1]
+    try:
+        data = np.load(target, allow_pickle=False)
+        vecs = data["vectors"].astype(np.float32)
+        if vecs.ndim != 2 or vecs.shape[0] < 2:
+            return {"status": "degenerate", "file": target.name}
+        norms = np.linalg.norm(vecs, axis=1)
+        adj = [_cosine_rows(vecs[i], vecs[i + 1]) for i in range(vecs.shape[0] - 1)]
+        centroid = vecs.mean(axis=0)
+        dists = np.linalg.norm(vecs - centroid, axis=1)
+        return {
+            "status": "ok",
+            "file": target.name,
+            "model": str(data["model"]) if "model" in data else None,
+            "ts": str(data["ts"]) if "ts" in data else None,
+            "n_layers": int(vecs.shape[0]),
+            "layer_norms": [round(float(x), 4) for x in norms],
+            "adjacent_cos": [round(float(c), 4) if c is not None else None for c in adj],
+            "centroid_dists": [round(float(x), 4) for x in dists],
+        }
+    except Exception as exc:  # noqa: BLE001
+        return {"status": "error", "file": target.name, "error": type(exc).__name__}
+
+
 def manifest_status() -> dict[str, Any]:
     """Status of the sha256 manifest cataloguing raw sidecars."""
     path = _vec_dir() / "manifest_sha256.json"

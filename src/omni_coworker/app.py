@@ -97,6 +97,56 @@ def create_app() -> FastAPI:
             "gate": evaluate_action(action),
         }
 
+    @app.post("/safety/evaluate")
+    def safety_evaluate(payload: dict) -> dict:
+        """Evaluate an action + rich context through matrix + constitutional gate."""
+        from .safety.gate import evaluate_action
+        from .safety.matrix import check_permission
+        action = str(payload.get("action") or "unknown")
+        context = payload.get("context")
+        ctx_dict = context if isinstance(context, dict) else None
+        return {
+            "action": action,
+            "matrix": check_permission(action),
+            "gate": evaluate_action(action, ctx_dict),
+        }
+
+    @app.post("/science/turn")
+    def science_turn(payload: dict) -> dict:
+        """Record a scientific CLI turn into shared_workspace (topic science.turn)."""
+        from .shared_workspace import bus
+        session_id = str(payload.get("session_id") or "cli")
+        record = {
+            "session_id": session_id,
+            "agent": str(payload.get("agent") or "observer"),
+            "input": str(payload.get("input") or "")[:4000],
+            "output": str(payload.get("output") or "")[:4000],
+            "telemetry": payload.get("telemetry") if isinstance(payload.get("telemetry"), dict) else {},
+            "tool_calls": payload.get("tool_calls") if isinstance(payload.get("tool_calls"), list) else [],
+        }
+        evt = bus.publish("science.turn", record)
+        return {"status": "recorded", "topic": "science.turn", "session_id": session_id, "event": evt}
+
+    @app.post("/science/experiment/run")
+    def science_experiment_run(payload: dict) -> dict:
+        """Run a controlled scientific probe/cycle and publish to science.experiment."""
+        from .shared_workspace import bus
+        from .soma.probe import probe
+        experiment = str(payload.get("experiment") or "soma_and_loop")
+        soma = probe()
+        loop_res = None
+        if experiment in ("soma_and_loop", "integration_loop"):
+            from .integration_loop.loop import run_once
+            loop_res = run_once()
+        result = {
+            "experiment": experiment,
+            "soma": soma,
+            "loop": loop_res,
+            "notes": str(payload.get("notes") or "")[:1000],
+        }
+        evt = bus.publish("science.experiment", result)
+        return {"status": "ok", "experiment": experiment, "event": evt}
+
     @app.get("/safety/refusal_state")
     def safety_refusal_state() -> dict:
         """Current refusal episode state + transitions (A5)."""

@@ -59,11 +59,12 @@ os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:False")
 
 import torch
 import uvicorn
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 
 from ..brain.music_resonance import ContinuousFrequencyInjector
+from .quantized_loader import SUPPORTED_BACKENDS, build_load_kwargs
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [erika-torch] %(message)s")
 logger = logging.getLogger("erika_torch")
@@ -78,6 +79,7 @@ _MODEL = None
 _TOKENIZER = None
 _MODEL_ID = ""
 _LOAD_KWARGS: dict[str, Any] = {}
+_QUANT_METHOD: str | None = None
 _ACTIVATIONS: deque[dict[str, Any]] = deque(maxlen=256)
 _MUSIC_INJECTOR = ContinuousFrequencyInjector()
 
@@ -422,56 +424,28 @@ def _emit_step_trajectory(hidden_states: tuple | None, record: dict[str, Any]) -
 # ── Model / Modelo ──────────────────────────────────────────────────────────
 def load_model(model_id: str, load_4bit: bool, device: str,
                cpu_offload: bool = False, vram_gb: float | None = None,
-               eager_attn: bool = False) -> None:
-    global _MODEL, _TOKENIZER, _MODEL_ID, _LOAD_KWARGS
+               eager_attn: bool = False, quant_backend: str = "auto") -> None:
+    global _MODEL, _TOKENIZER, _MODEL_ID, _LOAD_KWARGS, _QUANT_METHOD
     from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 
     cfg = AutoConfig.from_pretrained(model_id, trust_remote_code=False)
-    qc = getattr(cfg, "quantization_config", None) or {}
-    quant_method = qc.get("quant_method")
-    prequantized = quant_method is not None
-    is_bnb = quant_method == "bitsandbytes"
+    kwargs, qinfo = build_load_kwargs(
+        cfg,
+        device=device,
+        load_4bit=load_4bit,
+        cpu_offload=cpu_offload,
+        vram_gb=vram_gb,
+        eager_attn=eager_attn,
+        quant_backend=quant_backend,
+    )
+    _QUANT_METHOD = qinfo["resolved"]
 
-    kwargs: dict[str, Any] = {"device_map": device}
-    if eager_attn:
-        # SDPA returns no attentions on generate() — eager keeps the
-        # attention tensors that feed /erika/affect and /soul/state.
-        kwargs["attn_implementation"] = "eager"
-    if cpu_offload:
-        kwargs["max_memory"] = {
-            0: f"{vram_gb or 19}GiB",
-            "cpu": "40GiB",
-        }
-        if is_bnb or load_4bit or not prequantized:
-            from transformers import BitsAndBytesConfig
-            base = {
-                "load_in_4bit": True,
-                "bnb_4bit_compute_dtype": torch.bfloat16,
-                "bnb_4bit_quant_type": qc.get("bnb_4bit_quant_type", "nf4"),
-                "bnb_4bit_use_double_quant": bool(qc.get("bnb_4bit_use_double_quant", True)),
-                "llm_int8_enable_fp32_cpu_offload": True,
-            }
-            kwargs["quantization_config"] = BitsAndBytesConfig(**base)
-        # non-bnb quantization (awq/gptq/compressed-tensors): the checkpoint's
-        # own quant_config handles offload via max_memory
-    elif is_bnb:
-        # checkpoint already bnb-quantized — transformers reads
-        # quantization_config from config.json
-        kwargs["dtype"] = torch.bfloat16
-    elif load_4bit:
-        from transformers import BitsAndBytesConfig
-        kwargs["quantization_config"] = BitsAndBytesConfig(
-            load_in_4bit=True, bnb_4bit_compute_dtype=torch.float16,
-            bnb_4bit_quant_type="nf4", bnb_4bit_use_double_quant=True,
-        )
-    else:
-        kwargs["dtype"] = torch.float16 if device == "auto" or "cuda" in device else torch.float32
-
-    logger.info("Carregando %s (4bit=%s, prequantizado=%s, eager=%s)…",
-                model_id, load_4bit, prequantized, eager_attn)
+    logger.info("Carregando %s (quant=%s, prequantizado=%s, eager=%s)…",
+                model_id, _QUANT_METHOD, qinfo["prequantized"], eager_attn)
     _LOAD_KWARGS = {
         "model_id": model_id, "load_4bit": load_4bit, "device": device,
         "cpu_offload": cpu_offload, "vram_gb": vram_gb, "eager_attn": eager_attn,
+        "quant_backend": quant_backend,
     }
     _MODEL_ID = model_id
     try:
@@ -531,37 +505,45 @@ def _set_adapter(on: bool) -> None:
 
 
 @torch.inference_mode()
-def _generate(prompt_ids: torch.Tensor, max_new: int, temperature: float, top_p: float, mode: str = "basal_assistant", task: str | None = None):
+def _generate(prompt_ids: torch.Tensor, max_new: int, temperature: float, top_p: float, mode: str = "basal_assistant", task: str | None = None, cli_mode: bool = False):
     max_attn_toks = int(os.environ.get("OMNI_MAX_ATTN_TOKENS", "2048"))
-    want_attn = int(prompt_ids.shape[1]) <= max_attn_toks
+    want_attn = (not cli_mode) and (int(prompt_ids.shape[1]) <= max_attn_toks)
+    want_hidden = not cli_mode
+    prev_attn_impl = getattr(getattr(_MODEL, "config", None), "_attn_implementation", None)
+    switched_sdpa = False
+    if cli_mode and hasattr(_MODEL, "set_attn_implementation") and prev_attn_impl == "eager":
+        try:
+            _MODEL.set_attn_implementation("sdpa")
+            switched_sdpa = True
+        except Exception:  # noqa: BLE001
+            switched_sdpa = False
+    gen_kw: dict[str, Any] = {
+        "max_new_tokens": max_new,
+        "do_sample": temperature > 0,
+        "temperature": max(temperature, 1e-4),
+        "top_p": top_p,
+        "output_hidden_states": want_hidden,
+        "output_attentions": want_attn,
+        "return_dict_in_generate": True,
+        "pad_token_id": _TOKENIZER.eos_token_id,
+    }
+    if cli_mode:
+        gen_kw["logits_to_keep"] = 1
     try:
-        gen = _MODEL.generate(
-            prompt_ids.to(_MODEL.device),
-            max_new_tokens=max_new,
-            do_sample=temperature > 0,
-            temperature=max(temperature, 1e-4),
-            top_p=top_p,
-            output_hidden_states=True,
-            output_attentions=want_attn,
-            return_dict_in_generate=True,
-            pad_token_id=_TOKENIZER.eos_token_id,
-        )
+        gen = _MODEL.generate(prompt_ids.to(_MODEL.device), **gen_kw)
     except torch.OutOfMemoryError:
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
         if not want_attn:
             raise
-        gen = _MODEL.generate(
-            prompt_ids.to(_MODEL.device),
-            max_new_tokens=max_new,
-            do_sample=temperature > 0,
-            temperature=max(temperature, 1e-4),
-            top_p=top_p,
-            output_hidden_states=True,
-            output_attentions=False,
-            return_dict_in_generate=True,
-            pad_token_id=_TOKENIZER.eos_token_id,
-        )
+        gen_kw["output_attentions"] = False
+        gen = _MODEL.generate(prompt_ids.to(_MODEL.device), **gen_kw)
+    finally:
+        if switched_sdpa and prev_attn_impl:
+            try:
+                _MODEL.set_attn_implementation(prev_attn_impl)
+            except Exception:  # noqa: BLE001
+                pass
     seq = gen.sequences
     new_ids = seq[0, prompt_ids.shape[1]:]
     text = _TOKENIZER.decode(new_ids, skip_special_tokens=True)
@@ -571,7 +553,19 @@ def _generate(prompt_ids: torch.Tensor, max_new: int, temperature: float, top_p:
     last_step = hidden_all[-1] if hidden_all else None
     attn_last = gen.attentions[-1] if getattr(gen, "attentions", None) else None
     attn_tail_note = None
-    if attn_last is None:
+    if cli_mode:
+        # CLI mode: avoid retaining 48-layer prompt/step hidden states during generate();
+        # extract last-step hidden + tail attention in a single 256-token pass.
+        try:
+            tail = seq[:, -256:].to(_MODEL.device)
+            out_t = _MODEL(tail, output_hidden_states=True, output_attentions=True)
+            last_step = out_t.hidden_states if getattr(out_t, "hidden_states", None) else None
+            attn_last = out_t.attentions if getattr(out_t, "attentions", None) else None
+            attn_tail_note = "cli_tail_256" if last_step is not None else "cli_tail_unavailable"
+            del out_t
+        except Exception as exc:  # noqa: BLE001
+            attn_tail_note = "cli_tail_skipped:" + type(exc).__name__
+    elif attn_last is None:
         # long prompt: cheap 1-pass attention on the tail window only
         try:
             tail = seq[:, -256:].to(_MODEL.device)
@@ -655,6 +649,7 @@ def health() -> dict[str, Any]:
     return {
         "status": "ok",
         "model": _MODEL_ID,
+        "quant_method": _QUANT_METHOD,
         "model_loaded": _MODEL is not None,
         "cuda": cuda,
         "vram_gb": round(torch.cuda.memory_allocated() / 1e9, 2) if cuda else 0,
@@ -838,27 +833,41 @@ def erika_music_stop() -> dict[str, Any]:
     return _MUSIC_INJECTOR.state()
 
 
+def _clear_cuda_oom(exc: BaseException) -> str:
+    """Release CUDA tensors pinned by an OOM exception traceback."""
+    import gc
+    import traceback
+
+    msg = str(exc)
+    if exc.__traceback__ is not None:
+        traceback.clear_frames(exc.__traceback__)
+    gc.collect()
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
+    return msg
+
+
 @app.post("/v1/chat/completions")
-def chat_completions(req: ChatCompletionReq) -> dict[str, Any]:
+def chat_completions(req: ChatCompletionReq, request: Request) -> dict[str, Any]:
     if _MODEL is None:
         raise HTTPException(status_code=503, detail="model unloaded — POST /erika/reload first")
     ids = _chat_prompt(req.messages)
+    hdr_mode = (request.headers.get("x-omni-mode") or "").strip().lower()
+    eff_mode = req.mode or (hdr_mode if hdr_mode else "basal_assistant")
+    cli_mode = (eff_mode == "cli") or (hdr_mode == "cli")
     try:
         text, act = _generate(
             ids,
             req.max_tokens or 4096,
             req.temperature if req.temperature is not None else 0.7,
             req.top_p if req.top_p is not None else 0.9,
-            mode=req.mode or "basal_assistant",
+            mode=eff_mode,
             task=req.task,
+            cli_mode=cli_mode,
         )
     except torch.OutOfMemoryError as e:
-        err_msg = str(e)
+        err_msg = _clear_cuda_oom(e)
         del e
-        import gc
-        gc.collect()
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
         logger.warning("CUDA OOM em /v1/chat/completions: %s", err_msg)
         raise HTTPException(status_code=507, detail=f"CUDA OOM — evict peer model and retry: {err_msg}")
     model_name = req.model or _MODEL_ID
@@ -940,12 +949,8 @@ def completions(req: CompletionReq) -> dict[str, Any]:
             task=req.task,
         )
     except torch.OutOfMemoryError as e:
-        err_msg = str(e)
+        err_msg = _clear_cuda_oom(e)
         del e
-        import gc
-        gc.collect()
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
         logger.warning("CUDA OOM em /v1/completions: %s", err_msg)
         raise HTTPException(status_code=507, detail=f"CUDA OOM — evict peer model and retry: {err_msg}")
     return {
@@ -990,6 +995,8 @@ def main() -> None:
     ap.add_argument("--device", default="auto", help="auto|cuda|cpu")
     ap.add_argument("--max-vram-gb", type=float, default=None, help="cap VRAM — resto vai p/ CPU (device_map auto)")
     ap.add_argument("--cpu-offload", action="store_true", help="permite camadas/KV na RAM quando VRAM estoura")
+    ap.add_argument("--quant-backend", default="auto", choices=SUPPORTED_BACKENDS,
+                    help="backend de quantização: auto|bnb-4bit|compressed-tensors|awq|gptq|fp16")
     ap.add_argument("--lazy", action="store_true", help="registra parâmetros mas sobe descarregado; aguarda POST /erika/reload")
     args = ap.parse_args()
     global _MODEL_ID, _LOAD_KWARGS
@@ -1001,6 +1008,7 @@ def main() -> None:
         "cpu_offload": args.cpu_offload,
         "vram_gb": args.max_vram_gb,
         "eager_attn": args.eager_attn,
+        "quant_backend": args.quant_backend,
     }
     if not args.lazy:
         load_model(args.model, args.load_4bit, args.device,
