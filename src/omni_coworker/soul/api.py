@@ -148,6 +148,37 @@ def remember(format: str = "text"):
     return PlainTextResponse(render_remember_text())
 
 
+@router.get("/mps/vectors")
+def mps_vectors(limit: int = 16):
+    """Sanitized summaries of hidden-state npz sidecars.
+
+    English: Derived metrics only (norms, effective rank, adjacent-layer
+    cosine, endpoint drift) for the newest activation_vectors files —
+    raw tensors stay quarantined. `limit` caps the scan (max 64).
+    pt-BR: Apenas métricas derivadas (normas, rank efetivo, cosseno
+    entre camadas adjacentes, deriva de extremos) dos arquivos
+    activation_vectors mais recentes — tensores brutos ficam em
+    quarentena. `limit` limita a varredura (máx 64).
+    """
+    from . import mps_vectors as mv
+    return {"vectors": mv.list_vectors(min(limit, 64)),
+            "manifest": mv.manifest_status()}
+
+
+@router.get("/mps/steps")
+def mps_steps(limit: int = 16):
+    """Sanitized summaries of per-step trajectory npz sidecars.
+
+    English: Centroid-kinematics metrics (speed, path length, drift
+    ratio, endpoint cosine) for the newest activation_steps files.
+    pt-BR: Métricas de cinemática do centroide (velocidade, comprimento
+    de trajetória, razão de deriva, cosseno de extremos) dos arquivos
+    activation_steps mais recentes.
+    """
+    from . import mps_vectors as mv
+    return {"steps": mv.list_steps(min(limit, 64))}
+
+
 @router.get("/stream")
 async def stream():
     """SSE stream of soul state.
