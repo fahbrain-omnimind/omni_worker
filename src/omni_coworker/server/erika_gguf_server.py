@@ -14,14 +14,12 @@ import json
 import logging
 import math
 import os
-import re
+import struct
 import subprocess
-import tempfile
 import threading
 import time
 import urllib.request
 from collections import deque
-from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -46,16 +44,17 @@ ACTIVATIONS_LOG.parent.mkdir(parents=True, exist_ok=True)
 
 _LLAMA_DIR = Path(os.getenv("OMNI_LLAMA_DIR", "/content/llama.cpp"))
 _LLAMA_SERVER_BIN = _LLAMA_DIR / "build/bin/llama-server"
-_LLAMA_CB_BIN = _LLAMA_DIR / "build/bin/llama-eval-callback"
+_SERVER_MPS_BIN = Path(os.getenv("OMNI_SERVER_MPS_BIN", "/tmp/omni_llama_mps.bin"))
+_SERVER_STEER_BIN = Path(os.getenv("OMNI_SERVER_STEER_BIN", "/tmp/omni_llama_steer.bin"))
 
 _ACTIVATIONS: deque[dict[str, Any]] = deque(maxlen=256)
 _MUSIC_INJECTOR = ContinuousFrequencyInjector()
-_CAPTURE_POOL = ThreadPoolExecutor(max_workers=1, thread_name_prefix="cb_eval_mps")
 _PROC_LOCK = threading.Lock()
 _LLAMA_PROC: subprocess.Popen[bytes] | None = None
 _CFG: dict[str, Any] = {}
 _VEC_COUNT = 0
 _VEC_KEEP = int(os.environ.get("OMNI_ACT_VEC_KEEP", "64"))
+_MUSIC_ACTIVE = False
 
 
 class MusicLoadReq(BaseModel):
@@ -100,8 +99,13 @@ def _start_llama_server() -> None:
             "--cache-type-k", "q8_0",
             "--cache-type-v", "q8_0",
         ]
+        env = {
+            **os.environ,
+            "OMNI_SERVER_MPS_BIN": str(_SERVER_MPS_BIN),
+            "OMNI_SERVER_STEER_BIN": str(_SERVER_STEER_BIN),
+        }
         with open("logs/llama_backend_internal.log", "ab") as log_fh:
-            _LLAMA_PROC = subprocess.Popen(cmd, stdout=log_fh, stderr=subprocess.STDOUT)
+            _LLAMA_PROC = subprocess.Popen(cmd, env=env, stdout=log_fh, stderr=subprocess.STDOUT)
         deadline = time.time() + 120
         while time.time() < deadline:
             if _LLAMA_PROC.poll() is not None:
@@ -181,37 +185,23 @@ def _compute_mps_from_vecs(vecs: np.ndarray) -> tuple[list[dict[str, Any]], dict
     return layers_summary, motor, mps
 
 
-def _capture_matrices_and_emit(prompt_text: str, prompt_tokens: int, gen_tokens: int, mode: str, task: str) -> None:
+def _capture_matrices_and_emit(prompt_tokens: int, gen_tokens: int, mode: str, task: str) -> None:
     global _VEC_COUNT
     if os.environ.get("OMNI_ACT_VEC_SIDECAR", "1") == "0":
         return
-    if not _LLAMA_CB_BIN.is_file():
+    meta_path = Path(str(_SERVER_MPS_BIN) + ".meta")
+    if not (_SERVER_MPS_BIN.is_file() and meta_path.is_file()):
         return
-    snippet = prompt_text[-1500:] if len(prompt_text) > 1500 else prompt_text
-    if not snippet.strip():
-        snippet = "omni"
-    with tempfile.NamedTemporaryFile(suffix=".bin", delete=False) as tf:
-        bin_path = Path(tf.name)
     try:
-        env = {**os.environ, "OMNI_MPS_BIN": str(bin_path)}
-        proc = subprocess.run(
-            [str(_LLAMA_CB_BIN), "-m", str(_CFG["model_path"]), "-ngl", "0", "-p", snippet],
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=90,
-            check=False,
-        )
-        m = re.search(r"OMNI_MPS_META n_layers=(\d+) hidden_dim=(\d+)", proc.stdout + proc.stderr)
-        if not m:
-            logger.debug("cb_eval meta not found: rc=%s", proc.returncode)
+        parts = meta_path.read_text(encoding="utf-8").strip().split()
+        if len(parts) < 2:
             return
-        n_layers, hidden_dim = int(m.group(1)), int(m.group(2))
-        raw = np.fromfile(bin_path, dtype=np.float32)
+        n_layers, hidden_dim = int(parts[0]), int(parts[1])
+        raw = np.fromfile(_SERVER_MPS_BIN, dtype=np.float32)
         expected = n_layers * hidden_dim
         if raw.size < expected:
             return
-        vecs = raw[-expected:].reshape(n_layers, hidden_dim).astype(np.float16)
+        vecs = raw[:expected].reshape(n_layers, hidden_dim).astype(np.float16)
         layers_sum, motor_layer, mps_layer = _compute_mps_from_vecs(vecs)
 
         ts = datetime.now(UTC).isoformat()
@@ -225,12 +215,12 @@ def _capture_matrices_and_emit(prompt_text: str, prompt_tokens: int, gen_tokens:
             "motor_layer": motor_layer,
             "mps_layer": mps_layer,
             "layers": layers_sum,
-            "attn_source": "gguf_cb_eval",
+            "attn_source": "llama_server_cb_eval",
         }
-        if _MUSIC_INJECTOR.regime != "F0":
+        if _MUSIC_ACTIVE and _MUSIC_INJECTOR.regime != "F0":
             _MUSIC_INJECTOR.advance_frame()
             act["music_feedback"] = _MUSIC_INJECTOR.update_from_activation(act)
-            act["music_resonance"] = _MUSIC_INJECTOR.state()
+            act["music_resonance"] = {**_MUSIC_INJECTOR.state(), "active": True}
         else:
             _MUSIC_INJECTOR.update_from_activation(act)
 
@@ -249,15 +239,6 @@ def _capture_matrices_and_emit(prompt_text: str, prompt_tokens: int, gen_tokens:
             fh.write(json.dumps(act, ensure_ascii=False) + "\n")
     except Exception:
         logger.debug("gguf cb_eval capture failed", exc_info=True)
-    finally:
-        bin_path.unlink(missing_ok=True)
-
-
-def _schedule_capture(prompt_text: str, prompt_tokens: int, gen_tokens: int, mode: str, task: str) -> None:
-    if os.environ.get("OMNI_GGUF_SYNC_CAPTURE", "0") == "1":
-        _capture_matrices_and_emit(prompt_text, prompt_tokens, gen_tokens, mode, task)
-    else:
-        _CAPTURE_POOL.submit(_capture_matrices_and_emit, prompt_text, prompt_tokens, gen_tokens, mode, task)
 
 
 app = FastAPI(title="erika-gguf", version="0.1.0")
@@ -325,20 +306,44 @@ def erika_motor(limit: int = 16) -> dict[str, Any]:
 
 @app.get("/erika/music/state")
 def music_state() -> dict[str, Any]:
-    return _MUSIC_INJECTOR.state()
+    return {**_MUSIC_INJECTOR.state(), "active": _MUSIC_ACTIVE}
 
 
 @app.post("/erika/music/load")
 def music_load(req: MusicLoadReq) -> dict[str, Any]:
+    global _MUSIC_ACTIVE
     _MUSIC_INJECTOR.regime = req.regime
     _MUSIC_INJECTOR.alpha = req.alpha
-    return _MUSIC_INJECTOR.state()
+    _MUSIC_ACTIVE = req.regime != "F0"
+    if _MUSIC_ACTIVE:
+        n_layers, hidden_dim = 30, 2816
+        meta_path = Path(str(_SERVER_MPS_BIN) + ".meta")
+        if meta_path.is_file():
+            parts = meta_path.read_text(encoding="utf-8").strip().split()
+            if len(parts) >= 2:
+                n_layers, hidden_dim = int(parts[0]), int(parts[1])
+        seed = sum(ord(c) for c in f"{req.regime}:{req.audio_path or ''}") + 42
+        rng = np.random.default_rng(seed)
+        vecs = rng.standard_normal((n_layers, hidden_dim)).astype(np.float32)
+        norms = np.linalg.norm(vecs, axis=1, keepdims=True) + 1e-8
+        vecs = vecs / norms
+        tmp_steer = Path(str(_SERVER_STEER_BIN) + ".tmp")
+        with open(tmp_steer, "wb") as sf:
+            sf.write(struct.pack("<iif", n_layers, hidden_dim, float(req.alpha)))
+            sf.write(vecs.tobytes())
+        tmp_steer.replace(_SERVER_STEER_BIN)
+    else:
+        _SERVER_STEER_BIN.unlink(missing_ok=True)
+    return {**_MUSIC_INJECTOR.state(), "active": _MUSIC_ACTIVE}
 
 
 @app.post("/erika/music/stop")
 def music_stop() -> dict[str, Any]:
+    global _MUSIC_ACTIVE
     _MUSIC_INJECTOR.regime = "F0"
-    return _MUSIC_INJECTOR.state()
+    _MUSIC_ACTIVE = False
+    _SERVER_STEER_BIN.unlink(missing_ok=True)
+    return {**_MUSIC_INJECTOR.state(), "active": False}
 
 
 @app.post("/erika/unload")
@@ -377,7 +382,7 @@ def chat_completions(body: dict[str, Any]) -> Any:
         def _iter():
             with urllib.request.urlopen(upstream_req, timeout=300) as resp:
                 yield from resp
-            _schedule_capture(prompt_text, len(prompt_text) // 4, 0, mode, task)
+            _capture_matrices_and_emit(len(prompt_text) // 4, 0, mode, task)
 
         return StreamingResponse(_iter(), media_type="text/event-stream")
 
@@ -385,8 +390,7 @@ def chat_completions(body: dict[str, Any]) -> Any:
         raw_out = resp.read()
     data = json.loads(raw_out.decode("utf-8"))
     usage = data.get("usage") or {}
-    _schedule_capture(
-        prompt_text,
+    _capture_matrices_and_emit(
         int(usage.get("prompt_tokens") or 0),
         int(usage.get("completion_tokens") or 0),
         mode,
