@@ -48,6 +48,8 @@ def check_permission(action: str, context: dict | None = None) -> bool:
         safe = {
             "read_file", "search_files", "list_files", "inspect_context",
             "codebase_search", "list_code_definitions", "communicate_with_agent",
+            "read", "glob", "grep", "list", "search",
+            "omni_remember", "omni_mps_curves", "artifact_read", "question", "skill",
         }
         if action in safe or action.startswith("read_"):
             allowed = True
