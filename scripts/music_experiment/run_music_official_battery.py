@@ -104,7 +104,7 @@ def main() -> None:
         for regime in ("F1", "F2", "F3"):
             for alpha in (0.005, 0.008, 0.012):
                 conditions.append({
-                    "cond": f"C{idx:02d}_{regime}_{style}_a{int(round(alpha*1000)):03d}",
+                    "cond": f"C{idx:02d}_{regime}_{style}_a{round(alpha*1000):03d}",
                     "style": style,
                     "regime": regime,
                     "audio_path": apath,
@@ -209,14 +209,18 @@ def main() -> None:
     finally:
         try:
             _http_json(f"{args.url}/erika/music/stop", {})
-        except Exception:
-            pass
+        except OSError as exc:
+            print(f"warn: music/stop cleanup failed: {exc}")
 
     by_cond: dict[str, dict[str, Any]] = {}
     for c in conditions:
         cid = c["cond"]
         sub = [r for r in results if r["cond"] == cid]
         cog = [r for r in sub if r["probe_score"] is not None]
+        def _avg(vals: list[Any]) -> Any:
+            nums = [float(v) for v in vals if v is not None]
+            return round(sum(nums) / len(nums), 4) if nums else None
+
         by_cond[cid] = {
             "style": c["style"],
             "regime": c["regime"],
@@ -224,11 +228,11 @@ def main() -> None:
             "n_trials": len(sub),
             "truncated_count": sum(1 for r in sub if r["truncated"]),
             "cog_mean_score": round(sum(r["probe_score"] for r in cog) / max(1, len(cog)), 2),
-            "degen_count": sum(1 for r in sub if r["telemetry_state"]["degenerate_flag"]),
-            "mean_chi_eff": round(sum(r["telemetry_state"]["chi_eff_mean"] for r in sub) / max(1, len(sub)), 4),
-            "mean_pr_traj": round(sum(r["telemetry_state"]["pr_traj"] for r in sub) / max(1, len(sub)), 4),
-            "mean_drift": round(sum(r["telemetry_state"]["contract_drift"] for r in sub) / max(1, len(sub)), 4),
-            "mean_uniq": round(sum(r["telemetry_state"]["unique_ratio"] for r in sub) / max(1, len(sub)), 4),
+            "degen_count": sum(1 for r in sub if r["telemetry_state"].get("degenerate_flag")),
+            "mean_chi_eff": _avg([r["telemetry_state"].get("chi_eff_mean") for r in sub]),
+            "mean_pr_traj": _avg([r["telemetry_state"].get("pr_traj") for r in sub]),
+            "mean_drift": _avg([r["telemetry_state"].get("contract_drift") for r in sub]),
+            "mean_uniq": _avg([r["telemetry_state"].get("unique_ratio") for r in sub]),
         }
 
     summary = {"model": health.get("model"), "n_trials": len(results), "by_condition": by_cond, "results": results}
