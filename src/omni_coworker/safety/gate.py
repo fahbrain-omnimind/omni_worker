@@ -1,7 +1,7 @@
-"""Constitutional gate adapter.
+"""Constitutional gate (standalone).
 
-English: Reuses src.autopoietic.constitutional_gate.ConstitutionalGate.
-pt-BR: Reutiliza src.autopoietic.constitutional_gate.ConstitutionalGate.
+English: Local constitutional safety gate with refusal contract and pedagogical layer.
+pt-BR: Gate constitucional local com contrato de recusa e camada pedagógica.
 """
 
 from __future__ import annotations
@@ -13,15 +13,9 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-try:
-    from src.autopoietic.constitutional_gate import (
-        ChangePayload,
-        ConstitutionalGate,
-    )
-except Exception:  # pragma: no cover
-    logger.warning("ConstitutionalGate unavailable", exc_info=True)
-    ConstitutionalGate = None  # type: ignore
-    ChangePayload = None  # type: ignore
+# Standalone: no external repository imports.
+ConstitutionalGate = None  # type: ignore
+ChangePayload = None  # type: ignore
 
 _GATE = None
 _GATE_FAILED = False
@@ -35,6 +29,7 @@ def get_gate():
     """
     global _GATE, _GATE_FAILED
     if ConstitutionalGate is None:
+        logger.warning("ConstitutionalGate unavailable (standalone mode)")
         return None
     if _GATE is not None:
         return _GATE

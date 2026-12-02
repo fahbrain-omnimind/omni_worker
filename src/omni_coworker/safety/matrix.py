@@ -1,7 +1,7 @@
-"""Permission matrix adapter.
+"""Permission matrix (standalone).
 
-English: Reuses src.orchestration.permission_matrix.PermissionMatrix.
-pt-BR: Reutiliza src.orchestration.permission_matrix.PermissionMatrix.
+English: Local standalone permission matrix policy.
+pt-BR: Matriz de permissões local autônoma.
 """
 
 from __future__ import annotations
@@ -11,11 +11,8 @@ import os
 
 logger = logging.getLogger(__name__)
 
-try:
-    from src.orchestration.permission_matrix import PermissionMatrix
-except Exception:  # pragma: no cover
-    logger.warning("PermissionMatrix unavailable", exc_info=True)
-    PermissionMatrix = None  # type: ignore
+# Standalone: no external repository imports.
+PermissionMatrix = None  # type: ignore
 
 
 _READ_ONLY_ACTIONS = {
