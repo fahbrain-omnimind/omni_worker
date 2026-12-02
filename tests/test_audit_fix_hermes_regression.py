@@ -33,16 +33,12 @@ def _boom_normalize(_tags):
 
 class TestSafetyGate:
     def test_constitutional_gate_import_unavailable_logs_warning(self, monkeypatch, caplog):
-        # Simulates the optional import failing in an environment without
-        # src.autopoietic.constitutional_gate. Re-run the module code so the
-        # import-time except branch executes and logs (the module was already
-        # imported at collection time, so a plain second call would not fire).
-        import importlib
-
+        # Verify get_gate() logs a warning and returns None when
+        # ConstitutionalGate is disabled/unavailable.
         import omni_coworker.safety.gate as gate_mod
-        monkeypatch.delitem(sys.modules, "src.autopoietic.constitutional_gate", raising=False)
-        monkeypatch.delitem(sys.modules, "src.autopoietic", raising=False)
-        importlib.reload(gate_mod)
+
+        monkeypatch.setattr(gate_mod, "_GATE", None)
+        monkeypatch.setattr(gate_mod, "ConstitutionalGate", None)
 
         with caplog.at_level(logging.WARNING, logger=gate_mod.__name__):
             out = gate_mod.get_gate()

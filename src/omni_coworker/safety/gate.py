@@ -13,9 +13,8 @@ from pathlib import Path
 
 logger = logging.getLogger(__name__)
 
-# Standalone: no external repository imports.
-ConstitutionalGate = None  # type: ignore
-ChangePayload = None  # type: ignore
+# Local ConstitutionalGate 2.0 (standalone in omni_worker)
+from .constitutional_gate import ChangePayload, ConstitutionalGate
 
 _GATE = None
 _GATE_FAILED = False
@@ -108,7 +107,9 @@ def _apply_refusal_contract(result: dict, action: str,
 
 _READ_ONLY = {"read_file", "search_files", "list_files", "inspect_context",
               "codebase_search", "list_code_definitions",
-              "communicate_with_agent"}
+              "communicate_with_agent", "read", "glob", "grep", "list",
+              "search", "omni_remember", "omni_mps_curves", "artifact_read",
+              "question", "skill"}
 
 
 def _apply_pedagogical(result: dict, action: str, context: dict | None) -> dict:
