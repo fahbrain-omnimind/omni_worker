@@ -96,9 +96,14 @@ def build_host_state(
         sum(phi_tmi_vals) / len(phi_tmi_vals) if phi_tmi_vals else 0.0
     )
 
-    # thermal: GPU temp when exposed, else PSI cpu stall as proxy [INTERP]
-    temp_c = _f((gpus[0] or {}).get("temp_c") if gpus else 0.0)
+    # thermal: GPU temp when exposed (gpus[0].temp_c or flat gpu_temp_c), else PSI cpu stall [INTERP]
+    temp_c = _f((gpus[0] or {}).get("temp_c") if gpus else 0.0) or _f(soma.get("gpu_temp_c"))
     psi_cpu10 = _f(((psi.get("cpu") or {}).get("some") or {}).get("avg10"))
+    vram_total = _f(soma.get("vram_total_gb"))
+    vram_pressure = _clip01(_f(soma.get("vram_used_gb")) / vram_total) if vram_total > 0.0 else 0.0
+    ram_pct_raw = _clip01(_f(soma.get("ram_percent")) / 100.0)
+    ram_pressure = max(ram_pct_raw, vram_pressure)
+    load_pressure = _clip01(_f(soma.get("load_per_core")) or (_f(soma.get("cpu_percent")) / 100.0))
 
     # entropia soberana: média da attention_entropy dos dois brains
     entropies = [_f((affect.get(r) or {}).get("attention_entropy_mean"))
@@ -109,8 +114,8 @@ def build_host_state(
     state: dict[str, Any] = {
         # --- somatic pressure (schema flat do kernel) ---
         "thermal_pressure": _clip01(temp_c / 95.0) if temp_c else _clip01(psi_cpu10 / 100.0),
-        "load_pressure": _clip01(_f(soma.get("load_per_core"))),
-        "ram_pressure": _clip01(_f(soma.get("ram_percent")) / 100.0),
+        "load_pressure": load_pressure,
+        "ram_pressure": ram_pressure,
         "disk_usage_pct": _clip01(_f(disk.get("root_percent")) / 100.0),
         "swap_usage_pct": (_clip01(_f(soma.get("swap_used_gb")) / _f(soma.get("swap_total_gb")))
                            if _f(soma.get("swap_total_gb")) > 0.0 else 0.0),
