@@ -22,13 +22,12 @@ from omni_coworker.cosmophysics.render import (
     render_predictions_png,
     render_seismic_map_png,
 )
-from omni_coworker.server.erika_gguf_server import (
-    _extract_prompt_text,
-    _resolve_ipc_paths,
-)
 
 
 def test_extract_prompt_text_multimodal() -> None:
+    pytest.importorskip("torch")
+    from omni_coworker.server.erika_gguf_server import _extract_prompt_text
+
     assert _extract_prompt_text("hello") == "hello"
     parts = [
         {"type": "text", "text": "Inspect quasar"},
@@ -39,6 +38,9 @@ def test_extract_prompt_text_multimodal() -> None:
 
 
 def test_resolve_ipc_paths_isolated_by_port(monkeypatch: pytest.MonkeyPatch) -> None:
+    pytest.importorskip("torch")
+    from omni_coworker.server.erika_gguf_server import _resolve_ipc_paths
+
     monkeypatch.delenv("OMNI_SERVER_MPS_BIN", raising=False)
     monkeypatch.delenv("OMNI_SERVER_STEER_BIN", raising=False)
     mps_a, steer_a = _resolve_ipc_paths(8098)
