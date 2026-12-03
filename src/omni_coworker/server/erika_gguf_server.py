@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """Erika GGUF Server — llama.cpp backend with automatic cb_eval matrix & MPS capture.
 
-Exposes the exact same HTTP contract as ``erika_torch_server.py`` on ``--port``
-(default 8098) while delegating fast CUDA inference to ``llama-server`` on
-``--llama-port`` (default 18098) and capturing ``l_out-*`` hidden matrices via
-``llama-eval-callback`` (``cb_eval``) into ``data/monitor/activation_vectors/*.npz``.
+Exposes the core OpenAI/Erika HTTP contract (``/health``, ``/v1/models``,
+``/v1/chat/completions``, ``/erika/activations``, ``/erika/affect``,
+``/erika/motor``, ``/erika/music/*``, ``/erika/unload``, ``/erika/reload``)
+on ``--port`` (default 8098) while delegating fast CUDA inference to
+``llama-server`` on ``--llama-port`` (default 18098) and capturing ``l_out-*``
+hidden matrices via ``llama-eval-callback`` (``cb_eval``) into
+``data/monitor/activation_vectors/*.npz`` (schema: ``vectors, model, ts, task``).
+Note: ``/erika/adapter`` and ``/v1/completions`` remain exclusive to
+``erika_torch_server.py``.
 """
 
 from __future__ import annotations

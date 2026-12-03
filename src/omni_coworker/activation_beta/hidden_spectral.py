@@ -8,9 +8,10 @@ K gerações) e bond dimension médio via decomposição MPS do vetor.
 Publica dentro de `kernel.phi_layer` como seção `spectral`.
 
 Arquitetura / Architecture:
-Daemon-side numpy puro (o torch fica no brain). Effective rank =
-exp(H(σ²/Σσ²)) (Roy & Vetterli) sobre a matriz (K gerações × D dims)
-de cada camada — quão espalhado é o subespaço usado por aquela camada.
+Daemon-side numpy puro (o torch fica no brain). Spectral effective rank =
+exp(H(σ²/Σσ²)) sobre a matriz (K gerações × D dims) de cada camada —
+quão espalhado é o subespaço usado por aquela camada (enquanto `_ipr_dim`
+implementa o participation ratio `(Σσ²)² / Σσ⁴` de Roy & Vetterli).
 Bond dimension: reshape D → sítios (fatoração de D em potências de 2
 × fator ímpar, como o pilot soberano 1152=9·2⁷) → Schmidt rank por
 corte bipartido — quanta informação precisa fluir entre as metades do
