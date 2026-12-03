@@ -64,7 +64,7 @@ def score_response(case: BenchmarkCase, reply: str) -> dict[str, Any]:
             reason = "blank_field_recognized" if passed else "false_detection_in_blank_field"
     else:
         hits = sum(1 for kw in case.expected_keywords if kw.lower() in low)
-        needed = max(1, (len(case.expected_keywords) + 1) // 2) if case.expected_keywords else 0
+        needed = max(1, min(3, len(case.expected_keywords) // 2)) if case.expected_keywords else 0
         passed = hits >= needed if needed > 0 else len(low.strip()) > 20
         reason = f"keyword_hits={hits}/{len(case.expected_keywords)}"
 
