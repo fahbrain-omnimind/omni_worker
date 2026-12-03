@@ -135,8 +135,8 @@ def prepare_batch_manifest(batch_id: int) -> Path:
                 "true_name": true_name,
             })
         elif i < 350:
-            # Avoid semantically overlapping swaps (e.g. 3->7, 6->2, 5->4 from B04)
-            _foil_map = {0: 2, 1: 4, 2: 6, 3: 8, 4: 8, 5: 0, 6: 9, 7: 2, 8: 2, 9: 3}
+            # Avoid semantically overlapping swaps (e.g. 3->7, 6->2, 5->4, 2->6)
+            _foil_map = {0: 2, 1: 4, 2: 9, 3: 8, 4: 8, 5: 0, 6: 9, 7: 2, 8: 2, 9: 3}
             wrong_lbl = _foil_map.get(lbl, (lbl + 4) % 10)
             wrong_name, _ = GALAXY10_CLASSES[wrong_lbl]
             cases.append({
