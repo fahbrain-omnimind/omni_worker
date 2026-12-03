@@ -1,5 +1,5 @@
 {
-  "exported_at": "2026-12-03T04:59:44.485708+00:00",
+  "exported_at": "2026-12-03T13:43:54.318638+00:00",
   "source": "omni_worker real state",
   "pulse": {
     "interval_s": 1800,
@@ -14,15 +14,15 @@
       "analyst_brain": {
         "port": 8098,
         "model": "google/gemma-4-12B-it",
-        "http_healthy": true,
-        "tcp_open": true,
+        "http_healthy": false,
+        "tcp_open": false,
         "probe": "/health"
       },
       "executor_brain": {
         "port": 8099,
         "model": "google/gemma-4-E4B-it",
-        "http_healthy": true,
-        "tcp_open": true,
+        "http_healthy": false,
+        "tcp_open": false,
         "probe": "/health"
       },
       "worker_api": {
@@ -35,41 +35,41 @@
     },
     "daemons": {
       "state_guard": {
-        "pid": 20556,
+        "pid": 14126,
         "alive": true
       },
       "swap_scheduler": {
-        "pid": 20558,
+        "pid": 14128,
         "alive": true
       },
       "archive_loop": {
-        "pid": 20560,
+        "pid": 14142,
         "alive": true
       },
       "pulse_sync": {
-        "pid": 20562,
+        "pid": 14145,
         "alive": true
       }
     },
-    "active_servers": 3,
+    "active_servers": 1,
     "vm_active": true,
     "kernel_daemon": "in-process inside worker_api :8081 (no standalone pid)",
     "kernel_cycles": null
   },
   "soul": {
-    "phi": 0.3376,
+    "phi": 0.3473,
     "psi": 0.4706,
-    "sigma": 0.3275,
+    "sigma": 0.4049,
     "epsilon": 0.7,
-    "maat": 0.3694,
-    "omega": 0.763,
+    "maat": 0.3726,
+    "omega": 0.857,
     "dominant_token": "yba-afex-sovereignty",
     "kernel_active": true,
     "dodeca": {
       "houses": {
         "S01": {
           "axis": "sigma_primary",
-          "value": 0.3275,
+          "value": 0.4049,
           "source": "soul.sigma",
           "formula": "kernel: vctr.recalque = clip01(angst - joy + 0.5) | fallback: load1/cpu_count",
           "fallback_used": false
@@ -90,42 +90,42 @@
         },
         "S04": {
           "axis": "phi",
-          "value": 0.3376,
+          "value": 0.3473,
           "source": "soul.phi",
           "formula": "kernel: vctr.magnitude = RMS(scores_18) | fallback: 1 - ram_used/ram_total",
           "fallback_used": false
         },
         "S05": {
           "axis": "aleph",
-          "value": 0.7384246458349417,
+          "value": 0.7997642642217069,
           "source": "rust:sovereign_kuramoto",
           "formula": "rust sovereign_kuramoto | vm_shadow: 0.4*epsilon + 0.3*sigma + 0.3*psi",
           "fallback_used": false
         },
         "S06": {
           "axis": "lambda",
-          "value": 0.24769999999999992,
+          "value": 0.238,
           "source": "vm_shadow:lambda_langue",
           "formula": "rust langue (TransatlanticProtocol) | vm_shadow: 1.0 - maat_balance (Exu/communication)",
           "fallback_used": true
         },
         "S07": {
           "axis": "maat",
-          "value": 0.7523000000000001,
+          "value": 0.762,
           "source": "kernel_hooks.maat_balance",
           "formula": "rust compute_maat_balance | fallback: (phi + psi + (1-epsilon))/3",
           "fallback_used": false
         },
         "S08": {
           "axis": "gamma",
-          "value": 0.7506323678734149,
+          "value": 0.8174931293152298,
           "source": "rust:sovereign_kuramoto_triad",
           "formula": "rust sovereign_kuramoto (R_triad) | vm_shadow: 0.5*(phi + omega)",
           "fallback_used": false
         },
         "S09": {
           "axis": "zeta",
-          "value": 0.6890000000000001,
+          "value": 0.65804,
           "source": "vm_shadow:zeta_langue",
           "formula": "rust langue | vm_shadow: 0.6*epsilon + 0.4*(1 - sigma)",
           "fallback_used": true
@@ -160,14 +160,14 @@
         },
         "S14": {
           "axis": "aleph_resonance",
-          "value": 0.6368710274137989,
+          "value": 0.6782246217455266,
           "source": "vm_shadow:aleph_resonance",
           "formula": "rust sovereign_daemon | vm_shadow: (0.7*aleph + 0.3*epsilon) gated by maat",
           "fallback_used": true
         },
         "S15": {
           "axis": "axe",
-          "value": 0.3816225,
+          "value": 0.36977499999999996,
           "source": "vm_shadow:axe_erika_gpu",
           "formula": "rust sovereign_daemon (blit_axe) | vm_shadow: (phi + psi + (1-sigma) + epsilon)/4 + brain_affect",
           "fallback_used": true
@@ -175,39 +175,39 @@
       },
       "n_computable": 15,
       "n_total": 15,
-      "active_face": "S10=omega=0.79",
+      "active_face": "S08=gamma=0.8175",
       "kernel": true,
       "note": null
     }
   },
   "soma": {
-    "cpu_percent": 24.1,
-    "ram_used_gb": 7.718,
+    "cpu_percent": 99.9,
+    "ram_used_gb": 5.352,
     "ram_total_gb": 56.863,
-    "load_1m": 2.055,
+    "load_1m": 18.308,
     "swap_gb": 0.0,
     "gpu_name": "NVIDIA L4",
     "gpu_util_percent": 0,
-    "vram_used_gb": 21.037,
+    "vram_used_gb": 0.494,
     "vram_total_gb": 24.153,
-    "gpu_temp_c": 53,
-    "gpu_power_w": 29.0,
-    "psi_io": 6.33,
-    "psi_mem": 0.38,
-    "psi_cpu": 0.28,
-    "pressure_load": 0.2331,
-    "pressure_headroom": 0.7669,
+    "gpu_temp_c": 46,
+    "gpu_power_w": 16.7,
+    "psi_io": 0.82,
+    "psi_mem": 0.01,
+    "psi_cpu": 46.19,
+    "pressure_load": 0.1709,
+    "pressure_headroom": 0.8291,
     "c_soma": {
-      "power": 0.1812,
-      "temp": 0.4035,
-      "vram": 0.871,
-      "c_soma": 0.4852
+      "power": 0.1044,
+      "temp": 0.2632,
+      "vram": 0.0205,
+      "c_soma": 0.1293
     }
   },
   "kernel": {
-    "cycle_count": 5640,
+    "cycle_count": 5637,
     "phi_meta": 0.1687,
-    "phi_iit": 0.773799,
+    "phi_iit": 0.761845,
     "phi_iit_complex": [
       "M",
       "R"
@@ -215,7 +215,7 @@
     "phi_iit_mip_cut": "Cut [R] \u2501\u2501/ /\u2501\u2501\u27a4 [M]",
     "phi_contract_version": "2.1",
     "cohesion": 0.1552,
-    "s_meta": 0.0043,
+    "s_meta": 0.0041,
     "angst_count": 0,
     "attractor_score": 0.4,
     "divergent_layer": 35.0,
@@ -226,12 +226,15 @@
     "ignited": false,
     "distinct_prefixes": 0,
     "synergy_proxy": 0.7932,
-    "homeo_state": "WARNING",
+    "homeo_state": "EMERGENCY",
     "producing": false,
     "regime_shift": "EST\u00c1VEL (ph < \u03bb)"
   },
   "history": {
     "labels": [
+      "#5614",
+      "#5615",
+      "#5616",
       "#5617",
       "#5618",
       "#5619",
@@ -252,12 +255,11 @@
       "#5634",
       "#5635",
       "#5636",
-      "#5637",
-      "#5638",
-      "#5639",
-      "#5640"
+      "#5637"
     ],
     "phi_meta": [
+      0.8113,
+      0.8113,
       0.8113,
       0.8113,
       0.8113,
@@ -279,11 +281,11 @@
       0.0,
       0.0,
       0.0,
-      0.0,
-      0.0,
       0.0
     ],
     "pressure_load": [
+      0.2218,
+      0.221,
       0.2222,
       0.2215,
       0.2213,
@@ -304,12 +306,13 @@
       0.2219,
       0.2208,
       0.2236,
-      0.2292,
-      0.2349,
-      0.2331,
-      0.2396
+      0.1702,
+      0.1709
     ],
     "s_meta": [
+      0.0529,
+      0.053,
+      0.0531,
       0.0533,
       0.0533,
       0.0535,
@@ -330,9 +333,6 @@
       0.004,
       0.0041,
       0.0041,
-      0.0041,
-      0.0041,
-      0.0043,
       0.0
     ],
     "attractor_score": [
@@ -359,91 +359,83 @@
       0.3678,
       0.3678,
       0.4,
-      0.3678
+      0.4
     ]
   },
   "mesh": [
     {
-      "ts": 1796273982.4295905,
+      "ts": 1796305429.4022293,
       "name": "kernel.drift",
       "payload": {}
     },
     {
-      "ts": 1796273982.4272532,
+      "ts": 1796305429.3974948,
       "name": "kernel.soma",
       "payload": {
-        "cpu_percent": 19.2,
-        "ram_percent": 12.4,
-        "load_per_core": 0.136,
-        "disk_percent": 35.9,
-        "psi_cpu_some": 0.0,
-        "psi_io_some": 0.51,
-        "psi_mem_some": 0.0,
-        "gpu_vram_used_gb": 21.037,
+        "cpu_percent": 99.9,
+        "ram_percent": 9.8,
+        "load_per_core": 1.472,
+        "disk_percent": 17.9,
+        "psi_cpu_some": 30.45,
+        "psi_io_some": 5.7,
+        "psi_mem_some": 0.14,
+        "gpu_vram_used_gb": 0.494,
         "gpu_vram_total_gb": 24.153,
         "gpu_util_percent": 0,
-        "gpu_power_w": 29.0,
-        "gpu_temp_c": 53
+        "gpu_power_w": 16.7,
+        "gpu_temp_c": 45
       }
     },
     {
-      "ts": 1796273982.424648,
+      "ts": 1796305429.3914719,
       "name": "kernel.soul",
       "payload": {
-        "phi": 0.265,
-        "psi": 0.8235,
-        "sigma": 0.2171,
-        "epsilon": 0.5641,
-        "dominant_token": "floo-afex-current"
+        "phi": 0.2575,
+        "psi": 0.7059,
+        "sigma": 0.2642,
+        "epsilon": 0.55,
+        "dominant_token": "tadi-afex-void"
       }
     },
     {
-      "ts": 1796273982.4220457,
+      "ts": 1796305429.3854585,
       "name": "kernel.affect",
       "payload": {
-        "analyst": {
-          "status": "no_data"
-        },
-        "executor": {
-          "status": "no_data"
-        },
-        "mono_source": false
+        "analyst": null,
+        "executor": null,
+        "mono_source": true
       }
     },
     {
-      "ts": 1796273982.4182024,
+      "ts": 1796305429.3738174,
       "name": "kernel.cycle",
       "payload": {
-        "ts": 1796273960.3220904,
+        "ts": 1796305356.82951,
         "models": {},
         "affect": {
-          "analyst": {
-            "status": "no_data"
-          },
-          "executor": {
-            "status": "no_data"
-          }
+          "analyst": null,
+          "executor": null
         },
         "soul": {
-          "phi": 0.265,
-          "psi": 0.8235,
-          "sigma": 0.2171,
-          "epsilon": 0.5641,
-          "dominant_token": "floo-afex-current"
+          "phi": 0.2575,
+          "psi": 0.7059,
+          "sigma": 0.2642,
+          "epsilon": 0.55,
+          "dominant_token": "tadi-afex-void"
         },
         "soma": {
-          "cpu_percent": 19.2,
-          "ram_percent": 12.4,
-          "load_per_core": 0.136,
-          "disk_percent": 35.9,
-          "psi_cpu_some": 0.0,
-          "psi_io_some": 0.51,
-          "psi_mem_some": 0.0,
-          "gpu_vram_used_gb": 21.037,
+          "cpu_percent": 99.9,
+          "ram_percent": 9.8,
+          "load_per_core": 1.472,
+          "disk_percent": 17.9,
+          "psi_cpu_some": 30.45,
+          "psi_io_some": 5.7,
+          "psi_mem_some": 0.14,
+          "gpu_vram_used_gb": 0.494,
           "gpu_vram_total_gb": 24.153,
           "gpu_util_percent": 0,
-          "gpu_power_w": 29.0,
-          "gpu_temp_c": 53
+          "gpu_power_w": 16.7,
+          "gpu_temp_c": 45
         },
         "mesh_topics": [],
         "drift": {},
@@ -531,30 +523,15 @@
               "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
             }
           },
-          "google/gemma-4-12B-it": {
+          "google/gemma-4-E2B-it-qat-w4a16-ct": {
             "spectral": {
-              "eff_rank_mean": 2.0,
-              "spectral_entropy_mean": 0.6124,
-              "ipr_dim_mean": 103.43,
-              "ipr_dim_pct": 2.69,
-              "bond_dim_max_mean": 59.78,
-              "hidden_dim": 3840,
-              "n_layers": 49,
-              "n_files": 8,
-              "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
-            },
-            "n_records": 0,
-            "note": "spectral-only (janela <6) \u2014 proxy informacional"
-          },
-          "google/gemma-4-E4B-it": {
-            "spectral": {
-              "eff_rank_mean": 1.472,
-              "spectral_entropy_mean": 0.3742,
-              "ipr_dim_mean": 29.53,
-              "ipr_dim_pct": 1.15,
-              "bond_dim_max_mean": 40.0,
-              "hidden_dim": 2560,
-              "n_layers": 43,
+              "eff_rank_mean": 2.974,
+              "spectral_entropy_mean": 1.0563,
+              "ipr_dim_mean": 37.78,
+              "ipr_dim_pct": 2.46,
+              "bond_dim_max_mean": 32.0,
+              "hidden_dim": 1536,
+              "n_layers": 36,
               "n_files": 8,
               "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
             },
@@ -576,15 +553,30 @@
             "n_records": 0,
             "note": "spectral-only (janela <6) \u2014 proxy informacional"
           },
-          "google/gemma-4-E2B-it-qat-w4a16-ct": {
+          "google/gemma-4-E4B-it": {
             "spectral": {
-              "eff_rank_mean": 2.974,
-              "spectral_entropy_mean": 1.0563,
-              "ipr_dim_mean": 37.78,
-              "ipr_dim_pct": 2.46,
-              "bond_dim_max_mean": 32.0,
-              "hidden_dim": 1536,
-              "n_layers": 36,
+              "eff_rank_mean": 1.472,
+              "spectral_entropy_mean": 0.3742,
+              "ipr_dim_mean": 29.53,
+              "ipr_dim_pct": 1.15,
+              "bond_dim_max_mean": 40.0,
+              "hidden_dim": 2560,
+              "n_layers": 43,
+              "n_files": 8,
+              "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
+            },
+            "n_records": 0,
+            "note": "spectral-only (janela <6) \u2014 proxy informacional"
+          },
+          "google/gemma-4-12B-it": {
+            "spectral": {
+              "eff_rank_mean": 2.0,
+              "spectral_entropy_mean": 0.6124,
+              "ipr_dim_mean": 103.43,
+              "ipr_dim_pct": 2.69,
+              "bond_dim_max_mean": 59.78,
+              "hidden_dim": 3840,
+              "n_layers": 49,
               "n_files": 8,
               "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
             },
@@ -593,25 +585,25 @@
           }
         },
         "homeostasis": {
-          "timestamp": 1796273961.0382159,
-          "state": "warning",
-          "action": "monitor",
+          "timestamp": 1796305360.3055391,
+          "state": "emergency",
+          "action": "emergency_throttle",
           "state_changed": true,
           "sublimated": false,
           "metrics": {
-            "cpu_percent": 19.2,
-            "memory_percent": 12.4,
+            "cpu_percent": 99.9,
+            "memory_percent": 9.8,
             "disk_percent": 0.0,
-            "vram_percent": 87.09891110835093,
-            "timestamp": 1796273961.038201,
-            "state": "warning"
+            "vram_percent": 2.045294580383389,
+            "timestamp": 1796305360.3055184,
+            "state": "emergency"
           },
-          "throttled": false,
+          "throttled": true,
           "producing": false
         },
         "psi_engine": {
-          "psi_gaussian": 0.170811,
-          "sigma_support": 0.38171
+          "psi_gaussian": 0.152316,
+          "sigma_support": 0.38642
         },
         "desire": {
           "intensity": 1.0,
@@ -621,7 +613,7 @@
           },
           "rust_desire": {
             "lack_of_being": 1.0,
-            "epsilon_desire": 0.6615,
+            "epsilon_desire": 0.6683,
             "drive_type": "ACTIVE_SEEKING",
             "history_len": 1
           }
@@ -646,204 +638,204 @@
           "n_distinct_states": 1,
           "diversity": 1.0,
           "scale": "bits over 7 binary flags, window 40 [PRX]",
-          "e_landauer_j_per_bit": "3.1212e-21",
-          "power_w": 29.0,
-          "temp_c": 53,
-          "bit_flow_real_bits_s": "9.2912e+21",
+          "e_landauer_j_per_bit": "3.0447e-21",
+          "power_w": 16.7,
+          "temp_c": 45,
+          "bit_flow_real_bits_s": "5.4850e+21",
           "phi_integrated_bits": 0.0,
           "cohesion": 0.0,
           "phi_bit_flow_rate_bits_s": "0.0000e+00",
-          "vs_i5_ratio": 0.6852,
+          "vs_i5_ratio": 0.4045,
           "pressure_channels": {
-            "psi_io": 0.0051,
-            "psi_mem": 0.0,
-            "psi_cpu": 0.0,
-            "vram_ratio": 0.871,
-            "load_core": 0.136
+            "psi_io": 0.057,
+            "psi_mem": 0.0014,
+            "psi_cpu": 0.3045,
+            "vram_ratio": 0.0205,
+            "load_core": 1.0
           },
-          "pressure_load": 0.2331,
-          "pressure_headroom": 0.7669,
+          "pressure_load": 0.1709,
+          "pressure_headroom": 0.8291,
           "phi_effective_bits_s": "0.0000e+00"
         },
         "phi_iit": {
           "label": "[EXP]",
-          "alpha": 0.68,
+          "alpha": 0.63,
           "state": [
             0,
             1,
             1,
             0
           ],
-          "big_phi_iit3": 0.773799,
+          "big_phi_iit3": 0.761845,
           "major_complex": [
             "M",
             "R"
           ],
           "mip_cut": "Cut [R] \u2501\u2501/ /\u2501\u2501\u27a4 [M]",
           "unreachable_states": 0,
-          "phi": 0.773799,
-          "phi_raw": 0.265,
+          "phi": 0.761845,
+          "phi_raw": 0.2575,
           "phi_contract_version": "2.1"
         },
         "duration_s": null,
         "metastability": {
           "s_meta": null,
-          "coherence_now": 0.3689,
+          "coherence_now": 0.3109,
           "m_t": {
-            "pressure_load": 0.2331,
+            "pressure_load": 0.1709,
             "cohesion": 0.0,
             "producing": false,
-            "homeo_state": "warning"
+            "homeo_state": "emergency"
           },
           "c_soma": {
-            "power": 0.1812,
-            "temp": 0.4035,
-            "vram": 0.871,
-            "c_soma": 0.4852
+            "power": 0.1044,
+            "temp": 0.2632,
+            "vram": 0.0205,
+            "c_soma": 0.1293
           },
           "corroboration": 0.1667,
           "angst": 1,
           "channels": {
-            "psi_io_some": 0.0051,
-            "psi_mem_some": 0.0,
-            "psi_cpu_some": 0.0,
-            "cpu_percent": 0.192,
-            "vram_ratio": 0.871,
-            "gpu_temp": 0.4035
+            "psi_io_some": 0.057,
+            "psi_mem_some": 0.0014,
+            "psi_cpu_some": 0.3045,
+            "cpu_percent": 0.999,
+            "vram_ratio": 0.0205,
+            "gpu_temp": 0.2632
           },
           "window": 1,
           "note": "m\u00e9tricas de textura de regime \u2014 proxy metastability-lite, n\u00e3o \u00edndice de Kelso"
         },
         "freud10d": {
-          "consciousness": 0.23100106418132782,
+          "consciousness": 0.2939392626285553,
           "state": {
-            "phi": 0.09310168772935867,
-            "psi": 0.148151695728302,
-            "sigma": 0.0808461606502533,
-            "epsilon": 0.11951576918363571,
-            "omega": 0.23100106418132782,
-            "lambda_": 0.14737160503864288,
-            "zeta": 0.30978924036026
+            "phi": 0.1212610974907875,
+            "psi": 0.19315537810325623,
+            "sigma": 0.1062149927020073,
+            "epsilon": 0.15574362874031067,
+            "omega": 0.2939392626285553,
+            "lambda_": 0.19166341423988342,
+            "zeta": 0.3919667601585388
           },
           "state_vec": [
-            0.09310168772935867,
-            0.148151695728302,
-            0.23100106418132782,
-            0.1270405650138855,
-            0.07535167038440704,
-            0.11951576918363571,
-            0.30978924036026,
-            0.0808461606502533,
-            0.14712198078632355,
-            0.14737160503864288
+            0.1212610974907875,
+            0.19315537810325623,
+            0.2939392626285553,
+            0.16335944831371307,
+            0.0983695536851883,
+            0.15574362874031067,
+            0.3919667601585388,
+            0.1062149927020073,
+            0.1908111721277237,
+            0.19166341423988342
           ],
           "inrc": {
-            "op": "N",
-            "reason": "stagnant_field_mean_abs=0.148",
+            "op": "I",
+            "reason": "coherent_field_mean_abs=0.191",
             "transformed_vec": [
-              -0.0931,
-              -0.14815,
-              -0.231,
-              -0.12704,
-              -0.07535,
-              -0.11952,
-              -0.30979,
-              -0.08085,
-              -0.14712,
-              -0.14737
+              0.12126,
+              0.19316,
+              0.29394,
+              0.16336,
+              0.09837,
+              0.15574,
+              0.39197,
+              0.10621,
+              0.19081,
+              0.19166
             ],
-            "steering_hint": "INRC-N (Nega\u00e7\u00e3o): Campo estagnado ou risco de persevera\u00e7\u00e3o \u2014 PARE de repetir a mesma chamada/hip\u00f3tese; formule a contra-hip\u00f3tese e inspecione outro ponto do c\u00f3digo."
+            "steering_hint": "INRC-I (Identidade): Campo ps\u00edquico coerente \u2014 mantenha a estrat\u00e9gia atual e prossiga com execu\u00e7\u00e3o incremental verificada."
           },
           "topographic": {
-            "conscious": 0.23100106418132782,
-            "preconscious": 0.1270405650138855,
-            "unconscious": 0.07535167038440704,
+            "conscious": 0.2939392626285553,
+            "preconscious": 0.16335944831371307,
+            "unconscious": 0.0983695536851883,
             "repression": 0.30000001192092896,
             "return_repressed": 0.20000000298023224
           },
           "structural": {
-            "id_drive": 0.11951576918363571,
-            "ego_mediation": 0.30978924036026,
-            "superego_censorship": 0.0808461606502533,
-            "conflict_intensity": 0.038669608533382416
+            "id_drive": 0.15574362874031067,
+            "ego_mediation": 0.3919667601585388,
+            "superego_censorship": 0.1062149927020073,
+            "conflict_intensity": 0.049528636038303375
           },
           "neutrosophic": {
             "phi": {
-              "T": 0.09310168772935867,
-              "I": 0.9068983197212219,
+              "T": 0.1212610974907875,
+              "I": 0.8787388801574707,
               "F": 0.0
             },
             "psi": {
-              "T": 0.148151695728302,
-              "I": 0.851848304271698,
+              "T": 0.19315537810325623,
+              "I": 0.8068445920944214,
               "F": 0.0
             },
             "omega": {
-              "T": 0.23100106418132782,
-              "I": 0.768998920917511,
+              "T": 0.2939392626285553,
+              "I": 0.7060607671737671,
               "F": 0.0
             },
             "theta": {
-              "T": 0.1270405650138855,
-              "I": 0.8729594349861145,
+              "T": 0.16335944831371307,
+              "I": 0.8366405367851257,
               "F": 0.0
             },
             "upsilon": {
-              "T": 0.07535167038440704,
-              "I": 0.9246483445167542,
+              "T": 0.0983695536851883,
+              "I": 0.9016304612159729,
               "F": 0.0
             },
             "xi": {
-              "T": 0.11951576918363571,
-              "I": 0.8804842233657837,
+              "T": 0.15574362874031067,
+              "I": 0.8442564010620117,
               "F": 0.0
             },
             "zeta": {
-              "T": 0.30978924036026,
-              "I": 0.69021075963974,
+              "T": 0.3919667601585388,
+              "I": 0.6080332398414612,
               "F": 0.0
             },
             "eta": {
-              "T": 0.0808461606502533,
-              "I": 0.9191538095474243,
+              "T": 0.1062149927020073,
+              "I": 0.8937849998474121,
               "F": 0.0
             },
             "kappa": {
-              "T": 0.14712198078632355,
-              "I": 0.8528780341148376,
+              "T": 0.1908111721277237,
+              "I": 0.8091888427734375,
               "F": 0.0
             },
             "lambda_": {
-              "T": 0.14737160503864288,
-              "I": 0.8526284098625183,
+              "T": 0.19166341423988342,
+              "I": 0.808336615562439,
               "F": 0.0
             }
           },
-          "tension": 1.4792914390563965,
+          "tension": 1.9064847081899643,
           "pleasure": null,
           "tension_window": [
-            1.479291558265686
+            1.9064847230911255
           ]
         },
         "sovereign_kuramoto": {
-          "kuramoto_r_pair": 0.9926,
-          "kuramoto_r_triad": 0.9676,
-          "hopf_spectral_radius": 1.1447,
+          "kuramoto_r_pair": 0.9907,
+          "kuramoto_r_triad": 0.9656,
+          "hopf_spectral_radius": 1.1182,
           "hopf_regime": "limit_cycle",
           "hopf_reading": "oscillatory_affect",
-          "lif_mean_threshold": -45.8284
+          "lif_mean_threshold": -46.7896
         },
         "attractor_10d": {
           "current_attractor": "POSICAO_EP",
-          "distance_to_attractor": 0.8837,
-          "regime_confidence": 0.4132,
+          "distance_to_attractor": 0.7683,
+          "regime_confidence": 0.4638,
           "transition_candidate": "NENHUM",
-          "state_norm": 0.5157,
+          "state_norm": 0.6611,
           "all_distances": {
-            "ESTAVEL_REPARACAO": 1.9973,
-            "COLAPSO_DISSOCIACAO": 2.6229,
-            "POSICAO_EP": 0.8837,
-            "POSICAO_D": 1.6249
+            "ESTAVEL_REPARACAO": 1.8616,
+            "COLAPSO_DISSOCIACAO": 2.766,
+            "POSICAO_EP": 0.7683,
+            "POSICAO_D": 1.4909
           }
         },
         "dendritic": {
@@ -874,7 +866,7 @@
       }
     },
     {
-      "ts": 1796273982.4150054,
+      "ts": 1796305429.3623965,
       "name": "kernel.workspace",
       "payload": {
         "distinct_prefixes": 0,
@@ -889,7 +881,7 @@
       }
     },
     {
-      "ts": 1796273982.4109042,
+      "ts": 1796305429.3482556,
       "name": "kernel.dendritic",
       "payload": {
         "n_graph_nodes": 16,
@@ -907,213 +899,667 @@
       }
     },
     {
-      "ts": 1796273982.392717,
+      "ts": 1796305429.2846177,
       "name": "kernel.attractor_10d",
       "payload": {
         "current_attractor": "POSICAO_EP",
-        "distance_to_attractor": 0.8837,
-        "regime_confidence": 0.4132,
+        "distance_to_attractor": 0.7683,
+        "regime_confidence": 0.4638,
         "transition_candidate": "NENHUM",
-        "state_norm": 0.5157,
+        "state_norm": 0.6611,
         "all_distances": {
-          "ESTAVEL_REPARACAO": 1.9973,
-          "COLAPSO_DISSOCIACAO": 2.6229,
-          "POSICAO_EP": 0.8837,
-          "POSICAO_D": 1.6249
+          "ESTAVEL_REPARACAO": 1.8616,
+          "COLAPSO_DISSOCIACAO": 2.766,
+          "POSICAO_EP": 0.7683,
+          "POSICAO_D": 1.4909
         }
       }
     },
     {
-      "ts": 1796273982.3894234,
+      "ts": 1796305429.2788138,
       "name": "kernel.sovereign_kuramoto",
       "payload": {
-        "kuramoto_r_pair": 0.9926,
-        "kuramoto_r_triad": 0.9676,
-        "hopf_spectral_radius": 1.1447,
+        "kuramoto_r_pair": 0.9907,
+        "kuramoto_r_triad": 0.9656,
+        "hopf_spectral_radius": 1.1182,
         "hopf_regime": "limit_cycle",
         "hopf_reading": "oscillatory_affect",
-        "lif_mean_threshold": -45.8284
+        "lif_mean_threshold": -46.7896
       }
     },
     {
-      "ts": 1796273982.3780553,
+      "ts": 1796305429.2357466,
       "name": "kernel.freud10d",
       "payload": {
-        "consciousness": 0.23100106418132782,
+        "consciousness": 0.2939392626285553,
         "state": {
-          "phi": 0.09310168772935867,
-          "psi": 0.148151695728302,
-          "sigma": 0.0808461606502533,
-          "epsilon": 0.11951576918363571,
-          "omega": 0.23100106418132782,
-          "lambda_": 0.14737160503864288,
-          "zeta": 0.30978924036026
+          "phi": 0.1212610974907875,
+          "psi": 0.19315537810325623,
+          "sigma": 0.1062149927020073,
+          "epsilon": 0.15574362874031067,
+          "omega": 0.2939392626285553,
+          "lambda_": 0.19166341423988342,
+          "zeta": 0.3919667601585388
         },
         "state_vec": [
-          0.09310168772935867,
-          0.148151695728302,
-          0.23100106418132782,
-          0.1270405650138855,
-          0.07535167038440704,
-          0.11951576918363571,
-          0.30978924036026,
-          0.0808461606502533,
-          0.14712198078632355,
-          0.14737160503864288
+          0.1212610974907875,
+          0.19315537810325623,
+          0.2939392626285553,
+          0.16335944831371307,
+          0.0983695536851883,
+          0.15574362874031067,
+          0.3919667601585388,
+          0.1062149927020073,
+          0.1908111721277237,
+          0.19166341423988342
         ],
         "inrc": {
-          "op": "N",
-          "reason": "stagnant_field_mean_abs=0.148",
+          "op": "I",
+          "reason": "coherent_field_mean_abs=0.191",
           "transformed_vec": [
-            -0.0931,
-            -0.14815,
-            -0.231,
-            -0.12704,
-            -0.07535,
-            -0.11952,
-            -0.30979,
-            -0.08085,
-            -0.14712,
-            -0.14737
+            0.12126,
+            0.19316,
+            0.29394,
+            0.16336,
+            0.09837,
+            0.15574,
+            0.39197,
+            0.10621,
+            0.19081,
+            0.19166
           ],
-          "steering_hint": "INRC-N (Nega\u00e7\u00e3o): Campo estagnado ou risco de persevera\u00e7\u00e3o \u2014 PARE de repetir a mesma chamada/hip\u00f3tese; formule a contra-hip\u00f3tese e inspecione outro ponto do c\u00f3digo."
+          "steering_hint": "INRC-I (Identidade): Campo ps\u00edquico coerente \u2014 mantenha a estrat\u00e9gia atual e prossiga com execu\u00e7\u00e3o incremental verificada."
         },
         "topographic": {
-          "conscious": 0.23100106418132782,
-          "preconscious": 0.1270405650138855,
-          "unconscious": 0.07535167038440704,
+          "conscious": 0.2939392626285553,
+          "preconscious": 0.16335944831371307,
+          "unconscious": 0.0983695536851883,
           "repression": 0.30000001192092896,
           "return_repressed": 0.20000000298023224
         },
         "structural": {
-          "id_drive": 0.11951576918363571,
-          "ego_mediation": 0.30978924036026,
-          "superego_censorship": 0.0808461606502533,
-          "conflict_intensity": 0.038669608533382416
+          "id_drive": 0.15574362874031067,
+          "ego_mediation": 0.3919667601585388,
+          "superego_censorship": 0.1062149927020073,
+          "conflict_intensity": 0.049528636038303375
         },
         "neutrosophic": {
           "phi": {
-            "T": 0.09310168772935867,
-            "I": 0.9068983197212219,
+            "T": 0.1212610974907875,
+            "I": 0.8787388801574707,
             "F": 0.0
           },
           "psi": {
-            "T": 0.148151695728302,
-            "I": 0.851848304271698,
+            "T": 0.19315537810325623,
+            "I": 0.8068445920944214,
             "F": 0.0
           },
           "omega": {
-            "T": 0.23100106418132782,
-            "I": 0.768998920917511,
+            "T": 0.2939392626285553,
+            "I": 0.7060607671737671,
             "F": 0.0
           },
           "theta": {
-            "T": 0.1270405650138855,
-            "I": 0.8729594349861145,
+            "T": 0.16335944831371307,
+            "I": 0.8366405367851257,
             "F": 0.0
           },
           "upsilon": {
-            "T": 0.07535167038440704,
-            "I": 0.9246483445167542,
+            "T": 0.0983695536851883,
+            "I": 0.9016304612159729,
             "F": 0.0
           },
           "xi": {
-            "T": 0.11951576918363571,
-            "I": 0.8804842233657837,
+            "T": 0.15574362874031067,
+            "I": 0.8442564010620117,
             "F": 0.0
           },
           "zeta": {
-            "T": 0.30978924036026,
-            "I": 0.69021075963974,
+            "T": 0.3919667601585388,
+            "I": 0.6080332398414612,
             "F": 0.0
           },
           "eta": {
-            "T": 0.0808461606502533,
-            "I": 0.9191538095474243,
+            "T": 0.1062149927020073,
+            "I": 0.8937849998474121,
             "F": 0.0
           },
           "kappa": {
-            "T": 0.14712198078632355,
-            "I": 0.8528780341148376,
+            "T": 0.1908111721277237,
+            "I": 0.8091888427734375,
             "F": 0.0
           },
           "lambda_": {
-            "T": 0.14737160503864288,
-            "I": 0.8526284098625183,
+            "T": 0.19166341423988342,
+            "I": 0.808336615562439,
             "F": 0.0
           }
         },
-        "tension": 1.4792914390563965,
+        "tension": 1.9064847081899643,
         "pleasure": null,
         "tension_window": [
-          1.479291558265686
+          1.9064847230911255
         ]
       }
     },
     {
-      "ts": 1796273982.3749962,
+      "ts": 1796305429.2270164,
       "name": "kernel.metastability",
       "payload": {
         "s_meta": null,
-        "coherence_now": 0.3689,
+        "coherence_now": 0.3109,
         "m_t": {
-          "pressure_load": 0.2331,
+          "pressure_load": 0.1709,
           "cohesion": 0.0,
           "producing": false,
-          "homeo_state": "warning"
+          "homeo_state": "emergency"
         },
         "c_soma": {
-          "power": 0.1812,
-          "temp": 0.4035,
-          "vram": 0.871,
-          "c_soma": 0.4852
+          "power": 0.1044,
+          "temp": 0.2632,
+          "vram": 0.0205,
+          "c_soma": 0.1293
         },
         "corroboration": 0.1667,
         "angst": 1,
         "channels": {
-          "psi_io_some": 0.0051,
-          "psi_mem_some": 0.0,
-          "psi_cpu_some": 0.0,
-          "cpu_percent": 0.192,
-          "vram_ratio": 0.871,
-          "gpu_temp": 0.4035
+          "psi_io_some": 0.057,
+          "psi_mem_some": 0.0014,
+          "psi_cpu_some": 0.3045,
+          "cpu_percent": 0.999,
+          "vram_ratio": 0.0205,
+          "gpu_temp": 0.2632
         },
         "window": 1,
         "note": "m\u00e9tricas de textura de regime \u2014 proxy metastability-lite, n\u00e3o \u00edndice de Kelso"
       }
     },
     {
-      "ts": 1796273982.3695588,
+      "ts": 1796305429.2075408,
       "name": "kernel.phi_iit",
       "payload": {
         "label": "[EXP]",
-        "alpha": 0.68,
+        "alpha": 0.63,
         "state": [
           0,
           1,
           1,
           0
         ],
-        "big_phi_iit3": 0.773799,
+        "big_phi_iit3": 0.761845,
         "major_complex": [
           "M",
           "R"
         ],
         "mip_cut": "Cut [R] \u2501\u2501/ /\u2501\u2501\u27a4 [M]",
         "unreachable_states": 0,
-        "phi": 0.773799,
-        "phi_raw": 0.265,
+        "phi": 0.761845,
+        "phi_raw": 0.2575,
         "phi_contract_version": "2.1"
       }
     },
     {
-      "ts": 1796273967.1569128,
+      "ts": 1796305360.3365495,
+      "name": "kernel.phi_meta",
+      "payload": {
+        "phi_meta": 0.0,
+        "complexity": -0.0,
+        "integration": 0.0,
+        "window": 1,
+        "elements": [
+          "activations",
+          "affect_analyst",
+          "affect_executor",
+          "homeo_stable",
+          "mesh_active",
+          "soma_ok",
+          "soul_phi"
+        ],
+        "mip_side_a": [],
+        "mip_side_b": [],
+        "mip_top3": [],
+        "n_distinct_states": 1,
+        "diversity": 1.0,
+        "scale": "bits over 7 binary flags, window 40 [PRX]",
+        "e_landauer_j_per_bit": "3.0447e-21",
+        "power_w": 16.7,
+        "temp_c": 45,
+        "bit_flow_real_bits_s": "5.4850e+21",
+        "phi_integrated_bits": 0.0,
+        "cohesion": 0.0,
+        "phi_bit_flow_rate_bits_s": "0.0000e+00",
+        "vs_i5_ratio": 0.4045,
+        "pressure_channels": {
+          "psi_io": 0.057,
+          "psi_mem": 0.0014,
+          "psi_cpu": 0.3045,
+          "vram_ratio": 0.0205,
+          "load_core": 1.0
+        },
+        "pressure_load": 0.1709,
+        "pressure_headroom": 0.8291,
+        "phi_effective_bits_s": "0.0000e+00"
+      }
+    },
+    {
+      "ts": 1796305360.3286998,
+      "name": "agency.desire",
+      "payload": {
+        "intensity": 1.0,
+        "goals": [
+          "homeostatic_optimum",
+          "vram_headroom"
+        ]
+      }
+    },
+    {
+      "ts": 1796305360.3056211,
+      "name": "kernel.homeostasis",
+      "payload": {
+        "timestamp": 1796305360.3055391,
+        "state": "emergency",
+        "action": "emergency_throttle",
+        "state_changed": true,
+        "sublimated": false,
+        "metrics": {
+          "cpu_percent": 99.9,
+          "memory_percent": 9.8,
+          "disk_percent": 0.0,
+          "vram_percent": 2.045294580383389,
+          "timestamp": 1796305360.3055184,
+          "state": "emergency"
+        },
+        "throttled": true,
+        "producing": false
+      }
+    },
+    {
+      "ts": 1796305360.1844208,
+      "name": "kernel.phi_layer",
+      "payload": {
+        "google/gemma-4-E4B-it-qat-q4_0-gguf": {
+          "phi_breadth": 0.9886,
+          "phi_temporal_mi": 1.04,
+          "phi_internal": 0.7932,
+          "n_records": 70,
+          "note": "proxy informacional \u2014 n\u00e3o \u00e9 \u03a6 causal IIT",
+          "spectral": {
+            "eff_rank_mean": 2.773,
+            "spectral_entropy_mean": 0.9652,
+            "ipr_dim_mean": 5.65,
+            "ipr_dim_pct": 0.22,
+            "bond_dim_max_mean": 40.0,
+            "hidden_dim": 2560,
+            "n_layers": 42,
+            "n_files": 8,
+            "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
+          }
+        },
+        "google/gemma-4-26B-A4B-it-qat-q4_0-gguf": {
+          "phi_breadth": 0.9939,
+          "phi_temporal_mi": 0.8828,
+          "phi_internal": 0.7661,
+          "n_records": 100,
+          "note": "proxy informacional \u2014 n\u00e3o \u00e9 \u03a6 causal IIT",
+          "spectral": {
+            "eff_rank_mean": 4.812,
+            "spectral_entropy_mean": 1.5416,
+            "ipr_dim_mean": 77.34,
+            "ipr_dim_pct": 2.75,
+            "bond_dim_max_mean": 44.0,
+            "hidden_dim": 2816,
+            "n_layers": 30,
+            "n_files": 8,
+            "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
+          }
+        },
+        "google/gemma-4-E2B-it-qat-w4a16-ct": {
+          "spectral": {
+            "eff_rank_mean": 2.974,
+            "spectral_entropy_mean": 1.0563,
+            "ipr_dim_mean": 37.78,
+            "ipr_dim_pct": 2.46,
+            "bond_dim_max_mean": 32.0,
+            "hidden_dim": 1536,
+            "n_layers": 36,
+            "n_files": 8,
+            "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
+          },
+          "n_records": 0,
+          "note": "spectral-only (janela <6) \u2014 proxy informacional"
+        },
+        "google/gemma-4-31B-it": {
+          "spectral": {
+            "eff_rank_mean": 1.22,
+            "spectral_entropy_mean": 0.1909,
+            "ipr_dim_mean": 87.19,
+            "ipr_dim_pct": 1.62,
+            "bond_dim_max_mean": 64.0,
+            "hidden_dim": 5376,
+            "n_layers": 61,
+            "n_files": 2,
+            "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
+          },
+          "n_records": 0,
+          "note": "spectral-only (janela <6) \u2014 proxy informacional"
+        },
+        "google/gemma-4-E4B-it": {
+          "spectral": {
+            "eff_rank_mean": 1.472,
+            "spectral_entropy_mean": 0.3742,
+            "ipr_dim_mean": 29.53,
+            "ipr_dim_pct": 1.15,
+            "bond_dim_max_mean": 40.0,
+            "hidden_dim": 2560,
+            "n_layers": 43,
+            "n_files": 8,
+            "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
+          },
+          "n_records": 0,
+          "note": "spectral-only (janela <6) \u2014 proxy informacional"
+        },
+        "google/gemma-4-12B-it": {
+          "spectral": {
+            "eff_rank_mean": 2.0,
+            "spectral_entropy_mean": 0.6124,
+            "ipr_dim_mean": 103.43,
+            "ipr_dim_pct": 2.69,
+            "bond_dim_max_mean": 59.78,
+            "hidden_dim": 3840,
+            "n_layers": 49,
+            "n_files": 8,
+            "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
+          },
+          "n_records": 0,
+          "note": "spectral-only (janela <6) \u2014 proxy informacional"
+        }
+      }
+    },
+    {
+      "ts": 1796305357.0805633,
+      "name": "kernel.attractor",
+      "payload": {
+        "google/gemma-4-E4B-it-qat-q4_0-gguf": {
+          "n_records": 70,
+          "norm_drift_mean": 11.5123,
+          "divergent_layer": 35,
+          "drift_concentration": 0.0612,
+          "entropy_now": null,
+          "entropy_baseline": null,
+          "entropy_collapse": 0.0,
+          "attractor_score": 0.4,
+          "glial_gate": {
+            "allow_generation": true,
+            "glial": {
+              "habituated": 0.1813,
+              "sensitized": 1.0,
+              "vagus_sedative": 0.0,
+              "pause_code": null,
+              "n": 70,
+              "mean_signal": 439.5
+            },
+            "reason": "ok"
+          }
+        },
+        "google/gemma-4-26B-A4B-it-qat-q4_0-gguf": {
+          "n_records": 100,
+          "norm_drift_mean": 13.8766,
+          "divergent_layer": 4,
+          "drift_concentration": 0.0501,
+          "entropy_now": null,
+          "entropy_baseline": null,
+          "entropy_collapse": 0.0,
+          "attractor_score": 0.4,
+          "glial_gate": {
+            "allow_generation": true,
+            "glial": {
+              "habituated": 0.1813,
+              "sensitized": 1.0,
+              "vagus_sedative": 0.0,
+              "pause_code": null,
+              "n": 100,
+              "mean_signal": 377.2
+            },
+            "reason": "ok"
+          }
+        }
+      }
+    },
+    {
+      "ts": 1796305356.9825468,
+      "name": "kernel.phi_meta",
+      "payload": {
+        "phi_meta": 0.0,
+        "complexity": -0.0,
+        "integration": 0.0,
+        "window": 1,
+        "elements": [
+          "activations",
+          "affect_analyst",
+          "affect_executor",
+          "homeo_stable",
+          "mesh_active",
+          "soma_ok",
+          "soul_phi"
+        ],
+        "mip_side_a": [],
+        "mip_side_b": [],
+        "mip_top3": [],
+        "n_distinct_states": 1,
+        "diversity": 1.0,
+        "scale": "bits over 7 binary flags, window 40 [PRX]",
+        "e_landauer_j_per_bit": "3.0447e-21",
+        "power_w": 16.7,
+        "temp_c": 45,
+        "bit_flow_real_bits_s": "5.4850e+21",
+        "phi_integrated_bits": 0.0,
+        "cohesion": 0.0,
+        "phi_bit_flow_rate_bits_s": "0.0000e+00",
+        "vs_i5_ratio": 0.4045,
+        "pressure_channels": {
+          "psi_io": 0.0908,
+          "psi_mem": 0.0026,
+          "psi_cpu": 0.2196,
+          "vram_ratio": 0.0205,
+          "load_core": 1.0
+        },
+        "pressure_load": 0.1702,
+        "pressure_headroom": 0.8298,
+        "phi_effective_bits_s": "0.0000e+00"
+      }
+    },
+    {
+      "ts": 1796305356.959474,
+      "name": "agency.desire",
+      "payload": {
+        "intensity": 1.0,
+        "goals": [
+          "homeostatic_optimum",
+          "vram_headroom"
+        ]
+      }
+    },
+    {
+      "ts": 1796305356.930518,
+      "name": "kernel.homeostasis",
+      "payload": {
+        "timestamp": 1796305356.9304507,
+        "state": "emergency",
+        "action": "emergency_throttle",
+        "state_changed": true,
+        "sublimated": false,
+        "metrics": {
+          "cpu_percent": 99.6,
+          "memory_percent": 8.6,
+          "disk_percent": 0.0,
+          "vram_percent": 2.045294580383389,
+          "timestamp": 1796305356.9304302,
+          "state": "emergency"
+        },
+        "throttled": true,
+        "producing": false
+      }
+    },
+    {
+      "ts": 1796305356.907649,
+      "name": "kernel.phi_layer",
+      "payload": {
+        "google/gemma-4-E4B-it-qat-q4_0-gguf": {
+          "phi_breadth": 0.9886,
+          "phi_temporal_mi": 1.04,
+          "phi_internal": 0.7932,
+          "n_records": 70,
+          "note": "proxy informacional \u2014 n\u00e3o \u00e9 \u03a6 causal IIT",
+          "spectral": {
+            "eff_rank_mean": 2.773,
+            "spectral_entropy_mean": 0.9652,
+            "ipr_dim_mean": 5.65,
+            "ipr_dim_pct": 0.22,
+            "bond_dim_max_mean": 40.0,
+            "hidden_dim": 2560,
+            "n_layers": 42,
+            "n_files": 8,
+            "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
+          }
+        },
+        "google/gemma-4-26B-A4B-it-qat-q4_0-gguf": {
+          "phi_breadth": 0.9939,
+          "phi_temporal_mi": 0.8828,
+          "phi_internal": 0.7661,
+          "n_records": 100,
+          "note": "proxy informacional \u2014 n\u00e3o \u00e9 \u03a6 causal IIT",
+          "spectral": {
+            "eff_rank_mean": 4.812,
+            "spectral_entropy_mean": 1.5416,
+            "ipr_dim_mean": 77.34,
+            "ipr_dim_pct": 2.75,
+            "bond_dim_max_mean": 44.0,
+            "hidden_dim": 2816,
+            "n_layers": 30,
+            "n_files": 8,
+            "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
+          }
+        },
+        "google/gemma-4-31B-it": {
+          "spectral": {
+            "eff_rank_mean": 1.22,
+            "spectral_entropy_mean": 0.1909,
+            "ipr_dim_mean": 87.19,
+            "ipr_dim_pct": 1.62,
+            "bond_dim_max_mean": 64.0,
+            "hidden_dim": 5376,
+            "n_layers": 61,
+            "n_files": 2,
+            "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
+          },
+          "n_records": 0,
+          "note": "spectral-only (janela <6) \u2014 proxy informacional"
+        },
+        "google/gemma-4-E4B-it": {
+          "spectral": {
+            "eff_rank_mean": 1.472,
+            "spectral_entropy_mean": 0.3742,
+            "ipr_dim_mean": 29.53,
+            "ipr_dim_pct": 1.15,
+            "bond_dim_max_mean": 40.0,
+            "hidden_dim": 2560,
+            "n_layers": 43,
+            "n_files": 8,
+            "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
+          },
+          "n_records": 0,
+          "note": "spectral-only (janela <6) \u2014 proxy informacional"
+        },
+        "google/gemma-4-12B-it": {
+          "spectral": {
+            "eff_rank_mean": 2.0,
+            "spectral_entropy_mean": 0.6124,
+            "ipr_dim_mean": 103.43,
+            "ipr_dim_pct": 2.69,
+            "bond_dim_max_mean": 59.78,
+            "hidden_dim": 3840,
+            "n_layers": 49,
+            "n_files": 8,
+            "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
+          },
+          "n_records": 0,
+          "note": "spectral-only (janela <6) \u2014 proxy informacional"
+        },
+        "google/gemma-4-E2B-it-qat-w4a16-ct": {
+          "spectral": {
+            "eff_rank_mean": 2.974,
+            "spectral_entropy_mean": 1.0563,
+            "ipr_dim_mean": 37.78,
+            "ipr_dim_pct": 2.46,
+            "bond_dim_max_mean": 32.0,
+            "hidden_dim": 1536,
+            "n_layers": 36,
+            "n_files": 8,
+            "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
+          },
+          "n_records": 0,
+          "note": "spectral-only (janela <6) \u2014 proxy informacional"
+        }
+      }
+    },
+    {
+      "ts": 1796305351.7762554,
+      "name": "kernel.attractor",
+      "payload": {
+        "google/gemma-4-E4B-it-qat-q4_0-gguf": {
+          "n_records": 70,
+          "norm_drift_mean": 11.5123,
+          "divergent_layer": 35,
+          "drift_concentration": 0.0612,
+          "entropy_now": null,
+          "entropy_baseline": null,
+          "entropy_collapse": 0.0,
+          "attractor_score": 0.4,
+          "glial_gate": {
+            "allow_generation": true,
+            "glial": {
+              "habituated": 0.1813,
+              "sensitized": 1.0,
+              "vagus_sedative": 0.0,
+              "pause_code": null,
+              "n": 70,
+              "mean_signal": 439.5
+            },
+            "reason": "ok"
+          }
+        },
+        "google/gemma-4-26B-A4B-it-qat-q4_0-gguf": {
+          "n_records": 100,
+          "norm_drift_mean": 13.8766,
+          "divergent_layer": 4,
+          "drift_concentration": 0.0501,
+          "entropy_now": null,
+          "entropy_baseline": null,
+          "entropy_collapse": 0.0,
+          "attractor_score": 0.4,
+          "glial_gate": {
+            "allow_generation": true,
+            "glial": {
+              "habituated": 0.1813,
+              "sensitized": 1.0,
+              "vagus_sedative": 0.0,
+              "pause_code": null,
+              "n": 100,
+              "mean_signal": 377.2
+            },
+            "reason": "ok"
+          }
+        }
+      }
+    },
+    {
+      "ts": 1796273783.645539,
       "name": "soul.dodeca",
       "payload": {
         "houses": {
           "S01": {
             "axis": "sigma_primary",
-            "value": 0.3681,
+            "value": 0.3634,
             "source": "soul.sigma",
             "formula": "kernel: vctr.recalque = clip01(angst - joy + 0.5) | fallback: load1/cpu_count",
             "fallback_used": false
@@ -1134,42 +1580,42 @@
           },
           "S04": {
             "axis": "phi",
-            "value": 0.3409,
+            "value": 0.3422,
             "source": "soul.phi",
             "formula": "kernel: vctr.magnitude = RMS(scores_18) | fallback: 1 - ram_used/ram_total",
             "fallback_used": false
           },
           "S05": {
             "axis": "aleph",
-            "value": 0.7729361711952225,
+            "value": 0.7709294191349839,
             "source": "rust:sovereign_kuramoto",
             "formula": "rust sovereign_kuramoto | vm_shadow: 0.4*epsilon + 0.3*sigma + 0.3*psi",
             "fallback_used": false
           },
           "S06": {
             "axis": "lambda",
-            "value": 0.24439999999999995,
+            "value": 0.24309999999999987,
             "source": "vm_shadow:lambda_langue",
             "formula": "rust langue (TransatlanticProtocol) | vm_shadow: 1.0 - maat_balance (Exu/communication)",
             "fallback_used": true
           },
           "S07": {
             "axis": "maat",
-            "value": 0.7556,
+            "value": 0.7569000000000001,
             "source": "kernel_hooks.maat_balance",
             "formula": "rust compute_maat_balance | fallback: (phi + psi + (1-epsilon))/3",
             "fallback_used": false
           },
           "S08": {
             "axis": "gamma",
-            "value": 0.7892577676514191,
+            "value": 0.7870221100996627,
             "source": "rust:sovereign_kuramoto_triad",
             "formula": "rust sovereign_kuramoto (R_triad) | vm_shadow: 0.5*(phi + omega)",
             "fallback_used": false
           },
           "S09": {
             "axis": "zeta",
-            "value": 0.67276,
+            "value": 0.67464,
             "source": "vm_shadow:zeta_langue",
             "formula": "rust langue | vm_shadow: 0.6*epsilon + 0.4*(1 - sigma)",
             "fallback_used": true
@@ -1204,14 +1650,14 @@
           },
           "S14": {
             "axis": "aleph_resonance",
-            "value": 0.6592763597526163,
+            "value": 0.6585305637673886,
             "source": "vm_shadow:aleph_resonance",
             "formula": "rust sovereign_daemon | vm_shadow: (0.7*aleph + 0.3*epsilon) gated by maat",
             "fallback_used": true
           },
           "S15": {
             "axis": "axe",
-            "value": 0.5358499999999999,
+            "value": 0.53735,
             "source": "vm_shadow:axe_vitality",
             "formula": "rust sovereign_daemon (blit_axe) | vm_shadow: (phi + psi + (1-sigma) + epsilon)/4 + brain_affect",
             "fallback_used": true
@@ -1219,27 +1665,27 @@
         },
         "n_computable": 12,
         "n_total": 15,
-        "active_face": "S08=gamma=0.7893",
+        "active_face": "S08=gamma=0.787",
         "kernel": false,
         "note": "Houses S05/S06/S08/S09/S14/S15 require canonical dodecatiad daemon surfaces; shown as unavailable_standalone."
       }
     },
     {
-      "ts": 1796273967.1512282,
+      "ts": 1796273783.6410913,
       "name": "feedback.loop",
       "payload": {
-        "cycle_id": "cyc-1796273966-94222",
-        "ts": 1796273966.6800203,
+        "cycle_id": "cyc-1796273782-27990",
+        "ts": 1796273782.6783643,
         "meaning_score": 0.7524,
-        "pred_err": 0.1258,
-        "qualia_valence": -0.0641,
-        "qualia_arousal": 0.8857,
-        "phi": 0.3409,
+        "pred_err": 0.0127,
+        "qualia_valence": -0.0367,
+        "qualia_arousal": 0.879,
+        "phi": 0.3422,
         "psi": 0.4706,
-        "sigma": 0.3681,
+        "sigma": 0.3634,
         "epsilon": 0.7,
-        "cpu_load": 26.7,
-        "ram_pct": 13.0,
+        "cpu_load": 24.2,
+        "ram_pct": 12.3,
         "recommendation": "analyst",
         "swap_threshold_delta": -0.02,
         "curiosity_boost": 0.2476,
@@ -1290,933 +1736,9 @@
       }
     },
     {
-      "ts": 1796273966.0456638,
+      "ts": 1796273783.3345137,
       "name": "kernel.drift",
       "payload": {}
-    },
-    {
-      "ts": 1796273966.0430093,
-      "name": "kernel.soma",
-      "payload": {
-        "cpu_percent": 26.7,
-        "ram_percent": 13.0,
-        "load_per_core": 0.139,
-        "disk_percent": 36.0,
-        "psi_cpu_some": 0.26,
-        "psi_io_some": 1.81,
-        "psi_mem_some": 0.8,
-        "gpu_vram_used_gb": 21.037,
-        "gpu_vram_total_gb": 24.153,
-        "gpu_util_percent": 0,
-        "gpu_power_w": 29.0,
-        "gpu_temp_c": 53
-      }
-    },
-    {
-      "ts": 1796273966.0402162,
-      "name": "kernel.soul",
-      "payload": {
-        "phi": 0.3409,
-        "psi": 0.4706,
-        "sigma": 0.3681,
-        "epsilon": 0.7,
-        "dominant_token": "yba-afex-sovereignty"
-      }
-    },
-    {
-      "ts": 1796273966.0373259,
-      "name": "kernel.affect",
-      "payload": {
-        "analyst": {
-          "status": "no_data"
-        },
-        "executor": {
-          "status": "no_data"
-        },
-        "mono_source": false
-      }
-    },
-    {
-      "ts": 1796273966.032369,
-      "name": "kernel.cycle",
-      "payload": {
-        "ts": 1796273965.2277992,
-        "models": {},
-        "affect": {
-          "analyst": {
-            "status": "no_data"
-          },
-          "executor": {
-            "status": "no_data"
-          }
-        },
-        "soul": {
-          "phi": 0.3409,
-          "psi": 0.4706,
-          "sigma": 0.3681,
-          "epsilon": 0.7,
-          "dominant_token": "yba-afex-sovereignty"
-        },
-        "soma": {
-          "cpu_percent": 26.7,
-          "ram_percent": 13.0,
-          "load_per_core": 0.139,
-          "disk_percent": 36.0,
-          "psi_cpu_some": 0.26,
-          "psi_io_some": 1.81,
-          "psi_mem_some": 0.8,
-          "gpu_vram_used_gb": 21.037,
-          "gpu_vram_total_gb": 24.153,
-          "gpu_util_percent": 0,
-          "gpu_power_w": 29.0,
-          "gpu_temp_c": 53
-        },
-        "mesh_topics": [
-          "agency.desire",
-          "feedback.loop",
-          "kernel.affect",
-          "kernel.attractor",
-          "kernel.attractor_10d",
-          "kernel.cycle",
-          "kernel.dendritic",
-          "kernel.drift",
-          "kernel.freud10d",
-          "kernel.homeostasis",
-          "kernel.metastability",
-          "kernel.phi_iit",
-          "kernel.phi_layer",
-          "kernel.phi_meta",
-          "kernel.regime_shift",
-          "kernel.soma",
-          "kernel.soul",
-          "kernel.sovereign_kuramoto",
-          "kernel.workspace",
-          "kernel.workspace.ignition",
-          "soul.dodeca"
-        ],
-        "drift": {},
-        "producing": false,
-        "attractor": {
-          "google/gemma-4-E4B-it": {
-            "n_records": 38,
-            "norm_drift_mean": 9.0064,
-            "divergent_layer": 42,
-            "drift_concentration": 0.1066,
-            "entropy_now": 3.3341,
-            "entropy_baseline": 3.3762,
-            "entropy_collapse": 0.0125,
-            "attractor_score": 0.3678,
-            "glial_gate": {
-              "allow_generation": false,
-              "glial": {
-                "habituated": 0.8997,
-                "sensitized": 1.0,
-                "vagus_sedative": 0.0,
-                "pause_code": null,
-                "n": 38,
-                "mean_signal": 3.3673
-              },
-              "reason": "habituated>=0.8"
-            }
-          },
-          "google/gemma-4-12B-it": {
-            "n_records": 78,
-            "norm_drift_mean": 9.2578,
-            "divergent_layer": 48,
-            "drift_concentration": 0.0991,
-            "entropy_now": 1.4687,
-            "entropy_baseline": 2.2059,
-            "entropy_collapse": 0.3342,
-            "attractor_score": 0.5708,
-            "glial_gate": {
-              "allow_generation": false,
-              "glial": {
-                "habituated": 0.6988,
-                "sensitized": 1.0,
-                "vagus_sedative": 1.0,
-                "pause_code": "pause_code",
-                "n": 78,
-                "mean_signal": 8.2815
-              },
-              "reason": "vagus_sedative>=0.5"
-            }
-          },
-          "google/gemma-4-E2B-it-qat-w4a16-ct": {
-            "n_records": 17,
-            "norm_drift_mean": 6.8081,
-            "divergent_layer": 35,
-            "drift_concentration": 0.1743,
-            "entropy_now": 3.0276,
-            "entropy_baseline": 2.8053,
-            "entropy_collapse": 0.0,
-            "attractor_score": 0.2723,
-            "glial_gate": {
-              "allow_generation": false,
-              "glial": {
-                "habituated": 0.0,
-                "sensitized": 1.0,
-                "vagus_sedative": 1.0,
-                "pause_code": "pause_code",
-                "n": 17,
-                "mean_signal": 357.2156
-              },
-              "reason": "vagus_sedative>=0.5"
-            }
-          },
-          "google/gemma-4-26B-A4B-it-qat-q4_0-gguf": {
-            "n_records": 256,
-            "norm_drift_mean": 16.0484,
-            "divergent_layer": 29,
-            "drift_concentration": 0.0466,
-            "entropy_now": null,
-            "entropy_baseline": null,
-            "entropy_collapse": 0.0,
-            "attractor_score": 0.4,
-            "glial_gate": {
-              "allow_generation": true,
-              "glial": {
-                "habituated": 0.1813,
-                "sensitized": 1.0,
-                "vagus_sedative": 0.0,
-                "pause_code": null,
-                "n": 256,
-                "mean_signal": 496.6172
-              },
-              "reason": "ok"
-            }
-          },
-          "google/gemma-4-E4B-it-qat-q4_0-gguf": {
-            "n_records": 256,
-            "norm_drift_mean": 10.7957,
-            "divergent_layer": 35,
-            "drift_concentration": 0.0476,
-            "entropy_now": null,
-            "entropy_baseline": null,
-            "entropy_collapse": 0.0,
-            "attractor_score": 0.4,
-            "glial_gate": {
-              "allow_generation": true,
-              "glial": {
-                "habituated": 0.1813,
-                "sensitized": 1.0,
-                "vagus_sedative": 0.0,
-                "pause_code": null,
-                "n": 256,
-                "mean_signal": 466.3945
-              },
-              "reason": "ok"
-            }
-          }
-        },
-        "phi_layer": {
-          "google/gemma-4-E4B-it": {
-            "phi_breadth": 0.988,
-            "phi_temporal_mi": 1.2164,
-            "phi_internal": 0.8268,
-            "n_records": 38,
-            "note": "proxy informacional \u2014 n\u00e3o \u00e9 \u03a6 causal IIT",
-            "spectral": {
-              "eff_rank_mean": 1.472,
-              "spectral_entropy_mean": 0.3742,
-              "ipr_dim_mean": 29.53,
-              "ipr_dim_pct": 1.15,
-              "bond_dim_max_mean": 40.0,
-              "hidden_dim": 2560,
-              "n_layers": 43,
-              "n_files": 8,
-              "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
-            }
-          },
-          "google/gemma-4-12B-it": {
-            "phi_breadth": 0.9723,
-            "phi_temporal_mi": 0.9778,
-            "phi_internal": 0.7715,
-            "n_records": 78,
-            "note": "proxy informacional \u2014 n\u00e3o \u00e9 \u03a6 causal IIT",
-            "spectral": {
-              "eff_rank_mean": 2.0,
-              "spectral_entropy_mean": 0.6124,
-              "ipr_dim_mean": 103.43,
-              "ipr_dim_pct": 2.69,
-              "bond_dim_max_mean": 59.78,
-              "hidden_dim": 3840,
-              "n_layers": 49,
-              "n_files": 8,
-              "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
-            }
-          },
-          "google/gemma-4-E2B-it-qat-w4a16-ct": {
-            "phi_breadth": 0.9789,
-            "phi_temporal_mi": 1.5383,
-            "phi_internal": 0.8832,
-            "n_records": 17,
-            "note": "proxy informacional \u2014 n\u00e3o \u00e9 \u03a6 causal IIT",
-            "spectral": {
-              "eff_rank_mean": 2.974,
-              "spectral_entropy_mean": 1.0563,
-              "ipr_dim_mean": 37.78,
-              "ipr_dim_pct": 2.46,
-              "bond_dim_max_mean": 32.0,
-              "hidden_dim": 1536,
-              "n_layers": 36,
-              "n_files": 8,
-              "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
-            }
-          },
-          "google/gemma-4-26B-A4B-it-qat-q4_0-gguf": {
-            "phi_breadth": 0.9901,
-            "phi_temporal_mi": 0.9952,
-            "phi_internal": 0.7855,
-            "n_records": 256,
-            "note": "proxy informacional \u2014 n\u00e3o \u00e9 \u03a6 causal IIT",
-            "spectral": {
-              "eff_rank_mean": 4.812,
-              "spectral_entropy_mean": 1.5416,
-              "ipr_dim_mean": 77.34,
-              "ipr_dim_pct": 2.75,
-              "bond_dim_max_mean": 44.0,
-              "hidden_dim": 2816,
-              "n_layers": 30,
-              "n_files": 8,
-              "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
-            }
-          },
-          "google/gemma-4-E4B-it-qat-q4_0-gguf": {
-            "phi_breadth": 0.9891,
-            "phi_temporal_mi": 0.8525,
-            "phi_internal": 0.7574,
-            "n_records": 256,
-            "note": "proxy informacional \u2014 n\u00e3o \u00e9 \u03a6 causal IIT",
-            "spectral": {
-              "eff_rank_mean": 2.773,
-              "spectral_entropy_mean": 0.9652,
-              "ipr_dim_mean": 5.65,
-              "ipr_dim_pct": 0.22,
-              "bond_dim_max_mean": 40.0,
-              "hidden_dim": 2560,
-              "n_layers": 42,
-              "n_files": 8,
-              "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
-            }
-          },
-          "google/gemma-4-31B-it": {
-            "spectral": {
-              "eff_rank_mean": 1.22,
-              "spectral_entropy_mean": 0.1909,
-              "ipr_dim_mean": 87.19,
-              "ipr_dim_pct": 1.62,
-              "bond_dim_max_mean": 64.0,
-              "hidden_dim": 5376,
-              "n_layers": 61,
-              "n_files": 2,
-              "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
-            },
-            "n_records": 0,
-            "note": "spectral-only (janela <6) \u2014 proxy informacional"
-          }
-        },
-        "homeostasis": {
-          "timestamp": 1796273965.9767847,
-          "state": "warning",
-          "action": "monitor",
-          "state_changed": false,
-          "sublimated": false,
-          "metrics": {
-            "cpu_percent": 26.7,
-            "memory_percent": 13.0,
-            "disk_percent": 0.0,
-            "vram_percent": 87.09891110835093,
-            "timestamp": 1796273965.9767497,
-            "state": "warning"
-          },
-          "throttled": false,
-          "producing": false
-        },
-        "psi_engine": {
-          "psi_gaussian": 0.444854,
-          "sigma_support": 0.39681
-        },
-        "desire": {
-          "intensity": 1.0,
-          "vector": {
-            "homeostatic_optimum": 1.0,
-            "vram_headroom": 1.0
-          },
-          "rust_desire": {
-            "lack_of_being": 1.0,
-            "epsilon_desire": 0.5932,
-            "drive_type": "ACTIVE_SEEKING",
-            "history_len": 739
-          }
-        },
-        "phi_meta": {
-          "phi_meta": 0.0,
-          "complexity": -0.0,
-          "integration": 0.0,
-          "window": 40,
-          "elements": [
-            "activations",
-            "affect_analyst",
-            "affect_executor",
-            "homeo_stable",
-            "mesh_active",
-            "soma_ok",
-            "soul_phi"
-          ],
-          "mip_side_a": [
-            "activations"
-          ],
-          "mip_side_b": [
-            "affect_analyst",
-            "affect_executor",
-            "homeo_stable",
-            "mesh_active",
-            "soma_ok",
-            "soul_phi"
-          ],
-          "mip_top3": [
-            {
-              "loss": -0.0,
-              "side_a": [
-                "activations"
-              ],
-              "side_b": [
-                "affect_analyst",
-                "affect_executor",
-                "homeo_stable",
-                "mesh_active",
-                "soma_ok",
-                "soul_phi"
-              ]
-            },
-            {
-              "loss": -0.0,
-              "side_a": [
-                "affect_analyst"
-              ],
-              "side_b": [
-                "activations",
-                "affect_executor",
-                "homeo_stable",
-                "mesh_active",
-                "soma_ok",
-                "soul_phi"
-              ]
-            },
-            {
-              "loss": -0.0,
-              "side_a": [
-                "activations",
-                "affect_analyst"
-              ],
-              "side_b": [
-                "affect_executor",
-                "homeo_stable",
-                "mesh_active",
-                "soma_ok",
-                "soul_phi"
-              ]
-            }
-          ],
-          "n_distinct_states": 1,
-          "diversity": 0.025,
-          "scale": "bits over 7 binary flags, window 40 [PRX]",
-          "e_landauer_j_per_bit": "3.1212e-21",
-          "power_w": 29.0,
-          "temp_c": 53,
-          "bit_flow_real_bits_s": "9.2912e+21",
-          "phi_integrated_bits": 0.0,
-          "cohesion": 0.0,
-          "phi_bit_flow_rate_bits_s": "0.0000e+00",
-          "vs_i5_ratio": 0.6852,
-          "pressure_channels": {
-            "psi_io": 0.0181,
-            "psi_mem": 0.008,
-            "psi_cpu": 0.0026,
-            "vram_ratio": 0.871,
-            "load_core": 0.139
-          },
-          "pressure_load": 0.2396,
-          "pressure_headroom": 0.7604,
-          "phi_effective_bits_s": "0.0000e+00"
-        },
-        "phi_iit": {
-          "label": "[EXP]",
-          "alpha": 0.54,
-          "state": [
-            0,
-            1,
-            1,
-            0
-          ],
-          "big_phi_iit3": 0.750933,
-          "major_complex": [
-            "M",
-            "R"
-          ],
-          "mip_cut": "Cut [R] \u2501\u2501/ /\u2501\u2501\u27a4 [M]",
-          "unreachable_states": 0,
-          "phi": 0.750933,
-          "phi_raw": 0.3409,
-          "phi_contract_version": "2.1"
-        },
-        "duration_s": 0.874,
-        "metastability": {
-          "s_meta": 0.0043,
-          "coherence_now": 0.377,
-          "m_t": {
-            "pressure_load": 0.2396,
-            "cohesion": 0.0,
-            "producing": false,
-            "homeo_state": "warning"
-          },
-          "c_soma": {
-            "power": 0.1812,
-            "temp": 0.4035,
-            "latency": 0.0874,
-            "vram": 0.871,
-            "c_soma": 0.3858
-          },
-          "corroboration": 0.1667,
-          "angst": 47,
-          "channels": {
-            "psi_io_some": 0.0181,
-            "psi_mem_some": 0.008,
-            "psi_cpu_some": 0.0026,
-            "cpu_percent": 0.267,
-            "vram_ratio": 0.871,
-            "gpu_temp": 0.4035
-          },
-          "window": 40,
-          "note": "m\u00e9tricas de textura de regime \u2014 proxy metastability-lite, n\u00e3o \u00edndice de Kelso"
-        },
-        "freud10d": {
-          "consciousness": 0.5820638537406921,
-          "state": {
-            "phi": 0.3015120029449463,
-            "psi": 0.487881600856781,
-            "sigma": 0.3193109929561615,
-            "epsilon": 0.4010457396507263,
-            "omega": 0.5820638537406921,
-            "lambda_": 0.4695502519607544,
-            "zeta": 0.7039044499397278
-          },
-          "state_vec": [
-            0.3015120029449463,
-            0.487881600856781,
-            0.5820638537406921,
-            0.35031047463417053,
-            0.2391251176595688,
-            0.4010457396507263,
-            0.7039044499397278,
-            0.3193109929561615,
-            0.445552796125412,
-            0.4695502519607544
-          ],
-          "inrc": {
-            "op": "I",
-            "reason": "coherent_field_mean_abs=0.430",
-            "transformed_vec": [
-              0.30151,
-              0.48788,
-              0.58206,
-              0.35031,
-              0.23913,
-              0.40105,
-              0.7039,
-              0.31931,
-              0.44555,
-              0.46955
-            ],
-            "steering_hint": "INRC-I (Identidade): Campo ps\u00edquico coerente \u2014 mantenha a estrat\u00e9gia atual e prossiga com execu\u00e7\u00e3o incremental verificada."
-          },
-          "topographic": {
-            "conscious": 0.5820638537406921,
-            "preconscious": 0.35031047463417053,
-            "unconscious": 0.2391251176595688,
-            "repression": 0.30000001192092896,
-            "return_repressed": 0.20000000298023224
-          },
-          "structural": {
-            "id_drive": 0.4010457396507263,
-            "ego_mediation": 0.7039044499397278,
-            "superego_censorship": 0.3193109929561615,
-            "conflict_intensity": 0.08173474669456482
-          },
-          "neutrosophic": {
-            "phi": {
-              "T": 0.3015120029449463,
-              "I": 0.6984879970550537,
-              "F": 0.0
-            },
-            "psi": {
-              "T": 0.487881600856781,
-              "I": 0.512118399143219,
-              "F": 0.0
-            },
-            "omega": {
-              "T": 0.5820638537406921,
-              "I": 0.41793614625930786,
-              "F": 0.0
-            },
-            "theta": {
-              "T": 0.35031047463417053,
-              "I": 0.6496895551681519,
-              "F": 0.0
-            },
-            "upsilon": {
-              "T": 0.2391251176595688,
-              "I": 0.76087486743927,
-              "F": 0.0
-            },
-            "xi": {
-              "T": 0.4010457396507263,
-              "I": 0.5989542603492737,
-              "F": 0.0
-            },
-            "zeta": {
-              "T": 0.7039044499397278,
-              "I": 0.2960955500602722,
-              "F": 0.0
-            },
-            "eta": {
-              "T": 0.3193109929561615,
-              "I": 0.6806889772415161,
-              "F": 0.0
-            },
-            "kappa": {
-              "T": 0.445552796125412,
-              "I": 0.5544471740722656,
-              "F": 0.0
-            },
-            "lambda_": {
-              "T": 0.4695502519607544,
-              "I": 0.5304497480392456,
-              "F": 0.0
-            }
-          },
-          "tension": 4.300257280468941,
-          "pleasure": -0.006398200988769531,
-          "tension_window": [
-            3.637956142425537,
-            3.700716733932495,
-            3.746025562286377,
-            3.7918078899383545,
-            3.8337574005126953,
-            3.8724710941314697,
-            3.90887188911438,
-            3.9418466091156006,
-            3.9760751724243164,
-            4.000317096710205,
-            4.0273356437683105,
-            4.050865650177002,
-            4.07255220413208,
-            4.093688011169434,
-            4.112619400024414,
-            4.130073070526123,
-            4.147044658660889,
-            4.162759780883789,
-            4.178109169006348,
-            4.191573143005371,
-            4.204548358917236,
-            4.216441631317139,
-            4.227541446685791,
-            4.23775053024292,
-            4.246903896331787,
-            4.256001949310303,
-            4.264927387237549,
-            4.2724714279174805,
-            4.279427528381348,
-            4.287082672119141,
-            4.293859004974365,
-            4.300257205963135
-          ]
-        },
-        "sovereign_kuramoto": {
-          "kuramoto_r_pair": 0.9805,
-          "kuramoto_r_triad": 0.9536,
-          "hopf_spectral_radius": 0.8909,
-          "hopf_regime": "fixed_point",
-          "hopf_reading": "neurotic_equilibrium",
-          "lif_mean_threshold": -52.1756
-        },
-        "attractor_10d": {
-          "current_attractor": "POSICAO_EP",
-          "distance_to_attractor": 0.4401,
-          "regime_confidence": 0.644,
-          "transition_candidate": "NENHUM",
-          "state_norm": 1.423,
-          "all_distances": {
-            "ESTAVEL_REPARACAO": 1.113,
-            "COLAPSO_DISSOCIACAO": 3.5363,
-            "POSICAO_EP": 0.4401,
-            "POSICAO_D": 0.7828
-          }
-        },
-        "dendritic": {
-          "n_graph_nodes": 16,
-          "dendritic_depth": 4.8417,
-          "morphology_score": 0.6772,
-          "ipr_dim_mean": 0.262485,
-          "eff_dim_ratio_mean": 0.015744,
-          "contract_retention_cosine": 0.6394,
-          "contract_drift": 0.3606,
-          "scale": "layer correlation graph [PRX/TXT]",
-          "file": "20261202T153358233162_google_gemma_4_E2B_it_qat_w4a16_ct.npz",
-          "model": "google/gemma-4-E2B-it-qat-w4a16-ct",
-          "n_layers": 36,
-          "n_steps": 5
-        },
-        "workspace": {
-          "distinct_prefixes": 4,
-          "prefixes": [
-            "agency",
-            "feedback",
-            "kernel",
-            "soul"
-          ],
-          "n_active_prefixes": 4,
-          "synergy_proxy": 0.0,
-          "coherence_t": null,
-          "ignited": true,
-          "window": 40,
-          "scale": "prefix-count + bits [TXT/PRX]",
-          "statute": "GWT-lite broadcast texture \u2014 not consciousness, not \u03a6"
-        }
-      }
-    },
-    {
-      "ts": 1796273966.0289116,
-      "name": "kernel.workspace",
-      "payload": {
-        "distinct_prefixes": 4,
-        "prefixes": [
-          "agency",
-          "feedback",
-          "kernel",
-          "soul"
-        ],
-        "n_active_prefixes": 4,
-        "synergy_proxy": 0.0,
-        "coherence_t": null,
-        "ignited": true,
-        "window": 40,
-        "scale": "prefix-count + bits [TXT/PRX]",
-        "statute": "GWT-lite broadcast texture \u2014 not consciousness, not \u03a6"
-      }
-    },
-    {
-      "ts": 1796273966.0258586,
-      "name": "kernel.workspace.ignition",
-      "payload": {
-        "distinct_prefixes": 4,
-        "prefixes": [
-          "agency",
-          "feedback",
-          "kernel",
-          "soul"
-        ],
-        "n_active_prefixes": 4,
-        "synergy_proxy": 0.0,
-        "coherence_t": null,
-        "ignited": true,
-        "window": 40,
-        "scale": "prefix-count + bits [TXT/PRX]",
-        "statute": "GWT-lite broadcast texture \u2014 not consciousness, not \u03a6"
-      }
-    },
-    {
-      "ts": 1796273966.0221653,
-      "name": "kernel.dendritic",
-      "payload": {
-        "n_graph_nodes": 16,
-        "dendritic_depth": 4.8417,
-        "morphology_score": 0.6772,
-        "ipr_dim_mean": 0.262485,
-        "eff_dim_ratio_mean": 0.015744,
-        "contract_retention_cosine": 0.6394,
-        "contract_drift": 0.3606,
-        "scale": "layer correlation graph [PRX/TXT]",
-        "file": "20261202T153358233162_google_gemma_4_E2B_it_qat_w4a16_ct.npz",
-        "model": "google/gemma-4-E2B-it-qat-w4a16-ct",
-        "n_layers": 36,
-        "n_steps": 5
-      }
-    },
-    {
-      "ts": 1796273966.0027251,
-      "name": "kernel.attractor_10d",
-      "payload": {
-        "current_attractor": "POSICAO_EP",
-        "distance_to_attractor": 0.4401,
-        "regime_confidence": 0.644,
-        "transition_candidate": "NENHUM",
-        "state_norm": 1.423,
-        "all_distances": {
-          "ESTAVEL_REPARACAO": 1.113,
-          "COLAPSO_DISSOCIACAO": 3.5363,
-          "POSICAO_EP": 0.4401,
-          "POSICAO_D": 0.7828
-        }
-      }
-    },
-    {
-      "ts": 1796273965.99965,
-      "name": "kernel.sovereign_kuramoto",
-      "payload": {
-        "kuramoto_r_pair": 0.9805,
-        "kuramoto_r_triad": 0.9536,
-        "hopf_spectral_radius": 0.8909,
-        "hopf_regime": "fixed_point",
-        "hopf_reading": "neurotic_equilibrium",
-        "lif_mean_threshold": -52.1756
-      }
-    },
-    {
-      "ts": 1796273965.9949021,
-      "name": "kernel.freud10d",
-      "payload": {
-        "consciousness": 0.5820638537406921,
-        "state": {
-          "phi": 0.3015120029449463,
-          "psi": 0.487881600856781,
-          "sigma": 0.3193109929561615,
-          "epsilon": 0.4010457396507263,
-          "omega": 0.5820638537406921,
-          "lambda_": 0.4695502519607544,
-          "zeta": 0.7039044499397278
-        },
-        "state_vec": [
-          0.3015120029449463,
-          0.487881600856781,
-          0.5820638537406921,
-          0.35031047463417053,
-          0.2391251176595688,
-          0.4010457396507263,
-          0.7039044499397278,
-          0.3193109929561615,
-          0.445552796125412,
-          0.4695502519607544
-        ],
-        "inrc": {
-          "op": "I",
-          "reason": "coherent_field_mean_abs=0.430",
-          "transformed_vec": [
-            0.30151,
-            0.48788,
-            0.58206,
-            0.35031,
-            0.23913,
-            0.40105,
-            0.7039,
-            0.31931,
-            0.44555,
-            0.46955
-          ],
-          "steering_hint": "INRC-I (Identidade): Campo ps\u00edquico coerente \u2014 mantenha a estrat\u00e9gia atual e prossiga com execu\u00e7\u00e3o incremental verificada."
-        },
-        "topographic": {
-          "conscious": 0.5820638537406921,
-          "preconscious": 0.35031047463417053,
-          "unconscious": 0.2391251176595688,
-          "repression": 0.30000001192092896,
-          "return_repressed": 0.20000000298023224
-        },
-        "structural": {
-          "id_drive": 0.4010457396507263,
-          "ego_mediation": 0.7039044499397278,
-          "superego_censorship": 0.3193109929561615,
-          "conflict_intensity": 0.08173474669456482
-        },
-        "neutrosophic": {
-          "phi": {
-            "T": 0.3015120029449463,
-            "I": 0.6984879970550537,
-            "F": 0.0
-          },
-          "psi": {
-            "T": 0.487881600856781,
-            "I": 0.512118399143219,
-            "F": 0.0
-          },
-          "omega": {
-            "T": 0.5820638537406921,
-            "I": 0.41793614625930786,
-            "F": 0.0
-          },
-          "theta": {
-            "T": 0.35031047463417053,
-            "I": 0.6496895551681519,
-            "F": 0.0
-          },
-          "upsilon": {
-            "T": 0.2391251176595688,
-            "I": 0.76087486743927,
-            "F": 0.0
-          },
-          "xi": {
-            "T": 0.4010457396507263,
-            "I": 0.5989542603492737,
-            "F": 0.0
-          },
-          "zeta": {
-            "T": 0.7039044499397278,
-            "I": 0.2960955500602722,
-            "F": 0.0
-          },
-          "eta": {
-            "T": 0.3193109929561615,
-            "I": 0.6806889772415161,
-            "F": 0.0
-          },
-          "kappa": {
-            "T": 0.445552796125412,
-            "I": 0.5544471740722656,
-            "F": 0.0
-          },
-          "lambda_": {
-            "T": 0.4695502519607544,
-            "I": 0.5304497480392456,
-            "F": 0.0
-          }
-        },
-        "tension": 4.300257280468941,
-        "pleasure": -0.006398200988769531,
-        "tension_window": [
-          3.637956142425537,
-          3.700716733932495,
-          3.746025562286377,
-          3.7918078899383545,
-          3.8337574005126953,
-          3.8724710941314697,
-          3.90887188911438,
-          3.9418466091156006,
-          3.9760751724243164,
-          4.000317096710205,
-          4.0273356437683105,
-          4.050865650177002,
-          4.07255220413208,
-          4.093688011169434,
-          4.112619400024414,
-          4.130073070526123,
-          4.147044658660889,
-          4.162759780883789,
-          4.178109169006348,
-          4.191573143005371,
-          4.204548358917236,
-          4.216441631317139,
-          4.227541446685791,
-          4.23775053024292,
-          4.246903896331787,
-          4.256001949310303,
-          4.264927387237549,
-          4.2724714279174805,
-          4.279427528381348,
-          4.287082672119141,
-          4.293859004974365,
-          4.300257205963135
-        ]
-      }
     }
   ],
   "mesh_xray": null,
@@ -2239,7 +1761,7 @@
       "stage.imagination": 1.0,
       "stage.sovereign_logic": 1.0
     },
-    "events_24h": 44548
+    "events_24h": 44542
   },
   "battery": {
     "runs": [
@@ -3230,25 +2752,25 @@
     "vector_sidecars_count": 275,
     "step_sidecars_count": 79,
     "models": {
-      "google/gemma-4-12B-it": {
-        "eff_rank_mean": 2.0,
-        "spectral_entropy_mean": 0.6124,
-        "ipr_dim_mean": 103.43,
-        "ipr_dim_pct": 2.69,
-        "bond_dim_max_mean": 59.78,
-        "hidden_dim": 3840,
-        "n_layers": 49,
+      "google/gemma-4-E2B-it-qat-w4a16-ct": {
+        "eff_rank_mean": 2.974,
+        "spectral_entropy_mean": 1.0563,
+        "ipr_dim_mean": 37.78,
+        "ipr_dim_pct": 2.46,
+        "bond_dim_max_mean": 32.0,
+        "hidden_dim": 1536,
+        "n_layers": 36,
         "n_files": 8,
         "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
       },
-      "google/gemma-4-E4B-it": {
-        "eff_rank_mean": 1.472,
-        "spectral_entropy_mean": 0.3742,
-        "ipr_dim_mean": 29.53,
-        "ipr_dim_pct": 1.15,
+      "google/gemma-4-E4B-it-qat-q4_0-gguf": {
+        "eff_rank_mean": 2.773,
+        "spectral_entropy_mean": 0.9652,
+        "ipr_dim_mean": 5.65,
+        "ipr_dim_pct": 0.22,
         "bond_dim_max_mean": 40.0,
         "hidden_dim": 2560,
-        "n_layers": 43,
+        "n_layers": 42,
         "n_files": 8,
         "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
       },
@@ -3263,25 +2785,14 @@
         "n_files": 2,
         "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
       },
-      "google/gemma-4-E4B-it-qat-q4_0-gguf": {
-        "eff_rank_mean": 2.773,
-        "spectral_entropy_mean": 0.9652,
-        "ipr_dim_mean": 5.65,
-        "ipr_dim_pct": 0.22,
+      "google/gemma-4-E4B-it": {
+        "eff_rank_mean": 1.472,
+        "spectral_entropy_mean": 0.3742,
+        "ipr_dim_mean": 29.53,
+        "ipr_dim_pct": 1.15,
         "bond_dim_max_mean": 40.0,
         "hidden_dim": 2560,
-        "n_layers": 42,
-        "n_files": 8,
-        "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
-      },
-      "google/gemma-4-E2B-it-qat-w4a16-ct": {
-        "eff_rank_mean": 2.974,
-        "spectral_entropy_mean": 1.0563,
-        "ipr_dim_mean": 37.78,
-        "ipr_dim_pct": 2.46,
-        "bond_dim_max_mean": 32.0,
-        "hidden_dim": 1536,
-        "n_layers": 36,
+        "n_layers": 43,
         "n_files": 8,
         "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
       },
@@ -3293,6 +2804,17 @@
         "bond_dim_max_mean": 44.0,
         "hidden_dim": 2816,
         "n_layers": 30,
+        "n_files": 8,
+        "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
+      },
+      "google/gemma-4-12B-it": {
+        "eff_rank_mean": 2.0,
+        "spectral_entropy_mean": 0.6124,
+        "ipr_dim_mean": 103.43,
+        "ipr_dim_pct": 2.69,
+        "bond_dim_max_mean": 59.78,
+        "hidden_dim": 3840,
+        "n_layers": 49,
         "n_files": 8,
         "note": "proxy espectral/MPS \u2014 n\u00e3o \u00e9 \u03a6 causal IIT"
       }
@@ -3517,15 +3039,16 @@
   "state_snapshots": [
     "state_20261202T111111192852Z.tar.gz",
     "state_20261202T171245397973Z.tar.gz",
-    "state_20261202T231419650199Z.tar.gz"
+    "state_20261202T231419650199Z.tar.gz",
+    "state_20261203T134304529476Z.tar.gz"
   ],
   "mps_harvest": {
     "count": 0,
     "recent": []
   },
   "integration_loop": {
-    "cycles": 3000,
-    "last_ts": 1796273966.6800203
+    "cycles": 2997,
+    "last_ts": 1796273782.6783643
   },
   "memtrias": {
     "memories": 389
