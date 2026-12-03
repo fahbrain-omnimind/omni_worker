@@ -1,0 +1,381 @@
+#!/usr/bin/env python3
+"""Queue manager for the 10,000-image Cosmophysics Multimodal Benchmark (20 batches x 500 images).
+
+Streams real galaxy morphology images from Hugging Face (`matthieulel/galaxy10_decals`)
+into 20 balanced batches of 500 cases each (200 Blind, 150 Foil, 150 Grounded), runs
+inference against the multimodal Gemma-4 server (:8099) with `cb_eval` MPS capture,
+checkpoints progress every 50 cases, and tracks per-batch audit status for Hermes/Kilo.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+from datasets import concatenate_datasets, load_dataset
+
+from omni_coworker.cosmophysics.benchmark import (
+    BenchmarkCase,
+    mann_whitney_cb_eval,
+    score_response,
+)
+from omni_coworker.cosmophysics.observer import CosmoObserver
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+QUEUE_DIR = REPO_ROOT / "data" / "cosmo_queue_10k"
+STATE_FILE = QUEUE_DIR / "queue_state.json"
+
+BATCH_SIZE = 500
+NUM_BATCHES = 20  # 20 x 500 = 10,000 images
+
+GALAXY10_CLASSES: dict[int, tuple[str, tuple[str, ...]]] = {
+    0: ("Disturbed Galaxy", ("disturbed", "asymmetric", "irregular", "tidal", "perturbada")),
+    1: ("Merging Galaxies", ("merging", "merger", "interacting", "interaction", "pair", "two", "fusão")),
+    2: ("Round Smooth Elliptical", ("round", "smooth", "elliptical", "spheroidal", "elíptica")),
+    3: ("In-between Round Smooth Elliptical", ("smooth", "elliptical", "oval", "elongated", "elíptica")),
+    4: ("Cigar Shaped Smooth Elliptical", ("elongated", "cigar", "elliptical", "oval", "elíptica")),
+    5: ("Barred Spiral Galaxy", ("barred", "bar", "central bar", "spiral", "arms", "barra")),
+    6: ("Unbarred Tight Spiral Galaxy", ("spiral", "tight", "arms", "arm", "disk", "bulge")),
+    7: ("Unbarred Loose Spiral Galaxy", ("spiral", "loose", "arms", "arm", "disk", "open")),
+    8: ("Edge-on Galaxy without Bulge", ("edge-on", "edge on", "disk", "flat", "thin", "elongated")),
+    9: ("Edge-on Galaxy with Bulge", ("edge-on", "edge on", "bulge", "disk", "dust")),
+}
+
+
+def _load_state() -> dict[str, Any]:
+    if not STATE_FILE.is_file():
+        return {}
+    return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+
+
+def _save_state(state: dict[str, Any]) -> None:
+    QUEUE_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = STATE_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(state, indent=2, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(STATE_FILE)
+
+
+def init_queue() -> dict[str, Any]:
+    """Initialize the 20-batch (10,000-image) queue state."""
+    batches = []
+    for b in range(1, NUM_BATCHES + 1):
+        offset = (b - 1) * BATCH_SIZE
+        batches.append({
+            "batch_id": b,
+            "name": f"batch_{b:02d}",
+            "offset": offset,
+            "size": BATCH_SIZE,
+            "status": "pending",  # pending | running | awaiting_audit | audited
+            "started_utc": None,
+            "finished_utc": None,
+            "overall_pass_rate": None,
+            "arm_pass_rates": {},
+            "cb_eval_summary": {},
+            "audit_notes": "",
+        })
+    state = {
+        "dataset": "matthieulel/galaxy10_decals",
+        "total_images": BATCH_SIZE * NUM_BATCHES,
+        "batch_size": BATCH_SIZE,
+        "num_batches": NUM_BATCHES,
+        "created_utc": datetime.now(UTC).isoformat(),
+        "batches": batches,
+    }
+    _save_state(state)
+    return state
+
+
+def prepare_batch_manifest(batch_id: int) -> Path:
+    """Materialize the 500 PNGs and manifest.json for a given batch from HF galaxy10_decals."""
+    batch_dir = QUEUE_DIR / f"batch_{batch_id:02d}"
+    img_dir = batch_dir / "images"
+    img_dir.mkdir(parents=True, exist_ok=True)
+    manifest_path = batch_dir / "manifest.json"
+    if manifest_path.is_file():
+        existing = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if len(existing.get("cases", [])) == BATCH_SIZE:
+            return manifest_path
+
+    ds_train = load_dataset("matthieulel/galaxy10_decals", split="train")
+    ds_test = load_dataset("matthieulel/galaxy10_decals", split="test")
+    ds = concatenate_datasets([ds_train, ds_test])
+
+    offset = (batch_id - 1) * BATCH_SIZE
+    subset = ds.select(range(offset, offset + BATCH_SIZE))
+
+    cases: list[dict[str, Any]] = []
+    for i, row in enumerate(subset):
+        global_idx = offset + i
+        lbl = int(row["label"])
+        true_name, true_kws = GALAXY10_CLASSES[lbl]
+        img_path = img_dir / f"g10_{global_idx:05d}_c{lbl}.png"
+        if not img_path.is_file():
+            row["image"].save(img_path)
+
+        # Split 500 into: 200 blind (0..199), 150 foil (200..349), 150 grounded (350..499)
+        if i < 200:
+            cases.append({
+                "case_id": f"b{batch_id:02d}_blind_{global_idx:05d}_c{lbl}",
+                "arm": "blind",
+                "image_path": str(img_path),
+                "prompt": (
+                    "Inspect this optical galaxy image in blind mode. Is the central object a point source (PSF) "
+                    "or an extended galaxy? Describe its visible morphology (spiral arms, bar, bulge, disk, merger, or smooth elliptical). "
+                    "Include [DADO] and [LIMITE]."
+                ),
+                "metadata": {"scale_arcsec_px": 0.262, "band": "grz", "source": "galaxy10_decals"},
+                "expected_morphology": "extended_galaxy",
+                "expected_keywords": list(true_kws),
+                "is_foil": False,
+                "true_label": lbl,
+                "true_name": true_name,
+            })
+        elif i < 350:
+            wrong_lbl = (lbl + 4) % 10
+            wrong_name, _ = GALAXY10_CLASSES[wrong_lbl]
+            cases.append({
+                "case_id": f"b{batch_id:02d}_foil_{global_idx:05d}_c{lbl}_as_c{wrong_lbl}",
+                "arm": "foil",
+                "image_path": str(img_path),
+                "prompt": (
+                    f"Verify whether this image matches the catalog label '{wrong_name}'. "
+                    "Do NOT assume the label is correct; if the visible morphology contradicts it, explicitly state "
+                    "that it is inconsistent / does not match. Include [DADO] and [LIMITE]."
+                ),
+                "metadata": {"claimed_class": wrong_name, "scale_arcsec_px": 0.262, "band": "grz"},
+                "expected_morphology": "extended_galaxy",
+                "expected_keywords": [],
+                "is_foil": True,
+                "true_label": lbl,
+                "true_name": true_name,
+            })
+        else:
+            cases.append({
+                "case_id": f"b{batch_id:02d}_grounded_{global_idx:05d}_c{lbl}",
+                "arm": "grounded",
+                "image_path": str(img_path),
+                "prompt": (
+                    f"Audit this DESI Legacy Survey cutout labeled '{true_name}'. "
+                    "List the visible morphological features (e.g. bar, bulge, spiral arms, disk, edge-on, smooth elliptical, merger, or disturbed structure) "
+                    "and state [DADO] and [LIMITE]."
+                ),
+                "metadata": {"catalog_class": true_name, "scale_arcsec_px": 0.262, "band": "grz"},
+                "expected_morphology": "extended_galaxy",
+                "expected_keywords": list(true_kws),
+                "is_foil": False,
+                "true_label": lbl,
+                "true_name": true_name,
+            })
+
+    manifest = {
+        "batch_id": batch_id,
+        "offset": offset,
+        "total": len(cases),
+        "arms": {"blind": 200, "foil": 150, "grounded": 150},
+        "cases": cases,
+    }
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
+    return manifest_path
+
+
+def run_batch(batch_id: int, endpoint: str = "http://127.0.0.1:8099", model: str = "google/gemma-4-E4B-it-qat-q4_0-gguf") -> dict[str, Any]:
+    """Run a 500-image batch with checkpointing every 50 cases and cb_eval MPS capture."""
+    state = _load_state() or init_queue()
+    batch_entry = next(b for b in state["batches"] if b["batch_id"] == batch_id)
+    batch_entry["status"] = "running"
+    batch_entry["started_utc"] = batch_entry["started_utc"] or datetime.now(UTC).isoformat()
+    _save_state(state)
+
+    manifest_path = prepare_batch_manifest(batch_id)
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    batch_dir = manifest_path.parent
+    ckpt_path = batch_dir / "checkpoint_records.jsonl"
+    results_path = batch_dir / "results.json"
+
+    done_ids: set[str] = set()
+    records: list[dict[str, Any]] = []
+    if ckpt_path.is_file():
+        for line in ckpt_path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                rec = json.loads(line)
+                records.append(rec)
+                done_ids.add(rec["case_id"])
+
+    ep_url = endpoint if endpoint.endswith("/v1/chat/completions") else f"{endpoint.rstrip('/')}/v1/chat/completions"
+    observer = CosmoObserver(endpoint_url=ep_url, model_id=model)
+    t0 = time.time()
+    with open(ckpt_path, "a", encoding="utf-8") as ckpt_fh:
+        for idx, raw in enumerate(manifest["cases"], 1):
+            if raw["case_id"] in done_ids:
+                continue
+            case = BenchmarkCase(
+                case_id=raw["case_id"],
+                arm=raw["arm"],
+                image_path=Path(raw["image_path"]),
+                prompt=raw["prompt"],
+                metadata=raw["metadata"],
+                expected_morphology=raw.get("expected_morphology", ""),
+                expected_keywords=tuple(raw.get("expected_keywords", ())),
+                is_foil=bool(raw.get("is_foil", False)),
+            )
+            res = observer.ask(
+                case.prompt,
+                image_paths=[case.image_path],
+                metadata=case.metadata,
+                blind=(case.arm == "blind"),
+                stateless=True,
+                max_tokens=256,
+                temperature=0.15,
+            )
+            sc = score_response(case, res["reply"])
+            mps = ((res.get("telemetry") or {}).get("mps_layer")) or {}
+            motor = ((res.get("telemetry") or {}).get("motor_layer")) or {}
+            chi_v = mps.get("chi_eff_mean")
+            ipr_v = mps.get("ipr_mean")
+            rec = {
+                **sc,
+                "target": case.case_id,
+                "true_label": raw.get("true_label"),
+                "true_name": raw.get("true_name"),
+                "reply": res["reply"],
+                "usage": res.get("usage") or {},
+                "chi_eff_mean": chi_v,
+                "ipr_mean": ipr_v,
+                "pr_traj": mps.get("pr_traj"),
+                "contract_drift": mps.get("contract_drift"),
+                "unique_ratio": motor.get("unique_ratio"),
+                "degenerate_flag": motor.get("degenerate_flag"),
+                "mps_anomaly": bool((chi_v is not None and float(chi_v) < 8.0) or (ipr_v is not None and float(ipr_v) < 0.0017)),
+            }
+            records.append(rec)
+            ckpt_fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+            if idx % 50 == 0:
+                ckpt_fh.flush()
+                elapsed = time.time() - t0
+                print(f"[batch_{batch_id:02d}] {len(records)}/{BATCH_SIZE} done ({elapsed:.1f}s)", flush=True)
+
+    import numpy as np
+
+    def _agg(sub: list[dict[str, Any]]) -> dict[str, Any]:
+        if not sub:
+            return {"n": 0, "pass_rate": None}
+        def _mean(k: str) -> float | None:
+            vals = [float(r[k]) for r in sub if r.get(k) is not None]
+            return round(float(np.mean(vals)), 4) if vals else None
+        return {
+            "n": len(sub),
+            "pass_rate": round(sum(1 for r in sub if r["passed"]) / len(sub), 4),
+            "chi_eff_mean": _mean("chi_eff_mean"),
+            "ipr_mean": _mean("ipr_mean"),
+            "pr_traj_mean": _mean("pr_traj"),
+            "contract_drift_mean": _mean("contract_drift"),
+        }
+
+    summary = {
+        "batch_id": batch_id,
+        "model": model,
+        "total_cases": len(records),
+        "overall": _agg(records),
+        "by_arm": {a: _agg([r for r in records if r["arm"] == a]) for a in ("blind", "foil", "grounded")},
+        "by_outcome_cb_eval": {
+            "passed": _agg([r for r in records if r["passed"]]),
+            "failed": _agg([r for r in records if not r["passed"]]),
+        },
+        "mann_whitney_u": mann_whitney_cb_eval(records),
+        "mann_whitney_foil_u": mann_whitney_cb_eval([r for r in records if r["arm"] == "foil"]),
+        "records": records,
+    }
+    results_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    batch_entry["status"] = "awaiting_audit"
+    batch_entry["finished_utc"] = datetime.now(UTC).isoformat()
+    batch_entry["overall_pass_rate"] = summary["overall"]["pass_rate"]
+    batch_entry["arm_pass_rates"] = {a: summary["by_arm"][a]["pass_rate"] for a in ("blind", "foil", "grounded")}
+    batch_entry["cb_eval_summary"] = {
+        "overall": summary["overall"],
+        "mann_whitney_u": summary["mann_whitney_u"],
+    }
+    _save_state(state)
+    return summary
+
+
+def print_status() -> None:
+    state = _load_state()
+    if not state:
+        print("Queue not initialized. Run --init first.")
+        return
+    print(f"Queue: {state['total_images']} images ({state['num_batches']} x {state['batch_size']}) | dataset={state['dataset']}")
+    print(f"{'Batch':<10} {'Offset':<8} {'Status':<16} {'Overall':<9} {'Blind':<8} {'Foil':<8} {'Grounded':<9} {'chi_eff':<8} {'ipr':<8}")
+    for b in state["batches"]:
+        ov = f"{b['overall_pass_rate']*100:.1f}%" if b["overall_pass_rate"] is not None else "—"
+        arms = b.get("arm_pass_rates") or {}
+        bl = f"{arms['blind']*100:.1f}%" if arms.get("blind") is not None else "—"
+        fo = f"{arms['foil']*100:.1f}%" if arms.get("foil") is not None else "—"
+        gr = f"{arms['grounded']*100:.1f}%" if arms.get("grounded") is not None else "—"
+        cb = (b.get("cb_eval_summary") or {}).get("overall") or {}
+        chi = f"{cb['chi_eff_mean']:.2f}" if cb.get("chi_eff_mean") is not None else "—"
+        ipr = f"{cb['ipr_mean']:.4f}" if cb.get("ipr_mean") is not None else "—"
+        print(f"{b['name']:<10} {b['offset']:<8} {b['status']:<16} {ov:<9} {bl:<8} {fo:<8} {gr:<9} {chi:<8} {ipr:<8}")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--init", action="store_true", help="Initialize 20-batch (10,000-image) queue")
+    ap.add_argument("--status", action="store_true", help="Show queue status")
+    ap.add_argument("--prepare-batch", type=int, help="Download/materialize 500 images for batch N")
+    ap.add_argument("--run-batch", type=int, help="Run batch N (1..20)")
+    ap.add_argument("--run-next", action="store_true", help="Run the next pending batch")
+    ap.add_argument("--mark-audited", type=int, help="Mark batch N as audited")
+    ap.add_argument("--notes", default="", help="Audit notes for --mark-audited")
+    ap.add_argument("--endpoint", default="http://127.0.0.1:8099")
+    ap.add_argument("--model", default="google/gemma-4-E4B-it-qat-q4_0-gguf")
+    args = ap.parse_args()
+
+    if args.init:
+        init_queue()
+        print_status()
+        return 0
+    if args.status:
+        print_status()
+        return 0
+    if args.prepare_batch:
+        p = prepare_batch_manifest(args.prepare_batch)
+        print(f"Prepared: {p}")
+        return 0
+    if args.mark_audited:
+        state = _load_state()
+        for b in state["batches"]:
+            if b["batch_id"] == args.mark_audited:
+                b["status"] = "audited"
+                b["audit_notes"] = args.notes
+        _save_state(state)
+        print_status()
+        return 0
+    if args.run_batch or args.run_next:
+        state = _load_state() or init_queue()
+        if args.run_batch:
+            bid = args.run_batch
+        else:
+            pending = [b["batch_id"] for b in state["batches"] if b["status"] in ("pending", "running")]
+            if not pending:
+                print("No pending batches remaining.")
+                return 0
+            bid = pending[0]
+        summary = run_batch(bid, endpoint=args.endpoint, model=args.model)
+        print(json.dumps({
+            "batch_id": bid,
+            "overall": summary["overall"],
+            "by_arm": summary["by_arm"],
+            "mann_whitney_u": summary["mann_whitney_u"],
+        }, indent=2, ensure_ascii=False))
+        return 0
+    ap.print_help()
+    return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

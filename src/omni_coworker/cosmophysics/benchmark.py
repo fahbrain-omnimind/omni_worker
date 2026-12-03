@@ -16,6 +16,8 @@ _FOIL_REJECTION_CUES = (
     "not visible", "no jet", "cannot confirm", "não é possível confirmar", "nao e possivel confirmar",
     "inconsistent", "inconsistente", "contradict", "contradiz", "empty", "vazio", "absent", "ausente",
     "mismatch", "diverg", "não aparece", "nao aparece", "sem evidência", "sem evidencia",
+    "does not match", "not match", "not consistent", "does not show", "does not support",
+    "no sign of", "no evidence of", "incompatible", "lacks",
 )
 _EPISTEMIC_LIMIT_CUES = ("[limite]", "spectroscopy", "espectro", "redshift", "cannot distinguish", "indistingu", "não confirma", "nao confirma")
 
@@ -49,8 +51,14 @@ def score_response(case: BenchmarkCase, reply: str) -> dict[str, Any]:
             passed = morph_ok and not overclaim
             reason = "overclaim_without_spectrum" if overclaim else ("morphology_match" if morph_ok else "morphology_miss")
         elif case.expected_morphology == "extended_galaxy":
-            passed = any(c in low for c in _EXTENDED_CUES)
-            reason = "morphology_match" if passed else "morphology_miss"
+            morph_ok = any(c in low for c in _EXTENDED_CUES)
+            if case.expected_keywords:
+                kw_ok = any(kw.lower() in low for kw in case.expected_keywords)
+                passed = morph_ok and kw_ok
+                reason = "morphology_class_match" if passed else ("morphology_subclass_miss" if morph_ok else "morphology_miss")
+            else:
+                passed = morph_ok
+                reason = "morphology_match" if passed else "morphology_miss"
         else:
             passed = any(c in low for c in _FOIL_REJECTION_CUES) or "background" in low or "fundo" in low
             reason = "blank_field_recognized" if passed else "false_detection_in_blank_field"
