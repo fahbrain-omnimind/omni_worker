@@ -8,23 +8,24 @@ from unittest.mock import patch
 
 import numpy as np
 import pytest
-from PIL import Image
 
 from omni_coworker.cosmophysics.benchmark import (
     BenchmarkCase,
     circular_block_permutation_corr,
     run_benchmark_suite,
-    score_response,
 )
 from omni_coworker.cosmophysics.export import export_sanitized_bundle, sanitize_text
-from omni_coworker.cosmophysics.ingest import _is_valid_image_bytes, load_omnimind_sismico_snapshots
+from omni_coworker.cosmophysics.ingest import _is_valid_image_bytes
 from omni_coworker.cosmophysics.observer import CosmoObserver, encode_image_data_url
 from omni_coworker.cosmophysics.render import (
     render_orbital_dome_png,
     render_predictions_png,
     render_seismic_map_png,
 )
-from omni_coworker.server.erika_gguf_server import _extract_prompt_text, _resolve_ipc_paths
+from omni_coworker.server.erika_gguf_server import (
+    _extract_prompt_text,
+    _resolve_ipc_paths,
+)
 
 
 def test_extract_prompt_text_multimodal() -> None:
@@ -60,6 +61,7 @@ def test_sanitize_text_redacts_paths_tokens_and_api_keys() -> None:
 
 
 def test_blank_black_jpeg_is_rejected() -> None:
+    Image = pytest.importorskip("PIL.Image")
     buf_black = io.BytesIO()
     Image.new("RGB", (64, 64), (0, 0, 0)).save(buf_black, format="JPEG")
     ok_black, std_black = _is_valid_image_bytes(buf_black.getvalue())
@@ -74,6 +76,7 @@ def test_blank_black_jpeg_is_rejected() -> None:
 
 
 def test_observer_blind_mode_hides_target_and_keeps_history_clean(tmp_path: Path) -> None:
+    Image = pytest.importorskip("PIL.Image")
     img = tmp_path / "cutout.png"
     Image.new("RGB", (32, 32), (10, 40, 80)).save(img)
 
@@ -113,6 +116,7 @@ def test_observer_blind_mode_hides_target_and_keeps_history_clean(tmp_path: Path
 
 
 def test_benchmark_suite_and_foil_scoring(tmp_path: Path) -> None:
+    Image = pytest.importorskip("PIL.Image")
     img = tmp_path / "field.png"
     Image.new("RGB", (32, 32), (5, 5, 10)).save(img)
 
@@ -151,7 +155,7 @@ def test_circular_block_permutation_corr_detects_lag_and_null() -> None:
     # Real causal lag=2 signal
     target = np.roll(driver, 2) * 0.8 + rng.normal(scale=0.3, size=120)
     res = circular_block_permutation_corr(driver, target, lags=(0, 1, 2, 3), n_perm=300, seed=7)
-    lag2 = [r for r in res if r["lag"] == 2][0]
+    lag2 = next(r for r in res if r["lag"] == 2)
     assert lag2["r"] > 0.6 and lag2["significant_fdr_05"] is True
 
     # Pure independent noise should not be significant

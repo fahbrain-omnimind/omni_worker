@@ -127,11 +127,27 @@ def render_orbital_dome_png(
     ras = [float(t["ra_deg"]) for t in tracked if "ra_deg" in t and "dec_deg" in t]
     decs = [float(t["dec_deg"]) for t in tracked if "ra_deg" in t and "dec_deg" in t]
     if ras:
-        ax2.scatter(ras, decs, s=40, color="#a78bfa", edgecolors="#f8fafc", linewidths=0.5)
-        for t in tracked[:12]:
+        ax2.scatter(ras, decs, s=50, color="#a78bfa", edgecolors="#f8fafc", linewidths=0.6)
+        summary_codes: list[str] = []
+        for idx, t in enumerate(tracked[:12]):
             if "ra_deg" in t and "dec_deg" in t:
-                label = str(t.get("target") or t.get("code") or "")[:10]
-                ax2.text(float(t["ra_deg"]) + 1.5, float(t["dec_deg"]) + 1.0, label, color="#cbd5e1", fontsize=7)
+                label = str(t.get("target") or t.get("code") or "")[:12]
+                if label and label not in summary_codes:
+                    summary_codes.append(label)
+                dy = 2.5 if idx % 2 == 0 else -4.5
+                ax2.text(float(t["ra_deg"]) + 2.0, float(t["dec_deg"]) + dy, label, color="#e2e8f0", fontsize=8.5)
+        if summary_codes:
+            ax2.text(
+                0.03,
+                0.96,
+                "Targets: " + ", ".join(summary_codes[:6]),
+                transform=ax2.transAxes,
+                va="top",
+                ha="left",
+                color="#f8fafc",
+                fontsize=8,
+                bbox={"facecolor": "#0f172a", "edgecolor": "#475569", "alpha": 0.85, "pad": 3},
+            )
     ax2.set_xlim(0, 360)
     ax2.set_ylim(-90, 90)
     ax2.grid(color="#1e293b", linestyle="--", linewidth=0.5)

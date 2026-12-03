@@ -1,12 +1,12 @@
 """Multimodal cosmophysics benchmark (Blind / Foil / Grounded), cb_eval telemetry audit, and null-tested correlations."""
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+from scipy.stats import mannwhitneyu
 
 from omni_coworker.cosmophysics.observer import CosmoObserver
 
@@ -130,8 +130,29 @@ def run_benchmark_suite(
         "overall": _agg(records),
         "by_arm": by_arm,
         "by_outcome_cb_eval": by_outcome,
+        "mann_whitney_u": mann_whitney_cb_eval(records),
         "records": records,
     }
+
+
+def mann_whitney_cb_eval(records: list[dict[str, Any]]) -> dict[str, Any]:
+    """Two-sided Mann-Whitney U test comparing cb_eval spectral metrics between passed and failed cases."""
+    out: dict[str, Any] = {}
+    for metric in ("chi_eff_mean", "ipr_mean", "pr_traj", "contract_drift"):
+        pos = [float(r[metric]) for r in records if r.get("passed") and r.get(metric) is not None]
+        neg = [float(r[metric]) for r in records if not r.get("passed") and r.get(metric) is not None]
+        if len(pos) >= 2 and len(neg) >= 2:
+            stat, pval = mannwhitneyu(pos, neg, alternative="two-sided")
+            out[metric] = {
+                "n_passed": len(pos),
+                "n_failed": len(neg),
+                "u_stat": round(float(stat), 3),
+                "p_value": round(float(pval), 6),
+                "significant_05": bool(pval < 0.05),
+            }
+        else:
+            out[metric] = {"n_passed": len(pos), "n_failed": len(neg), "u_stat": None, "p_value": None, "significant_05": False}
+    return out
 
 
 def circular_block_permutation_corr(
