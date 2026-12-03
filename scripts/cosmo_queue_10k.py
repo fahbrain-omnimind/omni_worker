@@ -34,7 +34,7 @@ NUM_BATCHES = 20  # 20 x 500 = 10,000 images
 
 GALAXY10_CLASSES: dict[int, tuple[str, tuple[str, ...]]] = {
     0: ("Disturbed Galaxy", ("disturbed", "asymmetric", "irregular", "tidal", "perturbada")),
-    1: ("Merging Galaxies", ("merging", "merger", "interacting", "interaction", "pair", "two", "fusão")),
+    1: ("Merging Galaxies", ("merging", "merger", "interacting", "interaction", "pair", "two", "double", "collision", "fusão")),
     2: ("Round Smooth Elliptical", ("round", "smooth", "elliptical", "spheroidal", "elíptica")),
     3: ("In-between Round Smooth Elliptical", ("smooth", "elliptical", "oval", "elongated", "elíptica")),
     4: ("Cigar Shaped Smooth Elliptical", ("elongated", "cigar", "elliptical", "oval", "elíptica")),
@@ -135,8 +135,8 @@ def prepare_batch_manifest(batch_id: int) -> Path:
                 "true_name": true_name,
             })
         elif i < 350:
-            # Avoid semantically overlapping swaps (e.g. 6->0 tight/disturbed, 5->9 barred/edge-on+bulge)
-            _foil_map = {0: 2, 1: 4, 2: 6, 3: 7, 4: 8, 5: 4, 6: 2, 7: 2, 8: 2, 9: 3}
+            # Avoid semantically overlapping swaps (e.g. 3->7, 6->2, 5->4 from B04)
+            _foil_map = {0: 2, 1: 4, 2: 6, 3: 8, 4: 8, 5: 0, 6: 9, 7: 2, 8: 2, 9: 3}
             wrong_lbl = _foil_map.get(lbl, (lbl + 4) % 10)
             wrong_name, _ = GALAXY10_CLASSES[wrong_lbl]
             cases.append({
