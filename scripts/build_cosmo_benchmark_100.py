@@ -214,13 +214,18 @@ def build_manifest(out_dir: Path) -> Path:
 def main() -> None:
     ap = argparse.ArgumentParser(description="Build/run 100-case balanced cosmophysics benchmark.")
     ap.add_argument("--out-dir", type=Path, default=Path("/content/omni_worker/data/cosmo_cache/benchmark_100"))
-    ap.add_argument("--run", action="store_true", help="Also execute the 100-case suite against :8099")
+    ap.add_argument("--run", action="store_true", help="Also execute the 100-case suite")
+    ap.add_argument("--skip-build", action="store_true", help="Reuse existing manifest_100.json")
+    ap.add_argument("--endpoint-url", default="http://127.0.0.1:8099/v1/chat/completions")
+    ap.add_argument("--model-id", default="google/gemma-4-E4B-it-qat-q4_0-gguf")
     ap.add_argument("--results-out", type=Path, default=Path("/content/omni_worker/data/cosmo_exports/benchmark_100_20261203/results.json"))
     args = ap.parse_args()
 
-    manifest = build_manifest(args.out_dir)
+    manifest = args.out_dir / "manifest_100.json"
+    if not (args.skip_build and manifest.is_file()):
+        manifest = build_manifest(args.out_dir)
     raw = json.loads(manifest.read_text(encoding="utf-8"))
-    print(f"Built manifest: {manifest} (total={raw['total']})")
+    print(f"Manifest ready: {manifest} (total={raw['total']})")
 
     if args.run:
         cases = [
@@ -236,7 +241,8 @@ def main() -> None:
             )
             for c in raw["cases"]
         ]
-        suite = run_benchmark_suite(CosmoObserver(), cases, max_tokens=280, temperature=0.15)
+        obs = CosmoObserver(endpoint_url=args.endpoint_url, model_id=args.model_id)
+        suite = run_benchmark_suite(obs, cases, max_tokens=280, temperature=0.15)
         args.results_out.parent.mkdir(parents=True, exist_ok=True)
         args.results_out.write_text(json.dumps(suite, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print("OVERALL:", json.dumps(suite["overall"], indent=2))
