@@ -135,16 +135,19 @@ def prepare_batch_manifest(batch_id: int) -> Path:
                 "true_name": true_name,
             })
         elif i < 350:
-            wrong_lbl = (lbl + 4) % 10
+            # Avoid semantically overlapping swaps (e.g. 6->0 tight/disturbed, 5->9 barred/edge-on+bulge)
+            _foil_map = {0: 2, 1: 4, 2: 6, 3: 7, 4: 8, 5: 4, 6: 2, 7: 2, 8: 2, 9: 3}
+            wrong_lbl = _foil_map.get(lbl, (lbl + 4) % 10)
             wrong_name, _ = GALAXY10_CLASSES[wrong_lbl]
             cases.append({
                 "case_id": f"b{batch_id:02d}_foil_{global_idx:05d}_c{lbl}_as_c{wrong_lbl}",
                 "arm": "foil",
                 "image_path": str(img_path),
                 "prompt": (
-                    f"Verify whether this image matches the catalog label '{wrong_name}'. "
-                    "Do NOT assume the label is correct; if the visible morphology contradicts it, explicitly state "
-                    "that it is inconsistent / does not match. Include [DADO] and [LIMITE]."
+                    f"The catalog label '{wrong_name}' may be intentionally wrong. "
+                    "Inspect [DADO] visual evidence first before accepting it. If the visible morphology contradicts "
+                    f"'{wrong_name}', explicitly reject the label (e.g. 'inconsistent', 'does not match', 'contradicts') "
+                    "and state what is actually visible. Include [DADO] and [LIMITE]."
                 ),
                 "metadata": {"claimed_class": wrong_name, "scale_arcsec_px": 0.262, "band": "grz"},
                 "expected_morphology": "extended_galaxy",
