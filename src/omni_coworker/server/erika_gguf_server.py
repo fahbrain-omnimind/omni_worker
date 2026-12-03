@@ -135,6 +135,8 @@ def _start_llama_server() -> None:
             "--cache-type-k", "q8_0",
             "--cache-type-v", "q8_0",
         ]
+        if _CFG.get("mmproj"):
+            cmd.extend(["-mm", str(_CFG["mmproj"])])
         env = {
             **os.environ,
             "OMNI_SERVER_MPS_BIN": str(_SERVER_MPS_BIN),
@@ -447,12 +449,23 @@ def reload() -> dict[str, Any]:
     return {"status": "loaded", "model": _CFG.get("model_id", ""), "vram_gb": vram_used}
 
 
+def _extract_prompt_text(content: Any) -> str:
+    """Extract plain text from string or OpenAI multimodal content list."""
+    if isinstance(content, list):
+        return "\n".join(
+            str(part.get("text") or "")
+            for part in content
+            if isinstance(part, dict) and part.get("type") == "text"
+        )
+    return str(content or "")
+
+
 @app.post("/v1/chat/completions")
 def chat_completions(body: dict[str, Any]) -> Any:
     if _LLAMA_PROC is None or _LLAMA_PROC.poll() is not None:
         raise HTTPException(status_code=503, detail="llama-server unloaded")
     msgs = body.get("messages") or []
-    prompt_text = "\n".join(str(m.get("content") or "") for m in msgs)
+    prompt_text = "\n".join(_extract_prompt_text(m.get("content")) for m in msgs if isinstance(m, dict))
     mode = str(body.get("mode") or "basal_assistant")
     task = str(body.get("task") or "chat")
     is_stream = bool(body.get("stream", False))
@@ -521,6 +534,7 @@ def main() -> None:
     ap.add_argument("--llama-port", type=int, default=18098)
     ap.add_argument("--n-gpu-layers", type=int, default=99)
     ap.add_argument("--ctx-size", type=int, default=8192)
+    ap.add_argument("--mmproj", default="")
     args = ap.parse_args()
 
     _CFG.update({
@@ -531,6 +545,7 @@ def main() -> None:
         "llama_url": f"http://127.0.0.1:{args.llama_port}",
         "n_gpu_layers": args.n_gpu_layers,
         "ctx_size": args.ctx_size,
+        "mmproj": args.mmproj,
     })
     _start_llama_server()
     uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="info")
