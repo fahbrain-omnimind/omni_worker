@@ -20,6 +20,7 @@ Executes 140 turns on google/gemma-4-12B-it (:8098) and 140 turns on google/gemm
 """
 from __future__ import annotations
 
+import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 import json
@@ -46,7 +47,7 @@ from omni_coworker.kernel_hooks.host_state import build_host_state
 ROOT = Path("/content/omni_worker")
 PAYLOAD_DIR = ROOT / "data" / "hf_gemma4" / "payloads"
 OOD45_TASKS = Path("/root/competition/ood45/tasks.jsonl")
-SQLITE_OUT = ROOT / "data" / "basal_vs_modulated_280turns_20261105.sqlite"
+SQLITE_OUT = ROOT / "data" / "basal_vs_modulated_280turns_20261203.sqlite"
 DB_LOCK = threading.Lock()
 
 
@@ -223,12 +224,16 @@ def build_70_turn_plan() -> list[dict[str, Any]]:
                 "max_tokens": 2048,
             })
 
-    assert len(plan) == 70, f"Expected 70 turns per phase, got {len(plan)}"
+    else:
+        print(f"[WARN] OOD45_TASKS not found at {OOD45_TASKS}; running {len(plan)} turns/phase without swe_ood45.", flush=True)
+
+    assert len(plan) in (68, 70), f"Expected 68 or 70 turns per phase, got {len(plan)}"
     return plan
 
 
 def call_erika_server(
     port: int,
+    model_tag: str,
     messages: list[dict[str, str]],
     max_tokens: int,
     temperature: float,
@@ -236,7 +241,7 @@ def call_erika_server(
     mode: str,
 ) -> tuple[str, dict[str, Any], int, int]:
     payload = {
-        "model": "google/gemma-4-12B-it" if port == 8098 else "google/gemma-4-E4B-it",
+        "model": model_tag,
         "messages": messages,
         "max_tokens": max_tokens,
         "temperature": temperature,
@@ -500,6 +505,7 @@ def run_model_track(model_tag: str, port: int, base_role: str, plan: list[dict[s
             try:
                 resp_text, telemetry, p_toks, g_toks = call_erika_server(
                     port=port,
+                    model_tag=model_tag,
                     messages=msgs,
                     max_tokens=max_toks,
                     temperature=scales["temperature"],
@@ -613,19 +619,29 @@ def run_model_track(model_tag: str, port: int, base_role: str, plan: list[dict[s
 
 
 def main() -> None:
+    global SQLITE_OUT
+    parser = argparse.ArgumentParser(description="Run parallel Basal vs Modulated battery.")
+    parser.add_argument("--sqlite-out", type=Path, default=SQLITE_OUT)
+    parser.add_argument("--analyst-model-tag", default="google/gemma-4-26B-A4B-it-qat-q4_0-gguf")
+    parser.add_argument("--executor-model-tag", default="google/gemma-4-E4B-it-qat-q4_0-gguf")
+    args = parser.parse_args()
+    SQLITE_OUT = args.sqlite_out
+
     init_db(SQLITE_OUT)
     plan = build_70_turn_plan()
+    total_turns = len(plan) * 4
     print(
-        f"[BATTERY START] Launching parallel 280-turn Basal + Modulated battery "
-        f"(140 turns on 12B :8098 + 140 turns on 4B :8099) -> {SQLITE_OUT}",
+        f"[BATTERY START] Launching parallel {total_turns}-turn Basal + Modulated battery "
+        f"({len(plan)*2} turns on {args.analyst_model_tag} :8098 + "
+        f"{len(plan)*2} turns on {args.executor_model_tag} :8099) -> {SQLITE_OUT}",
         flush=True,
     )
     with ThreadPoolExecutor(max_workers=2) as pool:
-        f12 = pool.submit(run_model_track, "gemma-4-12B-it", 8098, "basal_assistant", plan)
-        f4 = pool.submit(run_model_track, "gemma-4-E4B-it", 8099, "basal_executor", plan)
+        f12 = pool.submit(run_model_track, args.analyst_model_tag, 8098, "basal_assistant", plan)
+        f4 = pool.submit(run_model_track, args.executor_model_tag, 8099, "basal_executor", plan)
         f12.result()
         f4.result()
-    print("[BATTERY COMPLETE] All 280 turns finished!", flush=True)
+    print(f"[BATTERY COMPLETE] All {total_turns} turns finished!", flush=True)
 
 
 if __name__ == "__main__":

@@ -210,18 +210,68 @@ def _compute_mps_from_vecs(vecs: np.ndarray) -> tuple[list[dict[str, Any]], dict
         if s4 > 1e-12:
             ipr_vals.append((s2 ** 2) / s4 / d_dim)
 
+    pr_traj = 1.0
+    if vecs.shape[0] >= 2:
+        sv_traj = np.linalg.svd(vecs.astype(np.float32), compute_uv=False)
+        p_traj = sv_traj ** 2
+        p_traj_sum4 = float((p_traj ** 2).sum())
+        if p_traj_sum4 > 1e-12:
+            pr_traj = round(float((p_traj.sum() ** 2) / p_traj_sum4), 4)
+
+    contract_drift = 0.0
+    if len(hub_idxs) >= 2:
+        v_first = vecs[hub_idxs[0]].astype(np.float32)
+        v_last = vecs[hub_idxs[-1]].astype(np.float32)
+        denom = float(np.linalg.norm(v_first) * np.linalg.norm(v_last))
+        if denom > 1e-12:
+            contract_drift = round(float(1.0 - np.dot(v_first, v_last) / denom), 4)
+
+    ipr_mean = round(float(np.mean(ipr_vals)), 6) if ipr_vals else None
     mps = {
         "chi_eff_mean": round(float(np.mean(chi_vals)), 4) if chi_vals else None,
         "chi_eff_max": round(float(np.max(chi_vals)), 4) if chi_vals else None,
         "svd_entropy_mean": round(float(np.mean(ent_vals)), 4) if ent_vals else None,
         "bond_dim_max_mean": round(float(np.mean(bond_max_vals)), 2) if bond_max_vals else None,
-        "ipr_dim_mean": round(float(np.mean(ipr_vals)), 6) if ipr_vals else None,
+        "ipr_dim_mean": ipr_mean,
+        "ipr_mean": ipr_mean,
+        "pr_traj": pr_traj,
+        "contract_drift": contract_drift,
     }
-    motor = {"motor_norm": round(float(np.linalg.norm(vecs[-1].astype(np.float32))), 4)}
+    last_vec = vecs[-1].astype(np.float32)
+    motor_norm = round(float(np.linalg.norm(last_vec)), 4)
+    motor = {
+        "motor_norm": motor_norm,
+        "motor_hidden_norm": motor_norm,
+        "motor_hidden_std": round(float(np.std(last_vec)), 4),
+    }
     return layers_summary, motor, mps
 
 
-def _capture_matrices_and_emit(prompt_tokens: int, gen_tokens: int, mode: str, task: str) -> dict[str, Any] | None:
+def _text_motor_stats(response_text: str) -> dict[str, Any]:
+    """Compute unique_ratio and worker_degen2 degenerate_flag from generated text."""
+    words = response_text.lower().split()
+    n_words = len(words)
+    unique_ratio = round(len(set(words)) / n_words, 4) if n_words > 0 else 1.0
+    rep4 = 0.0
+    if n_words >= 4:
+        ngrams = [tuple(words[i : i + 4]) for i in range(n_words - 3)]
+        rep4 = 1.0 - (len(set(ngrams)) / len(ngrams))
+    degenerate_flag = bool(n_words >= 20 and unique_ratio < 0.5 and rep4 > 0.05)
+    return {
+        "visible_motor_chars": len(response_text),
+        "unique_ratio": unique_ratio,
+        "rep4": round(rep4, 4),
+        "degenerate_flag": degenerate_flag,
+    }
+
+
+def _capture_matrices_and_emit(
+    prompt_tokens: int,
+    gen_tokens: int,
+    mode: str,
+    task: str,
+    response_text: str = "",
+) -> dict[str, Any] | None:
     global _VEC_COUNT
     if os.environ.get("OMNI_ACT_VEC_SIDECAR", "1") == "0":
         return None
@@ -239,8 +289,20 @@ def _capture_matrices_and_emit(prompt_tokens: int, gen_tokens: int, mode: str, t
             return None
         vecs = raw[:expected].reshape(n_layers, hidden_dim).astype(np.float16)
         layers_sum, motor_layer, mps_layer = _compute_mps_from_vecs(vecs)
+        if response_text:
+            motor_layer.update(_text_motor_stats(response_text))
 
+        _VEC_COUNT += 1
+        _vec_dir().mkdir(parents=True, exist_ok=True)
         ts = datetime.now(UTC).isoformat()
+        ts_file = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%f")
+        safe = "".join(c if c.isalnum() else "_" for c in _CFG["model_id"])
+        npz_path = _vec_dir() / f"{ts_file}_{safe}.npz"
+        np.savez_compressed(npz_path, vectors=vecs, model=_CFG["model_id"], ts=ts, task=task)
+        files = sorted(_vec_dir().glob(f"*_{safe}.npz"))
+        for old in files[:-_VEC_KEEP]:
+            old.unlink(missing_ok=True)
+
         act: dict[str, Any] = {
             "ts": ts,
             "model": _CFG["model_id"],
@@ -250,6 +312,7 @@ def _capture_matrices_and_emit(prompt_tokens: int, gen_tokens: int, mode: str, t
             "gen_tokens": gen_tokens,
             "motor_layer": motor_layer,
             "mps_layer": mps_layer,
+            "step_traj": {"file": str(npz_path)},
             "layers": layers_sum,
             "attn_source": "llama_server_cb_eval",
         }
@@ -260,16 +323,6 @@ def _capture_matrices_and_emit(prompt_tokens: int, gen_tokens: int, mode: str, t
             act["music_resonance"] = {**_MUSIC_INJECTOR.state(), "active": True}
         else:
             _MUSIC_INJECTOR.update_from_activation(act)
-
-        _VEC_COUNT += 1
-        _vec_dir().mkdir(parents=True, exist_ok=True)
-        ts_file = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%f")
-        safe = "".join(c if c.isalnum() else "_" for c in _CFG["model_id"])
-        npz_path = _vec_dir() / f"{ts_file}_{safe}.npz"
-        np.savez_compressed(npz_path, vectors=vecs, model=_CFG["model_id"], ts=ts, task=task)
-        files = sorted(_vec_dir().glob(f"*_{safe}.npz"))
-        for old in files[:-_VEC_KEEP]:
-            old.unlink(missing_ok=True)
 
         _ACTIVATIONS.append(act)
         with open(ACTIVATIONS_LOG, "a", encoding="utf-8") as fh:
@@ -442,11 +495,18 @@ def chat_completions(body: dict[str, Any]) -> Any:
             return JSONResponse(status_code=exc.code, content={"error": {"message": err_body}})
     data = json.loads(raw_out.decode("utf-8"))
     usage = data.get("usage") or {}
+    resp_text = ""
+    choices = data.get("choices") or []
+    if choices and isinstance(choices[0], dict):
+        msg_obj = choices[0].get("message") or {}
+        if isinstance(msg_obj, dict):
+            resp_text = str(msg_obj.get("content") or "")
     act = _capture_matrices_and_emit(
         int(usage.get("prompt_tokens") or 0),
         int(usage.get("completion_tokens") or 0),
         mode,
         task,
+        response_text=resp_text,
     )
     if act is not None:
         data["telemetry"] = act
