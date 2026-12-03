@@ -15,16 +15,38 @@ _SENSITIVE_PATTERNS = (
     re.compile(r"/content/[^\s\"']+"),
     re.compile(r"/home/[^\s\"']+"),
     re.compile(r"/root/[^\s\"']+"),
+    re.compile(r"/kaggle/[^\s\"']+"),
     re.compile(r"hf_[A-Za-z0-9]{10,}"),
+    re.compile(r"(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{16,}"),
+    re.compile(r"github_pat_[A-Za-z0-9_]{20,}"),
+    re.compile(r"glpat-[A-Za-z0-9_-]{12,}"),
+    re.compile(r"AIza[0-9A-Za-z_-]{20,}"),
+    re.compile(r"(?i)(api_key|token|secret|password)=[^&\s\"']+"),
+    re.compile(r"\b(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d{1,3}\.\d{1,3}\b"),
 )
 
 
 def sanitize_text(text: str) -> str:
-    """Strip local filesystem paths and Hugging Face tokens before export."""
+    """Strip local filesystem paths, API keys, tokens, and private IPs before export."""
     cleaned = text
     for pat in _SENSITIVE_PATTERNS:
         cleaned = pat.sub("[REDACTED]", cleaned)
     return cleaned
+
+
+def _copy_image_stripped(src: Path, dest: Path) -> None:
+    """Copy image while stripping EXIF/text metadata when Pillow is available."""
+    try:
+        from PIL import Image
+
+        with Image.open(src) as im:
+            clean = Image.new(im.mode, im.size)
+            clean.putdata(list(im.getdata()))
+            clean.save(dest)
+            return
+    except Exception:
+        pass
+    shutil.copy2(src, dest)
 
 
 def export_sanitized_bundle(
@@ -44,13 +66,14 @@ def export_sanitized_bundle(
     for img in image_paths or []:
         if img.is_file():
             dest = img_dir / img.name
-            shutil.copy2(img, dest)
+            _copy_image_stripped(img, dest)
             copied_images.append(f"images/{img.name}")
 
     ts = datetime.now(UTC).isoformat()
     sanitized_analyses = [
         {
-            "target": str(a.get("target") or "unknown"),
+            "target": sanitize_text(str(a.get("target") or "unknown")),
+            "arm": sanitize_text(str(a.get("arm") or "grounded")),
             "reply": sanitize_text(str(a.get("reply") or "")),
             "telemetry": {
                 "model": (a.get("telemetry") or {}).get("model"),
@@ -83,9 +106,9 @@ def export_sanitized_bundle(
         mps = item["telemetry"].get("mps_layer") or {}
         md_lines.extend(
             [
-                f"## {idx}. {item['target']}",
+                f"## {idx}. {item['target']} ({item['arm']})",
                 "",
-                f"- **Telemetry (`cb_eval`)**: `chi_eff={mps.get('chi_eff_mean')}`, `ipr_mean={mps.get('ipr_mean')}`, `pr_traj={mps.get('pr_traj')}`",
+                f"- **Telemetry (`cb_eval`)**: `chi_eff={mps.get('chi_eff_mean')}`, `ipr_mean={mps.get('ipr_mean')}`, `pr_traj={mps.get('pr_traj')}`, `contract_drift={mps.get('contract_drift')}`",
                 "",
                 item["reply"],
                 "",

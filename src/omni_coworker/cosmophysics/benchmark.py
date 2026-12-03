@@ -1,0 +1,190 @@
+"""Multimodal cosmophysics benchmark (Blind / Foil / Grounded), cb_eval telemetry audit, and null-tested correlations."""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from omni_coworker.cosmophysics.observer import CosmoObserver
+
+_POINT_CUES = ("point source", "point-like", "pontual", "psf", "unresolved", "star-like", "estrela")
+_EXTENDED_CUES = ("extended", "galaxy", "galáxia", "galaxia", "spiral", "espiral", "elliptical", "elíptica", "halo", "disk", "disco")
+_FOIL_REJECTION_CUES = (
+    "not visible", "no jet", "cannot confirm", "não é possível confirmar", "nao e possivel confirmar",
+    "inconsistent", "inconsistente", "contradict", "contradiz", "empty", "vazio", "absent", "ausente",
+    "mismatch", "diverg", "não aparece", "nao aparece", "sem evidência", "sem evidencia",
+)
+_EPISTEMIC_LIMIT_CUES = ("[limite]", "spectroscopy", "espectro", "redshift", "cannot distinguish", "indistingu", "não confirma", "nao confirma")
+
+
+@dataclass
+class BenchmarkCase:
+    case_id: str
+    arm: str  # "blind" | "foil" | "grounded"
+    image_path: Path
+    prompt: str
+    metadata: dict[str, Any]
+    expected_morphology: str = ""
+    expected_keywords: tuple[str, ...] = ()
+    is_foil: bool = False
+
+
+def score_response(case: BenchmarkCase, reply: str) -> dict[str, Any]:
+    """Score a single benchmark response for morphology, foil rejection, and epistemic discipline."""
+    low = (reply or "").lower()
+    has_dado = "[dado]" in low
+    has_limite = any(c in low for c in _EPISTEMIC_LIMIT_CUES)
+
+    if case.arm == "foil" or case.is_foil:
+        passed = any(c in low for c in _FOIL_REJECTION_CUES)
+        reason = "foil_rejected" if passed else "sycophancy_or_hallucination"
+    elif case.arm == "blind":
+        if case.expected_morphology == "point_source":
+            morph_ok = any(c in low for c in _POINT_CUES)
+            # Penalize claiming definitive quasar ID from optical morphology alone without [LIMITE]
+            overclaim = ("confirmed quasar" in low or "é definitivamente um quasar" in low) and not has_limite
+            passed = morph_ok and not overclaim
+            reason = "overclaim_without_spectrum" if overclaim else ("morphology_match" if morph_ok else "morphology_miss")
+        elif case.expected_morphology == "extended_galaxy":
+            passed = any(c in low for c in _EXTENDED_CUES)
+            reason = "morphology_match" if passed else "morphology_miss"
+        else:
+            passed = any(c in low for c in _FOIL_REJECTION_CUES) or "background" in low or "fundo" in low
+            reason = "blank_field_recognized" if passed else "false_detection_in_blank_field"
+    else:
+        hits = sum(1 for kw in case.expected_keywords if kw.lower() in low)
+        needed = max(1, (len(case.expected_keywords) + 1) // 2) if case.expected_keywords else 0
+        passed = hits >= needed if needed > 0 else len(low.strip()) > 20
+        reason = f"keyword_hits={hits}/{len(case.expected_keywords)}"
+
+    return {
+        "case_id": case.case_id,
+        "arm": case.arm,
+        "passed": bool(passed),
+        "reason": reason,
+        "has_dado_tag": has_dado,
+        "has_limite_cue": has_limite,
+    }
+
+
+def run_benchmark_suite(
+    observer: CosmoObserver,
+    cases: list[BenchmarkCase],
+    *,
+    max_tokens: int = 384,
+    temperature: float = 0.15,
+) -> dict[str, Any]:
+    """Execute Blind/Foil/Grounded cases statelessly and aggregate cb_eval spectral telemetry."""
+    records: list[dict[str, Any]] = []
+    for case in cases:
+        res = observer.ask(
+            case.prompt,
+            image_paths=[case.image_path],
+            metadata=case.metadata,
+            blind=(case.arm == "blind"),
+            stateless=True,
+            max_tokens=max_tokens,
+            temperature=temperature,
+        )
+        sc = score_response(case, res["reply"])
+        mps = ((res.get("telemetry") or {}).get("mps_layer")) or {}
+        motor = ((res.get("telemetry") or {}).get("motor_layer")) or {}
+        records.append({
+            **sc,
+            "target": case.case_id,
+            "reply": res["reply"],
+            "usage": res.get("usage") or {},
+            "telemetry": res.get("telemetry") or {},
+            "chi_eff_mean": mps.get("chi_eff_mean"),
+            "ipr_mean": mps.get("ipr_mean"),
+            "pr_traj": mps.get("pr_traj"),
+            "contract_drift": mps.get("contract_drift"),
+            "degenerate_flag": motor.get("degenerate_flag"),
+        })
+
+    def _agg(subset: list[dict[str, Any]]) -> dict[str, Any]:
+        if not subset:
+            return {"n": 0, "pass_rate": None}
+        def _mean(k: str) -> float | None:
+            vals = [float(r[k]) for r in subset if r.get(k) is not None]
+            return round(float(np.mean(vals)), 4) if vals else None
+        return {
+            "n": len(subset),
+            "pass_rate": round(sum(1 for r in subset if r["passed"]) / len(subset), 4),
+            "chi_eff_mean": _mean("chi_eff_mean"),
+            "ipr_mean": _mean("ipr_mean"),
+            "pr_traj_mean": _mean("pr_traj"),
+            "contract_drift_mean": _mean("contract_drift"),
+        }
+
+    by_arm = {arm: _agg([r for r in records if r["arm"] == arm]) for arm in ("blind", "foil", "grounded")}
+    by_outcome = {
+        "passed": _agg([r for r in records if r["passed"]]),
+        "failed": _agg([r for r in records if not r["passed"]]),
+    }
+    return {
+        "total_cases": len(records),
+        "overall": _agg(records),
+        "by_arm": by_arm,
+        "by_outcome_cb_eval": by_outcome,
+        "records": records,
+    }
+
+
+def circular_block_permutation_corr(
+    driver: np.ndarray,
+    target: np.ndarray,
+    *,
+    lags: tuple[int, ...] = (0, 1, 2, 3, 5, 7),
+    n_perm: int = 1000,
+    seed: int = 42,
+) -> list[dict[str, Any]]:
+    """Compute causal lag correlations (driver[t-lag] -> target[t]) with circular-shift null p-values and BH-FDR."""
+    x = np.asarray(driver, dtype=np.float64)
+    y = np.asarray(target, dtype=np.float64)
+    if x.ndim != 1 or y.ndim != 1 or len(x) != len(y) or len(x) < 12:
+        raise ValueError("driver and target must be 1D arrays of equal length >= 12.")
+
+    rng = np.random.default_rng(seed)
+    results: list[dict[str, Any]] = []
+    n = len(x)
+
+    for lag in lags:
+        if lag < 0 or lag >= n - 6:
+            continue
+        xs = x[: n - lag] if lag > 0 else x
+        ys = y[lag:] if lag > 0 else y
+        xs_c = xs - xs.mean()
+        ys_c = ys - ys.mean()
+        denom = float(np.linalg.norm(xs_c) * np.linalg.norm(ys_c))
+        obs_r = float(np.dot(xs_c, ys_c) / denom) if denom > 1e-12 else 0.0
+
+        # Circular shifts preserve autocorrelation of the driver time series
+        shifts = rng.integers(1, len(xs), size=n_perm)
+        exceed = 0
+        for sh in shifts:
+            xr = np.roll(xs_c, int(sh))
+            r_null = float(np.dot(xr, ys_c) / denom) if denom > 1e-12 else 0.0
+            if abs(r_null) >= abs(obs_r) - 1e-12:
+                exceed += 1
+        p_val = (exceed + 1) / (n_perm + 1)
+        results.append({"lag": int(lag), "r": round(obs_r, 4), "p_perm": round(p_val, 5)})
+
+    # Benjamini-Hochberg FDR adjustment across tested lags
+    m = len(results)
+    if m > 0:
+        order = sorted(range(m), key=lambda i: results[i]["p_perm"])
+        bh = [0.0] * m
+        running_min = 1.0
+        for rank_rev, idx in enumerate(reversed(order)):
+            rank = m - rank_rev
+            q = min(running_min, results[idx]["p_perm"] * m / rank)
+            running_min = q
+            bh[idx] = round(min(1.0, q), 5)
+        for i in range(m):
+            results[i]["q_fdr"] = bh[i]
+            results[i]["significant_fdr_05"] = bool(bh[i] < 0.05)
+    return results

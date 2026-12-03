@@ -17,7 +17,7 @@ def render_seismic_map_png(
     *,
     out_path: Path,
 ) -> Path:
-    """Render global M>=4.0 seismicity and 5x5 deg alert cells to a PNG image."""
+    """Render global M>=4.0 seismicity and 5x5 deg alert cells (colored by track_record) to PNG."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     events = events_90d.get("events") or []
     lons = [float(e["lon"]) for e in events if "lon" in e and "lat" in e]
@@ -35,19 +35,31 @@ def render_seismic_map_png(
 
     alerts = (predictions or {}).get("alerts") or []
     if alerts:
-        al_lons = [float(a["cell_lon"]) for a in alerts if "cell_lon" in a and "cell_lat" in a]
-        al_lats = [float(a["cell_lat"]) for a in alerts if "cell_lon" in a and "cell_lat" in a]
-        if al_lons:
-            ax.scatter(
-                al_lons,
-                al_lats,
-                s=55,
-                facecolors="none",
-                edgecolors="#38bdf8",
-                linewidths=1.0,
-                label=f"5x5 Alert Cells (n={len(al_lons)})",
-            )
-            ax.legend(loc="lower left", facecolor="#0f172a", edgecolor="#334155", labelcolor="#e2e8f0", fontsize=8)
+        groups = [
+            ("proven", "#34d399", "Alerts proven"),
+            ("promising", "#38bdf8", "Alerts promising"),
+            ("other", "#fbbf24", "Alerts noisy/untested"),
+        ]
+        for gkey, edge_col, lbl in groups:
+            sub = [
+                a for a in alerts
+                if "cell_lon" in a and "cell_lat" in a and (
+                    (a.get("track_record") == gkey) if gkey in ("proven", "promising")
+                    else a.get("track_record") not in ("proven", "promising")
+                )
+            ]
+            if sub:
+                ax.scatter(
+                    [float(a["cell_lon"]) for a in sub],
+                    [float(a["cell_lat"]) for a in sub],
+                    s=60,
+                    marker="s",
+                    facecolors="none",
+                    edgecolors=edge_col,
+                    linewidths=1.1,
+                    label=f"{lbl} (n={len(sub)})",
+                )
+        ax.legend(loc="lower left", facecolor="#0f172a", edgecolor="#334155", labelcolor="#e2e8f0", fontsize=8)
 
     ax.set_xlim(-180, 180)
     ax.set_ylim(-90, 90)
@@ -72,7 +84,7 @@ def render_orbital_dome_png(
     *,
     out_path: Path,
 ) -> Path:
-    """Render celestial dome (alt/az polar projection) and tracked object positions to PNG."""
+    """Render celestial dome (alt/az polar projection, incl. below-horizon markers) and tracked targets."""
     out_path.parent.mkdir(parents=True, exist_ok=True)
     bodies = ((orbital_signals.get("ephemeris") or {}).get("bodies")) or []
     tracked = orbital_signals.get("tracked_objects") or []
@@ -81,21 +93,35 @@ def render_orbital_dome_png(
     ax1 = fig.add_subplot(121, projection="polar", facecolor="#10182e")
     ax1.set_theta_zero_location("N")
     ax1.set_theta_direction(-1)
-    ax1.set_rlim(0, 90)
+    ax1.set_rlim(0, 95)
     ax1.grid(color="#1e293b", linestyle="--", linewidth=0.6)
     ax1.tick_params(colors="#94a3b8", labelsize=8)
+
+    # Horizon ring at r=90
+    ring_theta = [math.radians(d) for d in range(0, 361, 5)]
+    ax1.plot(ring_theta, [90.0] * len(ring_theta), color="#475569", linewidth=1.2)
 
     for b in bodies:
         alt = b.get("alt_deg")
         az = b.get("az_deg")
         if alt is None or az is None:
             continue
-        r = max(0.0, 90.0 - float(alt))
+        alt_f = float(alt)
+        up = bool(b.get("above_horizon", alt_f >= 0.0))
+        r = max(0.0, min(93.5, 90.0 - alt_f))
         theta = math.radians(float(az))
-        color = "#facc15" if b.get("name") in ("Sun", "Moon") else "#38bdf8"
-        ax1.scatter([theta], [r], s=55, color=color, zorder=4)
-        ax1.text(theta, min(87.0, r + 4.0), str(b.get("name", "?")), color="#e2e8f0", fontsize=7.5)
-    ax1.set_title("Celestial Dome (Alt/Az)", color="#f8fafc", fontsize=10, pad=12)
+        color = "#facc15" if b.get("name") in ("Sun", "Moon") else ("#38bdf8" if up else "#64748b")
+        ax1.scatter(
+            [theta],
+            [r],
+            s=55 if up else 36,
+            facecolors=color if up else "none",
+            edgecolors=color,
+            linewidths=1.4,
+            zorder=4,
+        )
+        ax1.text(theta, min(92.0, r + 4.0), str(b.get("name", "?")), color="#e2e8f0" if up else "#94a3b8", fontsize=7.5)
+    ax1.set_title("Celestial Dome (Alt/Az · Ring=0°)", color="#f8fafc", fontsize=10, pad=12)
 
     ax2 = fig.add_subplot(122, facecolor="#10182e")
     ras = [float(t["ra_deg"]) for t in tracked if "ra_deg" in t and "dec_deg" in t]
@@ -113,6 +139,53 @@ def render_orbital_dome_png(
     ax2.set_ylabel("Dec (deg)", color="#cbd5e1", fontsize=8.5)
     ax2.tick_params(colors="#94a3b8", labelsize=8)
     ax2.set_title(f"Tracked Orbital Targets (n={len(tracked)})", color="#f8fafc", fontsize=10, pad=10)
+
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=140, facecolor=fig.get_facecolor())
+    plt.close(fig)
+    return out_path
+
+
+def render_predictions_png(
+    predictions: dict[str, Any],
+    *,
+    out_path: Path,
+) -> Path:
+    """Render monthly forecast outcomes and active Bayesian PPV distribution to PNG."""
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    outcomes = predictions.get("outcomes_monthly") or {}
+    alerts = predictions.get("alerts") or []
+    months = sorted(outcomes.keys())
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 4.4), dpi=140, facecolor="#0b1020")
+    for ax in (ax1, ax2):
+        ax.set_facecolor("#10182e")
+        ax.grid(color="#1e293b", linestyle="--", linewidth=0.5)
+        ax.tick_params(colors="#94a3b8", labelsize=8)
+
+    if months:
+        conf = [int((outcomes[m] or {}).get("Confirmed") or 0) for m in months]
+        fals = [int((outcomes[m] or {}).get("Falsified") or 0) for m in months]
+        pend = [int((outcomes[m] or {}).get("Pending") or 0) for m in months]
+        ax1.plot(months, conf, marker="o", color="#34d399", label="Confirmed")
+        ax1.plot(months, fals, marker="o", color="#fb7185", label="Falsified")
+        ax1.plot(months, pend, marker="o", linestyle="--", color="#38bdf8", label="Pending")
+        ax1.tick_params(axis="x", rotation=30)
+        ax1.legend(facecolor="#0f172a", edgecolor="#334155", labelcolor="#e2e8f0", fontsize=8)
+    ax1.set_title("Monthly Forecast Outcomes (30d Window)", color="#f8fafc", fontsize=10)
+    ax1.set_ylabel("Daily Alert Rows", color="#cbd5e1", fontsize=8.5)
+
+    ppvs = [float(a.get("ppv_bayesiano") or 0.0) for a in alerts]
+    if ppvs:
+        ax2.hist(ppvs, bins=12, color="#22d3ee", alpha=0.8, edgecolor="#0f172a")
+    stats = predictions.get("stats") or {}
+    ax2.set_title(
+        f"Active Alerts Bayesian PPV (n={len(alerts)} · dedup PPV={stats.get('episode_ppv_pct', '?')}%)",
+        color="#f8fafc",
+        fontsize=9.5,
+    )
+    ax2.set_xlabel("Bayesian PPV (%)", color="#cbd5e1", fontsize=8.5)
+    ax2.set_ylabel("Alert Cells", color="#cbd5e1", fontsize=8.5)
 
     fig.tight_layout()
     fig.savefig(out_path, dpi=140, facecolor=fig.get_facecolor())

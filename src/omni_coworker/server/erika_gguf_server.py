@@ -53,9 +53,18 @@ _LLAMA_SERVER_BIN = _LLAMA_DIR / "build/bin/llama-server"
 _SERVER_MPS_BIN = Path(os.getenv("OMNI_SERVER_MPS_BIN", "/tmp/omni_llama_mps.bin"))
 _SERVER_STEER_BIN = Path(os.getenv("OMNI_SERVER_STEER_BIN", "/tmp/omni_llama_steer.bin"))
 
+
+def _resolve_ipc_paths(port: int) -> tuple[Path, Path]:
+    """Isola arquivos binarios cb_eval/steer por porta quando nao definidos explicitamente via env."""
+    mps = Path(os.getenv("OMNI_SERVER_MPS_BIN", f"/tmp/omni_llama_mps_{port}.bin"))
+    steer = Path(os.getenv("OMNI_SERVER_STEER_BIN", f"/tmp/omni_llama_steer_{port}.bin"))
+    return mps, steer
+
+
 _ACTIVATIONS: deque[dict[str, Any]] = deque(maxlen=256)
 _MUSIC_INJECTOR = ContinuousFrequencyInjector()
 _PROC_LOCK = threading.Lock()
+_CAPTURE_LOCK = threading.Lock()
 _LLAMA_PROC: subprocess.Popen[bytes] | None = None
 _CFG: dict[str, Any] = {}
 _VEC_COUNT = 0
@@ -142,8 +151,16 @@ def _start_llama_server() -> None:
             "OMNI_SERVER_MPS_BIN": str(_SERVER_MPS_BIN),
             "OMNI_SERVER_STEER_BIN": str(_SERVER_STEER_BIN),
         }
-        with open("logs/llama_backend_internal.log", "ab") as log_fh:
-            _LLAMA_PROC = subprocess.Popen(cmd, env=env, stdout=log_fh, stderr=subprocess.STDOUT)
+        log_path = Path("logs/llama_backend_internal.log")
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(log_path, "ab") as log_fh:
+            _LLAMA_PROC = subprocess.Popen(
+                cmd,
+                env=env,
+                stdout=log_fh,
+                stderr=subprocess.STDOUT,
+                start_new_session=True,
+            )
         deadline = time.time() + 120
         while time.time() < deadline:
             if _LLAMA_PROC.poll() is not None:
@@ -267,73 +284,85 @@ def _text_motor_stats(response_text: str) -> dict[str, Any]:
     }
 
 
+def _mps_bin_mtime_ns() -> int:
+    try:
+        return _SERVER_MPS_BIN.stat().st_mtime_ns
+    except OSError:
+        return 0
+
+
 def _capture_matrices_and_emit(
     prompt_tokens: int,
     gen_tokens: int,
     mode: str,
     task: str,
     response_text: str = "",
+    prev_mtime_ns: int | None = None,
 ) -> dict[str, Any] | None:
     global _VEC_COUNT
     if os.environ.get("OMNI_ACT_VEC_SIDECAR", "1") == "0":
         return None
     meta_path = Path(str(_SERVER_MPS_BIN) + ".meta")
-    if not (_SERVER_MPS_BIN.is_file() and meta_path.is_file()):
-        return None
-    try:
-        parts = meta_path.read_text(encoding="utf-8").strip().split()
-        if len(parts) < 2:
+    with _CAPTURE_LOCK:
+        if not (_SERVER_MPS_BIN.is_file() and meta_path.is_file()):
             return None
-        n_layers, hidden_dim = int(parts[0]), int(parts[1])
-        raw = np.fromfile(_SERVER_MPS_BIN, dtype=np.float32)
-        expected = n_layers * hidden_dim
-        if raw.size < expected:
+        cur_mtime = _mps_bin_mtime_ns()
+        if prev_mtime_ns is not None and cur_mtime <= prev_mtime_ns:
+            logger.debug("cb_eval matrix nao atualizada (mtime=%s <= %s); ignorando leitura stale.", cur_mtime, prev_mtime_ns)
             return None
-        vecs = raw[:expected].reshape(n_layers, hidden_dim).astype(np.float16)
-        layers_sum, motor_layer, mps_layer = _compute_mps_from_vecs(vecs)
-        if response_text:
-            motor_layer.update(_text_motor_stats(response_text))
+        try:
+            parts = meta_path.read_text(encoding="utf-8").strip().split()
+            if len(parts) < 2:
+                return None
+            n_layers, hidden_dim = int(parts[0]), int(parts[1])
+            raw = np.fromfile(_SERVER_MPS_BIN, dtype=np.float32)
+            expected = n_layers * hidden_dim
+            if raw.size < expected:
+                return None
+            vecs = raw[:expected].reshape(n_layers, hidden_dim).astype(np.float16)
+            layers_sum, motor_layer, mps_layer = _compute_mps_from_vecs(vecs)
+            if response_text:
+                motor_layer.update(_text_motor_stats(response_text))
 
-        _VEC_COUNT += 1
-        _vec_dir().mkdir(parents=True, exist_ok=True)
-        ts = datetime.now(UTC).isoformat()
-        ts_file = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%f")
-        safe = "".join(c if c.isalnum() else "_" for c in _CFG["model_id"])
-        npz_path = _vec_dir() / f"{ts_file}_{safe}.npz"
-        np.savez_compressed(npz_path, vectors=vecs, model=_CFG["model_id"], ts=ts, task=task)
-        files = sorted(_vec_dir().glob(f"*_{safe}.npz"))
-        for old in files[:-_VEC_KEEP]:
-            old.unlink(missing_ok=True)
+            _VEC_COUNT += 1
+            _vec_dir().mkdir(parents=True, exist_ok=True)
+            ts = datetime.now(UTC).isoformat()
+            ts_file = datetime.now(UTC).strftime("%Y%m%dT%H%M%S%f")
+            safe = "".join(c if c.isalnum() else "_" for c in _CFG["model_id"])
+            npz_path = _vec_dir() / f"{ts_file}_{safe}.npz"
+            np.savez_compressed(npz_path, vectors=vecs, model=_CFG["model_id"], ts=ts, task=task)
+            files = sorted(_vec_dir().glob(f"*_{safe}.npz"))
+            for old in files[:-_VEC_KEEP]:
+                old.unlink(missing_ok=True)
 
-        act: dict[str, Any] = {
-            "ts": ts,
-            "model": _CFG["model_id"],
-            "mode": mode,
-            "task": task,
-            "prompt_tokens": prompt_tokens,
-            "gen_tokens": gen_tokens,
-            "motor_layer": motor_layer,
-            "mps_layer": mps_layer,
-            "step_traj": {"file": str(npz_path)},
-            "layers": layers_sum,
-            "attn_source": "llama_server_cb_eval",
-        }
-        if _MUSIC_ACTIVE and _MUSIC_INJECTOR.regime != "F0":
-            _MUSIC_INJECTOR.advance_frame()
-            act["music_feedback"] = _MUSIC_INJECTOR.update_from_activation(act)
-            _write_music_steer_bin()
-            act["music_resonance"] = {**_MUSIC_INJECTOR.state(), "active": True}
-        else:
-            _MUSIC_INJECTOR.update_from_activation(act)
+            act: dict[str, Any] = {
+                "ts": ts,
+                "model": _CFG["model_id"],
+                "mode": mode,
+                "task": task,
+                "prompt_tokens": prompt_tokens,
+                "gen_tokens": gen_tokens,
+                "motor_layer": motor_layer,
+                "mps_layer": mps_layer,
+                "step_traj": {"file": str(npz_path)},
+                "layers": layers_sum,
+                "attn_source": "llama_server_cb_eval",
+            }
+            if _MUSIC_ACTIVE and _MUSIC_INJECTOR.regime != "F0":
+                _MUSIC_INJECTOR.advance_frame()
+                act["music_feedback"] = _MUSIC_INJECTOR.update_from_activation(act)
+                _write_music_steer_bin()
+                act["music_resonance"] = {**_MUSIC_INJECTOR.state(), "active": True}
+            else:
+                _MUSIC_INJECTOR.update_from_activation(act)
 
-        _ACTIVATIONS.append(act)
-        with open(ACTIVATIONS_LOG, "a", encoding="utf-8") as fh:
-            fh.write(json.dumps(act, ensure_ascii=False) + "\n")
-        return act
-    except Exception:
-        logger.debug("gguf cb_eval capture failed", exc_info=True)
-        return None
-
+            _ACTIVATIONS.append(act)
+            with open(ACTIVATIONS_LOG, "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(act, ensure_ascii=False) + "\n")
+            return act
+        except Exception:
+            logger.debug("gguf cb_eval capture failed", exc_info=True)
+            return None
 
 app = FastAPI(title="erika-gguf", version="0.1.0")
 
@@ -345,8 +374,11 @@ def health() -> dict[str, Any]:
     return {
         "status": "ok" if loaded else "unloaded",
         "model": _CFG.get("model_id", ""),
-        "quant_method": "gguf-q4_0",
+        "quant_method": _CFG.get("quant_method", "gguf"),
         "model_loaded": loaded,
+        "multimodal": bool(_CFG.get("mmproj")),
+        "mmproj": Path(_CFG["mmproj"]).name if _CFG.get("mmproj") else None,
+        "mps_bin": str(_SERVER_MPS_BIN),
         "cuda": True,
         "vram_gb": vram_used,
         "vram_reserved_gb": vram_res,
@@ -469,12 +501,14 @@ def chat_completions(body: dict[str, Any]) -> Any:
     mode = str(body.get("mode") or "basal_assistant")
     task = str(body.get("task") or "chat")
     is_stream = bool(body.get("stream", False))
-    if "chat_template_kwargs" not in body and os.environ.get("OMNI_ENABLE_THINKING", "0") != "1":
-        body["chat_template_kwargs"] = {"enable_thinking": False}
+    upstream_body = {k: v for k, v in body.items() if k not in ("mode", "task")}
+    if "chat_template_kwargs" not in upstream_body and os.environ.get("OMNI_ENABLE_THINKING", "0") != "1":
+        upstream_body["chat_template_kwargs"] = {"enable_thinking": False}
 
+    prev_mtime = _mps_bin_mtime_ns()
     upstream_req = urllib.request.Request(
         f"{_CFG['llama_url']}/v1/chat/completions",
-        data=json.dumps(body).encode("utf-8"),
+        data=json.dumps(upstream_body).encode("utf-8"),
         headers={"Content-Type": "application/json"},
         method="POST",
     )
@@ -492,7 +526,7 @@ def chat_completions(body: dict[str, Any]) -> Any:
         def _iter():
             with resp:
                 yield from resp
-            _capture_matrices_and_emit(len(prompt_text) // 4, 0, mode, task)
+            _capture_matrices_and_emit(len(prompt_text) // 4, 0, mode, task, prev_mtime_ns=prev_mtime)
 
         return StreamingResponse(_iter(), media_type="text/event-stream")
 
@@ -520,6 +554,7 @@ def chat_completions(body: dict[str, Any]) -> Any:
         mode,
         task,
         response_text=resp_text,
+        prev_mtime_ns=prev_mtime,
     )
     if act is not None:
         data["telemetry"] = act
@@ -537,6 +572,8 @@ def main() -> None:
     ap.add_argument("--mmproj", default="")
     args = ap.parse_args()
 
+    global _SERVER_MPS_BIN, _SERVER_STEER_BIN
+    _SERVER_MPS_BIN, _SERVER_STEER_BIN = _resolve_ipc_paths(args.port)
     _CFG.update({
         "model_path": args.model_path,
         "model_id": args.model_id,
@@ -546,6 +583,7 @@ def main() -> None:
         "n_gpu_layers": args.n_gpu_layers,
         "ctx_size": args.ctx_size,
         "mmproj": args.mmproj,
+        "quant_method": Path(args.model_path).stem.split("-")[-1] if args.model_path else "gguf",
     })
     _start_llama_server()
     uvicorn.run(app, host="127.0.0.1", port=args.port, log_level="info")

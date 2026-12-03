@@ -13,8 +13,13 @@ DEFAULT_SYSTEM_PROMPT = (
     "Inspect the attached real astronomical/orbital/seismic images and metadata carefully. "
     "Follow epistemic rigor: distinguish directly observed visual/numeric features ([DADO]) "
     "from physical/statistical interpretation ([INTERPRETACAO]) and instrumentation limits ([LIMITE]). "
-    "Never invent measurements or coordinates not present in the image or metadata."
+    "Never invent measurements or coordinates not present in the image or metadata. "
+    "Remember: in broadband optical cutouts, a point-like quasar cannot be distinguished from a foreground star "
+    "by morphology alone without spectroscopy/redshift or multi-wavelength cross-match."
 )
+
+# Fields safe to share in blind mode (physical scale only, no target name/class/redshift leakage)
+_BLIND_SAFE_META_KEYS = ("survey", "size_deg", "scale_arcsec_per_px", "pixels")
 
 
 def encode_image_data_url(image_path: Path) -> str:
@@ -35,20 +40,34 @@ class CosmoObserver:
     system_prompt: str = DEFAULT_SYSTEM_PROMPT
     history: list[dict[str, Any]] = field(default_factory=list)
 
+    def check_health(self, timeout: int = 5) -> dict[str, Any]:
+        """Query /health on the configured erika_gguf_server."""
+        base = self.endpoint_url.split("/v1/")[0].rstrip("/")
+        with urllib.request.urlopen(f"{base}/health", timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+
     def ask(
         self,
         prompt: str,
         *,
         image_paths: list[Path] | None = None,
         metadata: dict[str, Any] | None = None,
+        blind: bool = False,
+        stateless: bool = False,
         max_tokens: int = 512,
         temperature: float = 0.2,
         timeout: int = 120,
     ) -> dict[str, Any]:
-        """Send a conversational turn (optionally with images + metadata) and record cb_eval telemetry."""
+        """Send a conversational turn (optionally blind or stateless) and record cb_eval telemetry."""
         text_body = prompt
         if metadata:
-            text_body = f"{prompt}\n\n[METADATA]\n{json.dumps(metadata, ensure_ascii=False, indent=2)}"
+            effective_meta = (
+                {k: v for k, v in metadata.items() if k in _BLIND_SAFE_META_KEYS}
+                if blind
+                else metadata
+            )
+            if effective_meta:
+                text_body = f"{prompt}\n\n[METADATA]\n{json.dumps(effective_meta, ensure_ascii=False, indent=2)}"
 
         content: Any
         if image_paths:
@@ -60,7 +79,8 @@ class CosmoObserver:
             content = text_body
 
         messages: list[dict[str, Any]] = [{"role": "system", "content": self.system_prompt}]
-        messages.extend(self.history[-6:])
+        if not stateless:
+            messages.extend(self.history[-6:])
         messages.append({"role": "user", "content": content})
 
         payload = {
@@ -68,7 +88,7 @@ class CosmoObserver:
             "messages": messages,
             "max_tokens": max_tokens,
             "temperature": temperature,
-            "mode": "cosmophysical_observer",
+            "mode": "cosmophysical_observer_blind" if blind else "cosmophysical_observer",
             "task": "cosmo_multimodal_inspect" if image_paths else "cosmo_chat",
         }
         req = urllib.request.Request(
@@ -81,13 +101,14 @@ class CosmoObserver:
             data = json.loads(resp.read().decode("utf-8"))
 
         reply = str(((data.get("choices") or [{}])[0].get("message") or {}).get("content") or "")
-        # Keep text summary in history to avoid re-sending large base64 blobs on every follow-up turn.
-        hist_note = f"[Attached {len(image_paths)} image(s): {[p.name for p in image_paths]}]\n" if image_paths else ""
-        self.history.append({"role": "user", "content": hist_note + text_body})
-        self.history.append({"role": "assistant", "content": reply})
+        if not stateless:
+            hist_note = f"[Attached {len(image_paths)} image(s): {[p.name for p in image_paths]}]\n" if image_paths else ""
+            self.history.append({"role": "user", "content": hist_note + text_body})
+            self.history.append({"role": "assistant", "content": reply})
 
         return {
             "reply": reply,
+            "blind": blind,
             "usage": data.get("usage") or {},
             "telemetry": data.get("telemetry") or {},
             "images": [str(p) for p in (image_paths or [])],
