@@ -135,8 +135,11 @@ def create_brain_router():
                 is_basal = role in ("basal_assistant", "basal_executor") or payload.get("mode") in ("basal", "basal_assistant")
                 if is_basal:
                     payload["mode"] = "basal_assistant"
-                    for k in ("with_affect", "with_glial_gate", "memory_recall", "memory_log", "acervo_recall", "symbolic_recall"):
+                    for k in ("with_affect", "with_glial_gate", "with_cognitive_gate", "memory_recall", "memory_log", "acervo_recall", "symbolic_recall"):
                         payload.pop(k, None)
+                with_cognitive_gate = False if is_basal else bool(
+                    payload.pop("with_cognitive_gate", os.getenv("OMNI_COGNITIVE_GATE", "0") == "1")
+                )
                 with_affect = False if is_basal else bool(payload.pop("with_affect", False))
                 affect_verdict = None
                 if with_affect:
@@ -289,6 +292,64 @@ def create_brain_router():
                         f"{_base_for_role(role)}/v1/chat/completions", json=payload
                     )
                     out = resp.json()
+                    if with_cognitive_gate:
+                        from ..activation_beta.framing_detector import classify_latest
+                        from ..safety.cognitive_gate import (
+                            build_reflexive_retry_messages,
+                            evaluate_cognitive_admissibility,
+                            log_admissibility_decision,
+                        )
+                        framing_init = classify_latest()
+                        v_init = evaluate_cognitive_admissibility(out.get("telemetry"), framing=framing_init)
+                        v_final = v_init
+                        escalation_path = [role]
+                        attempts = 1
+                        if not v_init["admitted"] and role == "executor":
+                            if v_init["recommended_action"] == "reflexive_retry_then_escalate":
+                                digest = None
+                                try:
+                                    from ..soul.remember import (
+                                        build_remember,
+                                        render_remember_text,
+                                    )
+                                    digest = render_remember_text(build_remember())
+                                except Exception:  # noqa: BLE001
+                                    digest = None
+                                retry_payload = dict(payload)
+                                retry_payload["messages"] = build_reflexive_retry_messages(
+                                    list(payload.get("messages") or []),
+                                    v_init,
+                                    omni_state_digest=digest,
+                                )
+                                retry_payload["mode"] = "cognitive_gate_reflexive_retry"
+                                r2 = await client.post(f"{EXECUTOR_BASE_URL}/v1/chat/completions", json=retry_payload)
+                                out = r2.json()
+                                attempts += 1
+                                escalation_path.append("executor_reflexive_retry")
+                                v_final = evaluate_cognitive_admissibility(out.get("telemetry"), framing=classify_latest())
+                            if not v_final["admitted"]:
+                                esc_payload = dict(payload)
+                                esc_payload["mode"] = "cognitive_gate_analyst_escalation"
+                                r3 = await client.post(f"{ERIKA_BASE_URL}/v1/chat/completions", json=esc_payload)
+                                out = r3.json()
+                                attempts += 1
+                                escalation_path.append("analyst_escalation")
+                                v_final = evaluate_cognitive_admissibility(out.get("telemetry"), framing=classify_latest())
+                        gate_summary = {
+                            "admitted": v_final["admitted"],
+                            "attempts": attempts,
+                            "escalation_path": escalation_path,
+                            "initial_veto_plates": v_init["veto_plates"],
+                            "initial_reasons": v_init["reasons"],
+                            "final_veto_plates": v_final["veto_plates"],
+                            "final_reasons": v_final["reasons"],
+                            "pr_traj_initial": v_init["metrics"]["pr_traj"],
+                            "pr_traj_final": v_final["metrics"]["pr_traj"],
+                            "framing_initial": v_init["metrics"]["framing_label"],
+                            "framing_final": v_final["metrics"]["framing_label"],
+                        }
+                        out["cognitive_gate"] = gate_summary
+                        log_admissibility_decision(gate_summary)
                     if affect_verdict is not None:
                         out["affect"] = affect_verdict
                     if mem is not None and mem_log and user_turn:
