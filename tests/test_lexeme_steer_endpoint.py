@@ -5,9 +5,11 @@ from __future__ import annotations
 import struct
 
 import numpy as np
+import pytest
 from fastapi.testclient import TestClient
 
-from omni_coworker.server import erika_gguf_server as srv
+pytest.importorskip("torch")
+from omni_coworker.server import erika_gguf_server as srv  # noqa: E402
 
 
 def test_lexeme_15d_steer_load_binary_and_shams(tmp_path, monkeypatch):
