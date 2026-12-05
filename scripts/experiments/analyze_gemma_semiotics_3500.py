@@ -96,7 +96,7 @@ def _shannon_entropy(tokens: list[str]) -> float:
 def main() -> None:
     records: list[dict[str, Any]] = []
     batches_loaded: list[str] = []
-    for b in range(6, 21):
+    for b in range(1, 21):
         p = ROOT / "data" / "cosmo_queue_erika" / f"batch_{b:02d}_full500_active_gate" / f"batch_{b:02d}" / "checkpoint_records.jsonl"
         if p.is_file():
             rows = [json.loads(line) for line in p.read_text(encoding="utf-8").splitlines() if line.strip()]
