@@ -39,6 +39,20 @@ def _vram_ratio() -> float:
     return (used or 0.0) / (total or 1.0)
 
 
+def _vram_free_gb() -> float | None:
+    """Free VRAM in GiB from soma probe; None when unavailable."""
+    try:
+        from ..soma.probe import probe
+
+        g = (probe().get("gpu") or {}).get("gpus") or [{}]
+        used, total = g[0].get("vram_used_gb"), g[0].get("vram_total_gb")
+        if used is None or total is None or float(total) <= 0:
+            return None
+        return max(0.0, float(total) - float(used))
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def _executor_activations() -> int | None:
     """Cumulative activations counter on the executor; None when unreachable."""
     import httpx
@@ -86,8 +100,10 @@ class SwapScheduler:
 
         self.state["checks"] += 1
         ratio = _vram_ratio()
-        evict_at = float(os.getenv("OMNI_SWAP_EVICT_THRESHOLD", "0.9"))
+        evict_at = float(os.getenv("OMNI_SWAP_EVICT_THRESHOLD", "0.94"))
         reload_at = float(os.getenv("OMNI_SWAP_RELOAD_THRESHOLD", "0.75"))
+        min_free_gb = float(os.getenv("OMNI_SWAP_MIN_FREE_GB", "0.0"))
+        free_gb = _vram_free_gb() if min_free_gb > 0.0 else None
         # feedback.loop modulation: swap_threshold_delta nudges evict_at
         # (unstable regime → evict earlier for headroom). Fail-open.
         try:
@@ -117,7 +133,12 @@ class SwapScheduler:
                     self.state["events"].append({"t": time.time(), "evt": "externally_unloaded"})
                     self.state["vram_ratio"] = round(ratio, 3)
                     return dict(self.state)
-                if ratio >= evict_at and not self._executor_active(acts):
+                under_pressure = (
+                    (free_gb is not None and free_gb < min_free_gb)
+                    if min_free_gb > 0.0
+                    else (ratio >= evict_at)
+                )
+                if under_pressure and not self._executor_active(acts):
                     try:
                         r = client.post(f"{base}/erika/unload")
                         ok = r.json().get("status") in ("unloaded", "already_unloaded")

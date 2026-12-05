@@ -499,7 +499,9 @@ fi
 start_proc state_guard "state_guard.log" \
   "$VENV_PYTHON" -m omni_coworker.store.state_guard
 start_proc swap_scheduler "swap_scheduler.log" \
-  "$VENV_PYTHON" -m omni_coworker.orchestration.swap_scheduler
+  env OMNI_SWAP_EVICT_THRESHOLD="${OMNI_SWAP_EVICT_THRESHOLD:-0.94}" \
+      OMNI_SWAP_MIN_FREE_GB="${OMNI_SWAP_MIN_FREE_GB:-1.25}" \
+      "$VENV_PYTHON" -m omni_coworker.orchestration.swap_scheduler
 start_proc archive_loop "archive_loop.log" \
   bash "$REPO/scripts/archive_worker_state.sh" --loop "${ARCHIVE_INTERVAL_S:-3600}"
 
