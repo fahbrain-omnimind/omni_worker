@@ -70,6 +70,55 @@ _CFG: dict[str, Any] = {}
 _VEC_COUNT = 0
 _VEC_KEEP = int(os.environ.get("OMNI_ACT_VEC_KEEP", "64"))
 _MUSIC_ACTIVE = False
+LEXEME_VECTOR_FACES: tuple[str, ...] = (
+    "phi", "maat", "aleph", "zeta", "lambda",
+    "psi", "sigma", "omega", "gamma", "plit",
+    "axe", "epsilon", "isfet", "rekh", "seshet",
+)
+_VECTOR_STEER_STATE: dict[str, Any] = {
+    "active": False,
+    "tag": "",
+    "sham_mode": "none",
+    "alpha": 0.0,
+    "target_layers": [],
+    "n_layers": 0,
+    "hidden_dim": 0,
+    "vector_norm": 0.0,
+    "source": "none",
+}
+_PROJECTOR_CACHE: dict[tuple[int, int, int], np.ndarray] = {}
+
+
+def _get_lexeme_projector(in_dim: int, hidden_dim: int, seed: int = 42) -> np.ndarray:
+    """Return a deterministic semi-orthogonal projector W in R^{in_dim x hidden_dim} (W W^T = I)."""
+    key = (in_dim, hidden_dim, seed)
+    if key not in _PROJECTOR_CACHE:
+        rng = np.random.default_rng(seed)
+        raw = rng.standard_normal((hidden_dim, in_dim))
+        q, _ = np.linalg.qr(raw, mode="reduced")
+        _PROJECTOR_CACHE[key] = q.T.astype(np.float32)
+    return _PROJECTOR_CACHE[key]
+
+
+def _write_steer_matrix_bin(vecs: np.ndarray, alpha: float) -> None:
+    n_layers, hidden_dim = vecs.shape
+    arr = np.ascontiguousarray(vecs, dtype=np.float32)
+    tmp_steer = Path(str(_SERVER_STEER_BIN) + ".tmp")
+    with open(tmp_steer, "wb") as sf:
+        sf.write(struct.pack("<iif", int(n_layers), int(hidden_dim), float(alpha)))
+        sf.write(arr.tobytes())
+    tmp_steer.replace(_SERVER_STEER_BIN)
+
+
+class SteerLoadReq(BaseModel):
+    faces_15d: list[float] | dict[str, float] | None = None
+    vectors: list[list[float]] | None = None
+    target_layers: list[int] | None = None
+    alpha: float = 0.01
+    tag: str = "lexeme"
+    sham_mode: str = "none"  # "none" | "permute_faces" | "random_norm_matched"
+    seed: int = 42
+    norm_clip: float = 10.0
 
 
 class MusicLoadReq(BaseModel):
@@ -93,6 +142,8 @@ def _read_mps_meta() -> tuple[int, int]:
 
 
 def _write_music_steer_bin() -> None:
+    if _VECTOR_STEER_STATE.get("active"):
+        return
     if not _MUSIC_ACTIVE or _MUSIC_INJECTOR.regime == "F0" or _MUSIC_INJECTOR.stream is None:
         _SERVER_STEER_BIN.unlink(missing_ok=True)
         return
@@ -101,11 +152,7 @@ def _write_music_steer_bin() -> None:
         _MUSIC_INJECTOR.n_layers = n_layers
         _MUSIC_INJECTOR.target_layers = sorted({n_layers // 4, (3 * n_layers) // 8, n_layers // 2})
     vecs = _MUSIC_INJECTOR.build_steering_matrix(hidden_dim)
-    tmp_steer = Path(str(_SERVER_STEER_BIN) + ".tmp")
-    with open(tmp_steer, "wb") as sf:
-        sf.write(struct.pack("<iif", n_layers, hidden_dim, float(_MUSIC_INJECTOR.alpha)))
-        sf.write(vecs.tobytes())
-    tmp_steer.replace(_SERVER_STEER_BIN)
+    _write_steer_matrix_bin(vecs, float(_MUSIC_INJECTOR.alpha))
 
 
 def _vec_dir() -> Path:
@@ -463,8 +510,122 @@ def music_stop() -> dict[str, Any]:
     global _MUSIC_ACTIVE
     _MUSIC_INJECTOR.regime = "F0"
     _MUSIC_ACTIVE = False
-    _SERVER_STEER_BIN.unlink(missing_ok=True)
+    if not _VECTOR_STEER_STATE.get("active"):
+        _SERVER_STEER_BIN.unlink(missing_ok=True)
     return {**_MUSIC_INJECTOR.state(), "active": False}
+
+
+@app.get("/erika/steer/status")
+def steer_status() -> dict[str, Any]:
+    return {
+        **_VECTOR_STEER_STATE,
+        "steer_bin": str(_SERVER_STEER_BIN),
+        "steer_bin_exists": _SERVER_STEER_BIN.is_file(),
+        "faces_order": list(LEXEME_VECTOR_FACES),
+    }
+
+
+@app.post("/erika/steer/load")
+def steer_load(req: SteerLoadReq) -> dict[str, Any]:
+    """Load a machine-to-machine lexeme/lalangue/acoustic vector into OMNI_SERVER_STEER_BIN."""
+    if req.sham_mode not in {"none", "permute_faces", "random_norm_matched"}:
+        raise HTTPException(status_code=400, detail=f"invalid sham_mode: {req.sham_mode}")
+    if req.faces_15d is None and req.vectors is None:
+        raise HTTPException(status_code=400, detail="provide either faces_15d or vectors")
+
+    n_layers, hidden_dim = _read_mps_meta()
+    default_layers = sorted({n_layers // 4, (3 * n_layers) // 8, n_layers // 2})
+    layers = [int(layer) for layer in (req.target_layers if req.target_layers is not None else default_layers)]
+    if any(layer < 0 or layer >= n_layers for layer in layers):
+        raise HTTPException(status_code=400, detail=f"target_layers out of bounds [0, {n_layers - 1}]")
+
+    mat = np.zeros((n_layers, hidden_dim), dtype=np.float32)
+    rng = np.random.default_rng(req.seed)
+
+    if req.faces_15d is not None:
+        if isinstance(req.faces_15d, dict):
+            vec15 = np.array([float(req.faces_15d.get(f, 0.0)) for f in LEXEME_VECTOR_FACES], dtype=np.float32)
+        else:
+            if len(req.faces_15d) != len(LEXEME_VECTOR_FACES):
+                raise HTTPException(status_code=400, detail=f"faces_15d must have length {len(LEXEME_VECTOR_FACES)}")
+            vec15 = np.asarray(req.faces_15d, dtype=np.float32)
+        if not np.all(np.isfinite(vec15)):
+            raise HTTPException(status_code=400, detail="faces_15d contains non-finite values")
+        if req.sham_mode == "permute_faces":
+            vec15 = vec15[rng.permutation(len(vec15))]
+        proj = _get_lexeme_projector(len(LEXEME_VECTOR_FACES), hidden_dim, seed=42)
+        h_vec = (vec15 @ proj).astype(np.float32)
+        if req.sham_mode == "random_norm_matched":
+            norm = float(np.linalg.norm(h_vec))
+            rand_v = rng.standard_normal(hidden_dim).astype(np.float32)
+            r_norm = float(np.linalg.norm(rand_v))
+            h_vec = rand_v * (norm / r_norm) if r_norm > 0 else np.zeros(hidden_dim, dtype=np.float32)
+        norm = float(np.linalg.norm(h_vec))
+        if req.norm_clip > 0 and norm > req.norm_clip:
+            h_vec = h_vec * (float(req.norm_clip) / norm)
+            norm = float(req.norm_clip)
+        for layer in layers:
+            mat[layer] = h_vec
+        source = "faces_15d"
+    else:
+        raw_vecs = np.asarray(req.vectors, dtype=np.float32)
+        if raw_vecs.ndim != 2 or raw_vecs.shape[1] != hidden_dim:
+            raise HTTPException(status_code=400, detail=f"vectors must have shape (k, {hidden_dim})")
+        if not np.all(np.isfinite(raw_vecs)):
+            raise HTTPException(status_code=400, detail="vectors contains non-finite values")
+        if raw_vecs.shape[0] == n_layers:
+            mat = raw_vecs.copy()
+            layers = list(range(n_layers))
+        elif raw_vecs.shape[0] == len(layers):
+            for idx, layer in enumerate(layers):
+                mat[layer] = raw_vecs[idx]
+        elif raw_vecs.shape[0] == 1:
+            for layer in layers:
+                mat[layer] = raw_vecs[0]
+        else:
+            raise HTTPException(status_code=400, detail="vectors row count must be 1, len(target_layers), or n_layers")
+        if req.sham_mode == "random_norm_matched":
+            for layer in layers:
+                lnorm = float(np.linalg.norm(mat[layer]))
+                rand_v = rng.standard_normal(hidden_dim).astype(np.float32)
+                r_norm = float(np.linalg.norm(rand_v))
+                mat[layer] = rand_v * (lnorm / r_norm) if r_norm > 0 else 0.0
+        if req.norm_clip > 0:
+            for layer in layers:
+                lnorm = float(np.linalg.norm(mat[layer]))
+                if lnorm > req.norm_clip:
+                    mat[layer] = mat[layer] * (float(req.norm_clip) / lnorm)
+        norm = float(np.mean([np.linalg.norm(mat[layer]) for layer in layers])) if layers else 0.0
+        source = "vectors"
+
+    _write_steer_matrix_bin(mat, float(req.alpha))
+    _VECTOR_STEER_STATE.update({
+        "active": True,
+        "tag": req.tag,
+        "sham_mode": req.sham_mode,
+        "alpha": float(req.alpha),
+        "target_layers": layers,
+        "n_layers": n_layers,
+        "hidden_dim": hidden_dim,
+        "vector_norm": round(norm, 6),
+        "source": source,
+    })
+    return steer_status()
+
+
+@app.delete("/erika/steer")
+def steer_clear() -> dict[str, Any]:
+    _SERVER_STEER_BIN.unlink(missing_ok=True)
+    _VECTOR_STEER_STATE.update({
+        "active": False,
+        "tag": "",
+        "sham_mode": "none",
+        "alpha": 0.0,
+        "target_layers": [],
+        "vector_norm": 0.0,
+        "source": "none",
+    })
+    return steer_status()
 
 
 @app.post("/erika/unload")
