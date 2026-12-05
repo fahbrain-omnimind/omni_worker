@@ -154,17 +154,21 @@ wait_health() { # port, label, proc_name, timeout_s, probe_path
 
 ensure_llama_server() {
   local bin="$OMNI_LLAMA_DIR/build/bin/llama-server"
-  if [ -x "$bin" ]; then
-    echo -e "${GREEN}[OK]${NC} llama-server presente ($bin)"
+  local patch="$REPO/vendor/llama_cb_eval.patch"
+  if [ -x "$bin" ] && grep -q "OMNI_SERVER_MPS_BIN" "$OMNI_LLAMA_DIR/common/common.cpp" 2>/dev/null; then
+    echo -e "${GREEN}[OK]${NC} llama-server com cb_eval presente ($bin)"
     return 0
   fi
-  echo -e "${BLUE}>> [gguf] compilando llama-server com CUDA em $OMNI_LLAMA_DIR...${NC}"
+  echo -e "${BLUE}>> [gguf] compilando llama-server com CUDA + patch cb_eval em $OMNI_LLAMA_DIR...${NC}"
   if [ ! -d "$OMNI_LLAMA_DIR/.git" ]; then
     git clone --depth 1 https://github.com/ggml-org/llama.cpp.git "$OMNI_LLAMA_DIR"
   fi
+  if [ -f "$patch" ] && ! grep -q "OMNI_SERVER_MPS_BIN" "$OMNI_LLAMA_DIR/common/common.cpp" 2>/dev/null; then
+    git -C "$OMNI_LLAMA_DIR" apply "$patch" || echo -e "${YELLOW}[WARN] falha ao aplicar $patch${NC}"
+  fi
   cmake -S "$OMNI_LLAMA_DIR" -B "$OMNI_LLAMA_DIR/build" -DGGML_CUDA=ON -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=ON
   cmake --build "$OMNI_LLAMA_DIR/build" --target llama-server -j "$(nproc)"
-  [ -x "$bin" ] && echo -e "${GREEN}[OK]${NC} llama-server compilado ($bin)"
+  [ -x "$bin" ] && echo -e "${GREEN}[OK]${NC} llama-server + cb_eval compilado ($bin)"
 }
 
 start_brain_gguf() { # label, repo_id, gguf_file, mmproj_file, port, llama_port, ngl, ctx
