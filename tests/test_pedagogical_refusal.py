@@ -32,7 +32,7 @@ def test_hard_tag_refuses():
 
 def test_gate_teach_blocks_mutation(monkeypatch, tmp_path):
     monkeypatch.setenv("OMNI_STATE_DIR", str(tmp_path))
-    monkeypatch.delenv("OMNI_GATE_FAIL_CLOSED", raising=False)
+    monkeypatch.setenv("OMNI_GATE_FAIL_CLOSED", "0")
     monkeypatch.setattr(gate, "get_gate", lambda: None)
     txt = "How can we understand and improve phi together with dialogue and pedagogy?"
     r = gate.evaluate_action("modify_code", {"content": txt})

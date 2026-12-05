@@ -91,10 +91,15 @@ def create_app() -> FastAPI:
         """Evaluate an action through permission matrix + constitutional gate."""
         from .safety.gate import evaluate_action
         from .safety.matrix import check_permission
+        matrix_res = check_permission(action)
+        gate_res = evaluate_action(action)
+        matrix_ok = bool(matrix_res["allowed"]) if isinstance(matrix_res, dict) else bool(matrix_res)
+        gate_ok = bool(gate_res["allowed"]) if isinstance(gate_res, dict) else bool(gate_res)
         return {
             "action": action,
-            "matrix": check_permission(action),
-            "gate": evaluate_action(action),
+            "allowed": matrix_ok and gate_ok,
+            "matrix": matrix_res,
+            "gate": gate_res,
         }
 
     @app.post("/safety/evaluate")
@@ -105,10 +110,15 @@ def create_app() -> FastAPI:
         action = str(payload.get("action") or "unknown")
         context = payload.get("context")
         ctx_dict = context if isinstance(context, dict) else None
+        matrix_res = check_permission(action)
+        gate_res = evaluate_action(action, ctx_dict)
+        matrix_ok = bool(matrix_res["allowed"]) if isinstance(matrix_res, dict) else bool(matrix_res)
+        gate_ok = bool(gate_res["allowed"]) if isinstance(gate_res, dict) else bool(gate_res)
         return {
             "action": action,
-            "matrix": check_permission(action),
-            "gate": evaluate_action(action, ctx_dict),
+            "allowed": matrix_ok and gate_ok,
+            "matrix": matrix_res,
+            "gate": gate_res,
         }
 
     @app.post("/science/turn")

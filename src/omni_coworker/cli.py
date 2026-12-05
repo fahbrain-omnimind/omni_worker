@@ -24,7 +24,7 @@ def serve(port: int = 8080, host: str | None = None) -> int:
 
         from .app import create_app
         app = create_app()
-        bind = host or os.getenv("OMNI_API_HOST", "0.0.0.0")
+        bind = host or os.getenv("OMNI_API_HOST", "127.0.0.1")
         uvicorn.run(app, host=bind, port=port)
     except Exception as e:  # noqa: BLE001
         print(f"Error starting server: {e}")
@@ -197,7 +197,7 @@ def main(argv: list[str] | None = None) -> int:
     p_serve = sub.add_parser("serve", help="Run the FastAPI app via uvicorn")
     p_serve.add_argument("--port", type=int, default=8080)
     p_serve.add_argument("--host", default=None,
-                         help="Bind host (default: OMNI_API_HOST env or 0.0.0.0)")
+                         help="Bind host (default: OMNI_API_HOST env or 127.0.0.1)")
     p_serve.set_defaults(func=lambda a: serve(a.port, a.host))
 
     p_doctor = sub.add_parser("doctor", help="Diagnostics: deps, kernel, brain topology")

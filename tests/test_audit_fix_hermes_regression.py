@@ -71,12 +71,13 @@ class TestSafetyGate:
             self, monkeypatch, caplog):
         monkeypatch.setattr(_rc_module, "_normalize_tags", _boom_normalize)
 
+        monkeypatch.setenv("OMNI_GATE_FAIL_CLOSED", "0")
         with caplog.at_level(logging.ERROR, logger=gate.__name__):
             out_open = gate._apply_refusal_contract(
                 {"allowed": True, "reason": ""}, "submit_patch",
                 {"tags": ["war"]},
             )
-        assert out_open["allowed"] is True  # fail-open documented
+        assert out_open["allowed"] is True  # explicit fail-open (OMNI_GATE_FAIL_CLOSED=0)
         assert "refusal hard-tags fallback failed" in caplog.text
 
         caplog.clear()
@@ -98,7 +99,7 @@ class TestSafetyGate:
         monkeypatch.setattr(gate, "get_gate", lambda: None)
         monkeypatch.setattr(gate, "_apply_refusal_contract", _boom)
 
-        monkeypatch.delenv("OMNI_GATE_FAIL_CLOSED", raising=False)
+        monkeypatch.setenv("OMNI_GATE_FAIL_CLOSED", "0")
         with caplog.at_level(logging.ERROR, logger=gate.__name__):
             out_open = gate.evaluate_action("submit_patch", {})
         assert out_open["allowed"] is True

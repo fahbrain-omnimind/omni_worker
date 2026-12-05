@@ -34,8 +34,9 @@ CodeAgent.submit_patch(code, test_results, target_files)     agents/code_agent.p
                                                               ← gate.py
 ```
 
-`GET /safety/check?action=...` (app.py) exposes both verdicts for introspection:
-`{"action", "matrix": bool, "gate": {...}}`. `GET /safety/care?reason=...`
+`GET /safety/check?action=...` and `POST /safety/evaluate` (`app.py`) expose both verdicts plus the combined `allowed` boolean (`matrix && gate.allowed`):
+`{"action", "allowed": bool, "matrix": bool, "gate": {...}}`.
+By default, `OMNI_GATE_FAIL_CLOSED=1` (fail-closed; set `0` explicitly for dev fail-open) and `OMNI_API_HOST=127.0.0.1`. `GET /safety/care?reason=...`
 (optional `state_uf`, `age`) escalates through the care path.
 
 ## Behavior / Comportamento

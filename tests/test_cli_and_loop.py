@@ -37,7 +37,7 @@ def test_cli_serve(monkeypatch):
     monkeypatch.setitem(sys.modules, "uvicorn", fake_uvicorn)
     assert cli.main(["serve", "--port", "18099"]) == 0
     assert calls["port"] == 18099
-    assert calls["host"] == "0.0.0.0"
+    assert calls["host"] == "127.0.0.1"
     assert calls["app"] is not None
 
 

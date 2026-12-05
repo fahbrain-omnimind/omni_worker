@@ -78,7 +78,7 @@ def _apply_refusal_contract(result: dict, action: str,
                 result["reason"] = "hard_refusal_tag"
         except Exception:
             logger.exception("refusal hard-tags fallback failed")
-            if os.getenv("OMNI_GATE_FAIL_CLOSED") == "1":
+            if os.getenv("OMNI_GATE_FAIL_CLOSED", "1") == "1":
                 result["allowed"] = False
                 result["reason"] = "refusal_contract_fallback_error"
         return result
@@ -159,14 +159,14 @@ def evaluate_action(action: str, context: dict | None = None) -> dict:
     """
     gate = get_gate()
     if gate is None or ChangePayload is None:
-        fail_closed = os.getenv("OMNI_GATE_FAIL_CLOSED") == "1"
+        fail_closed = os.getenv("OMNI_GATE_FAIL_CLOSED", "1") == "1"
         result = {"allowed": not fail_closed,
                   "reason": "no_gate_fail_closed" if fail_closed else "no_gate"}
         try:
             result = _apply_refusal_contract(result, action, context)
         except Exception:
             logger.exception("refusal contract failed")
-            if os.getenv("OMNI_GATE_FAIL_CLOSED") == "1":
+            if os.getenv("OMNI_GATE_FAIL_CLOSED", "1") == "1":
                 result["allowed"] = False
                 result["reason"] = "refusal_contract_failed"
         result = _apply_pedagogical(result, action, context)
@@ -209,7 +209,7 @@ def evaluate_action(action: str, context: dict | None = None) -> dict:
             result = _apply_refusal_contract(result, action, context)
         except Exception:
             logger.exception("refusal contract failed")
-            if os.getenv("OMNI_GATE_FAIL_CLOSED") == "1":
+            if os.getenv("OMNI_GATE_FAIL_CLOSED", "1") == "1":
                 result["allowed"] = False
                 result["reason"] = "refusal_contract_failed"
         return _apply_pedagogical(result, action, context)
