@@ -1,0 +1,557 @@
+{
+  "protocol_ref": "docs/design/NEUTROSOPHIC_NEURON2018_RUNTIME_CROSS_STUDY_20261205.md#Section-5",
+  "N1_svns_ledger_vs_scalar": {
+    "n_train": 2000,
+    "n_test": 2000,
+    "baseline_scalar_auc": 0.7364,
+    "baseline_scalar_log_loss": 0.2884,
+    "test_svns_conflict_T_plus_F_gt_1_pct": 47.2,
+    "test_svns_mean_C_min_TF": 0.3267,
+    "variants": [
+      {
+        "variant": "full_TIFC_plus_base",
+        "auc": 0.7399,
+        "delta_auc_vs_base": 0.0035,
+        "log_loss": 0.2881,
+        "delta_log_loss_vs_base": -0.0003,
+        "p_perm_within_batch": 0.3327,
+        "meets_H1_criteria": false,
+        "q_fdr": 0.4436
+      },
+      {
+        "variant": "without_I_TFC_plus_base",
+        "auc": 0.7401,
+        "delta_auc_vs_base": 0.0037,
+        "log_loss": 0.288,
+        "delta_log_loss_vs_base": -0.0004,
+        "p_perm_within_batch": 0.3127,
+        "meets_H1_criteria": false,
+        "q_fdr": 0.4436
+      },
+      {
+        "variant": "without_F_TI_plus_base",
+        "auc": 0.7362,
+        "delta_auc_vs_base": -0.0002,
+        "log_loss": 0.2885,
+        "delta_log_loss_vs_base": 0.0001,
+        "p_perm_within_batch": 0.9181,
+        "meets_H1_criteria": false,
+        "q_fdr": 0.9181
+      },
+      {
+        "variant": "svns_TIFC_only",
+        "auc": 0.6564,
+        "delta_auc_vs_base": -0.08,
+        "log_loss": 0.3056,
+        "delta_log_loss_vs_base": 0.0171,
+        "p_perm_within_batch": 0.001,
+        "meets_H1_criteria": false,
+        "q_fdr": 0.004
+      }
+    ],
+    "verdict": "H0_NOT_REJECTED_REFUTED_GAIN"
+  },
+  "N2_I_epistemic_vs_I_conflict": {
+    "discovery_batch_06_09": {
+      "n": 2000,
+      "raw_spearman_I_epistemic_vs_I_conflict": -0.0138,
+      "partial_rho_foil_on_I_conflict_given_I_epistemic": 0.5796,
+      "partial_rho_foil_on_I_conflict_ci95": [
+        0.5589,
+        0.6106
+      ],
+      "partial_rho_foil_on_I_epistemic_given_I_conflict": 0.0113,
+      "partial_rho_foil_on_I_epistemic_ci95": [
+        -0.0371,
+        0.0544
+      ],
+      "partial_rho_blind_on_I_epistemic_given_I_conflict": 0.1359,
+      "delta_foil_effect_conflict_minus_epistemic_ci95": [
+        0.5268,
+        0.6372
+      ],
+      "p_perm_foil_on_I_conflict": 0.0005,
+      "family_12_tests_fdr": [
+        {
+          "channel": "I_epistemic",
+          "target": "pr_traj_initial",
+          "rho": 0.0571,
+          "p": 0.010589590446385648,
+          "q_fdr": 0.0181535836223754,
+          "significant_fdr_05": true
+        },
+        {
+          "channel": "I_epistemic",
+          "target": "chi_eff_mean",
+          "rho": 0.0459,
+          "p": 0.03999771983737065,
+          "q_fdr": 0.059996579756055976,
+          "significant_fdr_05": false
+        },
+        {
+          "channel": "I_epistemic",
+          "target": "svd_entropy_mean",
+          "rho": 0.0677,
+          "p": 0.0024692656407625086,
+          "q_fdr": 0.00592623753783002,
+          "significant_fdr_05": true
+        },
+        {
+          "channel": "I_epistemic",
+          "target": "word_count",
+          "rho": -0.0951,
+          "p": 2.0553695552324746e-05,
+          "q_fdr": 6.166108665697423e-05,
+          "significant_fdr_05": true
+        },
+        {
+          "channel": "I_epistemic",
+          "target": "is_foil",
+          "rho": -0.0003,
+          "p": 0.9883753869278928,
+          "q_fdr": 0.9883753869278928,
+          "significant_fdr_05": false
+        },
+        {
+          "channel": "I_epistemic",
+          "target": "passed",
+          "rho": -0.0302,
+          "p": 0.17682797014580587,
+          "q_fdr": 0.19290324015906093,
+          "significant_fdr_05": false
+        },
+        {
+          "channel": "I_conflict",
+          "target": "pr_traj_initial",
+          "rho": 0.5639,
+          "p": 2.938639043266503e-168,
+          "q_fdr": 1.763183425959902e-167,
+          "significant_fdr_05": true
+        },
+        {
+          "channel": "I_conflict",
+          "target": "chi_eff_mean",
+          "rho": -0.0333,
+          "p": 0.13646183580605512,
+          "q_fdr": 0.16375420296726614,
+          "significant_fdr_05": false
+        },
+        {
+          "channel": "I_conflict",
+          "target": "svd_entropy_mean",
+          "rho": -0.0441,
+          "p": 0.04839752734046736,
+          "q_fdr": 0.06453003645395647,
+          "significant_fdr_05": false
+        },
+        {
+          "channel": "I_conflict",
+          "target": "word_count",
+          "rho": -0.2632,
+          "p": 4.726848713545228e-33,
+          "q_fdr": 1.8907394854180912e-32,
+          "significant_fdr_05": true
+        },
+        {
+          "channel": "I_conflict",
+          "target": "is_foil",
+          "rho": 0.7288,
+          "p": 0.0,
+          "q_fdr": 0.0,
+          "significant_fdr_05": true
+        },
+        {
+          "channel": "I_conflict",
+          "target": "passed",
+          "rho": 0.0574,
+          "p": 0.010217737878787207,
+          "q_fdr": 0.0181535836223754,
+          "significant_fdr_05": true
+        }
+      ]
+    },
+    "confirmation_batch_10_13": {
+      "n": 2000,
+      "raw_spearman_I_epistemic_vs_I_conflict": 0.0417,
+      "partial_rho_foil_on_I_conflict_given_I_epistemic": 0.6164,
+      "partial_rho_foil_on_I_conflict_ci95": [
+        0.5859,
+        0.6448
+      ],
+      "partial_rho_foil_on_I_epistemic_given_I_conflict": 0.0417,
+      "partial_rho_foil_on_I_epistemic_ci95": [
+        -0.0027,
+        0.0864
+      ],
+      "partial_rho_blind_on_I_epistemic_given_I_conflict": 0.1456,
+      "delta_foil_effect_conflict_minus_epistemic_ci95": [
+        0.5281,
+        0.6129
+      ],
+      "p_perm_foil_on_I_conflict": 0.0005,
+      "family_12_tests_fdr": [
+        {
+          "channel": "I_epistemic",
+          "target": "pr_traj_initial",
+          "rho": 0.0888,
+          "p": 7.038395394361931e-05,
+          "q_fdr": 0.00016892148946468633,
+          "significant_fdr_05": true
+        },
+        {
+          "channel": "I_epistemic",
+          "target": "chi_eff_mean",
+          "rho": -0.0232,
+          "p": 0.2994000914531671,
+          "q_fdr": 0.3266182815852732,
+          "significant_fdr_05": false
+        },
+        {
+          "channel": "I_epistemic",
+          "target": "svd_entropy_mean",
+          "rho": 0.0157,
+          "p": 0.4830049900143508,
+          "q_fdr": 0.4830049900143509,
+          "significant_fdr_05": false
+        },
+        {
+          "channel": "I_epistemic",
+          "target": "word_count",
+          "rho": -0.0893,
+          "p": 6.402117164463036e-05,
+          "q_fdr": 0.00016892148946468633,
+          "significant_fdr_05": true
+        },
+        {
+          "channel": "I_epistemic",
+          "target": "is_foil",
+          "rho": 0.0679,
+          "p": 0.0023899615191664675,
+          "q_fdr": 0.004097076889999658,
+          "significant_fdr_05": true
+        },
+        {
+          "channel": "I_epistemic",
+          "target": "passed",
+          "rho": -0.053,
+          "p": 0.017781812091835443,
+          "q_fdr": 0.023709082789113923,
+          "significant_fdr_05": true
+        },
+        {
+          "channel": "I_conflict",
+          "target": "pr_traj_initial",
+          "rho": 0.5675,
+          "p": 6.9274578362503005e-171,
+          "q_fdr": 4.15647470175018e-170,
+          "significant_fdr_05": true
+        },
+        {
+          "channel": "I_conflict",
+          "target": "chi_eff_mean",
+          "rho": -0.0761,
+          "p": 0.0006611847765118315,
+          "q_fdr": 0.001322369553023663,
+          "significant_fdr_05": true
+        },
+        {
+          "channel": "I_conflict",
+          "target": "svd_entropy_mean",
+          "rho": -0.0643,
+          "p": 0.004043091346056501,
+          "q_fdr": 0.006064637019084751,
+          "significant_fdr_05": true
+        },
+        {
+          "channel": "I_conflict",
+          "target": "word_count",
+          "rho": -0.2869,
+          "p": 3.4115170864274596e-39,
+          "q_fdr": 1.3646068345709838e-38,
+          "significant_fdr_05": true
+        },
+        {
+          "channel": "I_conflict",
+          "target": "is_foil",
+          "rho": 0.7471,
+          "p": 0.0,
+          "q_fdr": 0.0,
+          "significant_fdr_05": true
+        },
+        {
+          "channel": "I_conflict",
+          "target": "passed",
+          "rho": 0.027,
+          "p": 0.22785435423570483,
+          "q_fdr": 0.27342522508284584,
+          "significant_fdr_05": false
+        }
+      ]
+    },
+    "verdict": "H1_SEPARABLE_CHANNELS_CONFIRMED"
+  },
+  "N3_neuron2018_partition_and_stability": {
+    "n_works_evaluated": 13,
+    "n_chunks_evaluated": 777,
+    "genre_counts": {
+      "scholarly_other": 2,
+      "research_article": 11
+    },
+    "baseline_logo_macro_f1": 0.3951,
+    "best_delta_macro_f1": -0.0053,
+    "variants_rh": [
+      {
+        "r_quantile": 0.35,
+        "h_width": 0.15,
+        "macro_f1": 0.3713,
+        "delta_macro_f1": -0.0238,
+        "p_perm_group": 0.99,
+        "meets_H1_gain": false,
+        "q_fdr": 0.99
+      },
+      {
+        "r_quantile": 0.45,
+        "h_width": 0.15,
+        "macro_f1": 0.3846,
+        "delta_macro_f1": -0.0104,
+        "p_perm_group": 0.9502,
+        "meets_H1_gain": false,
+        "q_fdr": 0.99
+      },
+      {
+        "r_quantile": 0.5,
+        "h_width": 0.1,
+        "macro_f1": 0.3873,
+        "delta_macro_f1": -0.0077,
+        "p_perm_group": 0.9055,
+        "meets_H1_gain": false,
+        "q_fdr": 0.99
+      },
+      {
+        "r_quantile": 0.5,
+        "h_width": 0.2,
+        "macro_f1": 0.3898,
+        "delta_macro_f1": -0.0053,
+        "p_perm_group": 0.8856,
+        "meets_H1_gain": false,
+        "q_fdr": 0.99
+      },
+      {
+        "r_quantile": 0.55,
+        "h_width": 0.15,
+        "macro_f1": 0.3898,
+        "delta_macro_f1": -0.0053,
+        "p_perm_group": 0.8856,
+        "meets_H1_gain": false,
+        "q_fdr": 0.99
+      },
+      {
+        "r_quantile": 0.6,
+        "h_width": 0.2,
+        "macro_f1": 0.3854,
+        "delta_macro_f1": -0.0097,
+        "p_perm_group": 0.8806,
+        "meets_H1_gain": false,
+        "q_fdr": 0.99
+      }
+    ],
+    "verdict_genre_gain": "H0_GAIN_NOT_REJECTED",
+    "boundary_stability_endpoint": {
+      "total_perturbations": 7770,
+      "binary_threshold_flip_rate": 0.0242,
+      "neutrosophic_SUO_hard_flip_rate": 0.0,
+      "delta_flip_rate": -0.0242,
+      "verdict": "H1_STABILITY_ADVANTAGE_CONFIRMED"
+    }
+  },
+  "N4_cosmo_audio_15faces_ontology": {
+    "n_audio_rows": 1321,
+    "n_sources": 3,
+    "n_faces_total": 15,
+    "n_faces_r2_ge_099": 13,
+    "n_faces_r2_lt_099": 2,
+    "faces": [
+      {
+        "face": "face_phi",
+        "best_single_descriptor": "spectral_entropy",
+        "max_abs_spearman": 1.0,
+        "exact_copy": false,
+        "r2_cv_ridge": 1.0,
+        "r2_cv_rf": 0.999836,
+        "r2_cv_best": 1.0,
+        "is_relabeling_ge_099": true,
+        "p_perm_within_source": 0.005,
+        "q_fdr": 0.005
+      },
+      {
+        "face": "face_maat",
+        "best_single_descriptor": "band_mid_ratio",
+        "max_abs_spearman": 0.943309,
+        "exact_copy": false,
+        "r2_cv_ridge": 0.960629,
+        "r2_cv_rf": 0.994377,
+        "r2_cv_best": 0.994377,
+        "is_relabeling_ge_099": true,
+        "p_perm_within_source": 0.005,
+        "q_fdr": 0.005
+      },
+      {
+        "face": "face_aleph",
+        "best_single_descriptor": "spectral_centroid_hz",
+        "max_abs_spearman": 0.993996,
+        "exact_copy": false,
+        "r2_cv_ridge": 0.9709,
+        "r2_cv_rf": 0.978086,
+        "r2_cv_best": 0.978086,
+        "is_relabeling_ge_099": false,
+        "p_perm_within_source": 0.005,
+        "q_fdr": 0.005
+      },
+      {
+        "face": "face_zeta",
+        "best_single_descriptor": "rms",
+        "max_abs_spearman": 0.999955,
+        "exact_copy": false,
+        "r2_cv_ridge": 0.88655,
+        "r2_cv_rf": 0.999806,
+        "r2_cv_best": 0.999806,
+        "is_relabeling_ge_099": true,
+        "p_perm_within_source": 0.005,
+        "q_fdr": 0.005
+      },
+      {
+        "face": "face_lambda",
+        "best_single_descriptor": "spectral_bandwidth_hz",
+        "max_abs_spearman": 0.993041,
+        "exact_copy": false,
+        "r2_cv_ridge": 0.978461,
+        "r2_cv_rf": 0.991541,
+        "r2_cv_best": 0.991541,
+        "is_relabeling_ge_099": true,
+        "p_perm_within_source": 0.005,
+        "q_fdr": 0.005
+      },
+      {
+        "face": "face_psi",
+        "best_single_descriptor": "zcr",
+        "max_abs_spearman": 0.999991,
+        "exact_copy": false,
+        "r2_cv_ridge": 0.974105,
+        "r2_cv_rf": 0.999899,
+        "r2_cv_best": 0.999899,
+        "is_relabeling_ge_099": true,
+        "p_perm_within_source": 0.005,
+        "q_fdr": 0.005
+      },
+      {
+        "face": "face_sigma",
+        "best_single_descriptor": "crest_factor",
+        "max_abs_spearman": 0.999998,
+        "exact_copy": false,
+        "r2_cv_ridge": 0.899697,
+        "r2_cv_rf": 0.999744,
+        "r2_cv_best": 0.999744,
+        "is_relabeling_ge_099": true,
+        "p_perm_within_source": 0.005,
+        "q_fdr": 0.005
+      },
+      {
+        "face": "face_omega",
+        "best_single_descriptor": "spectral_rolloff85_hz",
+        "max_abs_spearman": 0.99428,
+        "exact_copy": false,
+        "r2_cv_ridge": 0.977213,
+        "r2_cv_rf": 0.983588,
+        "r2_cv_best": 0.983588,
+        "is_relabeling_ge_099": false,
+        "p_perm_within_source": 0.005,
+        "q_fdr": 0.005
+      },
+      {
+        "face": "face_gamma",
+        "best_single_descriptor": "band_mid_ratio",
+        "max_abs_spearman": 1.0,
+        "exact_copy": true,
+        "r2_cv_ridge": 1.0,
+        "r2_cv_rf": 0.999927,
+        "r2_cv_best": 1.0,
+        "is_relabeling_ge_099": true,
+        "p_perm_within_source": 0.005,
+        "q_fdr": 0.005
+      },
+      {
+        "face": "face_plit",
+        "best_single_descriptor": "spectral_flatness",
+        "max_abs_spearman": 1.0,
+        "exact_copy": true,
+        "r2_cv_ridge": 1.0,
+        "r2_cv_rf": 0.999166,
+        "r2_cv_best": 1.0,
+        "is_relabeling_ge_099": true,
+        "p_perm_within_source": 0.005,
+        "q_fdr": 0.005
+      },
+      {
+        "face": "face_axe",
+        "best_single_descriptor": "rms",
+        "max_abs_spearman": 0.999955,
+        "exact_copy": false,
+        "r2_cv_ridge": 0.88655,
+        "r2_cv_rf": 0.999804,
+        "r2_cv_best": 0.999804,
+        "is_relabeling_ge_099": true,
+        "p_perm_within_source": 0.005,
+        "q_fdr": 0.005
+      },
+      {
+        "face": "face_epsilon",
+        "best_single_descriptor": "band_low_ratio",
+        "max_abs_spearman": 1.0,
+        "exact_copy": true,
+        "r2_cv_ridge": 1.0,
+        "r2_cv_rf": 0.999986,
+        "r2_cv_best": 1.0,
+        "is_relabeling_ge_099": true,
+        "p_perm_within_source": 0.005,
+        "q_fdr": 0.005
+      },
+      {
+        "face": "face_isfet",
+        "best_single_descriptor": "spectral_entropy",
+        "max_abs_spearman": 1.0,
+        "exact_copy": true,
+        "r2_cv_ridge": 1.0,
+        "r2_cv_rf": 0.999822,
+        "r2_cv_best": 1.0,
+        "is_relabeling_ge_099": true,
+        "p_perm_within_source": 0.005,
+        "q_fdr": 0.005
+      },
+      {
+        "face": "face_rekh",
+        "best_single_descriptor": "spectral_flatness",
+        "max_abs_spearman": 1.0,
+        "exact_copy": false,
+        "r2_cv_ridge": 1.0,
+        "r2_cv_rf": 0.99907,
+        "r2_cv_best": 1.0,
+        "is_relabeling_ge_099": true,
+        "p_perm_within_source": 0.005,
+        "q_fdr": 0.005
+      },
+      {
+        "face": "face_seshet",
+        "best_single_descriptor": "band_high_ratio",
+        "max_abs_spearman": 1.0,
+        "exact_copy": true,
+        "r2_cv_ridge": 1.0,
+        "r2_cv_rf": 0.999635,
+        "r2_cv_best": 1.0,
+        "is_relabeling_ge_099": true,
+        "p_perm_within_source": 0.005,
+        "q_fdr": 0.005
+      }
+    ],
+    "verdict": "H0_RELABELING_CONFIRMED_INDEPENDENCE_REFUTED"
+  }
+}

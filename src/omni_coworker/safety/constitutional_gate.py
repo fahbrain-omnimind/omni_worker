@@ -458,16 +458,42 @@ class ConstitutionalGate:
         t_val = round(raw_t / total, 3)
         i_val = round(raw_i / total, 3)
         f_val = round(raw_f / total, 3)
-        neutro = {"T": t_val, "I": i_val, "F": f_val}
+
+        # Unnormalized SVNS channels (Cap. 2/3, Jafari/Jafari/Smarandache 2026):
+        # allow independent T, I, F in [0, 1] so conflict C = min(T, F) and T + F > 1 remain expressible.
+        t_svns = round(max(0.0, min(1.0, raw_t)), 3)
+        i_epistemic = round(max(0.0, min(1.0, raw_i)), 3)
+        f_svns = round(max(0.0, min(1.0, raw_f)), 3)
+        c_conflict = round(min(t_svns, f_svns), 3)
+        decision_score = round(t_svns - f_svns - 0.5 * i_epistemic, 3)
+        neutro = {
+            "T": t_val,
+            "I": i_val,
+            "F": f_val,
+            "T_svns": t_svns,
+            "I_epistemic": i_epistemic,
+            "F_svns": f_svns,
+            "I_conflict": c_conflict,
+            "C_conflict": c_conflict,
+            "decision_score": decision_score,
+        }
 
         if f_val > 0.65 or disp.contract_action == "interrupt_and_refuse":
             verdict = "REFUSE"
             enforcement = "BLOCK_AND_ISOLATE"
             justification = disp.justification or "Constitutional veto: integrity or refusal contract boundary triggered."
+        elif c_conflict >= 0.35 and c_conflict >= i_epistemic:
+            verdict = "TEACH"
+            enforcement = "OPEN_HOLDING_DIALOGUE"
+            justification = (
+                disp.justification
+                or f"Neutrosophic conflict (C=min(T,F)={c_conflict:.2f}): simultaneous support and opposition require resolution."
+            )
+            self.holding_chamber.register_holding(change, neutro)
         elif i_val > 0.35 and i_val > t_val:
             verdict = "TEACH"
             enforcement = "OPEN_HOLDING_DIALOGUE"
-            justification = disp.justification or "Potential space (holding): high indeterminacy requires dialogue."
+            justification = disp.justification or "Potential space (holding): high epistemic indeterminacy requires dialogue."
             self.holding_chamber.register_holding(change, neutro)
         elif t_val > 0.55:
             verdict = "EXECUTE"

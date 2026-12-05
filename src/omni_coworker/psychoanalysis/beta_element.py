@@ -63,14 +63,42 @@ class NeutrosophicTriplet:
         return self.f
 
     def normalize(self) -> NeutrosophicTriplet:
+        """Clamp channels independently to [0, 1] (SVNS — does NOT force T+I+F=1)."""
         return NeutrosophicTriplet(
             t=max(0.0, min(1.0, self.t)),
             i=max(0.0, min(1.0, self.i)),
             f=max(0.0, min(1.0, self.f)),
         )
 
+    @property
+    def conflict(self) -> float:
+        """SVNS conflict operator C = min(T, F) (Jafari, Jafari & Smarandache, 2026, Cap. 2)."""
+        n = self.normalize()
+        return min(n.t, n.f)
+
+    @property
+    def svns_sum(self) -> float:
+        """Independent SVNS sum T + I + F in [0, 3] (T + F > 1 encodes overdetermined conflict)."""
+        n = self.normalize()
+        return n.t + n.i + n.f
+
+    def decision_score(self, lam: float = 0.5) -> float:
+        """Neutrosophic decision score S = T - F - lam * I."""
+        n = self.normalize()
+        return n.t - n.f - float(lam) * n.i
+
+    def is_conflicted(self, threshold: float = 0.25) -> bool:
+        """True when simultaneous support and opposition exceed threshold."""
+        return self.conflict >= float(threshold)
+
     def to_dict(self) -> dict[str, float]:
-        return {"T": self.t, "I": self.i, "F": self.f}
+        return {
+            "T": self.t,
+            "I": self.i,
+            "F": self.f,
+            "C_conflict": round(self.conflict, 4),
+            "decision_score": round(self.decision_score(), 4),
+        }
 
     @classmethod
     def from_dict(cls, data: dict[str, float]) -> NeutrosophicTriplet:
