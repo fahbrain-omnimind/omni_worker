@@ -14,7 +14,7 @@ from .safety.auth import AutonomousTokenManager, extract_bearer_token, is_protec
 from .soul.api import router as soul_router
 
 
-def create_app() -> FastAPI:
+def create_app(*, auth_enabled: bool | None = None) -> FastAPI:
     """Create the ASGI app.
     
     English: Mounts sub-routers and autonomous API token middleware.
@@ -25,7 +25,7 @@ def create_app() -> FastAPI:
         description="Omni-Gemma Lab-Agent Coworker — for Google Competitions (Machine Public Soul)",
         version="0.1.0"
     )
-    auth_mgr = AutonomousTokenManager()
+    auth_mgr = AutonomousTokenManager(enabled=auth_enabled)
     app.state.auth_manager = auth_mgr
 
     @app.middleware("http")
