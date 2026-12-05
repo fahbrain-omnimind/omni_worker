@@ -1,0 +1,68 @@
+{
+  "corpus_manifest": {
+    "n_documents": 2089,
+    "encoder": "sentence-transformers/all-MiniLM-L6-v2 (Apache-2.0, 384D, L2-normalized)",
+    "domains": {
+      "neuroscience_pmc_oa": 1195,
+      "biomedicine_pubmedqa": 800,
+      "clinical_neuro_structural_ccby": 94
+    },
+    "licenses": {
+      "apache-2.0": 1195,
+      "mit": 800,
+      "cc-by-4.0": 94
+    },
+    "sources": {
+      "BrainGPT/train_valid_split_pmc_neuroscience_2002-2022_filtered_subset": 1195,
+      "qiaojin/PubMedQA": 800,
+      "EuropePMC_REST_CCBY": 94
+    },
+    "files": [
+      "public_bio_neuro_chunks_384d.parquet",
+      "embeddings_384.npy"
+    ]
+  },
+  "public_replications": {
+    "C1_public_384d_retrieval": {
+      "n_queries": 12,
+      "matched_top5_mean_cos": 0.4457,
+      "mismatched_top5_mean_cos": 0.3502,
+      "u_stat": 2703.0,
+      "p_value_greater": 1.085079485354815e-06,
+      "verdict": "H1_PUBLIC_384D_RETRIEVAL_CONFIRMED"
+    },
+    "N3_public_3region_boundary_stability": {
+      "total_perturbations": 20880,
+      "binary_threshold_flip_rate": 0.03333,
+      "neutrosophic_SUO_hard_flip_rate": 0.0,
+      "delta_flip_rate": -0.03333,
+      "verdict": "H1_PUBLIC_STABILITY_CONFIRMED"
+    },
+    "N7_public_op25_8_path_stability": {
+      "n_conf_nodes": 1004,
+      "n_edges": 8664,
+      "n_pairs": 80,
+      "by_epsilon": [
+        {
+          "epsilon": 0.02,
+          "binary_path_flip_rate": 0.3458,
+          "neutrosophic_minmax_path_flip_rate": 0.9183,
+          "delta_flip_neu_minus_bin": 0.5725
+        },
+        {
+          "epsilon": 0.05,
+          "binary_path_flip_rate": 0.55,
+          "neutrosophic_minmax_path_flip_rate": 0.9842,
+          "delta_flip_neu_minus_bin": 0.4342
+        },
+        {
+          "epsilon": 0.1,
+          "binary_path_flip_rate": 0.7033,
+          "neutrosophic_minmax_path_flip_rate": 0.995,
+          "delta_flip_neu_minus_bin": 0.2917
+        }
+      ],
+      "verdict": "H0_OP25_8_REFUTED_PUBLICLY_REPLICATED"
+    }
+  }
+}
