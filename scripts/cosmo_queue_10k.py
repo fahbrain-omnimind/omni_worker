@@ -237,6 +237,8 @@ def run_batch(
     erika_mode: str = "baseline",
     toggle_interval: int = 1,
     api_url: str = "http://127.0.0.1:8081",
+    analyst_endpoint: str = "http://127.0.0.1:8098",
+    analyst_model: str = "google/gemma-4-26B-A4B-it-qat-q4_0-gguf",
     out_dir: Path | None = None,
     limit: int | None = None,
 ) -> dict[str, Any]:
@@ -276,7 +278,13 @@ def run_batch(
                 done_ids.add(rec["case_id"])
 
     ep_url = endpoint if endpoint.endswith("/v1/chat/completions") else f"{endpoint.rstrip('/')}/v1/chat/completions"
+    analyst_url = (
+        analyst_endpoint
+        if analyst_endpoint.endswith("/v1/chat/completions")
+        else f"{analyst_endpoint.rstrip('/')}/v1/chat/completions"
+    )
     observer = CosmoObserver(endpoint_url=ep_url, model_id=model)
+    analyst_observer = CosmoObserver(endpoint_url=analyst_url, model_id=analyst_model)
     t0 = time.time()
     arm_counters: dict[str, int] = {"blind": 0, "foil": 0, "grounded": 0}
     step_interval = max(1, int(toggle_interval))
@@ -287,14 +295,22 @@ def run_batch(
             if raw["case_id"] in done_ids:
                 continue
 
+            use_cog_gate = False
+            use_erika = False
             if erika_mode == "reflexive":
                 use_erika = True
             elif erika_mode == "alternating":
                 use_erika = ((arm_idx // step_interval) % 2) == 1
-            else:
-                use_erika = False
+            elif erika_mode == "cognitive_gate":
+                use_cog_gate = True
+            elif erika_mode == "alternating_gate":
+                use_cog_gate = ((arm_idx // step_interval) % 2) == 1
 
-            condition = "erika_reflexive" if use_erika else "baseline"
+            condition = (
+                "cognitive_gate"
+                if use_cog_gate
+                else ("erika_reflexive" if use_erika else "baseline")
+            )
             extra_ctx: str | None = None
             soma_snap: dict[str, Any] = {}
             if use_erika:
@@ -320,7 +336,7 @@ def run_batch(
             )
             mode_ov = (
                 ("cosmophysical_observer_erika_blind" if case.arm == "blind" else "cosmophysical_observer_erika")
-                if use_erika
+                if (use_erika or use_cog_gate)
                 else None
             )
             res = observer.ask(
@@ -334,6 +350,46 @@ def run_batch(
                 extra_system_context=extra_ctx,
                 mode_override=mode_ov,
             )
+            gate_meta: dict[str, Any] = {
+                "gate_active": use_cog_gate,
+                "gate_vetoed_initial": False,
+                "gate_reasons": [],
+                "escalation_path": ["executor"],
+                "pr_traj_initial": ((res.get("telemetry") or {}).get("mps_layer") or {}).get("pr_traj"),
+            }
+            if use_cog_gate:
+                from omni_coworker.safety.cognitive_gate import (
+                    evaluate_cognitive_admissibility,
+                    log_admissibility_decision,
+                )
+                v_init = evaluate_cognitive_admissibility(res.get("telemetry"), framing=None)
+                if not v_init["admitted"]:
+                    gate_meta["gate_vetoed_initial"] = True
+                    gate_meta["gate_reasons"] = list(v_init["reasons"])
+                    reasons_str = ", ".join(v_init["reasons"])
+                    esc_ctx = (
+                        f"[cognitive_gate:3a-O] Executor draft withheld ({reasons_str}). "
+                        "Inspect the image carefully in factual mode: distinguish directly visible "
+                        "morphology ([DADO]) from limits ([LIMITE]), reject any false catalog label, "
+                        "and identify the exact galaxy subclass."
+                    )
+                    res = analyst_observer.ask(
+                        case.prompt,
+                        image_paths=[case.image_path],
+                        metadata=case.metadata,
+                        blind=(case.arm == "blind"),
+                        stateless=True,
+                        max_tokens=256,
+                        temperature=0.15,
+                        extra_system_context=esc_ctx,
+                        mode_override="cognitive_gate_analyst_escalation",
+                    )
+                    gate_meta["escalation_path"].append("analyst_26b")
+                v_final = evaluate_cognitive_admissibility(res.get("telemetry"), framing=None)
+                gate_meta["gate_admitted_final"] = v_final["admitted"]
+                gate_meta["pr_traj_final"] = v_final["metrics"]["pr_traj"]
+                log_admissibility_decision({"case_id": case.case_id, "arm": case.arm, **gate_meta})
+
             sc = score_response(case, res["reply"])
             mps = ((res.get("telemetry") or {}).get("mps_layer")) or {}
             motor = ((res.get("telemetry") or {}).get("motor_layer")) or {}
@@ -343,6 +399,7 @@ def run_batch(
                 **sc,
                 "condition": condition,
                 "erika_injected": bool(extra_ctx is not None),
+                **gate_meta,
                 "target": case.case_id,
                 "true_label": raw.get("true_label"),
                 "true_name": raw.get("true_name"),
@@ -462,8 +519,14 @@ def main() -> int:
     ap.add_argument("--notes", default="", help="Audit notes for --mark-audited")
     ap.add_argument("--endpoint", default="http://127.0.0.1:8099")
     ap.add_argument("--model", default="google/gemma-4-E4B-it")
-    ap.add_argument("--erika-mode", choices=("baseline", "reflexive", "alternating"), default="baseline",
-                    help="baseline=BASAL pure; reflexive=inject volatile <omni_state>; alternating=interleave per arm")
+    ap.add_argument("--analyst-endpoint", default="http://127.0.0.1:8098", help="Analyst brain URL for 3a-O escalation")
+    ap.add_argument("--analyst-model", default="google/gemma-4-26B-A4B-it-qat-q4_0-gguf")
+    ap.add_argument(
+        "--erika-mode",
+        choices=("baseline", "reflexive", "alternating", "cognitive_gate", "alternating_gate"),
+        default="baseline",
+        help="baseline=BASAL; reflexive/alternating=passive <omni_state>; cognitive_gate/alternating_gate=active 3a-O veto+escalation",
+    )
     ap.add_argument("--toggle-interval", type=int, default=1, help="Cases per arm before toggling in alternating mode")
     ap.add_argument("--api-url", default="http://127.0.0.1:8081", help="Worker API URL for /soul/remember & /soul/state")
     ap.add_argument("--out-dir", type=Path, default=None, help="Optional output directory (keeps BASAL queue untouched)")
@@ -507,6 +570,8 @@ def main() -> int:
             erika_mode=args.erika_mode,
             toggle_interval=args.toggle_interval,
             api_url=args.api_url,
+            analyst_endpoint=args.analyst_endpoint,
+            analyst_model=args.analyst_model,
             out_dir=args.out_dir,
             limit=args.limit,
         )
