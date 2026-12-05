@@ -161,6 +161,12 @@ archive_once() {
     --exclude='staging/neuro_nano_01_12_txt' \
     --exclude='staging/fmri_parquets' \
     --exclude='staging/rem_parquets' \
+    --exclude='data/cosmo_audio*' \
+    --exclude='data/study_datasets' \
+    --exclude='data/public_bio_neuro_384d' \
+    --exclude='data/state_snapshots' \
+    --exclude='data/gaia_dr4_parquet' \
+    --exclude='data/hf_gemma4' \
     -C "$REPO" \
     --ignore-failed-read \
     "${members[@]}" \

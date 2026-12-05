@@ -24,6 +24,18 @@ from pathlib import Path
 
 N_SNAPSHOTS = 3
 SNAPSHOT_DIR_NAME = "state_snapshots"
+# Upstream-recoverable / ephemeral dataset caches under data/ — never inflate state tarballs
+_UPSTREAM_EXCLUDED_DIRS = frozenset({
+    SNAPSHOT_DIR_NAME,
+    "backups",
+    "cosmo_audio",
+    "cosmo_audio_esid895_tmp",
+    "cosmo_audio_esid895_parquet",
+    "study_datasets",
+    "public_bio_neuro_384d",
+    "hf_gemma4",
+    "gaia_dr4_parquet",
+})
 
 
 def _state_root() -> Path:
@@ -104,7 +116,7 @@ def snapshot(force: bool = False) -> dict:
         if src_root.exists():
             shutil.copytree(
                 src_root, stage_state,
-                ignore=lambda _d, names: {SNAPSHOT_DIR_NAME} & set(names),
+                ignore=lambda _d, names: _UPSTREAM_EXCLUDED_DIRS & set(names),
             )
         else:
             stage_state.mkdir(parents=True)
