@@ -1,0 +1,60 @@
+# Cosmophysics Multimodal Campaign — Passive `<omni_state>` (`batch_05`) vs. Active Borromean 3a-O Cognitive Gate (`batch_06`)
+
+- **Date (UTC)**: 2026-12-05
+- **Rubric SHA-256 (frozen, identical across both cohorts)**: `caf3027a31c4417051536e91c85162776b214ad5789f7faf040ef88afe8ef76b` (`v2_frozen_20261205`)
+- **Runtime Stack**: `erika_gguf_server` + `llama-server` (CUDA SM_89) + `--mmproj` native vision + `vendor/llama_cb_eval.patch` (`OMNI_SERVER_MPS_BIN` / `cb_eval` spectral capture, 100% non-null)
+- **Models**:
+  - Executor (`:8099`): `google/gemma-4-E4B-it-qat-q4_0-gguf` + `gemma-4-E4B-it-mmproj.gguf`
+  - Analyst (`:8098`, 3a-O escalation target): `google/gemma-4-26B-A4B-it-qat-q4_0-gguf` + `gemma-4-26B-it-mmproj.gguf`
+- **External Auditor**: `kilo CLI` (`nvidia/nemotron-3-ultra-550b-a55b`, read-only audit on raw `checkpoint_records.jsonl` & `results.json`)
+
+---
+
+## 1. Executive Summary (`N = 1,000` Multimodal Evaluations)
+
+Two balanced 500-image Galaxy10 DECaLS cohorts (250 baseline vs. 250 intervention each; 100 blind, 75 foil, 75 grounded per condition) tested two distinct hypotheses under the same frozen rubric:
+
+1. **Passive prompt injection (`batch_05`, `<omni_state>` in system prompt) — FALSIFIED (`H_E1`)**:
+   - Overall accuracy dropped slightly from **88.0% (220/250)** to **86.0% (215/250)** (`Δ = -2.0 pp`, Fisher two-sided `p = 0.5951`, NS).
+   - Foil accuracy dropped from **92.0% (69/75)** to **88.0% (66/75)** (`Δ = -4.0 pp`, Fisher `p = 0.5876`, NS).
+   - Spectral `cb_eval` trajectories (`chi_eff_mean`, `pr_traj`, `ipr_mean`, `contract_drift`) were unchanged between conditions.
+
+2. **Active Borromean 3a-O Cognitive Gate (`batch_06`, E4B `:8099` → `cb_eval` veto → 26B-A4B `:8098`) — APPROVED WITH CAVEATS (`H_E1` & `H_E3` satisfied)**:
+   - Overall accuracy rose from **83.6% (209/250)** to **88.4% (221/250)** (`Δ = +4.8 pp`, **29.3% relative error reduction**, 41 → 29 errors; Fisher `p = 0.1559` at `N = 500`, motivating multi-batch scaling `batch_07+`).
+   - **Blind arm**: **79.0% → 86.0% (`+7.0 pp`)**.
+   - **Foil arm**: **77.33% → 84.0% (`+6.67 pp`, meeting pre-registered `H_E1 ≥ +3.0 pp`)**.
+   - **Grounded arm**: **96.0% → 96.0% (`0.0 pp`, ceiling preserved)** after arm-specific calibration (`pr_traj_min = 2.8` for grounded vs. `3.5` for blind/foil; concise escalation prompt + `max_tokens = 320`, commit `a76d719`).
+   - **Selectivity & Rescue Efficiency**: **71.2% (178/250)** stayed on the fast E4B executor (`85.4%` accuracy, 152/178), while only **28.8% (72/250)** were vetoed by `cb_eval` and escalated to 26B-A4B, achieving **95.8% (69/72)** accuracy on rescued cases.
+
+---
+
+## 2. Quantitative Comparison Table
+
+| Cohort / Condition (`n = 250` each) | Overall | Blind (`n = 100`) | Foil (`n = 75`) | Grounded (`n = 75`) | Escalated to 26B | Rescue Acc. | `chi_eff_mean` | `ipr_mean` | `pr_traj` | `unique_ratio` |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`batch_05` — baseline (E4B)** | 88.0% (220/250) | 77.0% (77/100) | 92.0% (69/75) | 98.67% (74/75) | 0 / 250 (0.0%) | — | 8.3619 | 0.0019 | 3.6749 | 0.6805 |
+| **`batch_05` — `erika_reflexive` (passive)** | 86.0% (215/250) (`-2.0 pp`) | 76.0% (76/100) (`-1.0 pp`) | 88.0% (66/75) (`-4.0 pp`) | 97.33% (73/75) (`-1.34 pp`) | 0 / 250 (0.0%) | — | 8.3696 | 0.0021 | 3.6346 | 0.6780 |
+| **`batch_06` — baseline (E4B)** | 83.6% (209/250) | 79.0% (79/100) | 77.33% (58/75) | 96.0% (72/75) | 0 / 250 (0.0%) | — | 8.4080 | 0.0020 | 3.7332 | 0.6883 |
+| **`batch_06` — `cognitive_gate` (active 3a-O)** | **88.4% (221/250) (`+4.8 pp`)** | **86.0% (86/100) (`+7.0 pp`)** | **84.0% (63/75) (`+6.67 pp`)** | **96.0% (72/75) (`0.0 pp`)** | **72 / 250 (28.8%)** | **95.8% (69/72)** | **10.7280** | **0.0050** | **4.2301** | **0.7175** |
+
+### Fisher Exact Two-Sided p-values (`N = 500` per batch)
+- **`batch_05` (passive)**: Overall `p = 0.5951` | Blind `p = 1.0000` | Foil `p = 0.5876` | Grounded `p = 1.0000`.
+- **`batch_06` (active 3a-O)**: Overall `p = 0.1559` | Blind `p = 0.2640` | Foil `p = 0.4086` | Grounded `p = 1.0000`.
+
+---
+
+## 3. Spectral Specificity (`cb_eval` / `H_E3`) & Failure Rescue
+
+- **`batch_20` BASAL (`N = 500`, completing `10,000/10,000` BASAL)**:
+  - Overall accuracy **88.80% (444/500)** — blind 85.0% (170/200), foil 84.67% (127/150), grounded 98.0% (147/150).
+  - Replicated `pr_traj` foil-arm specificity: overall `p = 0.7022` (`q_fdr = 0.7022`, NS) vs. foil arm `U = 2102.0, p = 0.000827, q_fdr = 0.003308` (`significant_fdr_05 = True`).
+- **`batch_06` Active 3a-O (`cognitive_gate` arm)**:
+  - Replicated `H_E3` foil-arm specificity: foil `U = 613.0, p = 0.000702, q_fdr = 0.002808` (`significant_fdr_05 = True`), while overall `pr_traj` remained `q_fdr = 0.0965` (NS).
+  - Rescued hardest Galaxy10 classes: **Merging Galaxies (Class 1)** reduced errors `16 → 10` (`+6` rescued); **Unbarred Loose Spiral (Class 7)** `+2` rescued; **Edge-on with Bulge (Class 9)** `2 → 0` errors.
+
+---
+
+## 4. Epistemic Limits (`[LIMITE]`) & Next Steps
+
+- At `N = 500` (`250` per condition), a `+4.8 pp` overall gain (`83.6% → 88.4%`) has two-sided Fisher `p = 0.1559` (underpowered for `α = 0.05` in a single batch). Scaling the active 3a-O campaign across `batch_07+` (`N ≥ 1,500–2,000` pooled under `alternating_gate`) is required to establish pooled statistical significance with exact parity.
+- Raw per-case records and manifests are archived in the private Hugging Face dataset `fabricioslv/omnimind-private-cold` (`cosmophysics/erika_active_gate/` and `cosmophysics/queue_10k/batch_20/`).
