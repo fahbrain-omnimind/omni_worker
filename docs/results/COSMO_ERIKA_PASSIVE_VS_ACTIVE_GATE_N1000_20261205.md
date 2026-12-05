@@ -36,10 +36,15 @@ Two balanced 500-image Galaxy10 DECaLS cohorts (250 baseline vs. 250 interventio
 | **`batch_05` — `erika_reflexive` (passive)** | 86.0% (215/250) (`-2.0 pp`) | 76.0% (76/100) (`-1.0 pp`) | 88.0% (66/75) (`-4.0 pp`) | 97.33% (73/75) (`-1.34 pp`) | 0 / 250 (0.0%) | — | 8.3696 | 0.0021 | 3.6346 | 0.6780 |
 | **`batch_06` — baseline (E4B)** | 83.6% (209/250) | 79.0% (79/100) | 77.33% (58/75) | 96.0% (72/75) | 0 / 250 (0.0%) | — | 8.4080 | 0.0020 | 3.7332 | 0.6883 |
 | **`batch_06` — `cognitive_gate` (active 3a-O)** | **88.4% (221/250) (`+4.8 pp`)** | **86.0% (86/100) (`+7.0 pp`)** | **84.0% (63/75) (`+6.67 pp`)** | **96.0% (72/75) (`0.0 pp`)** | **72 / 250 (28.8%)** | **95.8% (69/72)** | **10.7280** | **0.0050** | **4.2301** | **0.7175** |
+| **`batch_07` — baseline (E4B)** | 88.0% (220/250) | 83.0% (83/100) | 84.0% (63/75) | 98.67% (74/75) | 0 / 250 (0.0%) | — | 8.3916 | 0.0020 | 3.7359 | 0.6864 |
+| **`batch_07` — `cognitive_gate` (active 3a-O)** | **91.2% (228/250) (`+3.2 pp`)** | **88.0% (88/100) (`+5.0 pp`)** | **88.0% (66/75) (`+4.0 pp`)** | **98.67% (74/75) (`0.0 pp`)** | **73 / 250 (29.2%)** | **98.6% (72/73)** | **10.7164** | **0.0053** | **4.1756** | **0.7159** |
+| **POOLED 3a-O (`b06+b07`, `n = 500` each)** | **85.8% → 89.8% (`+4.0 pp`)** | **81.0% → 87.0% (`+6.0 pp`)** | **80.67% → 86.0% (`+5.33 pp`)** | **97.33% → 97.33% (`0.0 pp`)** | **145 / 500 (29.0%)** | **97.2% (141/145)** | — | — | — | — |
 
-### Fisher Exact Two-Sided p-values (`N = 500` per batch)
-- **`batch_05` (passive)**: Overall `p = 0.5951` | Blind `p = 1.0000` | Foil `p = 0.5876` | Grounded `p = 1.0000`.
-- **`batch_06` (active 3a-O)**: Overall `p = 0.1559` | Blind `p = 0.2640` | Foil `p = 0.4086` | Grounded `p = 1.0000`.
+### Fisher Exact Two-Sided p-values
+- **`batch_05` (passive, `N = 500`)**: Overall `p = 0.5951` | Blind `p = 1.0000` | Foil `p = 0.5876` | Grounded `p = 1.0000`.
+- **`batch_06` (active 3a-O, `N = 500`)**: Overall `p = 0.1559` | Blind `p = 0.2640` | Foil `p = 0.4086` | Grounded `p = 1.0000`.
+- **`batch_07` (active 3a-O, `N = 500`)**: Overall `p = 0.3051` | Blind `p = 0.4222` | Foil `p = 0.6388` | Grounded `p = 1.0000`.
+- **Pooled active 3a-O (`batch_06 + batch_07`, `N = 1,000`)**: Overall `p = 0.0661` (`429/500 → 449/500`, **-28.2% relative errors**) | Blind `p = 0.1331` | Foil `p = 0.2781` | Grounded `p = 1.0000`.
 
 ---
 
@@ -52,9 +57,18 @@ Two balanced 500-image Galaxy10 DECaLS cohorts (250 baseline vs. 250 interventio
   - Replicated `H_E3` foil-arm specificity: foil `U = 613.0, p = 0.000702, q_fdr = 0.002808` (`significant_fdr_05 = True`), while overall `pr_traj` remained `q_fdr = 0.0965` (NS).
   - Rescued hardest Galaxy10 classes: **Merging Galaxies (Class 1)** reduced errors `16 → 10` (`+6` rescued); **Unbarred Loose Spiral (Class 7)** `+2` rescued; **Edge-on with Bulge (Class 9)** `2 → 0` errors.
 
+- **`batch_07` Active 3a-O (`N = 500`, independent audit verdict: APPROVED WITH CAVEATS)**:
+  - Replicated rescue selectivity: **73/250 (29.2%)** escalated to 26B-A4B with **72/73 (98.6%)** rescue accuracy (`OR = 9.69, p = 0.0059` vs. `156/177 = 88.1%` stayed on E4B).
+  - **Confound-free `H_E3` control (`pr_traj_initial`, pre-escalation E4B)**: post-escalation `pr_traj` mixes E4B (`~3.74`) and 26B (`~4.89`), inducing spurious significance in `overall` (`q_BH = 0.0198`). Evaluated strictly on pre-escalation `pr_traj_initial`:
+    - **Overall (`N = 500`)**: `p = 0.6054` (`r_rb = -0.044`, null)
+    - **Blind (`N = 200`)**: `p = 0.6670` (`r_rb = -0.050`, null)
+    - **Foil (`N = 150`)**: `U = 1852.0, r_rb = +0.367, p = 0.007105` — confirming genuine, confound-free foil specificity.
+  - Most rescued classes in `batch_07`: **Merging Galaxies (`c1`)** `10 → 4` (`-6` errors), **Unbarred Tight Spiral (`c6`)** `5 → 0` (`-5` errors), **Cigar Shaped Smooth Elliptical (`c4`)** `3 → 0` (`-3` errors).
+
 ---
 
 ## 4. Epistemic Limits (`[LIMITE]`) & Next Steps
 
-- At `N = 500` (`250` per condition), a `+4.8 pp` overall gain (`83.6% → 88.4%`) has two-sided Fisher `p = 0.1559` (underpowered for `α = 0.05` in a single batch). Scaling the active 3a-O campaign across `batch_07+` (`N ≥ 1,500–2,000` pooled under `alternating_gate`) is required to establish pooled statistical significance with exact parity.
-- Raw per-case records and manifests are archived in the private Hugging Face dataset `fabricioslv/omnimind-private-cold` (`cosmophysics/erika_active_gate/` and `cosmophysics/queue_10k/batch_20/`).
+- At `N = 1,000` pooled (`batch_06 + batch_07`), the `+4.00 pp` overall gain (`85.8% → 89.8%`) reaches two-sided Fisher `p = 0.0661`. Scaling to `batch_08` (`N = 1,500` pooled under the identical protocol) is in progress to test bilateral `α = 0.05` significance.
+- Caveats logged by independent audit on `batch_07`: (a) `grounded` arm escalated `38.7%` (29/75) for `0.00 pp` net gain (ceiling already `98.7%`), and (b) `163/500` E4B replies hit the `max_tokens = 256` cap (low rubric impact: 7 baseline / 1 gate failures).
+- Raw per-case records and manifests are archived in the private Hugging Face dataset `fabricioslv/omnimind-private-cold` (`cosmophysics/erika_phase/` and `cosmophysics/queue_10k/batch_20/`).
