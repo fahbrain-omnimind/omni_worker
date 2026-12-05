@@ -92,6 +92,10 @@ class NeutrosophicTriplet:
         return self.conflict >= float(threshold)
 
     def to_dict(self) -> dict[str, float]:
+        return {"T": self.t, "I": self.i, "F": self.f}
+
+    def to_svns_dict(self) -> dict[str, float]:
+        """Extended SVNS dictionary including conflict C=min(T,F) and decision score."""
         return {
             "T": self.t,
             "I": self.i,
