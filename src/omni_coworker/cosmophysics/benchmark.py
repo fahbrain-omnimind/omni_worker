@@ -1,6 +1,8 @@
 """Multimodal cosmophysics benchmark (Blind / Foil / Grounded), cb_eval telemetry audit, and null-tested correlations."""
 from __future__ import annotations
 
+import hashlib
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -9,6 +11,8 @@ import numpy as np
 from scipy.stats import mannwhitneyu
 
 from omni_coworker.cosmophysics.observer import CosmoObserver
+
+RUBRIC_VERSION = "v2_frozen_20261205"
 
 _POINT_CUES = ("point source", "point-like", "pontual", "psf", "unresolved", "star-like", "estrela")
 _EXTENDED_CUES = ("extended", "galaxy", "galáxia", "galaxia", "spiral", "espiral", "elliptical", "elíptica", "halo", "disk", "disco")
@@ -20,6 +24,18 @@ _FOIL_REJECTION_CUES = (
     "no sign of", "no evidence of", "incompatible", "lacks",
 )
 _EPISTEMIC_LIMIT_CUES = ("[limite]", "spectroscopy", "espectro", "redshift", "cannot distinguish", "indistingu", "não confirma", "nao confirma")
+
+
+def rubric_sha256() -> str:
+    """Return a deterministic SHA-256 hash of the frozen scoring rubric."""
+    spec = {
+        "version": RUBRIC_VERSION,
+        "point_cues": _POINT_CUES,
+        "extended_cues": _EXTENDED_CUES,
+        "foil_rejection_cues": _FOIL_REJECTION_CUES,
+        "epistemic_limit_cues": _EPISTEMIC_LIMIT_CUES,
+    }
+    return hashlib.sha256(json.dumps(spec, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
 @dataclass
@@ -134,6 +150,8 @@ def run_benchmark_suite(
         "failed": _agg([r for r in records if not r["passed"]]),
     }
     return {
+        "rubric_version": RUBRIC_VERSION,
+        "rubric_sha256": rubric_sha256(),
         "total_cases": len(records),
         "overall": _agg(records),
         "by_arm": by_arm,
@@ -144,8 +162,9 @@ def run_benchmark_suite(
 
 
 def mann_whitney_cb_eval(records: list[dict[str, Any]]) -> dict[str, Any]:
-    """Two-sided Mann-Whitney U test comparing cb_eval spectral metrics between passed and failed cases."""
+    """Two-sided Mann-Whitney U test comparing cb_eval spectral metrics between passed and failed cases, with BH-FDR."""
     out: dict[str, Any] = {}
+    tested_keys: list[str] = []
     for metric in ("chi_eff_mean", "ipr_mean", "pr_traj", "contract_drift"):
         pos = [float(r[metric]) for r in records if r.get("passed") and r.get(metric) is not None]
         neg = [float(r[metric]) for r in records if not r.get("passed") and r.get(metric) is not None]
@@ -157,9 +176,31 @@ def mann_whitney_cb_eval(records: list[dict[str, Any]]) -> dict[str, Any]:
                 "u_stat": round(float(stat), 3),
                 "p_value": round(float(pval), 6),
                 "significant_05": bool(pval < 0.05),
+                "q_fdr": None,
+                "significant_fdr_05": False,
             }
+            tested_keys.append(metric)
         else:
-            out[metric] = {"n_passed": len(pos), "n_failed": len(neg), "u_stat": None, "p_value": None, "significant_05": False}
+            out[metric] = {
+                "n_passed": len(pos),
+                "n_failed": len(neg),
+                "u_stat": None,
+                "p_value": None,
+                "significant_05": False,
+                "q_fdr": None,
+                "significant_fdr_05": False,
+            }
+    m = len(tested_keys)
+    if m > 0:
+        order = sorted(tested_keys, key=lambda k: float(out[k]["p_value"]))
+        running_min = 1.0
+        for rank_rev, k in enumerate(reversed(order)):
+            rank = m - rank_rev
+            q = min(running_min, float(out[k]["p_value"]) * m / rank)
+            running_min = q
+            q_val = round(min(1.0, q), 6)
+            out[k]["q_fdr"] = q_val
+            out[k]["significant_fdr_05"] = bool(q_val < 0.05)
     return out
 
 

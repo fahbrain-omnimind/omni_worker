@@ -12,6 +12,7 @@ import argparse
 import json
 import sys
 import time
+import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -19,14 +20,17 @@ from typing import Any
 from datasets import concatenate_datasets, load_dataset
 
 from omni_coworker.cosmophysics.benchmark import (
+    RUBRIC_VERSION,
     BenchmarkCase,
     mann_whitney_cb_eval,
+    rubric_sha256,
     score_response,
 )
 from omni_coworker.cosmophysics.observer import CosmoObserver
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 QUEUE_DIR = REPO_ROOT / "data" / "cosmo_queue_10k"
+ERIKA_QUEUE_DIR = REPO_ROOT / "data" / "cosmo_queue_erika"
 STATE_FILE = QUEUE_DIR / "queue_state.json"
 
 BATCH_SIZE = 500
@@ -185,19 +189,82 @@ def prepare_batch_manifest(batch_id: int) -> Path:
     return manifest_path
 
 
-def run_batch(batch_id: int, endpoint: str = "http://127.0.0.1:8099", model: str = "google/gemma-4-E4B-it-qat-q4_0-gguf") -> dict[str, Any]:
-    """Run a 500-image batch with checkpointing every 50 cases and cb_eval MPS capture."""
-    state = _load_state() or init_queue()
-    batch_entry = next(b for b in state["batches"] if b["batch_id"] == batch_id)
-    batch_entry["status"] = "running"
-    batch_entry["started_utc"] = batch_entry["started_utc"] or datetime.now(UTC).isoformat()
-    _save_state(state)
+def _fetch_erika_reflexive_context(api_url: str, timeout: float = 3.0) -> tuple[str | None, dict[str, Any]]:
+    """Fetch volatile <omni_state> digest and somatic quadruple from the live worker API (:8081)."""
+    base = api_url.rstrip("/")
+    digest: str | None = None
+    soma_snap: dict[str, Any] = {}
+    try:
+        with urllib.request.urlopen(f"{base}/soul/remember?format=text", timeout=timeout) as resp:
+            digest = resp.read().decode("utf-8").strip() or None
+    except (OSError, ValueError):
+        digest = None
+    try:
+        with urllib.request.urlopen(f"{base}/soul/state", timeout=timeout) as resp:
+            st = json.loads(resp.read().decode("utf-8"))
+            soma_snap = {
+                "phi": st.get("phi"),
+                "psi": st.get("psi"),
+                "sigma": st.get("sigma"),
+                "epsilon": st.get("epsilon"),
+                "dominant_token": st.get("dominant_token"),
+            }
+    except (OSError, ValueError):
+        soma_snap = {}
+    return digest, soma_snap
+
+
+def _select_stratified_cases(cases: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
+    """Select a stratified subset preserving the 40% blind / 30% foil / 30% grounded arm ratio."""
+    if limit <= 0 or limit >= len(cases):
+        return cases
+    n_blind = max(1, round(limit * 0.4))
+    n_foil = max(1, round(limit * 0.3))
+    n_grounded = max(0, limit - n_blind - n_foil)
+    by_arm = {
+        "blind": [c for c in cases if c["arm"] == "blind"][:n_blind],
+        "foil": [c for c in cases if c["arm"] == "foil"][:n_foil],
+        "grounded": [c for c in cases if c["arm"] == "grounded"][:n_grounded],
+    }
+    return by_arm["blind"] + by_arm["foil"] + by_arm["grounded"]
+
+
+def run_batch(
+    batch_id: int,
+    endpoint: str = "http://127.0.0.1:8099",
+    model: str = "google/gemma-4-E4B-it",
+    *,
+    erika_mode: str = "baseline",
+    toggle_interval: int = 1,
+    api_url: str = "http://127.0.0.1:8081",
+    out_dir: Path | None = None,
+    limit: int | None = None,
+) -> dict[str, Any]:
+    """Run a batch with checkpointing, frozen rubric hash, cb_eval MPS capture, and optional Erika reflexive intervention."""
+    is_basal_queue = (erika_mode == "baseline" and out_dir is None and limit is None)
+    state = _load_state() or init_queue() if is_basal_queue else {}
+    batch_entry = next(b for b in state["batches"] if b["batch_id"] == batch_id) if is_basal_queue else {}
+    if is_basal_queue:
+        batch_entry["status"] = "running"
+        batch_entry["started_utc"] = batch_entry["started_utc"] or datetime.now(UTC).isoformat()
+        state["rubric_version"] = RUBRIC_VERSION
+        state["rubric_sha256"] = rubric_sha256()
+        _save_state(state)
 
     manifest_path = prepare_batch_manifest(batch_id)
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    batch_dir = manifest_path.parent
+    if out_dir is not None:
+        batch_dir = Path(out_dir) / f"batch_{batch_id:02d}"
+    elif erika_mode != "baseline" or limit is not None:
+        batch_dir = ERIKA_QUEUE_DIR / f"batch_{batch_id:02d}_{erika_mode}"
+    else:
+        batch_dir = manifest_path.parent
+    batch_dir.mkdir(parents=True, exist_ok=True)
     ckpt_path = batch_dir / "checkpoint_records.jsonl"
     results_path = batch_dir / "results.json"
+
+    cases_to_run = _select_stratified_cases(manifest["cases"], limit) if limit else manifest["cases"]
+    total_target = len(cases_to_run)
 
     done_ids: set[str] = set()
     records: list[dict[str, Any]] = []
@@ -211,10 +278,36 @@ def run_batch(batch_id: int, endpoint: str = "http://127.0.0.1:8099", model: str
     ep_url = endpoint if endpoint.endswith("/v1/chat/completions") else f"{endpoint.rstrip('/')}/v1/chat/completions"
     observer = CosmoObserver(endpoint_url=ep_url, model_id=model)
     t0 = time.time()
+    arm_counters: dict[str, int] = {"blind": 0, "foil": 0, "grounded": 0}
+    step_interval = max(1, int(toggle_interval))
     with open(ckpt_path, "a", encoding="utf-8") as ckpt_fh:
-        for idx, raw in enumerate(manifest["cases"], 1):
+        for idx, raw in enumerate(cases_to_run, 1):
+            arm_idx = arm_counters.get(raw["arm"], 0)
+            arm_counters[raw["arm"]] = arm_idx + 1
             if raw["case_id"] in done_ids:
                 continue
+
+            if erika_mode == "reflexive":
+                use_erika = True
+            elif erika_mode == "alternating":
+                use_erika = ((arm_idx // step_interval) % 2) == 1
+            else:
+                use_erika = False
+
+            condition = "erika_reflexive" if use_erika else "baseline"
+            extra_ctx: str | None = None
+            soma_snap: dict[str, Any] = {}
+            if use_erika:
+                digest, soma_snap = _fetch_erika_reflexive_context(api_url)
+                if digest:
+                    extra_ctx = (
+                        "Volatile somatic/spectral self-state from OmniMind runtime "
+                        "(use for epistemic calibration; never fabricate observations):\n"
+                        + digest
+                    )
+            else:
+                _, soma_snap = _fetch_erika_reflexive_context(api_url)
+
             case = BenchmarkCase(
                 case_id=raw["case_id"],
                 arm=raw["arm"],
@@ -225,6 +318,11 @@ def run_batch(batch_id: int, endpoint: str = "http://127.0.0.1:8099", model: str
                 expected_keywords=tuple(raw.get("expected_keywords", ())),
                 is_foil=bool(raw.get("is_foil", False)),
             )
+            mode_ov = (
+                ("cosmophysical_observer_erika_blind" if case.arm == "blind" else "cosmophysical_observer_erika")
+                if use_erika
+                else None
+            )
             res = observer.ask(
                 case.prompt,
                 image_paths=[case.image_path],
@@ -233,6 +331,8 @@ def run_batch(batch_id: int, endpoint: str = "http://127.0.0.1:8099", model: str
                 stateless=True,
                 max_tokens=256,
                 temperature=0.15,
+                extra_system_context=extra_ctx,
+                mode_override=mode_ov,
             )
             sc = score_response(case, res["reply"])
             mps = ((res.get("telemetry") or {}).get("mps_layer")) or {}
@@ -241,6 +341,8 @@ def run_batch(batch_id: int, endpoint: str = "http://127.0.0.1:8099", model: str
             ipr_v = mps.get("ipr_mean")
             rec = {
                 **sc,
+                "condition": condition,
+                "erika_injected": bool(extra_ctx is not None),
                 "target": case.case_id,
                 "true_label": raw.get("true_label"),
                 "true_name": raw.get("true_name"),
@@ -250,16 +352,20 @@ def run_batch(batch_id: int, endpoint: str = "http://127.0.0.1:8099", model: str
                 "ipr_mean": ipr_v,
                 "pr_traj": mps.get("pr_traj"),
                 "contract_drift": mps.get("contract_drift"),
+                "svd_entropy_mean": mps.get("svd_entropy_mean"),
+                "motor_velocity_mean": motor.get("motor_velocity_mean"),
+                "motor_cosine_drift": motor.get("motor_cosine_drift"),
                 "unique_ratio": motor.get("unique_ratio"),
                 "degenerate_flag": motor.get("degenerate_flag"),
                 "mps_anomaly": bool((chi_v is not None and float(chi_v) < 8.0) or (ipr_v is not None and float(ipr_v) < 0.0017)),
+                "soma": soma_snap,
             }
             records.append(rec)
             ckpt_fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
-            if idx % 50 == 0:
+            if idx % 20 == 0 or idx == total_target:
                 ckpt_fh.flush()
                 elapsed = time.time() - t0
-                print(f"[batch_{batch_id:02d}] {len(records)}/{BATCH_SIZE} done ({elapsed:.1f}s)", flush=True)
+                print(f"[batch_{batch_id:02d}|{erika_mode}] {len(records)}/{total_target} done ({elapsed:.1f}s)", flush=True)
 
     import numpy as np
 
@@ -276,33 +382,53 @@ def run_batch(batch_id: int, endpoint: str = "http://127.0.0.1:8099", model: str
             "ipr_mean": _mean("ipr_mean"),
             "pr_traj_mean": _mean("pr_traj"),
             "contract_drift_mean": _mean("contract_drift"),
+            "motor_velocity_mean": _mean("motor_velocity_mean"),
+            "unique_ratio_mean": _mean("unique_ratio"),
         }
+
+    conditions = sorted({r.get("condition", "baseline") for r in records})
+    by_condition = {c: _agg([r for r in records if r.get("condition", "baseline") == c]) for c in conditions}
+    by_arm_condition = {
+        c: {a: _agg([r for r in records if r.get("condition", "baseline") == c and r["arm"] == a]) for a in ("blind", "foil", "grounded")}
+        for c in conditions
+    }
+    mw_foil_by_cond = {
+        c: mann_whitney_cb_eval([r for r in records if r.get("condition", "baseline") == c and r["arm"] == "foil"])
+        for c in conditions
+    }
 
     summary = {
         "batch_id": batch_id,
+        "erika_mode": erika_mode,
+        "rubric_version": RUBRIC_VERSION,
+        "rubric_sha256": rubric_sha256(),
         "model": model,
         "total_cases": len(records),
         "overall": _agg(records),
         "by_arm": {a: _agg([r for r in records if r["arm"] == a]) for a in ("blind", "foil", "grounded")},
+        "by_condition": by_condition,
+        "by_arm_condition": by_arm_condition,
         "by_outcome_cb_eval": {
             "passed": _agg([r for r in records if r["passed"]]),
             "failed": _agg([r for r in records if not r["passed"]]),
         },
         "mann_whitney_u": mann_whitney_cb_eval(records),
         "mann_whitney_foil_u": mann_whitney_cb_eval([r for r in records if r["arm"] == "foil"]),
+        "mann_whitney_foil_by_condition": mw_foil_by_cond,
         "records": records,
     }
     results_path.write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    batch_entry["status"] = "awaiting_audit"
-    batch_entry["finished_utc"] = datetime.now(UTC).isoformat()
-    batch_entry["overall_pass_rate"] = summary["overall"]["pass_rate"]
-    batch_entry["arm_pass_rates"] = {a: summary["by_arm"][a]["pass_rate"] for a in ("blind", "foil", "grounded")}
-    batch_entry["cb_eval_summary"] = {
-        "overall": summary["overall"],
-        "mann_whitney_u": summary["mann_whitney_u"],
-    }
-    _save_state(state)
+    if is_basal_queue:
+        batch_entry["status"] = "awaiting_audit"
+        batch_entry["finished_utc"] = datetime.now(UTC).isoformat()
+        batch_entry["overall_pass_rate"] = summary["overall"]["pass_rate"]
+        batch_entry["arm_pass_rates"] = {a: summary["by_arm"][a]["pass_rate"] for a in ("blind", "foil", "grounded")}
+        batch_entry["cb_eval_summary"] = {
+            "overall": summary["overall"],
+            "mann_whitney_u": summary["mann_whitney_u"],
+        }
+        _save_state(state)
     return summary
 
 
@@ -335,7 +461,13 @@ def main() -> int:
     ap.add_argument("--mark-audited", type=int, help="Mark batch N as audited")
     ap.add_argument("--notes", default="", help="Audit notes for --mark-audited")
     ap.add_argument("--endpoint", default="http://127.0.0.1:8099")
-    ap.add_argument("--model", default="google/gemma-4-E4B-it-qat-q4_0-gguf")
+    ap.add_argument("--model", default="google/gemma-4-E4B-it")
+    ap.add_argument("--erika-mode", choices=("baseline", "reflexive", "alternating"), default="baseline",
+                    help="baseline=BASAL pure; reflexive=inject volatile <omni_state>; alternating=interleave per arm")
+    ap.add_argument("--toggle-interval", type=int, default=1, help="Cases per arm before toggling in alternating mode")
+    ap.add_argument("--api-url", default="http://127.0.0.1:8081", help="Worker API URL for /soul/remember & /soul/state")
+    ap.add_argument("--out-dir", type=Path, default=None, help="Optional output directory (keeps BASAL queue untouched)")
+    ap.add_argument("--limit", type=int, default=None, help="Optional stratified case limit (e.g. 60 for quick pilot)")
     args = ap.parse_args()
 
     if args.init:
@@ -368,12 +500,26 @@ def main() -> int:
                 print("No pending batches remaining.")
                 return 0
             bid = pending[0]
-        summary = run_batch(bid, endpoint=args.endpoint, model=args.model)
+        summary = run_batch(
+            bid,
+            endpoint=args.endpoint,
+            model=args.model,
+            erika_mode=args.erika_mode,
+            toggle_interval=args.toggle_interval,
+            api_url=args.api_url,
+            out_dir=args.out_dir,
+            limit=args.limit,
+        )
         print(json.dumps({
             "batch_id": bid,
+            "erika_mode": summary["erika_mode"],
+            "rubric_sha256": summary["rubric_sha256"],
             "overall": summary["overall"],
             "by_arm": summary["by_arm"],
+            "by_condition": summary["by_condition"],
+            "by_arm_condition": summary["by_arm_condition"],
             "mann_whitney_u": summary["mann_whitney_u"],
+            "mann_whitney_foil_by_condition": summary["mann_whitney_foil_by_condition"],
         }, indent=2, ensure_ascii=False))
         return 0
     ap.print_help()

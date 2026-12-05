@@ -10,8 +10,11 @@ import numpy as np
 import pytest
 
 from omni_coworker.cosmophysics.benchmark import (
+    RUBRIC_VERSION,
     BenchmarkCase,
     circular_block_permutation_corr,
+    mann_whitney_cb_eval,
+    rubric_sha256,
     run_benchmark_suite,
 )
 from omni_coworker.cosmophysics.export import export_sanitized_bundle, sanitize_text
@@ -201,3 +204,64 @@ def test_render_all_charts_and_sanitized_export(tmp_path: Path) -> None:
     readme_text = Path(bundle["readme"]).read_text(encoding="utf-8")
     assert "/content/" not in readme_text and "/root/" not in readme_text
     assert len(bundle["images"]) == 3
+
+
+def test_observer_blind_preserves_scale_arcsec_px_and_volatile_erika_context(tmp_path: Path) -> None:
+    Image = pytest.importorskip("PIL.Image")
+    img = tmp_path / "g10.png"
+    Image.new("RGB", (32, 32), (20, 30, 40)).save(img)
+
+    captured: dict = {}
+
+    class _FakeResp:
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def read(self) -> bytes:
+            return json.dumps({
+                "choices": [{"message": {"content": "[DADO] Extended spiral galaxy. [LIMITE] Optical cutout."}}],
+                "usage": {"total_tokens": 30},
+                "telemetry": {"mps_layer": {"chi_eff_mean": 10.5, "ipr_mean": 0.12, "pr_traj": 2.3, "contract_drift": 0.6}},
+            }).encode("utf-8")
+
+    def _fake_urlopen(req, timeout=120):
+        captured.update(json.loads(req.data.decode("utf-8")))
+        return _FakeResp()
+
+    obs = CosmoObserver(endpoint_url="http://127.0.0.1:8099/v1/chat/completions")
+    with patch("urllib.request.urlopen", side_effect=_fake_urlopen):
+        obs.ask(
+            "Inspect galaxy.",
+            image_paths=[img],
+            metadata={"scale_arcsec_px": 0.262, "band": "grz", "claimed_class": "LEAK_ME"},
+            blind=True,
+            extra_system_context="<omni_state>\naffect: phi=0.33\n</omni_state>",
+            mode_override="cosmophysical_observer_erika_blind",
+        )
+
+    assert captured["mode"] == "cosmophysical_observer_erika_blind"
+    assert "<omni_state>" in captured["messages"][0]["content"]
+    user_text = captured["messages"][-1]["content"][0]["text"]
+    assert "0.262" in user_text and "grz" in user_text
+    assert "LEAK_ME" not in user_text
+    assert "<omni_state>" not in obs.history[0]["content"]
+
+
+def test_rubric_hash_and_mann_whitney_bh_fdr() -> None:
+    h = rubric_sha256()
+    assert len(h) == 64 and h == rubric_sha256()
+    assert RUBRIC_VERSION.startswith("v")
+
+    records = [
+        {"passed": True, "chi_eff_mean": 12.0 + i * 0.1, "ipr_mean": 0.10, "pr_traj": 3.0 + i * 0.05, "contract_drift": 0.5}
+        for i in range(10)
+    ] + [
+        {"passed": False, "chi_eff_mean": 8.0 + i * 0.1, "ipr_mean": 0.10, "pr_traj": 1.0 + i * 0.05, "contract_drift": 0.5}
+        for i in range(10)
+    ]
+    mw = mann_whitney_cb_eval(records)
+    assert mw["pr_traj"]["q_fdr"] is not None
+    assert mw["pr_traj"]["significant_fdr_05"] is True
+    assert mw["pr_traj"]["q_fdr"] >= mw["pr_traj"]["p_value"]
+    assert mw["ipr_mean"]["significant_fdr_05"] is False

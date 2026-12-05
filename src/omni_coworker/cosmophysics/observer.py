@@ -18,8 +18,8 @@ DEFAULT_SYSTEM_PROMPT = (
     "by morphology alone without spectroscopy/redshift or multi-wavelength cross-match."
 )
 
-# Fields safe to share in blind mode (physical scale only, no target name/class/redshift leakage)
-_BLIND_SAFE_META_KEYS = ("survey", "size_deg", "scale_arcsec_per_px", "pixels")
+# Fields safe to share in blind mode (physical scale/band only, no target name/class/redshift leakage)
+_BLIND_SAFE_META_KEYS = ("survey", "size_deg", "scale_arcsec_per_px", "scale_arcsec_px", "pixels", "band")
 
 
 def encode_image_data_url(image_path: Path) -> str:
@@ -57,8 +57,10 @@ class CosmoObserver:
         max_tokens: int = 512,
         temperature: float = 0.2,
         timeout: int = 120,
+        extra_system_context: str | None = None,
+        mode_override: str | None = None,
     ) -> dict[str, Any]:
-        """Send a conversational turn (optionally blind or stateless) and record cb_eval telemetry."""
+        """Send a conversational turn (optionally blind, stateless, or with volatile reflexive context) and record cb_eval telemetry."""
         text_body = prompt
         if metadata:
             effective_meta = (
@@ -78,17 +80,22 @@ class CosmoObserver:
         else:
             content = text_body
 
-        messages: list[dict[str, Any]] = [{"role": "system", "content": self.system_prompt}]
+        sys_prompt = self.system_prompt
+        if extra_system_context:
+            sys_prompt = f"{sys_prompt}\n\n{extra_system_context.strip()}"
+
+        messages: list[dict[str, Any]] = [{"role": "system", "content": sys_prompt}]
         if not stateless:
             messages.extend(self.history[-6:])
         messages.append({"role": "user", "content": content})
 
+        mode_val = mode_override or ("cosmophysical_observer_blind" if blind else "cosmophysical_observer")
         payload = {
             "model": self.model_id,
             "messages": messages,
             "max_tokens": max_tokens,
             "temperature": temperature,
-            "mode": "cosmophysical_observer_blind" if blind else "cosmophysical_observer",
+            "mode": mode_val,
             "task": "cosmo_multimodal_inspect" if image_paths else "cosmo_chat",
         }
         req = urllib.request.Request(
