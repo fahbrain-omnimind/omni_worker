@@ -350,6 +350,24 @@ ensure_reference_assets() {
     echo -e "${GREEN}[OK]${NC} acervo vetorizado presente ($OMNI_ACERVO_DIR)"
   fi
 
+  # Datasets privados de estudo (neuro-system-engineering-mathematics + Parquets 384D de acervo-livros)
+  # Baixados apenas quando o operador está autenticado com acesso privado; omitidos silenciosamente no modo público.
+  STUDY_DIR="$OMNI_STATE_DIR/study_datasets"
+  if [ "$HF_AUTH" = "1" ]; then
+    if [ ! -d "$STUDY_DIR/neuro_system_engineering_mathematics" ]; then
+      echo -e "${BLUE}>> [bootstrap] baixando dataset privado neuro-system-engineering-mathematics -> $STUDY_DIR...${NC}"
+      "$VENV_PYTHON" -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='fabricioslv/neuro-system-engineering-mathematics', repo_type='dataset', local_dir='$STUDY_DIR/neuro_system_engineering_mathematics', max_workers=8)" \
+        || echo -e "${YELLOW}[INFO]${NC} neuro-system-engineering-mathematics indisponível (modo público — ver docs/ACERVO_PUBLIC_VS_PRIVATE_GUIDE.md)"
+    fi
+    if [ ! -f "$STUDY_DIR/omnimind_acervo_livros/acervo_livros_manifest.sqlite" ]; then
+      echo -e "${BLUE}>> [bootstrap] baixando Parquets 384D + manifest de omnimind-acervo-livros -> $STUDY_DIR...${NC}"
+      "$VENV_PYTHON" -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='fabricioslv/omnimind-acervo-livros', repo_type='dataset', local_dir='$STUDY_DIR/omnimind_acervo_livros', allow_patterns=['*.parquet','*.sqlite','*.json','*.py'], max_workers=8)" \
+        || echo -e "${YELLOW}[INFO]${NC} omnimind-acervo-livros indisponível (modo público — ver docs/ACERVO_PUBLIC_VS_PRIVATE_GUIDE.md)"
+    fi
+    [ -d "$STUDY_DIR/omnimind_acervo_livros" ] && ln -sfn "$STUDY_DIR/omnimind_acervo_livros" /content/acervo_livros 2>/dev/null || true
+    [ -d "$STUDY_DIR/neuro_system_engineering_mathematics" ] && ln -sfn "$STUDY_DIR/neuro_system_engineering_mathematics" /content/neuro_system_engineering_mathematics 2>/dev/null || true
+  fi
+
   mkdir -p "$OMNI_STATE_DIR/hf_gemma4"
   if [ ! -f "$OMNI_STATE_DIR/hf_gemma4/gemma4_t4x2_v2_results.sqlite" ] || [ ! -f "$OMNI_STATE_DIR/hf_gemma4/gemma4_e4b_l4_results.sqlite" ]; then
     if [ "$HF_AUTH" = "1" ]; then
