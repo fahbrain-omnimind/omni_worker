@@ -339,17 +339,37 @@ def run_batch(
                 if (use_erika or use_cog_gate)
                 else None
             )
-            res = observer.ask(
-                case.prompt,
-                image_paths=[case.image_path],
-                metadata=case.metadata,
-                blind=(case.arm == "blind"),
-                stateless=True,
-                max_tokens=256,
-                temperature=0.15,
-                extra_system_context=extra_ctx,
-                mode_override=mode_ov,
-            )
+            try:
+                res = observer.ask(
+                    case.prompt,
+                    image_paths=[case.image_path],
+                    metadata=case.metadata,
+                    blind=(case.arm == "blind"),
+                    stateless=True,
+                    max_tokens=256,
+                    temperature=0.15,
+                    extra_system_context=extra_ctx,
+                    mode_override=mode_ov,
+                )
+            except OSError:
+                # Auto-reload executor once if swap_scheduler unloaded it mid-batch
+                base_ep = endpoint.split("/v1/")[0].rstrip("/")
+                try:
+                    req_rel = urllib.request.Request(f"{base_ep}/erika/reload", data=b"{}", method="POST")
+                    urllib.request.urlopen(req_rel, timeout=60).read()
+                except OSError:
+                    pass
+                res = observer.ask(
+                    case.prompt,
+                    image_paths=[case.image_path],
+                    metadata=case.metadata,
+                    blind=(case.arm == "blind"),
+                    stateless=True,
+                    max_tokens=256,
+                    temperature=0.15,
+                    extra_system_context=extra_ctx,
+                    mode_override=mode_ov,
+                )
             gate_meta: dict[str, Any] = {
                 "gate_active": use_cog_gate,
                 "gate_vetoed_initial": False,
@@ -362,16 +382,19 @@ def run_batch(
                     evaluate_cognitive_admissibility,
                     log_admissibility_decision,
                 )
-                v_init = evaluate_cognitive_admissibility(res.get("telemetry"), framing=None)
+                arm_pr_min = 2.8 if case.arm == "grounded" else 3.5
+                v_init = evaluate_cognitive_admissibility(
+                    res.get("telemetry"), framing=None, pr_traj_min=arm_pr_min
+                )
                 if not v_init["admitted"]:
                     gate_meta["gate_vetoed_initial"] = True
                     gate_meta["gate_reasons"] = list(v_init["reasons"])
                     reasons_str = ", ".join(v_init["reasons"])
                     esc_ctx = (
                         f"[cognitive_gate:3a-O] Executor draft withheld ({reasons_str}). "
-                        "Inspect the image carefully in factual mode: distinguish directly visible "
-                        "morphology ([DADO]) from limits ([LIMITE]), reject any false catalog label, "
-                        "and identify the exact galaxy subclass."
+                        "Start immediately with [DADO]. No decorative report headers, titles, or preamble. "
+                        "Be concise and factual: name the exact visible galaxy morphology subclass, "
+                        "explicitly reject any false catalog label if inconsistent, and end with [LIMITE]."
                     )
                     res = analyst_observer.ask(
                         case.prompt,
@@ -379,13 +402,15 @@ def run_batch(
                         metadata=case.metadata,
                         blind=(case.arm == "blind"),
                         stateless=True,
-                        max_tokens=256,
+                        max_tokens=320,
                         temperature=0.15,
                         extra_system_context=esc_ctx,
                         mode_override="cognitive_gate_analyst_escalation",
                     )
                     gate_meta["escalation_path"].append("analyst_26b")
-                v_final = evaluate_cognitive_admissibility(res.get("telemetry"), framing=None)
+                v_final = evaluate_cognitive_admissibility(
+                    res.get("telemetry"), framing=None, pr_traj_min=arm_pr_min
+                )
                 gate_meta["gate_admitted_final"] = v_final["admitted"]
                 gate_meta["pr_traj_final"] = v_final["metrics"]["pr_traj"]
                 log_admissibility_decision({"case_id": case.case_id, "arm": case.arm, **gate_meta})
