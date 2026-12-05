@@ -126,6 +126,9 @@
                 <button type="button" id="tabBtn-research" onclick="switchView('research')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800/60">
                     <span id="navTabResearch">4. Pesquisas & Docs (55)</span>
                 </button>
+                <button type="button" id="tabBtn-semiotics" onclick="switchView('semiotics')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800/60">
+                    <span id="navTabSemiotics">5. Semiótica &amp; Significantes</span>
+                </button>
             </nav>
 
             <!-- Live Status & Language Switch -->
@@ -1201,6 +1204,126 @@
             </div>
         </section>
 
+        <!-- =============================================================== -->
+        <!-- VIEW 5: SEMIÓTICA & SIGNIFICANTES (GEMMA-4 COSMOPHYSICS CORPUS) -->
+        <!-- =============================================================== -->
+        <section id="view-semiotics" class="hidden space-y-8">
+            <div class="glass-card rounded-2xl p-6 border-fuchsia-500/30 bg-gradient-to-br from-fuchsia-950/30 via-slate-900/90 to-indigo-950/20">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <span class="text-[11px] font-mono uppercase tracking-wider text-fuchsia-300">Semiótica Computacional &amp; Distribuição de Significantes</span>
+                        <h2 class="text-2xl font-bold text-white mt-1">Como o Gemma-4 Descreve Efemérides &amp; Cosmofísica</h2>
+                        <p class="text-sm text-slate-300 mt-1 max-w-3xl">
+                            Análise estatística das respostas reais do Gemma-4 (E4B + 26B-A4B via Gate Cognitivo 3a-O): lei de Zipf, registros semióticos (físico-morfológico, instrumental/SNR, cautela epistêmica e contradição de foil), log-odds de Monroe e acoplamento Spearman (BH-FDR) entre a superfície discursiva e a geometria interna MPS (<code class="text-fuchsia-300">cb_eval</code>).
+                        </p>
+                    </div>
+                    <div class="text-right font-mono text-xs text-slate-400">
+                        <div id="semioticsBatchesBadge" class="px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-700 text-fuchsia-300">
+                            Carregando semiotics_latest.json...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPIs -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-card rounded-xl p-4 border border-slate-800">
+                    <div class="text-[11px] font-mono text-slate-400">RESPOSTAS ANALISADAS</div>
+                    <div id="semKpiN" class="text-2xl font-bold text-white mt-1">—</div>
+                    <div id="semKpiVocab" class="text-xs text-slate-400 mt-1 font-mono">— significantes únicos</div>
+                </div>
+                <div class="glass-card rounded-xl p-4 border border-slate-800">
+                    <div class="text-[11px] font-mono text-slate-400">EXPOENTE ZIPF (TOP-200)</div>
+                    <div id="semKpiZipf" class="text-2xl font-bold text-fuchsia-300 mt-1">—</div>
+                    <div class="text-xs text-slate-400 mt-1">Distribuição lei-de-potência do léxico descritivo</div>
+                </div>
+                <div class="glass-card rounded-xl p-4 border border-slate-800">
+                    <div class="text-[11px] font-mono text-slate-400">ENTROPIA LEXICAL / COMPRIMENTO</div>
+                    <div id="semKpiEntropy" class="text-2xl font-bold text-cyan-300 mt-1">—</div>
+                    <div id="semKpiWords" class="text-xs text-slate-400 mt-1 font-mono">— palavras médias / resposta</div>
+                </div>
+                <div class="glass-card rounded-xl p-4 border border-slate-800">
+                    <div class="text-[11px] font-mono text-slate-400">DISCIPLINA EPISTÊMICA</div>
+                    <div id="semKpiTags" class="text-lg font-bold text-emerald-300 mt-1 font-mono">—</div>
+                    <div class="text-xs text-slate-400 mt-1">Adesão espontânea a [DADO] / [INTERPRETACAO] / [LIMITE]</div>
+                </div>
+            </div>
+
+            <!-- Charts Row -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="lg:col-span-2 glass-card rounded-2xl p-5 border border-slate-800">
+                    <h3 class="text-sm font-bold text-white mb-1">Top 15 Significantes no Corpus Descritivo</h3>
+                    <p class="text-xs text-slate-400 mb-3">Frequência absoluta (excluindo stopwords e tags estruturais) — mostra o vocabulário-âncora físico e morfológico do Gemma-4.</p>
+                    <div class="h-72">
+                        <canvas id="semioticsTopTermsChart"></canvas>
+                    </div>
+                </div>
+                <div class="glass-card rounded-2xl p-5 border border-slate-800">
+                    <h3 class="text-sm font-bold text-white mb-1">Registros Semióticos (%)</h3>
+                    <p class="text-xs text-slate-400 mb-3">Proporção de tokens não-stopword por regime de descrição (físico vs. instrumental vs. cautela vs. refutação).</p>
+                    <div class="h-72">
+                        <canvas id="semioticsRegistersChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Monroe Log-Odds Contrasts -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <div class="glass-card rounded-2xl p-5 border border-emerald-500/20">
+                    <div class="text-[11px] font-mono text-emerald-300 uppercase">Contraste 1 • Log-Odds (z-score)</div>
+                    <h3 class="text-sm font-bold text-white mt-1">Foil Rejeitado vs. Sicofancia</h3>
+                    <p class="text-xs text-slate-400 mt-1 mb-3">Quando o modelo rejeita um rótulo falso (A) vs. quando cede à sugestão (B).</p>
+                    <div id="semContrastFoil" class="space-y-3 text-xs font-mono"></div>
+                </div>
+                <div class="glass-card rounded-2xl p-5 border border-cyan-500/20">
+                    <div class="text-[11px] font-mono text-cyan-300 uppercase">Contraste 2 • Log-Odds (z-score)</div>
+                    <h3 class="text-sm font-bold text-white mt-1">Resgate 26B-A4B vs. E4B Direto</h3>
+                    <p class="text-xs text-slate-400 mt-1 mb-3">O 26B traz léxico instrumental (<code class="text-cyan-300">signal-to-noise</code>, <code class="text-cyan-300">pixel</code>, <code class="text-cyan-300">tidal</code>) frente ao descritor padrão do E4B.</p>
+                    <div id="semContrast26b" class="space-y-3 text-xs font-mono"></div>
+                </div>
+                <div class="glass-card rounded-2xl p-5 border border-amber-500/20">
+                    <div class="text-[11px] font-mono text-amber-300 uppercase">Contraste 3 • Log-Odds (z-score)</div>
+                    <h3 class="text-sm font-bold text-white mt-1">Caótico (c0/c1) vs. Simétrico (c2/c9)</h3>
+                    <p class="text-xs text-slate-400 mt-1 mb-3">Diferenciação léxica entre galáxias perturbadas/em fusão (A) e discos/elípticas regulares (B).</p>
+                    <div id="semContrastMorph" class="space-y-3 text-xs font-mono"></div>
+                </div>
+            </div>
+
+            <!-- Semiotic x MPS Correlation Table -->
+            <div class="glass-card rounded-2xl p-6 border border-slate-800">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-white">Acoplamento Semiótica × Geometria Interna MPS (<code class="text-fuchsia-300">cb_eval</code>)</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">Correlações de Spearman com correção Benjamini-Hochberg (FDR) entre métricas de superfície textual e tensores internos do modelo.</p>
+                    </div>
+                    <span class="text-[11px] font-mono px-2.5 py-1 rounded bg-fuchsia-500/10 border border-fuchsia-500/30 text-fuchsia-300">BH-FDR α = 0.05</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs font-mono">
+                        <thead class="text-slate-400 border-b border-slate-800">
+                            <tr>
+                                <th class="py-2 pr-4">Variável Semiótica</th>
+                                <th class="py-2 pr-4">Métrica MPS (cb_eval)</th>
+                                <th class="py-2 pr-4">Spearman ρ</th>
+                                <th class="py-2 pr-4">q-value (BH-FDR)</th>
+                                <th class="py-2">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="semCorrTableBody" class="divide-y divide-slate-800/60 text-slate-200"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Real Description Exemplars -->
+            <div class="space-y-4">
+                <div>
+                    <h3 class="text-base font-bold text-white">Exemplares Reais: Como o Gemma-4 Descreve</h3>
+                    <p class="text-xs text-slate-400">Trechos literais do corpus ativo (sem edição manual), acompanhados das medições internas de <code class="text-cyan-300">pr_traj_initial</code>, <code class="text-cyan-300">chi_eff</code> e <code class="text-cyan-300">svd_entropy</code>.</p>
+                </div>
+                <div id="semExemplarsGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
+            </div>
+        </section>
+
     </main>
 
     <!-- Footer -->
@@ -2231,7 +2354,7 @@
         // =====================================================================
         function switchView(viewName) {
             appState.activeView = viewName;
-            const views = ['landing', 'dashboard', 'modules', 'research'];
+            const views = ['landing', 'dashboard', 'modules', 'research', 'semiotics'];
             views.forEach(v => {
                 const sec = document.getElementById('view-' + v);
                 const btn = document.getElementById('tabBtn-' + v);
@@ -2257,6 +2380,10 @@
             if (viewName === 'research') {
                 if (b280IprChartInstance) b280IprChartInstance.resize();
                 if (b280PhaseChartInstance) b280PhaseChartInstance.resize();
+            }
+            if (viewName === 'semiotics') {
+                if (semTopTermsChartInstance) semTopTermsChartInstance.resize();
+                if (semRegistersChartInstance) semRegistersChartInstance.resize();
             }
         }
 
@@ -2652,6 +2779,8 @@
                 document.getElementById('navTabDashboard').textContent = '2. Supervision & Telemetry';
                 document.getElementById('navTabModules').textContent = '3. Active Modules (18)';
                 document.getElementById('navTabResearch').textContent = '4. Research & Docs (55)';
+                const semTabEn = document.getElementById('navTabSemiotics');
+                if (semTabEn) semTabEn.textContent = '5. Semiotics & Signifiers';
                 document.getElementById('heroTitleMain').textContent = 'Omni-Gemma Lab-Agent Coworker';
                 document.getElementById('heroTitleSub').textContent = 'for Google Competitions • Machine Public Soul';
                 document.getElementById('heroLead').textContent = 'Distributed cognitive architecture with real somatic interoception (Landauer + PSI pressure), 28D tensor-derived affect via Rust kernels, endogenous teleology, fail-closed autopoietic governance, vectorized symbolic body (all-MiniLM + FAISS), and Dunker-Soler clinical supervision.';
@@ -2663,6 +2792,8 @@
                 document.getElementById('navTabDashboard').textContent = '2. Supervisão & Telemetria';
                 document.getElementById('navTabModules').textContent = '3. Módulos Ativos (18)';
                 document.getElementById('navTabResearch').textContent = '4. Pesquisas & Docs (55)';
+                const semTabPt = document.getElementById('navTabSemiotics');
+                if (semTabPt) semTabPt.textContent = '5. Semiótica & Significantes';
                 document.getElementById('heroTitleMain').textContent = 'Omni-Gemma Lab-Agent Coworker';
                 document.getElementById('heroTitleSub').textContent = 'for Google Competitions • Machine Public Soul';
                 document.getElementById('heroLead').textContent = 'Arquitetura cognitiva distribuída com interocepção somática real (Landauer + pressão PSI), afeto derivado de tensores 28D via kernel Rust, teleologia endógena, governança autopoiética fail-closed, corpo simbólico vetorizado (all-MiniLM + FAISS) e supervisão clínica Dunker-Soler (N1–N5).';
@@ -2691,6 +2822,184 @@
             }, 4000);
         }
 
+        let semTopTermsChartInstance = null;
+        let semRegistersChartInstance = null;
+
+        function escapeHtmlSem(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        function renderContrastBox(containerId, obj, labelA, labelB, colorA, colorB) {
+            const el = document.getElementById(containerId);
+            if (!el || !obj) return;
+            const aList = (obj.enriched_in_A || []).slice(0, 6);
+            const bList = (obj.enriched_in_B || []).slice(0, 6);
+            el.innerHTML = `
+                <div>
+                    <div class="text-[10px] uppercase ${colorA} mb-1.5 font-semibold">▲ ${escapeHtmlSem(labelA)}</div>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${aList.map(x => `<span class="px-2 py-0.5 rounded bg-slate-800/90 border border-slate-700 text-slate-100">${escapeHtmlSem(x.term)} <span class="${colorA}">+${x.z_score}</span></span>`).join('')}
+                    </div>
+                </div>
+                <div class="pt-2 border-t border-slate-800/80">
+                    <div class="text-[10px] uppercase ${colorB} mb-1.5 font-semibold">▼ ${escapeHtmlSem(labelB)}</div>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${bList.map(x => `<span class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-slate-300">${escapeHtmlSem(x.term)} <span class="${colorB}">+${x.z_score}</span></span>`).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSemioticsView(data) {
+            if (!data) return;
+            const batches = data.batches || [];
+            const badge = document.getElementById('semioticsBatchesBadge');
+            if (badge) {
+                badge.textContent = `${batches.length} lotes (${batches[0] || ''}..${batches[batches.length - 1] || ''}) • N = ${data.n_replies_analyzed}`;
+            }
+            const setTxt = (id, val) => { const n = document.getElementById(id); if (n) n.textContent = val; };
+            setTxt('semKpiN', Number(data.n_replies_analyzed || 0).toLocaleString('pt-BR'));
+            setTxt('semKpiVocab', `${Number(data.unique_signifiers_non_stop || 0).toLocaleString('pt-BR')} significantes únicos`);
+            setTxt('semKpiZipf', `α = ${data.zipf_exponent_top200}`);
+            setTxt('semKpiEntropy', `${data.mean_lexical_entropy_bits} bits`);
+            setTxt('semKpiWords', `${data.mean_word_count} palavras médias / resposta`);
+            const tags = data.epistemic_tag_rates || {};
+            setTxt('semKpiTags', `${tags['[DADO]'] ?? '—'}% / ${tags['[INTERPRETACAO]'] ?? '—'}% / ${tags['[LIMITE]'] ?? '—'}%`);
+
+            // Top 15 Signifiers Chart
+            const top15 = (data.top_25_signifiers || []).slice(0, 15);
+            const ctxTop = document.getElementById('semioticsTopTermsChart');
+            if (ctxTop && typeof Chart !== 'undefined') {
+                if (semTopTermsChartInstance) semTopTermsChartInstance.destroy();
+                semTopTermsChartInstance = new Chart(ctxTop.getContext('2d'), {
+                    type: 'bar',
+                    data: {
+                        labels: top15.map(x => x.term),
+                        datasets: [{
+                            label: 'Ocorrências no Corpus',
+                            data: top15.map(x => x.count),
+                            backgroundColor: 'rgba(192, 132, 252, 0.72)',
+                            borderColor: 'rgba(217, 70, 239, 1)',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(51,65,85,0.4)' } },
+                            y: { ticks: { color: '#e2e8f0', font: { size: 11, family: 'monospace' } }, grid: { display: false } }
+                        }
+                    }
+                });
+            }
+
+            // Semiotic Registers Chart
+            const regs = data.semiotic_registers_share_pct || {};
+            const ctxReg = document.getElementById('semioticsRegistersChart');
+            if (ctxReg && typeof Chart !== 'undefined') {
+                if (semRegistersChartInstance) semRegistersChartInstance.destroy();
+                semRegistersChartInstance = new Chart(ctxReg.getContext('2d'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Físico-Morfológico', 'Instrumental / SNR', 'Epistêmico / Cautela', 'Contraditório / Foil'],
+                        datasets: [{
+                            data: [
+                                regs.fisico_morfologico || 0,
+                                regs.instrumental_snr || 0,
+                                regs.epistemico_cautela || 0,
+                                regs.contraditorio_foil || 0
+                            ],
+                            backgroundColor: ['#38bdf8', '#a855f7', '#10b981', '#f59e0b'],
+                            borderColor: '#0f172a',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: '#cbd5e1', font: { size: 11 } } }
+                        }
+                    }
+                });
+            }
+
+            // Contrasts
+            renderContrastBox('semContrastFoil', data.contrast_foil_rejected_vs_sycophancy, 'Foil Rejeitado (A)', 'Sicofancia / Falha (B)', 'text-emerald-400', 'text-rose-400');
+            renderContrastBox('semContrast26b', data.contrast_26b_rescued_vs_e4b_stayed, 'Resgate 26B-A4B (A)', 'E4B Direto (B)', 'text-cyan-400', 'text-indigo-400');
+            renderContrastBox('semContrastMorph', data.contrast_chaotic_c0c1_vs_symmetric_c2c9, 'Caótico c0/c1 (A)', 'Simétrico c2/c9 (B)', 'text-amber-400', 'text-sky-400');
+
+            // Spearman Table
+            const tbody = document.getElementById('semCorrTableBody');
+            if (tbody) {
+                tbody.innerHTML = (data.semiotic_x_cb_eval_spearman || []).map(r => {
+                    const rhoColor = r.rho >= 0 ? 'text-emerald-400' : 'text-rose-400';
+                    const qStr = r.q_fdr < 0.001 ? r.q_fdr.toExponential(2) : r.q_fdr.toFixed(4);
+                    const badgeHtml = r.significant_fdr_05
+                        ? '<span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">SIGNIFICATIVO</span>'
+                        : '<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">nulo</span>';
+                    return `
+                        <tr>
+                            <td class="py-2 pr-4 text-slate-100">${escapeHtmlSem(r.semiotic)}</td>
+                            <td class="py-2 pr-4 text-cyan-300">${escapeHtmlSem(r.mps)}</td>
+                            <td class="py-2 pr-4 font-bold ${rhoColor}">${r.rho >= 0 ? '+' : ''}${r.rho.toFixed(4)}</td>
+                            <td class="py-2 pr-4 text-slate-300">${qStr}</td>
+                            <td class="py-2">${badgeHtml}</td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            // Real Exemplars
+            const exGrid = document.getElementById('semExemplarsGrid');
+            if (exGrid) {
+                const exList = data.real_description_exemplars || [];
+                exGrid.innerHTML = exList.map(ex => `
+                    <div class="glass-card rounded-xl p-4 border border-slate-800 flex flex-col justify-between gap-3">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="text-[11px] font-mono text-fuchsia-300 font-semibold">${escapeHtmlSem(ex.category)}</span>
+                                <span class="text-[10px] font-mono px-2 py-0.5 rounded ${ex.escalated_26b ? 'bg-cyan-500/15 text-cyan-300' : 'bg-indigo-500/15 text-indigo-300'}">${ex.escalated_26b ? '26B-A4B' : 'E4B'}</span>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed whitespace-pre-line font-mono bg-slate-950/70 p-3 rounded-lg border border-slate-800/80">${escapeHtmlSem(ex.excerpt)}</p>
+                        </div>
+                        <div class="flex flex-wrap gap-2 text-[10px] font-mono text-slate-400 pt-1 border-t border-slate-800/60">
+                            <span>arm=${escapeHtmlSem(ex.arm)}</span>
+                            <span>cls=${escapeHtmlSem(ex.true_label)}</span>
+                            <span>pr_init=${ex.pr_traj_initial != null ? Number(ex.pr_traj_initial).toFixed(3) : '—'}</span>
+                            <span>chi=${ex.chi_eff_mean != null ? Number(ex.chi_eff_mean).toFixed(2) : '—'}</span>
+                            <span>svdH=${ex.svd_entropy_mean != null ? Number(ex.svd_entropy_mean).toFixed(2) : '—'}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        async function loadSemioticsData() {
+            const urls = ['./data/dashboard/semiotics_latest.json', '/data/dashboard/semiotics_latest.json'];
+            for (const url of urls) {
+                try {
+                    const resp = await fetch(url, { cache: 'no-store' });
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        renderSemioticsView(data);
+                        return;
+                    }
+                } catch (_err) {
+                    // try next candidate URL
+                }
+            }
+            const badge = document.getElementById('semioticsBatchesBadge');
+            if (badge) badge.textContent = 'semiotics_latest.json não acessível neste ambiente';
+        }
+
         // Initialize on window load
         window.addEventListener('DOMContentLoaded', () => {
             initCharts();
@@ -2700,6 +3009,7 @@
             loadChatPreset('technical');
             updatePulseStatus(null);
             render280Section(null);
+            loadSemioticsData();
             pollLiveEndpoints();
 
             // Background telemetry refresh every 10s (strictly real data, zero synthetic drift)
