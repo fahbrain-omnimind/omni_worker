@@ -100,7 +100,7 @@ class SwapScheduler:
 
         self.state["checks"] += 1
         ratio = _vram_ratio()
-        evict_at = float(os.getenv("OMNI_SWAP_EVICT_THRESHOLD", "0.94"))
+        evict_at = float(os.getenv("OMNI_SWAP_EVICT_THRESHOLD", "0.9"))
         reload_at = float(os.getenv("OMNI_SWAP_RELOAD_THRESHOLD", "0.75"))
         min_free_gb = float(os.getenv("OMNI_SWAP_MIN_FREE_GB", "0.0"))
         free_gb = _vram_free_gb() if min_free_gb > 0.0 else None
