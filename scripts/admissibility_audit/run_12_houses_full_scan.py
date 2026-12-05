@@ -21,7 +21,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import scipy.stats as stats
+from scipy import stats
 
 HF_BASE_URL = (
     "https://huggingface.co/datasets/fabricioslv-omnimind/"
@@ -70,7 +70,7 @@ def _extract_house_row(payload_raw: str | None, phi_fallback: float, phi_nats: f
         return {}
     try:
         d = json.loads(payload_raw)
-    except Exception:
+    except (ValueError, TypeError):
         return {}
     h = d.get("houses") if isinstance(d.get("houses"), dict) else {}
     pf = d.get("phi_frameworks") if isinstance(d.get("phi_frameworks"), dict) else {}
@@ -160,7 +160,7 @@ def main() -> None:
         if len(s) == 0:
             continue
         house_stats[col] = {
-            "n": int(len(s)),
+            "n": len(s),
             "mean": round(float(s.mean()), 4),
             "std": round(float(s.std()), 4),
             "min": round(float(s.min()), 4),
@@ -252,18 +252,54 @@ def main() -> None:
                 oof_preds[test_mask] = X_te_d @ beta
             r2_cv = 1.0 - float(np.var(y_pls - oof_preds) / y_var) if y_var > 0 else 0.0
             r2_comparison[label] = {
-                "n": int(len(sub)),
+                "n": len(sub),
                 "in_sample_r2": round(r2_in, 5),
                 "block_cv5_r2": round(r2_cv, 5),
             }
 
+    # [F-02] Test whether 12-house observables predict A_h epoch index (0..14)
+    # beyond cycle index alone (stratified 5-fold CV R^2 on epoch_id).
+    epoch_edges = sorted(AH_CYCLES)
+    sub_ep = hdf[HOUSES_12 + ["cycle"]].dropna().reset_index(drop=True)
+    sub_ep["epoch_id"] = np.searchsorted(epoch_edges, sub_ep["cycle"].to_numpy(), side="right").astype(float)
+    epoch_predictability = {}
+    if len(sub_ep) >= 100:
+        y_ep = sub_ep["epoch_id"].to_numpy()
+        y_ep_var = float(np.var(y_ep))
+        rng_ep = np.random.default_rng(42)
+        perm_idx = rng_ep.permutation(len(sub_ep))
+        folds = np.array_split(perm_idx, 5)
+        for label, cols in [
+            ("cycle_only", ["cycle"]),
+            ("12_houses_only", HOUSES_12),
+            ("cycle_plus_12_houses", ["cycle"] + HOUSES_12),
+        ]:
+            X = sub_ep[cols].to_numpy()
+            oof = np.empty_like(y_ep)
+            for f_i in range(5):
+                te_idx = folds[f_i]
+                tr_idx = np.concatenate([folds[j] for j in range(5) if j != f_i])
+                X_tr, y_tr = X[tr_idx], y_ep[tr_idx]
+                X_te = X[te_idx]
+                mu = X_tr.mean(axis=0)
+                sd = np.where(X_tr.std(axis=0) > 1e-12, X_tr.std(axis=0), 1.0)
+                X_tr_d = np.column_stack([np.ones(len(X_tr)), (X_tr - mu) / sd])
+                X_te_d = np.column_stack([np.ones(len(X_te)), (X_te - mu) / sd])
+                reg = np.eye(X_tr_d.shape[1])
+                reg[0, 0] = 0.0
+                beta = np.linalg.solve(X_tr_d.T @ X_tr_d + reg, X_tr_d.T @ y_tr)
+                oof[te_idx] = X_te_d @ beta
+            r2_ep = 1.0 - float(np.var(y_ep - oof) / y_ep_var) if y_ep_var > 0 else 0.0
+            epoch_predictability[label] = {"n": len(sub_ep), "cv5_r2_epoch": round(r2_ep, 5)}
+
     out = {
-        "n_snapshots": int(len(hdf)),
+        "n_snapshots": len(hdf),
         "house_stats": house_stats,
         "correlations_vs_targets": correlations_vs_targets,
         "top_positive_inter_house": inter_house_pairs[:10],
         "top_negative_inter_house": sorted(inter_house_pairs, key=lambda r: r["rho"])[:10],
         "r2_4d_vs_12_houses": r2_comparison,
+        "epoch_predictability_f02": epoch_predictability,
     }
     OUT_JSON.write_text(json.dumps(out, indent=2), encoding="utf-8")
     print(json.dumps(out, indent=2))
