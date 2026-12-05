@@ -23,6 +23,7 @@ def serve(port: int = 8080, host: str | None = None) -> int:
         import uvicorn
 
         from .app import create_app
+        os.environ.setdefault("OMNI_API_AUTH", "1")
         app = create_app()
         bind = host or os.getenv("OMNI_API_HOST", "127.0.0.1")
         uvicorn.run(app, host=bind, port=port)

@@ -87,3 +87,52 @@ def test_pyphi_irreducible_core_mr():
     net0 = pyphi.Network(null, cm=mb.connectivity_matrix())
     assert pyphi.compute.phi(pyphi.Subsystem(net0, (1, 0, 1, 1),
                                              nodes=(1, 2))) == pytest.approx(0.0, abs=1e-9)
+
+
+def test_connectivity_matrix_z_is_open_loop_driver():
+    """[F-14] Z não tem setas entrantes de {M,R,T} — é driver open-loop (exógeno)."""
+    cm = mb.connectivity_matrix(nodes6=False)
+    # cm[i, j] = i → j; coluna 0 corresponde a entradas em Z.
+    assert cm[0, 0] == 1.0  # Z → Z (autoloop de persistência do mundo)
+    assert cm[1, 0] == 0.0  # M → Z ausente (nenhum estado interno retorna a Z)
+    assert cm[2, 0] == 0.0  # R → Z ausente
+    assert cm[3, 0] == 0.0  # T → Z ausente
+    assert cm[1:, 0].sum() == 0.0
+
+
+def test_connectivity_matrix_z_open_loop_nodes6():
+    """[F-14] No grafo 6 nós, nenhum estado {E,M,R,T,P} retorna para Z."""
+    cm = mb.connectivity_matrix(nodes6=True)
+    # Ordem: Z E M R T P; coluna 0 = destino Z.
+    assert cm[0, 0] == 1.0
+    assert cm[1:, 0].sum() == 0.0
+
+
+def test_build_tpm_metadata_open_loop_and_self_loop_convention():
+    """[F-14/F-15] build_tpm retorna open_loop_driver, unreachable_count e self_loop_convention."""
+    joint, _sbn, meta = mb.build_tpm(0.35, k=20, seed=1)
+    assert meta["open_loop_driver"] == "Z"
+    assert "driver_explanation" in meta
+    assert "open-loop" in meta["driver_explanation"].lower()
+    assert "self_loop_convention" in meta
+    assert "absorbing_self_loop" in meta["self_loop_convention"]
+    assert meta["unreachable_count"] == len(meta["unreachable"])
+    assert meta["nodes_order"] == mb.NODES
+    assert meta["total_states"] == 16
+    for s in meta["unreachable"]:
+        assert joint[s, s] == 1.0
+        assert joint[s, :].sum() == pytest.approx(1.0, abs=1e-9)
+
+
+def test_build_tpm6_metadata_unreachable_count_and_absorbing_self_loops():
+    """[F-14/F-15] Metadados nodes6: unreachable_count bate com len(unreachable) e self-loops."""
+    joint, _sbn, meta = mb.build_tpm(0.35, k=20, seed=1, nodes6=True)
+    assert meta["open_loop_driver"] == "Z"
+    assert meta["nodes_order"] == mb.NODES6
+    assert meta["total_states"] == 64
+    assert meta["unreachable_count"] == len(meta["unreachable"])
+    assert meta["unreachable_count"] > 10
+    assert "self_loop_convention" in meta
+    for s in meta["unreachable"]:
+        assert joint[s, s] == 1.0
+        assert joint[s, :].sum() == pytest.approx(1.0, abs=1e-9)

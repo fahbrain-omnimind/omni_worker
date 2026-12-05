@@ -113,12 +113,15 @@ _READ_ONLY = {"read_file", "search_files", "list_files", "inspect_context",
 
 
 def _apply_pedagogical(result: dict, action: str, context: dict | None) -> dict:
-    """Freirean REFUSE/TEACH/EXECUTE layer (advisory + TEACH-blocks-mutation).
+    """Freirean REFUSE/TEACH/EXECUTE layer (REFUSE-blocks-all + TEACH-blocks-mutation).
 
     English: runs only when context carries textual content. Always adds
-    result["pedagogical"]; TEACH on a mutating action sets allowed=False
-    (guide, do not mutate); hard contract refusals already won upstream.
-    pt-BR: roda só com conteúdo textual no contexto; TEACH em ação
+    result["pedagogical"]; REFUSE always sets allowed=False (preserving
+    any upstream block reason); TEACH on a mutating action sets
+    allowed=False (guide, do not mutate); hard contract refusals already
+    won upstream.
+    pt-BR: roda só com conteúdo textual no contexto; REFUSE bloqueia
+    sempre (preservando razão de bloqueio anterior); TEACH em ação
     mutante bloqueia (ensina, não muta).
     """
     ctx = context or {}
@@ -138,7 +141,11 @@ def _apply_pedagogical(result: dict, action: str, context: dict | None) -> dict:
                                  "dialectical_potential": d.dialectical_potential,
                                  "evidence": d.evidence}
         mutating = action not in _READ_ONLY and not action.startswith("read_")
-        if d.mode == "TEACH" and mutating and result.get("allowed"):
+        if d.mode == "REFUSE" and result.get("allowed"):
+            result["allowed"] = False
+            result["verdict"] = "REFUSE"
+            result["reason"] = "pedagogical_refuse"
+        elif d.mode == "TEACH" and mutating and result.get("allowed"):
             result["allowed"] = False
             result["verdict"] = "TEACH"
             result["reason"] = "pedagogical_teach_no_mutation"

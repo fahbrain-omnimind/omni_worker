@@ -34,10 +34,13 @@ import numpy as np
 from omni_coworker.soma.real_noise import RealNoiseStream
 
 # Node order — the blanket's minimal causal organs (4-node core).
+# Z = external world (EXOGENOUS OPEN-LOOP DRIVER: no active or internal
+# states return to Z; Z evolves via its own persistence/regime flip).
 NODES = ("Z", "M", "R", "T")
 # 6-node: the blanket's own channels become elements — E sensory error
 # relay and P permeability gate (FEP: internal {M,R,T} / blanket {E,P}
 # / external {Z}). The E bridge can integrate Z into the complex.
+# Z remains an EXOGENOUS OPEN-LOOP DRIVER (no active states return to Z).
 NODES6 = ("Z", "E", "M", "R", "T", "P")
 
 # Sovereign constants (simulate_prior_conflict_hyperbolic.py —
@@ -220,16 +223,30 @@ def _sample_consistent(bits: tuple, rng: np.random.Generator,
 
 
 def build_tpm(alpha: float, k: int = 600, seed: int = 0,
-              nodes6: bool = False) -> tuple[np.ndarray, np.ndarray]:
+              nodes6: bool = False) -> tuple[np.ndarray, np.ndarray, dict]:
     """Coarse-grained TPM over the blanket nodes via Monte Carlo.
 
     English: for each binary state (16 or 64), sample K consistent
     microstates, run one sovereign-faithful step (with noise + z-flip),
     count next binary states → joint TPM. Also returns state-by-node
-    marginals (PyPhi sbn format).
+    marginals (PyPhi sbn format) and a diagnostics dict with:
+      - "unreachable": list[int] — indices of binary states with no
+        consistent microstate under the dynamics (e.g., R=0 ∧ P=0 at
+        α≤0.7 is impossible because low resistance forces permeability up).
+      - "unreachable_count": int — len(unreachable), diagnostic of how
+        much of the binary state space the dynamics rules out.
+      - "open_loop_driver": "Z" — identifies Z as an exogenous open-loop
+        driver (no active states return to Z).
+      - "driver_explanation": str — explanation of the open-loop Z role.
+      - "self_loop_convention": str — explains the absorbing self-loop
+        convention (joint[s, s] = 1.0) applied to unreachable states.
+      - "nodes_order": tuple[str, ...] — NODES or NODES6.
+      - "total_states": int — 2**len(nodes_order).
 
     pt-BR: para cada estado binário, K microestados consistentes → um
-    passo da dinâmica soberana → TPM conjunta + marginais s×n.
+    passo da dinâmica soberana → TPM conjunta + marginais s×n +
+    dicionário de diagnóstico (unreachable, unreachable_count,
+    open_loop_driver, self_loop_convention).
     """
     rng = np.random.default_rng(seed)
     real_noise = RealNoiseStream(source="auto")
@@ -271,7 +288,23 @@ def build_tpm(alpha: float, k: int = 600, seed: int = 0,
         for j in range(n):
             sbn[s_idx, j] = sum(joint[s_idx, ns] for ns in range(2 ** n)
                                 if (ns >> (n - 1 - j)) & 1)
-    return joint, sbn, {"unreachable": unreachable}
+    return joint, sbn, {
+        "unreachable": unreachable,
+        "unreachable_count": len(unreachable),
+        "open_loop_driver": "Z",
+        "driver_explanation": (
+            "Z is an exogenous open-loop driver (no active or internal states "
+            "return to Z in connectivity_matrix); it drives the blanket via "
+            "the sensory error channel E."
+        ),
+        "self_loop_convention": (
+            "absorbing_self_loop: unreachable binary states (no consistent "
+            "microstate under the dynamics) receive joint[s, s] = 1.0 so the "
+            "TPM stays row-stochastic for PyPhi (zero stationary mass)."
+        ),
+        "nodes_order": NODES6 if nodes6 else NODES,
+        "total_states": 2 ** n,
+    }
 
 
 def connectivity_matrix(nodes6: bool = False) -> np.ndarray:
@@ -281,7 +314,14 @@ def connectivity_matrix(nodes6: bool = False) -> np.ndarray:
     into the internal organs {M,R,T}; M persists and drives ŷ→error;
     R modulates gain + distorts ŷ and sets permeability; T feeds
     resistance and persists; P is a readout (effect-pure — sovereign
-    dynamics give it no outgoing influence). No arrows into Z (world).
+    dynamics give it no outgoing influence). No arrows into Z (world):
+    Z is explicitly an OPEN-LOOP DRIVER (exogenous input) with no active
+    states returning to Z (column 0 has only the Z→Z persistence loop).
+
+    pt-BR: Z impulsiona tudo pelo canal de erro; E relé para {M,R,T};
+    P é readout (puro-efeito). Nenhuma seta entra em Z: Z é explicitamente
+    um DRIVER OPEN-LOOP (entrada exógena), sem estados ativos retornando
+    para Z (coluna 0 contém apenas o autoloop de persistência Z→Z).
     """
     if nodes6:
         # order Z E M R T P; cm[i][j] = i → j

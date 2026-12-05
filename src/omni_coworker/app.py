@@ -6,23 +6,38 @@ pt-BR: Unifica brain, agency, soul em :8080.
 
 from __future__ import annotations
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
 from .brain.server import create_brain_router
+from .safety.auth import AutonomousTokenManager, extract_bearer_token, is_protected_path
 from .soul.api import router as soul_router
 
 
 def create_app() -> FastAPI:
     """Create the ASGI app.
     
-    English: Mounts sub-routers.
-    pt-BR: Monta sub-routers.
+    English: Mounts sub-routers and autonomous API token middleware.
+    pt-BR: Monta sub-routers e middleware de autenticação autônoma.
     """
     app = FastAPI(
         title="Omni-Gemma Lab-Agent Coworker",
         description="Omni-Gemma Lab-Agent Coworker — for Google Competitions (Machine Public Soul)",
         version="0.1.0"
     )
+    auth_mgr = AutonomousTokenManager()
+    app.state.auth_manager = auth_mgr
+
+    @app.middleware("http")
+    async def _omni_auth_middleware(request: Request, call_next):
+        if auth_mgr.enabled and is_protected_path(request.url.path):
+            token = extract_bearer_token(request.headers)
+            if not auth_mgr.verify(token):
+                return JSONResponse(
+                    status_code=401,
+                    content={"detail": "Unauthorized: missing or invalid Omni API token"},
+                )
+        return await call_next(request)
     app.include_router(soul_router)
     try:
         app.include_router(create_brain_router())
@@ -156,6 +171,19 @@ def create_app() -> FastAPI:
         }
         evt = bus.publish("science.experiment", result)
         return {"status": "ok", "experiment": experiment, "event": evt}
+
+    @app.get("/safety/auth/status")
+    def safety_auth_status() -> dict:
+        """Non-secret metadata for autonomous/manual API authentication."""
+        return auth_mgr.status()
+
+    @app.post("/safety/token/rotate")
+    def safety_token_rotate(payload: dict | None = None) -> dict:
+        """Rotate the active session API token (autonomous or manual override)."""
+        new_tok = None
+        if isinstance(payload, dict) and payload.get("new_token"):
+            new_tok = str(payload["new_token"])
+        return auth_mgr.rotate(new_token=new_tok)
 
     @app.get("/safety/refusal_state")
     def safety_refusal_state() -> dict:
