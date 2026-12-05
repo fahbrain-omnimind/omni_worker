@@ -1,0 +1,142 @@
+{
+  "C1_acervo_384d_retrieval": {
+    "n_chunks_indexed": 15220,
+    "n_queries": 12,
+    "real_acervo": {
+      "mean_cos_to_retrieved": 0.31655,
+      "chi_eff_mean": 9.3554,
+      "pr_traj_mean": 3.5519,
+      "unique_ratio_mean": 0.814
+    },
+    "shuffled_placebo": {
+      "mean_cos_to_retrieved": 0.28388,
+      "chi_eff_mean": 9.1907,
+      "pr_traj_mean": 3.6313,
+      "unique_ratio_mean": 0.7821
+    },
+    "mwu_p_values": {
+      "alignment_cos_p": 0.54437,
+      "chi_eff_p": 0.623605,
+      "pr_traj_p": 0.885234
+    }
+  },
+  "C2_lexeme_15d_steering": {
+    "arms": {
+      "baseline": {
+        "n": 12,
+        "chi_eff_mean": 9.0808,
+        "pr_traj_mean": 3.3806,
+        "ipr_mean": 0.004304,
+        "contract_drift_mean": 1.00331,
+        "unique_ratio_mean": 0.7461,
+        "mean_cos_to_baseline": 1.0
+      },
+      "real_15d": {
+        "n": 12,
+        "chi_eff_mean": 8.2054,
+        "pr_traj_mean": 3.1966,
+        "ipr_mean": 0.001779,
+        "contract_drift_mean": 1.00733,
+        "unique_ratio_mean": 0.7461,
+        "mean_cos_to_baseline": 0.98042
+      },
+      "sham_permute_faces": {
+        "n": 12,
+        "chi_eff_mean": 8.7217,
+        "pr_traj_mean": 3.2135,
+        "ipr_mean": 0.001919,
+        "contract_drift_mean": 1.00226,
+        "unique_ratio_mean": 0.7546,
+        "mean_cos_to_baseline": 0.9686
+      },
+      "sham_random_norm": {
+        "n": 12,
+        "chi_eff_mean": 8.9528,
+        "pr_traj_mean": 3.2873,
+        "ipr_mean": 0.004326,
+        "contract_drift_mean": 1.00136,
+        "unique_ratio_mean": 0.753,
+        "mean_cos_to_baseline": 0.98287
+      }
+    },
+    "mwu_tests": {
+      "chi_eff_mean": {
+        "real_vs_permute_p": 0.21449,
+        "real_vs_baseline_p": 0.26024,
+        "delta_real_minus_permute": -0.51626
+      },
+      "pr_traj": {
+        "real_vs_permute_p": 0.88523,
+        "real_vs_baseline_p": 0.4025,
+        "delta_real_minus_permute": -0.01688
+      },
+      "contract_drift": {
+        "real_vs_permute_p": 0.37064,
+        "real_vs_baseline_p": 0.45282,
+        "delta_real_minus_permute": 0.00507
+      }
+    }
+  },
+  "C3_neuro_dirichlet_tpm": {
+    "henry_obleser_eeg_spectral": {
+      "n_rows": 2048,
+      "nodes": [
+        "p_3hz",
+        "snr_3hz",
+        "p_6hz",
+        "p_delta"
+      ],
+      "real_mean_row_precision": 0.768516,
+      "real_coverage": 0.9375,
+      "real_heldout": {
+        "evaluated": true,
+        "train_frac": 0.7,
+        "dirichlet_eps": 0.5,
+        "train_transitions": 1432,
+        "test_transitions": 615,
+        "heldout_mean_nll_nats": 1.491576,
+        "null_mean_nll_nats": 2.189029,
+        "nll_improvement_nats": 0.697453,
+        "heldout_brier": 0.573996,
+        "heldout_top1_acc": 0.609756,
+        "unseen_state_rate": 0.0,
+        "mean_test_row_precision": 0.910035
+      },
+      "surrogate_20_mean_nll": 2.021988,
+      "surrogate_20_std_nll": 0.038995,
+      "surrogate_20_mean_top1_acc": 0.253333,
+      "empirical_p_real_beats_surrogate_nll": 0.0,
+      "falsified": false
+    },
+    "codex_19volumes_channels": {
+      "n_rows": 491,
+      "nodes": [
+        "mean",
+        "std",
+        "nonzero_fraction",
+        "q50"
+      ],
+      "real_mean_row_precision": 0.719823,
+      "real_coverage": 0.625,
+      "real_heldout": {
+        "evaluated": true,
+        "train_frac": 0.7,
+        "dirichlet_eps": 0.5,
+        "train_transitions": 342,
+        "test_transitions": 148,
+        "heldout_mean_nll_nats": 1.834055,
+        "null_mean_nll_nats": 1.917339,
+        "nll_improvement_nats": 0.083283,
+        "heldout_brier": 0.761358,
+        "heldout_top1_acc": 0.418919,
+        "unseen_state_rate": 0.006757,
+        "mean_test_row_precision": 0.837679
+      },
+      "surrogate_20_mean_nll": 2.047057,
+      "surrogate_20_std_nll": 0.064576,
+      "surrogate_20_mean_top1_acc": 0.319257,
+      "empirical_p_real_beats_surrogate_nll": 0.0,
+      "falsified": false
+    }
+  }
+}
