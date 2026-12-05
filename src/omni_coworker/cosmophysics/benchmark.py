@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -169,7 +170,12 @@ def mann_whitney_cb_eval(records: list[dict[str, Any]]) -> dict[str, Any]:
         pos = [float(r[metric]) for r in records if r.get("passed") and r.get(metric) is not None]
         neg = [float(r[metric]) for r in records if not r.get("passed") and r.get(metric) is not None]
         if len(pos) >= 2 and len(neg) >= 2:
-            stat, pval = mannwhitneyu(pos, neg, alternative="two-sided")
+            if len(set(pos + neg)) <= 1:
+                stat, pval = float(len(pos) * len(neg)) / 2.0, 1.0
+            else:
+                stat, pval = mannwhitneyu(pos, neg, alternative="two-sided")
+                if math.isnan(float(pval)):
+                    pval = 1.0
             out[metric] = {
                 "n_passed": len(pos),
                 "n_failed": len(neg),

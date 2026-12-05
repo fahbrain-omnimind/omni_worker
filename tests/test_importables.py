@@ -344,7 +344,8 @@ def test_code_agent_low_trust_denied():
 
 def test_code_agent_high_trust_runs_gate():
     agent = CodeAgent(trust_provider=_FakeTrust(0.9))
-    result = agent.submit_patch("def f():\n    return 1\n", _patch_payload())
+    patch = '"""Improve soma hardware telemetry baseline helper."""\ndef f() -> int:\n    return 1\n'
+    result = agent.submit_patch(patch, _patch_payload())
     assert result["submitted"] is True
     assert "gate" in result
 
