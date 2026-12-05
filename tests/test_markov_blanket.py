@@ -136,3 +136,63 @@ def test_build_tpm6_metadata_unreachable_count_and_absorbing_self_loops():
     for s in meta["unreachable"]:
         assert joint[s, s] == 1.0
         assert joint[s, :].sum() == pytest.approx(1.0, abs=1e-9)
+
+
+def test_binarize_high_alpha_uses_realized_permeability():
+    """[F-14] At alpha > 0.7, P bit reflects realized stochastic permeability instead of sticking at 0."""
+    st = mb.BlanketState(mu=np.array([0.4, 0.2]), r=0.5, tau=np.array([0.8, 0.0]))
+    z = np.array([0.62, 0.38])
+    obs_hi = {"dH": mb.hyperbolic_dist(st.mu, mb.TARGET), "permeability": 0.78}
+    obs_lo = {"dH": mb.hyperbolic_dist(st.mu, mb.TARGET), "permeability": 0.22}
+    bits_hi = mb.binarize(z, st, obs_hi, alpha=0.80, nodes6=True)
+    bits_lo = mb.binarize(z, st, obs_lo, alpha=0.80, nodes6=True)
+    assert bits_hi[5] == 1
+    assert bits_lo[5] == 0
+
+
+def test_build_tpm6_mean_reachable_removes_spurious_unit_eigenvalues():
+    """[F-15] unreachable_policy='mean_reachable' eliminates absorbing self-loop eigenvalues."""
+    joint, _sbn, meta = mb.build_tpm(0.35, k=30, seed=2, nodes6=True, unreachable_policy="mean_reachable")
+    assert meta["unreachable_policy"] == "mean_reachable"
+    assert np.allclose(joint.sum(1), 1.0, atol=1e-9)
+    assert meta["unreachable_count"] > 10
+    for s in meta["unreachable"]:
+        assert joint[s, s] < 0.99
+    eigvals = np.linalg.eigvals(joint.T)
+    n_unit = int(np.sum(np.abs(eigvals - 1.0) < 1e-6))
+    assert n_unit < meta["unreachable_count"]
+    pi = mb.reachable_stationary_distribution(joint, meta["unreachable"])
+    assert pi.sum() == pytest.approx(1.0, abs=1e-9)
+    for s in meta["unreachable"]:
+        assert pi[s] == 0.0
+
+
+def test_closed_loop_connectivity_and_screening_diagnostics():
+    """[F-14] closed_loop=True adds active feedback onto Z and screening diagnostics return finite bits."""
+    cm_cl = mb.connectivity_matrix(nodes6=True, closed_loop=True)
+    assert cm_cl[5, 0] == 1.0
+    joint, _sbn, meta = mb.build_tpm(0.35, k=30, seed=2, nodes6=True, unreachable_policy="mean_reachable")
+    diag = mb.blanket_screening_diagnostics(joint, meta["unreachable"], nodes6=True)
+    assert diag["mi_internal_z_bits"] >= 0.0
+    assert diag["cmi_internal_z_given_blanket_bits"] >= 0.0
+    assert diag["cmi_next_internal_z_given_internal_blanket_bits"] >= 0.0
+
+
+def test_empirical_tpm_dirichlet_precision_and_heldout_eval():
+    """[F-13] estimate_joint_tpm exposes posterior row_precision and evaluate_tpm_heldout beats null on Markov chain."""
+    from omni_coworker.psychoanalysis.worker_blanket_empirical import (
+        estimate_joint_tpm,
+        evaluate_tpm_heldout,
+    )
+
+    seq = np.array([[i & 1, (i >> 1) & 1] for i in [k % 4 for k in range(80)]], dtype=np.int64)
+    joint, meta = estimate_joint_tpm([seq], ["A", "B"], dirichlet_eps=0.5)
+    assert joint.shape == (4, 4)
+    assert meta["mean_row_precision"] > 0.8
+    assert meta["single_obs_rows"] == 0
+    assert all(0.0 < p < 1.0 for p in meta["row_precision"])
+
+    ev = evaluate_tpm_heldout([seq], ["A", "B"], train_frac=0.7, dirichlet_eps=0.5)
+    assert ev["evaluated"] is True
+    assert ev["heldout_mean_nll_nats"] < ev["null_mean_nll_nats"]
+    assert ev["heldout_top1_acc"] == pytest.approx(1.0, abs=1e-9)

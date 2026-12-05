@@ -24,6 +24,7 @@ from __future__ import annotations
 
 import collections
 import collections.abc
+import itertools
 import logging
 import os
 from typing import Any
@@ -277,6 +278,17 @@ def estimate_joint_tpm(
         if not nonzero_rows[s]:
             joint[s, s] = 1.0
 
+    dirichlet_conc = float(dirichlet_eps) * float(n_states)
+    alpha_0_per_state = [float(c + dirichlet_conc) for c in per_state_counts]
+    row_precision = [
+        round(float(c / (c + dirichlet_conc)), 6) if (c + dirichlet_conc) > 0.0 else 0.0
+        for c in per_state_counts
+    ]
+    obs_precisions = [p for c, p in zip(per_state_counts, row_precision, strict=True) if c > 0.0]
+    mean_row_precision = round(float(sum(obs_precisions) / len(obs_precisions)), 6) if obs_precisions else 0.0
+    single_obs_rows = sum(1 for c in per_state_counts if 0.0 < c <= 1.0)
+    two_or_fewer_obs_rows = sum(1 for c in per_state_counts if 0.0 < c <= 2.0)
+
     meta: dict[str, Any] = {
         "coverage": coverage,
         "n_transitions": n_transitions,
@@ -285,8 +297,103 @@ def estimate_joint_tpm(
         "n_states": n_states,
         "n_nodes": n_nodes,
         "dirichlet_eps": float(dirichlet_eps),
+        "dirichlet_concentration": dirichlet_conc,
+        "alpha_0_per_state": alpha_0_per_state,
+        "row_precision": row_precision,
+        "mean_row_precision": mean_row_precision,
+        "single_obs_rows": single_obs_rows,
+        "two_or_fewer_obs_rows": two_or_fewer_obs_rows,
     }
     return joint, meta
+
+
+def evaluate_tpm_heldout(
+    bitseqs: list[np.ndarray],
+    node_order: list[str],
+    train_frac: float = 0.7,
+    dirichlet_eps: float = 0.5,
+) -> dict[str, Any]:
+    """Strict temporal held-out evaluation (default 70/30) for Dirichlet TPMs ([F-13]).
+
+    Splits each segment chronologically without boundary leakage, fits the
+    Dirichlet-smoothed TPM on the training prefix, and evaluates out-of-sample
+    negative log-likelihood (nats), Brier score, top-1 accuracy, and comparison
+    against a marginal null baseline.
+    """
+    if not (0.1 <= train_frac <= 0.95):
+        raise ValueError(f"train_frac must be in [0.1, 0.95], got {train_frac}")
+    n_nodes = len(node_order)
+    n_states = 1 << n_nodes
+    powers = 1 << np.arange(n_nodes, dtype=np.int64)
+
+    train_seqs: list[np.ndarray] = []
+    test_pairs: list[tuple[int, int]] = []
+    for seq in bitseqs:
+        arr = np.asarray(seq, dtype=np.int64)
+        if arr.ndim != 2 or arr.shape[1] != n_nodes or arr.shape[0] < 4:
+            continue
+        split_idx = max(2, min(arr.shape[0] - 1, int(arr.shape[0] * train_frac)))
+        train_seqs.append(arr[:split_idx])
+        test_arr = arr[split_idx - 1 :]
+        codes = test_arr @ powers
+        for a, b in itertools.pairwise(codes):
+            test_pairs.append((int(a), int(b)))
+
+    if not train_seqs or not test_pairs:
+        return {
+            "evaluated": False,
+            "reason": "insufficient_samples",
+            "train_transitions": 0,
+            "test_transitions": 0,
+        }
+
+    train_joint, train_meta = estimate_joint_tpm(train_seqs, node_order, dirichlet_eps=dirichlet_eps)
+    train_counts = np.asarray(train_meta["per_state_counts"], dtype=np.float64)
+    # Marginal null baseline over destination states in training data
+    dst_counts = np.zeros(n_states, dtype=np.float64)
+    for seq in train_seqs:
+        codes = seq @ powers
+        np.add.at(dst_counts, codes[1:], 1.0)
+    null_probs = (dst_counts + float(dirichlet_eps)) / (dst_counts.sum() + float(dirichlet_eps) * n_states)
+
+    nll_sum = 0.0
+    null_nll_sum = 0.0
+    brier_sum = 0.0
+    hits = 0
+    unseen = 0
+    test_precs: list[float] = []
+    row_prec = train_meta["row_precision"]
+
+    for src, dst in test_pairs:
+        row = train_joint[src]
+        p = max(1e-12, float(row[dst]))
+        p_null = max(1e-12, float(null_probs[dst]))
+        nll_sum += -float(np.log(p))
+        null_nll_sum += -float(np.log(p_null))
+        brier_sum += float(np.sum(row ** 2) - 2.0 * row[dst] + 1.0)
+        if int(np.argmax(row)) == dst:
+            hits += 1
+        if train_counts[src] <= 0.0:
+            unseen += 1
+        test_precs.append(float(row_prec[src]))
+
+    n_test = len(test_pairs)
+    heldout_nll = nll_sum / n_test
+    null_nll = null_nll_sum / n_test
+    return {
+        "evaluated": True,
+        "train_frac": float(train_frac),
+        "dirichlet_eps": float(dirichlet_eps),
+        "train_transitions": int(train_meta["n_transitions"]),
+        "test_transitions": n_test,
+        "heldout_mean_nll_nats": round(heldout_nll, 6),
+        "null_mean_nll_nats": round(null_nll, 6),
+        "nll_improvement_nats": round(null_nll - heldout_nll, 6),
+        "heldout_brier": round(brier_sum / n_test, 6),
+        "heldout_top1_acc": round(hits / n_test, 6),
+        "unseen_state_rate": round(unseen / n_test, 6),
+        "mean_test_row_precision": round(float(sum(test_precs) / len(test_precs)), 6),
+    }
 
 
 def _infer_n_nodes(n_states: int) -> int:

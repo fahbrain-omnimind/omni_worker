@@ -93,16 +93,19 @@ class BlanketState:
 
 
 def blanket_step(state: BlanketState, z: np.ndarray, alpha: float,
-                 noise: np.ndarray, rng: np.random.Generator) -> tuple[BlanketState, dict]:
+                 noise: np.ndarray, rng: np.random.Generator,
+                 closed_loop: bool = False) -> tuple[BlanketState, dict]:
     """One dynamics step — sovereign-faithful.
 
     English: observation → prediction error → Möbius belief update →
     transference/resistance/permeability. Returns new state + observables.
     z flips regime with probability Z_FLIP_P (Markov version of the
-    deterministic t=30 shift in the sovereign sim).
+    deterministic t=30 shift in the sovereign sim). When closed_loop=True,
+    internal resistance modulates Z flip probability (active feedback).
     """
     z = np.asarray(z, dtype=float)
-    if rng.random() < Z_FLIP_P:
+    eff_flip = max(0.02, min(0.5, Z_FLIP_P * (0.5 + state.r))) if closed_loop else Z_FLIP_P
+    if rng.random() < eff_flip:
         z = np.array([0.62, 0.38]) if z[0] <= Z_THRESH else np.array([0.1, -0.1])
 
     y = z + noise
@@ -155,16 +158,22 @@ def binarize(z: np.ndarray, state: BlanketState, observ: dict,
 
     English: the coarse-graining map — each bit is a sovereign-defined
     clinical threshold, not an arbitrary discretization. nodes6 adds
-    E (error channel) and P (permeability gate) as elements, evaluated
-    on the noiseless observables of the current microstate.
+    E (error channel) and P (permeability gate) as elements. For alpha > 0.7
+    (stochastic permeability regime), uses the realized observ["permeability"]
+    when present so P does not collapse to constant 0.
     """
+    perm_val = (
+        float(observ["permeability"])
+        if alpha > 0.7 and "permeability" in observ
+        else _permeability0(alpha, state.r)
+    )
     base = (
         int(z[0] > Z_THRESH),
         int(_error_mag0(z, state.mu, state.r) > E_THRESH),
         int(observ["dH"] <= M_THRESH),
         int(state.r >= R_THRESH),
         int(state.tau[0] > 0.0),
-        int(_permeability0(alpha, state.r) >= 0.5),
+        int(perm_val >= 0.5),
     )
     if nodes6:
         return base
@@ -223,39 +232,33 @@ def _sample_consistent(bits: tuple, rng: np.random.Generator,
 
 
 def build_tpm(alpha: float, k: int = 600, seed: int = 0,
-              nodes6: bool = False) -> tuple[np.ndarray, np.ndarray, dict]:
+              nodes6: bool = False,
+              unreachable_policy: str = "absorbing_self_loop",
+              closed_loop: bool = False) -> tuple[np.ndarray, np.ndarray, dict]:
     """Coarse-grained TPM over the blanket nodes via Monte Carlo.
 
-    English: for each binary state (16 or 64), sample K consistent
-    microstates, run one sovereign-faithful step (with noise + z-flip),
-    count next binary states → joint TPM. Also returns state-by-node
-    marginals (PyPhi sbn format) and a diagnostics dict with:
-      - "unreachable": list[int] — indices of binary states with no
-        consistent microstate under the dynamics (e.g., R=0 ∧ P=0 at
-        α≤0.7 is impossible because low resistance forces permeability up).
-      - "unreachable_count": int — len(unreachable), diagnostic of how
-        much of the binary state space the dynamics rules out.
-      - "open_loop_driver": "Z" — identifies Z as an exogenous open-loop
-        driver (no active states return to Z).
-      - "driver_explanation": str — explanation of the open-loop Z role.
-      - "self_loop_convention": str — explains the absorbing self-loop
-        convention (joint[s, s] = 1.0) applied to unreachable states.
-      - "nodes_order": tuple[str, ...] — NODES or NODES6.
-      - "total_states": int — 2**len(nodes_order).
-
-    pt-BR: para cada estado binário, K microestados consistentes → um
-    passo da dinâmica soberana → TPM conjunta + marginais s×n +
-    dicionário de diagnóstico (unreachable, unreachable_count,
-    open_loop_driver, self_loop_convention).
+    unreachable_policy:
+      - "absorbing_self_loop" (legacy default): joint[s, s] = 1.0 (creates
+        absorbing components with eigenvalue 1 and can inflate PyPhi Phi).
+      - "mean_reachable" (recommended for PyPhi): fills unreachable rows with
+        the mean transition distribution across reachable states (unique
+        ergodic eigenvalue 1, avoids artificial deterministic counterfactuals).
+      - "uniform_reachable": uniform over reachable states only.
+      - "uniform": uniform over all 2^n states.
     """
+    valid_policies = {"absorbing_self_loop", "mean_reachable", "uniform_reachable", "uniform"}
+    if unreachable_policy not in valid_policies:
+        raise ValueError(f"unreachable_policy must be one of {sorted(valid_policies)}, got {unreachable_policy!r}")
+
     rng = np.random.default_rng(seed)
     real_noise = RealNoiseStream(source="auto")
     n = len(NODES6) if nodes6 else len(NODES)
-    joint = np.zeros((2 ** n, 2 ** n))
+    n_states = 2 ** n
+    joint = np.zeros((n_states, n_states))
     unreachable: list[int] = []
-    for s_idx in range(2 ** n):
+    for s_idx in range(n_states):
         bits = tuple((s_idx >> (n - 1 - i)) & 1 for i in range(n))
-        counts = np.zeros(2 ** n)
+        counts = np.zeros(n_states)
         tried = 0
         for _ in range(k):
             try:
@@ -266,7 +269,7 @@ def build_tpm(alpha: float, k: int = 600, seed: int = 0,
                     break
                 continue
             noise = real_noise.next_vector(2, NOISE_STD)
-            st2, obs = blanket_step(st, z, alpha, noise, rng)
+            st2, obs = blanket_step(st, z, alpha, noise, rng, closed_loop=closed_loop)
             nxt = binarize(obs["z"], st2, obs, alpha=alpha, nodes6=nodes6)
             n_idx = sum(b << (n - 1 - i) for i, b in enumerate(nxt))
             counts[n_idx] += 1
@@ -274,58 +277,188 @@ def build_tpm(alpha: float, k: int = 600, seed: int = 0,
         if total > 0:
             joint[s_idx] = counts / total
         else:
-            # Unreachable: no consistent microstate exists under the
-            # dynamics (e.g. R=0 ∧ P=0 is impossible at α≤0.7 — low
-            # resistance forces permeability up). Convention: absorbing
-            # self-loop — zero stationary mass anyway, and PyPhi needs
-            # a proper TPM. Counted in `unreachable` as a diagnostic of
-            # how much of the binary space the dynamics rules out.
-            joint[s_idx, s_idx] = 1.0
             unreachable.append(s_idx)
+
+    reachable = [s for s in range(n_states) if s not in set(unreachable)]
+    if unreachable:
+        if unreachable_policy == "absorbing_self_loop":
+            for s_idx in unreachable:
+                joint[s_idx, s_idx] = 1.0
+        elif unreachable_policy == "mean_reachable" and reachable:
+            mean_row = joint[reachable].mean(axis=0)
+            row_sum = float(mean_row.sum())
+            fill = mean_row / row_sum if row_sum > 0 else np.full(n_states, 1.0 / n_states)
+            for s_idx in unreachable:
+                joint[s_idx] = fill
+        elif unreachable_policy == "uniform_reachable" and reachable:
+            fill = np.zeros(n_states)
+            fill[reachable] = 1.0 / len(reachable)
+            for s_idx in unreachable:
+                joint[s_idx] = fill
+        else:
+            fill = np.full(n_states, 1.0 / n_states)
+            for s_idx in unreachable:
+                joint[s_idx] = fill
+
     # state-by-node marginals: sbn[s][j] = P(node j ON at t+1 | s)
-    sbn = np.zeros((2 ** n, n))
-    for s_idx in range(2 ** n):
+    sbn = np.zeros((n_states, n))
+    for s_idx in range(n_states):
         for j in range(n):
-            sbn[s_idx, j] = sum(joint[s_idx, ns] for ns in range(2 ** n)
+            sbn[s_idx, j] = sum(joint[s_idx, ns] for ns in range(n_states)
                                 if (ns >> (n - 1 - j)) & 1)
+
+    conv_desc = (
+        "absorbing_self_loop: unreachable states receive joint[s, s] = 1.0 "
+        "(legacy; creates absorbing components with lambda=1 — use "
+        "unreachable_policy='mean_reachable' and reachable_stationary_distribution() "
+        "for PyPhi sensitivity control)."
+        if unreachable_policy == "absorbing_self_loop"
+        else f"{unreachable_policy}: unreachable rows filled without absorbing self-loops."
+    )
     return joint, sbn, {
         "unreachable": unreachable,
         "unreachable_count": len(unreachable),
-        "open_loop_driver": "Z",
+        "unreachable_policy": unreachable_policy,
+        "closed_loop": closed_loop,
+        "open_loop_driver": None if closed_loop else "Z",
         "driver_explanation": (
-            "Z is an exogenous open-loop driver (no active or internal states "
-            "return to Z in connectivity_matrix); it drives the blanket via "
-            "the sensory error channel E."
+            "Closed-loop mode: active resistance/permeability modulates Z flip probability."
+            if closed_loop
+            else (
+                "Z is an exogenous open-loop driver (no active or internal states "
+                "return to Z in connectivity_matrix); it drives the blanket via "
+                "the sensory error channel E."
+            )
         ),
-        "self_loop_convention": (
-            "absorbing_self_loop: unreachable binary states (no consistent "
-            "microstate under the dynamics) receive joint[s, s] = 1.0 so the "
-            "TPM stays row-stochastic for PyPhi (zero stationary mass)."
-        ),
+        "self_loop_convention": conv_desc,
         "nodes_order": NODES6 if nodes6 else NODES,
-        "total_states": 2 ** n,
+        "total_states": n_states,
     }
 
 
-def connectivity_matrix(nodes6: bool = False) -> np.ndarray:
+def reachable_stationary_distribution(
+    joint: np.ndarray,
+    unreachable: list[int] | set[int] | None = None,
+    max_iter: int = 2000,
+    tol: float = 1e-12,
+) -> np.ndarray:
+    """Compute stationary distribution strictly over reachable states."""
+    n_states = joint.shape[0]
+    unreach_set = set(unreachable or [])
+    reach = [s for s in range(n_states) if s not in unreach_set]
+    pi = np.zeros(n_states, dtype=float)
+    if not reach:
+        return np.full(n_states, 1.0 / n_states)
+    sub = joint[np.ix_(reach, reach)]
+    row_sums = sub.sum(axis=1, keepdims=True)
+    sub = np.where(row_sums > 0, sub / np.where(row_sums > 0, row_sums, 1.0), 1.0 / len(reach))
+    v = np.full(len(reach), 1.0 / len(reach), dtype=float)
+    for _ in range(max_iter):
+        v_next = v @ sub
+        if float(np.abs(v_next - v).sum()) < tol:
+            v = v_next
+            break
+        v = v_next
+    s = float(v.sum())
+    pi[reach] = v / s if s > 0 else 1.0 / len(reach)
+    return pi
+
+
+def blanket_screening_diagnostics(
+    joint: np.ndarray,
+    unreachable: list[int] | None = None,
+    nodes6: bool = True,
+) -> dict[str, float]:
+    """Quantify conditional mutual information I(I; Z | B) for screening-off audit ([F-14]).
+
+    For nodes6=True (Z, E, M, R, T, P): Z={0}, B={1, 5}, I={2, 3, 4}.
+    Returns stationary I(I_t; Z_t), I(I_t; Z_t | B_t), and dynamic I(I_{t+1}; Z_t | I_t, B_t)
+    in bits (0.0 indicates exact screening-off).
+    """
+    if not nodes6:
+        raise ValueError("blanket_screening_diagnostics requires nodes6=True (Z,E,M,R,T,P)")
+    n_states = joint.shape[0]
+    if n_states != 64:
+        raise ValueError(f"expected 64 states for nodes6=True, got {n_states}")
+
+    pi = reachable_stationary_distribution(joint, unreachable)
+
+    def _bits(s: int) -> tuple[int, int, int]:
+        z = (s >> 5) & 1
+        b = (((s >> 4) & 1) << 1) | (s & 1)  # (E, P)
+        i_state = (s >> 1) & 0b111            # (M, R, T)
+        return z, b, i_state
+
+    # Stationary joint P(Z_t, B_t, I_t)
+    p_zbi = np.zeros((2, 4, 8), dtype=float)
+    for s in range(n_states):
+        if pi[s] > 0:
+            z, b, i_s = _bits(s)
+            p_zbi[z, b, i_s] += pi[s]
+
+    p_zi = p_zbi.sum(axis=1)
+    p_z = p_zi.sum(axis=1)
+    p_i = p_zi.sum(axis=0)
+    mi_iz = 0.0
+    for z in range(2):
+        for i_s in range(8):
+            if p_zi[z, i_s] > 1e-15:
+                mi_iz += p_zi[z, i_s] * math.log2(p_zi[z, i_s] / (p_z[z] * p_i[i_s]))
+
+    p_b = p_zbi.sum(axis=(0, 2))
+    p_zb = p_zbi.sum(axis=2)
+    p_bi = p_zbi.sum(axis=0)
+    cmi_iz_b = 0.0
+    for z in range(2):
+        for b in range(4):
+            for i_s in range(8):
+                val = p_zbi[z, b, i_s]
+                if val > 1e-15 and p_b[b] > 1e-15:
+                    cmi_iz_b += val * math.log2((val * p_b[b]) / (p_zb[z, b] * p_bi[b, i_s]))
+
+    # Dynamic I(I_{t+1}; Z_t | I_t, B_t) under stationary pi
+    p_dyn = np.zeros((2, 4, 8, 8), dtype=float)  # (z_t, b_t, i_t, i_{t+1})
+    for s in range(n_states):
+        if pi[s] <= 1e-15:
+            continue
+        z, b, i_s = _bits(s)
+        for ns in range(n_states):
+            prob = pi[s] * joint[s, ns]
+            if prob > 1e-15:
+                _, _, i_next = _bits(ns)
+                p_dyn[z, b, i_s, i_next] += prob
+
+    p_bi_d = p_dyn.sum(axis=(0, 3))
+    p_zbi_d = p_dyn.sum(axis=3)
+    p_bi_inext = p_dyn.sum(axis=0)
+    cmi_dyn = 0.0
+    for z in range(2):
+        for b in range(4):
+            for i_s in range(8):
+                for i_n in range(8):
+                    val = p_dyn[z, b, i_s, i_n]
+                    if val > 1e-15 and p_bi_d[b, i_s] > 1e-15:
+                        cmi_dyn += val * math.log2(
+                            (val * p_bi_d[b, i_s]) / (p_zbi_d[z, b, i_s] * p_bi_inext[b, i_s, i_n])
+                        )
+
+    return {
+        "mi_internal_z_bits": round(float(max(0.0, mi_iz)), 6),
+        "cmi_internal_z_given_blanket_bits": round(float(max(0.0, cmi_iz_b)), 6),
+        "cmi_next_internal_z_given_internal_blanket_bits": round(float(max(0.0, cmi_dyn)), 6),
+    }
+
+
+def connectivity_matrix(nodes6: bool = False, closed_loop: bool = False) -> np.ndarray:
     """Directed effective connectivity at node grain (from→to).
 
-    English: Z drives everything through the error channel; E relays
-    into the internal organs {M,R,T}; M persists and drives ŷ→error;
-    R modulates gain + distorts ŷ and sets permeability; T feeds
-    resistance and persists; P is a readout (effect-pure — sovereign
-    dynamics give it no outgoing influence). No arrows into Z (world):
-    Z is explicitly an OPEN-LOOP DRIVER (exogenous input) with no active
-    states returning to Z (column 0 has only the Z→Z persistence loop).
-
-    pt-BR: Z impulsiona tudo pelo canal de erro; E relé para {M,R,T};
-    P é readout (puro-efeito). Nenhuma seta entra em Z: Z é explicitamente
-    um DRIVER OPEN-LOOP (entrada exógena), sem estados ativos retornando
-    para Z (coluna 0 contém apenas o autoloop de persistência Z→Z).
+    When closed_loop=False (default), Z is an OPEN-LOOP DRIVER (column 0 has
+    only the Z→Z persistence loop). When closed_loop=True, active feedback
+    (P→Z in 6-node or R→Z in 4-node) closes the blanket loop onto Z.
     """
     if nodes6:
         # order Z E M R T P; cm[i][j] = i → j
-        return np.array([
+        cm = np.array([
             [1, 1, 1, 1, 1, 0],   # Z → Z,E,M,R,T (world → error relay)
             [0, 0, 1, 1, 1, 0],   # E → M,R,T (sensory → internal)
             [0, 1, 1, 1, 1, 0],   # M → E,M,R,T (prediction → error)
@@ -333,10 +466,16 @@ def connectivity_matrix(nodes6: bool = False) -> np.ndarray:
             [0, 0, 0, 1, 1, 0],   # T → R,T (alignment + persistence)
             [0, 0, 0, 0, 0, 0],   # P → nothing (effect-pure readout)
         ], dtype=float)
+        if closed_loop:
+            cm[5, 0] = 1.0  # P → Z active feedback
+        return cm
     # order Z M R T; cm[i][j] = i → j
-    return np.array([
+    cm = np.array([
         [1, 1, 1, 1],   # Z → Z,M,R,T (via sensory error channel)
         [0, 1, 1, 1],   # M → M,R,T (prediction → error)
         [0, 1, 1, 1],   # R → M,R,T (gain + distortion)
         [0, 0, 1, 1],   # T → R,T (resistance alignment + persistence)
     ], dtype=float)
+    if closed_loop:
+        cm[2, 0] = 1.0  # R → Z active feedback
+    return cm
