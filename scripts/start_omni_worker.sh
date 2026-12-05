@@ -28,7 +28,9 @@
 #
 # Env overrides / variáveis:
 #   VENV_PYTHON        (default: auto-detect .venv siblings/omni_node)
-#   ANALYST_MODEL      google/gemma-4-12B-it        EXECUTOR_MODEL  google/gemma-4-E4B-it
+#   OMNI_BRAIN_BACKEND gguf (default: erika_gguf_server + llama.cpp CUDA + mmproj) | torch (legacy PyTorch NF4)
+#   ANALYST_GGUF_REPO  google/gemma-4-26B-A4B-it-qat-q4_0-gguf   EXECUTOR_GGUF_REPO  google/gemma-4-E4B-it-qat-q4_0-gguf
+#   ANALYST_MODEL      google/gemma-4-12B-it (torch fallback)    EXECUTOR_MODEL      google/gemma-4-E4B-it (torch fallback)
 #   JUDGE_MODEL        google/gemma-4-31B-it        (só sobe em tier xl ou OMNI_JUDGE_BRAIN=1)
 #   API_PORT 8081      ANALYST_PORT 8098            EXECUTOR_PORT 8099    JUDGE_PORT 8100
 #   OMNI_CODE_INDEX_DIR (default: <repo>/omni_code_index)
@@ -105,6 +107,15 @@ printf '{"tier":"%s","gpu":"%s","vram_mb":%s,"detected_utc":"%s"}\n' \
   "$OMNI_HW_TIER" "$_gpu_name" "${_gpu_mb:-0}" "$(date -u +%FT%TZ)" \
   > "$REPO/runtime_config/hw_profile.json"
 
+OMNI_BRAIN_BACKEND="${OMNI_BRAIN_BACKEND:-gguf}"
+OMNI_LLAMA_DIR="${OMNI_LLAMA_DIR:-/content/llama.cpp}"
+export OMNI_LLAMA_DIR
+ANALYST_GGUF_REPO="${ANALYST_GGUF_REPO:-google/gemma-4-26B-A4B-it-qat-q4_0-gguf}"
+ANALYST_GGUF_FILE="${ANALYST_GGUF_FILE:-gemma-4-26B_q4_0-it.gguf}"
+ANALYST_MMPROJ_FILE="${ANALYST_MMPROJ_FILE:-gemma-4-26B-it-mmproj.gguf}"
+EXECUTOR_GGUF_REPO="${EXECUTOR_GGUF_REPO:-google/gemma-4-E4B-it-qat-q4_0-gguf}"
+EXECUTOR_GGUF_FILE="${EXECUTOR_GGUF_FILE:-gemma-4-E4B_q4_0-it.gguf}"
+EXECUTOR_MMPROJ_FILE="${EXECUTOR_MMPROJ_FILE:-gemma-4-E4B-it-mmproj.gguf}"
 ANALYST_MODEL="${ANALYST_MODEL:-google/gemma-4-12B-it}"
 EXECUTOR_MODEL="${EXECUTOR_MODEL:-google/gemma-4-E4B-it}"
 JUDGE_MODEL="${JUDGE_MODEL:-google/gemma-4-31B-it}"
@@ -141,10 +152,47 @@ wait_health() { # port, label, proc_name, timeout_s, probe_path
   echo -e "${RED}[FAIL]${NC} timeout $label :$port"; return 1
 }
 
-start_brain() { # label, model, port, extra_flags
+ensure_llama_server() {
+  local bin="$OMNI_LLAMA_DIR/build/bin/llama-server"
+  if [ -x "$bin" ]; then
+    echo -e "${GREEN}[OK]${NC} llama-server presente ($bin)"
+    return 0
+  fi
+  echo -e "${BLUE}>> [gguf] compilando llama-server com CUDA em $OMNI_LLAMA_DIR...${NC}"
+  if [ ! -d "$OMNI_LLAMA_DIR/.git" ]; then
+    git clone --depth 1 https://github.com/ggml-org/llama.cpp.git "$OMNI_LLAMA_DIR"
+  fi
+  cmake -S "$OMNI_LLAMA_DIR" -B "$OMNI_LLAMA_DIR/build" -DGGML_CUDA=ON -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=ON
+  cmake --build "$OMNI_LLAMA_DIR/build" --target llama-server -j "$(nproc)"
+  [ -x "$bin" ] && echo -e "${GREEN}[OK]${NC} llama-server compilado ($bin)"
+}
+
+start_brain_gguf() { # label, repo_id, gguf_file, mmproj_file, port, llama_port, ngl, ctx
+  local label="$1" repo_id="$2" gguf_file="$3" mmproj_file="$4" port="$5" lport="$6" ngl="${7:-99}" ctx="${8:-8192}"
+  if port_open "$port"; then echo -e "${YELLOW}[SKIP]${NC} brain $label já na :$port"; return 0; fi
+  echo -e "${BLUE}>> [gguf] resolvendo $repo_id ($gguf_file + $mmproj_file)...${NC}"
+  local mpath mmpath
+  mpath="$("$VENV_PYTHON" -c "from huggingface_hub import hf_hub_download; print(hf_hub_download('$repo_id', '$gguf_file'))")" || return 1
+  mmpath=""
+  if [ -n "$mmproj_file" ]; then
+    mmpath="$("$VENV_PYTHON" -c "from huggingface_hub import hf_hub_download; print(hf_hub_download('$repo_id', '$mmproj_file'))")" || true
+  fi
+  echo -e "${BLUE}>> brain $label — $repo_id (erika_gguf_server + mmproj) :$port (llama :$lport)${NC}"
+  local mm_args=()
+  [ -n "$mmpath" ] && mm_args=(--mmproj "$mmpath")
+  start_proc "brain_$label" "erika_gguf_${label}_${port}.log" \
+    env PYTHONPATH="$REPO/src" OMNI_LLAMA_DIR="$OMNI_LLAMA_DIR" \
+        "$VENV_PYTHON" -m omni_coworker.server.erika_gguf_server \
+      --model-path "$mpath" --model-id "$repo_id" \
+      --port "$port" --llama-port "$lport" \
+      --n-gpu-layers "$ngl" --ctx-size "$ctx" "${mm_args[@]}"
+  wait_health "$port" "$label" "brain_$label" 600
+}
+
+start_brain() { # label, model, port, extra_flags (legacy torch backend)
   local label="$1" model="$2" port="$3" extra="${4:-}"
   if port_open "$port"; then echo -e "${YELLOW}[SKIP]${NC} brain $label já na :$port"; return 0; fi
-  echo -e "${BLUE}>> brain $label — $model (nf4, eager-attn) :$port${NC}"
+  echo -e "${BLUE}>> brain $label — $model (torch nf4, eager-attn) :$port${NC}"
   start_proc "brain_$label" "brain_${label}_${port}.log" \
     env PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:False}" \
         PYTHONPATH="$REPO/src" "$VENV_PYTHON" -m omni_coworker.server.erika_torch_server \
@@ -391,30 +439,30 @@ else
 fi
 
 if [ "${1:-up}" != "--no-brains" ]; then
-  # Sequencial estrito (warmup nf4 concorrente estoura a L4).
-  # Prioridade 1: Analyst (12B) — maior capacidade analítica.
-  start_brain analyst "$ANALYST_MODEL" "$ANALYST_PORT" || exit 1
-
-  # Prioridade 2: Executor (E4B). Verifica folga de VRAM antes de carregar.
-  # Se VRAM estiver apertada (< 10GB livres), sobe o executor em modo --lazy:
-  # o serviço :8099 fica ativo e o swap_scheduler gerencia o /erika/reload conforme a demanda.
-  free_vram_mb=$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits 2>/dev/null | head -1 | tr -d ' ' || echo "0")
-  if [ -n "$free_vram_mb" ] && [ "$free_vram_mb" -ge 10000 ]; then
-    echo -e "${GREEN}[INFO]${NC} VRAM livre (${free_vram_mb}MB >= 10GB): tentando carregar executor residente..."
-    if ! start_brain executor "$EXECUTOR_MODEL" "$EXECUTOR_PORT"; then
-      echo -e "${YELLOW}[WARN]${NC} Carregamento direto do executor estourou VRAM. Recorrendo a modo --lazy..."
+  if [ "$OMNI_BRAIN_BACKEND" = "gguf" ]; then
+    ensure_llama_server || exit 1
+    # Prioridade 1: Executor multimodal (E4B-Q4_0 + mmproj) na :8099 (~4.5GB VRAM, visão nativa)
+    start_brain_gguf executor "$EXECUTOR_GGUF_REPO" "$EXECUTOR_GGUF_FILE" "$EXECUTOR_MMPROJ_FILE" "$EXECUTOR_PORT" 18099 99 8192 || exit 1
+    # Prioridade 2: Analyst multimodal (26B-A4B-Q4_0 + mmproj) na :8098 (~16GB VRAM)
+    start_brain_gguf analyst "$ANALYST_GGUF_REPO" "$ANALYST_GGUF_FILE" "$ANALYST_MMPROJ_FILE" "$ANALYST_PORT" 18098 99 8192 || true
+  else
+    # Backend legado PyTorch NF4 (somente texto; usar OMNI_BRAIN_BACKEND=gguf para multimodal)
+    start_brain analyst "$ANALYST_MODEL" "$ANALYST_PORT" || exit 1
+    free_vram_mb=$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits 2>/dev/null | head -1 | tr -d ' ' || echo "0")
+    if [ -n "$free_vram_mb" ] && [ "$free_vram_mb" -ge 10000 ]; then
+      echo -e "${GREEN}[INFO]${NC} VRAM livre (${free_vram_mb}MB >= 10GB): tentando carregar executor residente..."
+      if ! start_brain executor "$EXECUTOR_MODEL" "$EXECUTOR_PORT"; then
+        echo -e "${YELLOW}[WARN]${NC} Carregamento direto do executor estourou VRAM. Recorrendo a modo --lazy..."
+        start_brain executor "$EXECUTOR_MODEL" "$EXECUTOR_PORT" "--lazy" || true
+      fi
+    else
+      echo -e "${YELLOW}[WARN]${NC} VRAM apertada (${free_vram_mb}MB livre < 10GB). Subindo executor em modo --lazy (alocação sob demanda via swap_scheduler)..."
       start_brain executor "$EXECUTOR_MODEL" "$EXECUTOR_PORT" "--lazy" || true
     fi
-  else
-    echo -e "${YELLOW}[WARN]${NC} VRAM apertada (${free_vram_mb}MB livre < 10GB). Subindo executor em modo --lazy (alocação sob demanda via swap_scheduler)..."
-    start_brain executor "$EXECUTOR_MODEL" "$EXECUTOR_PORT" "--lazy" || true
-  fi
-
-  # Prioridade 3: Judge (tier xl ou OMNI_JUDGE_BRAIN=1) — segunda-opinião
-  # pesada residente. Falha do judge não derruba a malha (|| true).
-  if [ "$OMNI_HW_TIER" = "xl" ] || [ "${OMNI_JUDGE_BRAIN:-0}" = "1" ]; then
-    echo -e "${GREEN}[INFO]${NC} tier $OMNI_HW_TIER: subindo judge residente $JUDGE_MODEL :$JUDGE_PORT"
-    start_brain judge "$JUDGE_MODEL" "$JUDGE_PORT" || true
+    if [ "$OMNI_HW_TIER" = "xl" ] || [ "${OMNI_JUDGE_BRAIN:-0}" = "1" ]; then
+      echo -e "${GREEN}[INFO]${NC} tier $OMNI_HW_TIER: subindo judge residente $JUDGE_MODEL :$JUDGE_PORT"
+      start_brain judge "$JUDGE_MODEL" "$JUDGE_PORT" || true
+    fi
   fi
 fi
 
