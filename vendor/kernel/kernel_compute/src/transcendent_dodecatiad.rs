@@ -185,8 +185,15 @@ pub fn compute_transcendent_dodecatiad<'py>(
     let seshet = clip(0.6 * (1.0 - m_frac) + 0.4 * omega, 0.0, 1.0);
 
     let d12 = vec![phi_norm, psi, sigma, epsilon, lambda, ax, c_plit, aleph, maat, omega, gamma, zeta];
+    let sigma_penalty = (1.0 - sigma).abs();
+    let sigma_health = (1.0 - 0.9_f64.min(sigma_penalty)).max(0.1);
+    let resistance_r = 2.5 * somatic_heat;
+    let r_factor = 1.0 / (1.0 + (2.0 * (resistance_r - 2.8)).exp());
+    let d_hyp = 3.0 * (0.5 * svd_h + 0.5 * m_frac);
+    let hyp_containment = (-0.4 * d_hyp.max(0.0)).exp();
+    let sinthome = (sigma_health * r_factor * hyp_containment).clamp(0.05, 1.0);
     let mut d13 = d12.clone();
-    d13.push(somatic_heat);
+    d13.push(sinthome);
     let mut d15 = d12.clone();
     d15.extend_from_slice(&[isfet, rekh, seshet]);
 
@@ -238,6 +245,7 @@ pub fn compute_transcendent_dodecatiad<'py>(
     houses.set_item("omega", omega)?;
     houses.set_item("gamma", gamma)?;
     houses.set_item("zeta", zeta)?;
+    houses.set_item("sinthome", sinthome)?;
     houses.set_item("isfet", isfet)?;
     houses.set_item("rekh", rekh)?;
     houses.set_item("seshet", seshet)?;
