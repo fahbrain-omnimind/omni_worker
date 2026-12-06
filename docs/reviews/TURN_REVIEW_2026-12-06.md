@@ -2043,3 +2043,38 @@ All 24 files reviewed; numbers cross-checked against `data/cosmo_queue_10k/batch
 
 ## HERMES_BATCH16_AUDIT.md (64 ln)
 - (a) **P2** l.61: "Five failure samples identified (3 blind, 5 foil, 1 grounded)" — soma=9≠5 e contradiz a própria tabela (39/23/1 falhas); copy-paste de template. (b) Gap: MWU stored em `results.json` (`mann_whitney_u`, `mann_whitney_foil_u`) não consumido — só pooled foil citado. (c) Melhoria: gerar a seção de falhas a partir dos records (contagens automáticas) em vez de prosa manual. (d) Cruzamento: N/A direto; taxonomia de falhas bimodal (subclass_miss vs sycophancy) ecoa a "falha crítica não-compensatória" da monografia citada em `HERMES_LITERATURE_COMPARISON.md` §3A.
+
+
+## Batch 36 — docs (24 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+# Revisão read-only — grupo `docs` (24 arquivos, `docs/results/KILO_*`)
+
+## Resumo do grupo (5 linhas)
+
+1. Três famílias: 6 auditorias da campanha BASAL (`KILO_BATCH15–20`), 1 linhagem bibliográfica (`KILO_BIBLIO_LINEAGE`) e 1 comparação teórica (`KILO_LITERATURE_COMPARISON`), mais 14 auditorias do braço "Erika 3a-O Ativo" (`KILO_ERIKA_BATCH*`).
+2. **[DADO]** As auditorias Erika foram conferidas contra `data/cosmo_queue_erika/batch_*/results.json` (B01/B06/B16/B20): pass rates batem (92.8%, 86.0%, 88.2%, 88.0%). Porém **batches 04, 09, 10 e 11 têm `results.json` mas NÃO têm auditoria** — buraco de cobertura.
+3. **[DADO]** Inconsistência de modelo: `batch_06` rodou `gemma-4-E4B-it-qat-q4_0-gguf` (quantizado) e todos os demais `gemma-4-E4B-it`; `KILO_BIBLIO_LINEAGE` declara o q4_0 como "nosso modelo" — campanha mista sem estratificação.
+4. **[DADO]/NÃO LOCALIZADO** Ponteiros de proveniência expirados: `staging/batch_*_audit_input.json`, `staging/comp_20261203/` e `staging/biblio_20261203/` não existem mais; dados brutos persistem em `data/cosmo_queue_10k/` e `data/cosmo_queue_erika/`.
+5. **[INTERPRETAÇÃO]** Gaps de sensor recorrentes: `motor_velocity_mean=None` e `unique_ratio_mean` existem em todos os `results.json` e nunca são reportados; `mps_anomaly` é contado mas nunca tem limiar/veredito; falhas não têm taxonomia nos audits Erika (diferente dos audits BASAL).
+
+---
+
+## KILO_BATCH15–20_AUDIT.md (campanha BASAL, 10k imagens)
+
+**Template comum (aplica-se aos 6):**
+- (a) **P2** L5: `Source data: staging/batch_NN_audit_input.json` — arquivo NÃO LOCALIZADO; `results.json` bruto existe em `data/cosmo_queue_10k/batch_NN/` mas a ponte staging→resultados não é reproduzível.
+- (b) Sensor/bus: `results.json` contém `by_condition`, `by_arm_condition`, `by_outcome_cb_eval`, `motor_velocity_mean` (None), `unique_ratio_mean` — nenhum consumido pelos audits; `mps_anomaly=null` (L84) é ambíguo: "sem anomalia" vs "não computado" [INTERPRETAÇÃO].
+- (c) Melhoria: gerar os 6 audits por script a partir de `results.json` com sha256 do artefato de origem (hoje os números são copiados à mão entre batches — risco de erro de transcrição silencioso).
+- (d) Cruzamento: `pr_traj` no foil como preditor replicado (p≈1e-44 pooled) é análogo formal ao que `/content/livro_vfinal.md` §8.9.2 chama de telemetria preditiva de regime — medir precursor, não só desfecho [INTERPRETAÇÃO].
+- **P2 adicional (série):** B20 L95 mostra B01 com foil=56,67% — outlier de regime pré-B04; o pooled B01–B20 (L60) mistura regimes sem estratificar, embora o doc separe B04–B20 (bom).
+
+**Por arquivo:**
+- **B15**: aritmética interna consistente (450/500=90,0%; cumulativo 6612/7500=0,8816 ✓). Sem bug. P2: streak "12ª replicação" depende de convenção de contagem não documentada (B04–B15 inclui 12 batches, mas B02 também é significativo — streak real começa em B02 se B03 for a única quebra; a definição de "replicação" deveria ser explícita). [INTERPRETAÇÃO]
+- **B16**: consistente (437/500=87,4%; foil p=0,000346). P2: §5.1 "keyword_hits=2/9" para 1 falha grounded é sub-contagem ambígua (razão dominante com n=1). Sem bug numérico.
+- **B17**: consistente (451/500=90,2%). P2: §5.1 repete "keyword_hits=2/9" com apenas 1 falha — mesmo problema de granularidade do B16.
+- **B18**: consistente (449/500=89,8%). P2: overall 0/4 métricas significativas mas §3 ainda declara "15ª replicação" — correto, porém o contraste overall-vs-foil não é discutido (só B20 discute, L52).
+- **B19**: consistente (451/500=90,2%). Único com grounded=5 falhas e razão dominante "keyword_hits=2/9 (n=3), 1/9 (n=2)" — melhor granularidade da série; deveria ser o padrão dos demais.
+- **B20**: o mais completo (per-batch table §6, campaign summary §8). **P1**: a tabela §6 p-values do foil batem com os audits individuais (verificado B15–B20), mas B01–B03 vêm de audits fora do escopo revisado — não verificável aqui. **P2**: §8.5 afirma "Grounded ≥96,67% em todo batch" — falso para B01? B01 grounded=97,33% ok, mas a afirmação ignora que B01 foil=56,67% é o piso da série; síntese omite o outlier.
+
+## KILO_BIBLIO_LINEAGE.md

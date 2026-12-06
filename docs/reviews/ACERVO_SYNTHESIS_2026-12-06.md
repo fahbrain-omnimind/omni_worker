@@ -2698,3 +2698,48 @@ O artigo propõe um framework de roteamento adaptativo para redes híbridas comp
 *   **Arquitetura:** Backbone **MobileNetV2** (utiliza *depth-wise convolution* e *inverted bottleneck*) + módulos de *upsampling* via **depthwise separable deconvolution** e *point-wise convolution*.
 *   **Mecanismo de Atenção:** Uso de módulos **Squeeze-and-Excitation (SE)** para pesos dinâmicos de canais.
 *   **Métricas de Eficiência:** Redução de **93.2% em MACs** (operações de multiplicação-acumulação) e **93.9% no número de parâmetros** em relação ao baseline, com perda de apenas 3.2% na precisão.
+
+
+### Corpus Card — `Navigation-control-of-unmanned-aerial-vehicles-in-dynamic-coll_2025_Cognitiv.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Navigation-control-of-unmanned-aerial-vehicles-in-dynamic-coll_2_784da2ba.md`
+
+### Síntese de Literatura: Navegação de UAVs via PFL
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe o uso de um controlador de **Lógica Fuzzy Probabilística (PFL)** para navegação e desvio de obstáculos em drones (UAVs) operando em ambientes internos (indoor) dinâmicos e incertos. A tese defende que a integração da lógica fuzzy (para lidar com imprecisão sensorial) com a teoria da probabilidade (para avaliar o risco de impacto) supera algoritmos convencionais em ambientes complexos, garantindo rotas mais curtas e seguras.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Abordagem Híbrida:** Combinação de *Fuzzy Logic* (incerteza de dados) + *Probability Theory* (previsão de desfechos).
+*   **Entradas do Sistema:** Distância de objetos (frente, esquerda, direita) e probabilidade de colisão (baseada na velocidade e proximidade).
+*   **Saídas (Output):** Velocidade do drone e ângulo de direção (*heading angle*).
+
+
+### Corpus Card — `PCCNN--A-CNN-classification-model-integrating-EEG-time-frequ_2025_Cognitive-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/PCCNN--A-CNN-classification-model-integrating-EEG-time-frequ_202_2fd631e6.md`
+
+### Síntese de Literatura: PCCNN para Classificação de AVC
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe o modelo **PCCNN** (*Pyramid Cascade Convolutional Neural Network*) para a classificação de tipos de AVC (isquêmico vs. hemorrágico) via EEG multicanal. A tese central é que a representação de dados EEG como uma **matriz de canais**, combinada com a extração híbrida de características temporais e frequenciais, supera métodos de canal único ou concatenação simples, alcançando 99,48% de acurácia.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Extração de Características:** 
+    *   **DWT** (*Discrete Wavelet Transform*): Análise multiescala em bandas de frequência.
+    *   **EMD** (*Empirical Mode Decomposition*): Decomposição em Funções de Modo Intrínseco (**IMFs**).
+
+
+### Corpus Card — `Rehab-Bot--A-home-based-lower-extremity-rehabilitation-rob_2025_Cognitive-Ro.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Rehab-Bot--A-home-based-lower-extremity-rehabilitation-rob_2025_60fca2b8.md`
+
+### Síntese de Literatura: Rehab-Bot (2025)
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta o **Rehab-bot**, um dispositivo robótico de reabilitação de membros inferiores projetado para uso doméstico (*home-based*). A tese central é que o uso de **controle de admitância** permite a implementação de **treinamento de resistência progressiva** (exercícios isotônicos), facilitando a continuidade da reabilitação intensiva fora do ambiente hospitalar, mitigando problemas de acessibilidade e custos de transporte.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Controle de Admitância (*Admittance Control*):** Utilizado para gerar resistência virtual e permitir o treinamento de resistência.
+*   **Treinamento de Resistência Progressiva:** Aumento gradual da carga para adaptação do paciente.
+*   **Métricas de Monitoramento:** 
