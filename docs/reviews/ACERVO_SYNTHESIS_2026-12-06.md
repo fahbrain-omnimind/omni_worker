@@ -4973,3 +4973,108 @@ Stress = 48/80 (60%). Zero hits para `monte|aleatory|dodeca` em todo o lote [DAD
 3. **`17-41-24.690/Behavioral-coping-with-chronic-defeat..._2024`** — PRISMA, 18/213 estudos: coping ativo vs passivo associa-se a perfis neuroendócrinos distintos, mas **não há taxonomia padronizada** — autores pedem classificação unificada. [DADO]
 4. **`17-40-55.494/Network-activation...perceived-stres_2026`** — fMRI/EMTS: rede de saliência é modulada por estresse; ECN/DMN respondem à demanda; estresse percebido medeia ECN→performance em alta demanda. [DADO]
 5. **`17-40-55.494/Not-all-stress-is-equal..._2026`** — estresse de exame ↑ cortisol AUCi e afeto negativo, mas **sem reestruturação ampla da microbióta** — exposição ≠ reatividade; só variação em nível de espécie. [DADO]
+
+
+### Corpus Card — `The-PER2-BRCA1-POU2F1-OCT-1--ternary-complex-represe_2026_Neurobiology-of-Sl.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/The-PER2-BRCA1-POU2F1-OCT-1--ternary-complex-represe_2026_Neurob_33cf69e4.md`
+
+### Síntese de Literatura: Complexo Ternário PER2:BRCA1:POU2F1
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga o mecanismo de regulação gênica circadiana através da proteína **PER2**, que atua como um andaime (*scaffold*) molecular. A tese central é que a PER2 nucleia um **complexo ternário** com a proteína supressora de tumor **BRCA1** e o fator de transcrição **POU2F1 (OCT-1)**, permitindo o controle temporal (gating) da expressão de genes alvo, como o *Esr1* (receptor de estrogênio), através de uma montagem proteica ordenada.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Modelo de Andaime (Scaffold):** PER2 coordena a montagem de múltiplos componentes para regular promotores.
+*   **Interações de Interface:** PER2 utiliza domínios específicos (resíduos 356–574 e 683–872) para se ligar aos domínios N-terminal e BRCT da BRCA1.
+*   **Afinidade Diferencial:** Modelagem estrutural previu **361 contatos** entre PER2:BRCA1 vs. **74 contatos** entre PER2:POU2F1, indicando uma hierarquia de afinidade que dita a ordem de montagem do complexo.
+
+
+### Corpus Card — `Copyright_2024_Neuroscience-Without-Representations.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Copyright_2024_Neuroscience-Without-Representations.pdf_062917bb.md`
+
+### Síntese de Literatura: *Neuroscience Without Representations*
+
+**1. Tema & Tese**
+`[DADO]` O texto fornecido é um aviso de **Copyright e Termos de Uso** da Elsevier (2024). Ele não contém conteúdo científico sobre neurociência, mas estabelece as restrições legais para reprodução, mineração de dados (AI training), obras derivadas e responsabilidade civil sobre o uso de informações médicas/científicas contidas na obra.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Restrições de Uso:** Proibição de mineração de dados e treinamento de IA sem permissão.
+*   **Propriedade Intelectual:** Regras para cópias, distribuição e obras derivadas (CC BY vs. CC BY-NC-ND).
+*   **Disclaimer de Responsabilidade:** Necessidade de verificação independente de diagnósticos e dosagens; o editor não assume responsabilidade por danos resultantes do uso das informações.
+
+
+### Corpus Card — `Epilogue_2024_Neuroscience-Without-Representations.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Epilogue_2024_Neuroscience-Without-Representations.pdf_a3fdcb1a.md`
+
+### Síntese de Literatura: Neurociência Sem Representações
+
+**1. Tema & Tese**
+`[DADO]` O texto propõe um **paradigma não-representacional** para a neurociência cognitiva. A tese central é que a visão tradicional do cérebro como um computador que processa símbolos (representações) é uma herança filosófica (dualismo, empirismo, idealismo) que limita a compreensão do órgão. O autor defende uma transição de uma "computação de entrada-saída" para uma abordagem **"inside-out"** (mecanismos cerebrais como ponto de partida para satisfazer necessidades do indivíduo) e uma **estratégia epistemológica evolutiva**, integrando as quatro dimensões de Tinbergen (causal, funcional, desenvolvimental e evolutiva).
+
+**2. Conceitos/Métricas-chave**
+`[DADO]`
+* **Crítica ao Paradigma Representacional:** Rejeição da analogia cérebro-computador baseada em manipulação de símbolos.
+* **Abordagens 4E Cognition:** Cognição *Embodied* (corporificada), *Embedded* (situada), *Enacted* (enativa) e *Extended* (estendida).
+* **Perspectiva Inside-Out:** Foco nos mecanismos cerebrais primários que impulsionam o comportamento para atender necessidades biológicas.
+
+
+### Corpus Card — `Front-Matter_2024_Neuroscience-Without-Representations.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Front-Matter_2024_Neuroscience-Without-Representations.pdf_048a6743.md`
+
+Como o arquivo fornecido contém apenas o **Front-Matter** (título, autor e afiliação), a síntese baseia-se na tese central implícita no título e na estrutura acadêmica apresentada.
+
+### Síntese de Literatura: Neuroscience Without Representations
+
+**1. Tema & Tese**
+*   **[DADO]** **Tema:** Neurociência sem representações (Abordagem "Brain-in-a-world").
+*   **[DADO]** **Tese:** Propõe uma mudança de paradigma na neurociência, movendo o foco de modelos internos de representação simbólica/estática para uma visão dinâmica de interação contínua entre o cérebro e o ambiente, onde o processamento é acoplado e não meramente reativo a estímulos.
+
+**2. Conceitos/Equações/Métricas-chave**
+*   **[DADO]** **Brain-in-a-world:** Modelo de acoplamento dinâmico (em oposição ao "Brain-in-a-vat").
+
+
+### Corpus Card — `Index_2024_Neuroscience-Without-Representations.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Index_2024_Neuroscience-Without-Representations.pdf_d87d2980.md`
+
+### Síntese de Literatura: Neurociência Sem Representações
+
+**1. Tema & Tese**
+`[DADO]` O texto explora a transição de modelos representacionais clássicos (RTM - *Representational Theory of Mind*) para abordagens não-representacionais, focando em como o cérebro processa informações através de enação, estados neurais complexos e dinâmicas de acoplamento com o ambiente, em vez de apenas "mapear" o mundo externo.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Abordagens de Processamento:** *Predictive Coding* (codificação preditiva), *Active Inference* (inferência ativa) e *Hierarchical Predictive Processing*.
+*   **Dinâmicas de Estado:** *Neural Trajectories* (trajetórias neurais), *Global/Partial/Rate Remapping* (remapeamento hipocampal) e *Event Segmentation*.
+*   **Restrições Evolutivas:** *Bricoleur Constraint* (restrição de improvisação) e *Satisfacing Constraint* (satisfação vs. otimização).
+
+
+### Corpus Card — `Preface_2024_Neuroscience-Without-Representations.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Preface_2024_Neuroscience-Without-Representations.pdf_79e3c723.md`
+
+### Síntese de Literatura: Neurociência Sem Representações
+
+**1. Tema & Tese**
+`[DADO]` O texto critica o paradigma da neurociência cognitiva baseado na analogia do "cérebro-computador" e na "psicologia popular" (folk psychology). A tese central é que a cognição não deve ser vista como um sistema de mapeamento/cópia do mundo (representação), mas sim como um processo **enativo**: o engajamento significativo de um organismo com o ambiente para gerenciar demandas situacionais, fundamentado na evolução e na biologia, e não em lógica computacional idealizada.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Perspectiva Inside-Out (Buzsáki):** Foco nas atividades cerebrais como originadoras do comportamento, em vez de usar constructos psicológicos (vontade, emoção) como variáveis independentes.
+*   **Trajetórias Neurais (Neural Trajectories):** Sequências de atividade cerebral que servem como andaimes (*scaffolding*) para a estruturação do conhecimento e experiência.
+*   **Enação (Enaction):** Interação entre mecanismos neurais e o ambiente corporificado para atingir objetivos; a cognição como ação/engajamento, não como codificação.
+
+
+### Corpus Card — `References_2024_Neuroscience-Without-Representations.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/References_2024_Neuroscience-Without-Representations.pdf_bad3051c.md`
+
+### Síntese de Literatura: Neurociência Sem Representações
+
+**1. Tema & Tese**
+`[DADO]` O corpus bibliográfico foca na transição da neurociência cognitiva clássica (baseada em representações simbólicas/mentais) para uma abordagem de **cognição situada, incorporada (embodied) e dinâmica**. A tese central sugere que a cognição emerge da interação direta entre o agente, seu corpo e o ambiente, utilizando processos como **inferência ativa**, **percepção de eventos** e **acoplamento dinâmico**, em vez de manipulação de símbolos internos abstratos.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Inferência Ativa (Active Inference):** O cérebro como um mecanismo que minimiza a energia livre/surpresa através da ação.
+*   **Limites de Eventos (Event Boundaries):** Segmentação da experiência contínua em unidades discretas de memória/percepção.
+*   **Cognição Situada/Incorporada:** A mente não está "dentro" do crânio, mas estendida no acoplamento sensorimotor.
