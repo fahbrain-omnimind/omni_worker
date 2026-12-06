@@ -3668,3 +3668,153 @@ O artigo propõe o **GH-GP** (*Generation HyperHeuristic based on Genetic Progra
 * **BI (Business Intelligence):** Foco em otimização de processos, monitoramento de performance e suporte a decisões operacionais/estratégicas.
 * **BA (Business Analytics):** Foco em análise preditiva e interpretação de padrões de comportamento para vantagem competitiva.
 * **Níveis de Decisão:** Estratégico, Tático e Operacional.
+
+
+### Corpus Card — `Application-of-the-MOORA-Method-in-Assessing-E-Banking-Se_2026_Procedia-Comp.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Application-of-the-MOORA-Method-in-Assessing-E-Banking-Se_2026_P_301fc439.md`
+
+### Síntese de Literatura: Avaliação de E-Banking via MOORA
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga a aplicabilidade do método **MOORA** (*Multi-Objective Optimization on the Basis of Ratio Analysis*) para avaliar a qualidade de serviços de e-banking na Polônia, focando na percepção de usuários jovens (estudantes da Universidade de Varsóvia). A tese defende que o MOORA é uma ferramenta eficaz para lidar com problemas de decisão multicritério, revelando que a **percepção de qualidade** (subjetiva) é mais determinante para o usuário do que apenas critérios técnicos ou econômicos.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Método MOORA:** Técnica de análise de decisão multicritério para ranqueamento de alternativas.
+*   **Dimensões de Qualidade:**
+    *   *Sistema/Técnica:* Disponibilidade, velocidade, confiabilidade.
+
+
+### Corpus Card — `Approximate-Solution-Methods-for-the-Two-Stage-Hybrid-Flow_2026_Procedia-Com.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Approximate-Solution-Methods-for-the-Two-Stage-Hybrid-Flow_2026_f4ffc350.md`
+
+### Síntese de Pesquisa: Omezine et al. (2026)
+
+**[DADO] Tema & Tese**
+O estudo aborda o problema de escalonamento em um **Hybrid Flow Shop (HFS) de duas etapas** com máquinas paralelas idênticas. A tese central propõe um framework de otimização para minimizar o *makespan* (tempo total de conclusão) em cenários realistas que incluem restrições de chegada de materiais (*release dates*), tempos de movimentação entre estações (*transportation times*) e tempos de entrega final (*delivery tails*). O método proposto é um **Algoritmo Memético (MA)** que integra busca de vizinhança variável (VNS) e aprendizado Lamarckiano.
+
+**[DADO] Conceitos/Equações/Métricas-chave**
+*   **Objetivo:** Minimização do *Makespan*.
+*   **Restrições Temporais:** 
+    *   $r_j$ (Release dates): Início do processamento condicionado à chegada da matéria-prima.
+    *   $t_j$ (Transportation times): Duração do movimento entre estágios.
+
+
+### Corpus Card — `Argumentative-Multi-Agent-Debate-for-Explainable-Depress_2026_Procedia-Compu.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Argumentative-Multi-Agent-Debate-for-Explainable-Depress_2026_Pr_2934e24d.md`
+
+### Síntese de Literatura: ArgMAD Framework
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe o **ArgMAD**, um framework de debate multi-agente baseado em argumentação para detecção explicável de depressão em entrevistas clínicas. A tese central é que o uso de debates estruturados (em vez de simples votação ou consenso) permite reconciliar evidências clínicas conflitantes e fornecer justificativas auditáveis baseadas em critérios clínicos padronizados (PHQ-8), superando a opacidade de LLMs convencionais.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Argumentative Multi-Agent Debate (MAD):** Deliberação entre agentes organizados em argumentos de suporte (*supporting*) e ataque (*attacking*).
+*   **Quantitative Bipolar Argumentation Framework:** Estrutura que utiliza semântica gradual para agregar argumentos e resolver conflitos.
+*   **PHQ-8 Grounding:** Vinculação das predições a itens específicos do questionário *Patient Health Questionnaire-8*.
+
+
+### Corpus Card — `Artificial-Intelligence-in-Dermoscopy--Benchmarking-MedSi_2026_Procedia-Comp.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Artificial-Intelligence-in-Dermoscopy--Benchmarking-MedSi_2026_P_5ca42241.md`
+
+### Síntese de Literatura: Benchmarking MedSigLIP vs. SigLIP
+
+**1. Tema & Tese**
+`[DADO]` O estudo avalia a eficácia de encoders de visão de domínio específico (**MedSigLIP**) versus modelos de domínio geral (**SigLIP**) para a detecção de estruturas dermoscópicas finas. A tese central é que modelos treinados em dados biomédicos possuem uma capacidade de **visual grounding** (ancoragem visual) superior, evitando o "efeito Clever Hans" (dependência de ruídos de fundo/contexto espúrio) e reduzindo alucinações em sistemas multimodais.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Métricas de Avaliação:** 5-fold cross-validation e *Leave-One-Out* (LOO) cross-validation (para lidar com escassez de dados).
+*   **Análise de Fidelidade:** Perturbação baseada para verificar se a predição está ancorada na região patológica real.
+*   **Estruturas Alvo:** Globos azul-cinza, rosetas, cistos tipo milia, MAY globules (estruturas amarelas-brancas agregadas) e globos amarelos.
+
+
+### Corpus Card — `Behavioral-and-Temporal-Indicators-of-AI-Assisted-SQL-Pro_2026_Procedia-Comp.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Behavioral-and-Temporal-Indicators-of-AI-Assisted-SQL-Pro_2026_P_73adeaf0.md`
+
+### Síntese de Literatura: Indicadores de Uso de IA em SQL
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga se padrões temporais e de interação em logs de processos de tarefas SQL (ambiente Snowflake) podem identificar o uso de IA generativa e prever o desempenho acadêmico. A tese central é que o rastro de interação (processo) é mais revelador do que o resultado final (código entregue), permitindo distinguir perfis de resolução de problemas e o uso de suporte externo.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Métricas de Engajamento:** *Engaged time* (união dos intervalos de tarefas), contagem de queries bem-sucedidas vs. falhas.
+*   **Indicadores de IA (Grupo AI=1):** Menor tempo de engajamento (40.4 vs 55.4 min), menor número de queries totais (59.6 vs 95.7) e menor taxa de erro (maior *success rate*).
+*   **Modelagem Preditiva:** Regressão Logística para detecção do rótulo de uso de IA (Acurácia balanceada: 0.892; ROC AUC: 0.958).
+
+
+### Corpus Card — `Beyond-Accuracy-with-XAI--A-Comparison-Approach-to-Feature_2026_Procedia-Com.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Beyond-Accuracy-with-XAI--A-Comparison-Approach-to-Feature_2026_3098dc09.md`
+
+### Síntese de Literatura: Beyond Accuracy with XAI
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga a confiabilidade de métodos de explicabilidade (XAI) em *Predictive Process Monitoring* (PPM), argumentando que a precisão preditiva de modelos "black box" (como XGBoost) não é suficiente para garantir confiança operacional. A tese central é que a escolha do explicador deve considerar o *trade-off* entre **fidelidade (faithfulness)**, **estabilidade** e **eficiência computacional**, e não apenas a acurácia do modelo original.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Métodos Comparados:** SHAP (baseado em Teoria dos Jogos Cooperativos), PDP (*Partial Dependence Plots*) e ALE (*Accumulated Local Effects*).
+*   **Dimensões de Avaliação:**
+    *   *Faithfulness* (Fidelidade): O quanto a explicação reflete o comportamento real do modelo.
+
+
+### Corpus Card — `Blockchain-Assisted-Deep-Learning-Framework-for-Secure--S_2026_Procedia-Comp.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Blockchain-Assisted-Deep-Learning-Framework-for-Secure--S_2026_P_44ae7c26.md`
+
+### Síntese de Literatura: Blockchain-Assisted Deep Learning
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um framework integrado de **Deep Learning (DL)** e **Blockchain** para a gestão de estacionamentos urbanos. A tese defende que a combinação de análise de vídeo em tempo real (via CCTV) com um registro descentralizado e imutável otimiza a alocação de espaços, reduz o congestionamento (que chega a 30% do tráfego urbano) e garante a segurança de dados e transações via *smart contracts*.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Deep Learning (DL):** Utilizado para detecção de ocupação de vagas via feeds de CCTV e estimativa de demanda preditiva.
+*   **Blockchain (Polygon PoS):** Utilizada para garantir imutabilidade, transparência e automação de pagamentos via *smart contracts*.
+*   **Mecanismos de Consenso:** Foco em protocolos de baixo consumo de energia para escalabilidade.
+
+
+### Corpus Card — `Breaking-Words-Right--Morphology-Aware-Tokenization-fo_2026_Procedia-Compute.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Breaking-Words-Right--Morphology-Aware-Tokenization-fo_2026_Proc_d21bac57.md`
+
+### Síntese de Pesquisa: Tokenização Morfológica
+
+**1. Tema & Tese**
+`[DADO]` O estudo aborda o viés de design em LLMs multilingues, onde tokenizadores padrão (como BPE) falham em capturar a estrutura de línguas morfologicamente ricas (ex: Polonês e Tcheco). A tese defende que a **tokenização consciente da morfologia** (separando radicais de flexões) melhora significativamente o desempenho do modelo em tarefas linguísticas sem a necessidade de novos dados de treinamento, embora aumente o custo computacional devido à maior "fertilidade de tokens".
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Morfologia-Aware Tokenization:** Processo de pré-tokenização que utiliza dicionários morfológicos (ex: *Polimorf*, *MorfFlex*) para segmentar palavras antes do BPE/Byte-Level.
+*   **Token Fertility:** Relação entre o número de tokens gerados e o texto original (aumenta com a segmentação morfológica).
+*   **Métricas de Desempenho:** 
+
+
+### Corpus Card — `Breast-Cancer-Prediction-Using-LASSO-SVM-Approach-Deplo_2026_Procedia-Comput.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Breast-Cancer-Prediction-Using-LASSO-SVM-Approach-Deplo_2026_Pro_d004524e.md`
+
+### Síntese de Literatura: Abordagem Híbrida LASSO-SVM
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe um modelo híbrido de classificação para detecção precoce de câncer de mama, combinando a técnica **LASSO** (*Least Absolute Shrinkage and Selection Operator*) para seleção de características (redução de dimensionalidade) com o classificador **SVM** (*Support Vector Machine*). A tese defende que a integração dessas técnicas, implementada em ambiente de **Cloud Computing** e reforçada por **Active Learning** (retreinamento com dados misclassificados), supera limitações de modelos tradicionais como *overfitting* e alto custo computacional.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **LASSO:** Utilizado para seleção de atributos e mitigação de ruído em dados de alta dimensão.
+*   **SVM:** Classificador para definição de hiperplanos de separação entre classes (maligno/benigno).
+*   **Active Learning:** Ciclo de melhoria contínua via retroalimentação de erros.
+
+
+### Corpus Card — `Can-We-Trust-AI-to-Detect-Deception--A-Robustness-and-Dec_2026_Procedia-Comp.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Can-We-Trust-AI-to-Detect-Deception--A-Robustness-and-Dec_2026_P_8413cbb1.md`
+
+### Síntese de Literatura: Detecção de Decepção via IA
+
+**1. Tema & Tese**
+`[DADO]` O estudo avalia a confiabilidade de modelos de IA para detecção de decepção via análise de vídeo facial. A tese central é que a **acurácia preditiva isolada é insuficiente** para sistemas de suporte à decisão; modelos devem ser avaliados por sua **robustez** (estabilidade sob degradação de entrada), **interpretabilidade** (transparência de características) e **confiabilidade de decisão** em ambientes de alta incerteza.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Métricas de Avaliação Multicritério:** Integração de performance preditiva, robustez e interpretabilidade.
+*   **Robustez:** Estabilidade do modelo sob redução de resolução e variações na distribuição de dados (*distributional shifts*).
+*   **Interpretabilidade:** Análise de contribuição de características (*feature contribution analysis*).
