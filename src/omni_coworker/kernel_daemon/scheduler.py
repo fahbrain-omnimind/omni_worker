@@ -116,6 +116,25 @@ def _build_coupling_snapshot(bundle: dict[str, Any], ts: float) -> dict[str, Any
             }
 
     s_meta = meta.get("s_meta")
+    gw = bundle.get("gpu_wear") if isinstance(bundle.get("gpu_wear"), dict) else None
+    gw_gate = (gw.get("gate") or {}) if gw else {}
+    wear_summary = (
+        {
+            "model": gw.get("model"),
+            "cumulative_wear": gw.get("cumulative_wear"),
+            "thermal_memory": gw.get("thermal_memory"),
+            "cohesion": gw.get("cohesion"),
+            "cohesion_regime": gw.get("cohesion_regime"),
+            "acc_rate_norm_1h": gw.get("acc_rate_norm_1h"),
+            "thermal_duty_1h": gw.get("thermal_duty_1h"),
+            "shock_cycles_1h": gw.get("shock_cycles_1h"),
+            "excursion": gw.get("excursion"),
+            "gate": gw_gate,
+            "gap_s": gw.get("gap_s"),
+        }
+        if gw
+        else None
+    )
     return {
         "ts": ts,
         "code_version": _CODE_VERSION,
@@ -138,6 +157,7 @@ def _build_coupling_snapshot(bundle: dict[str, Any], ts: float) -> dict[str, Any
             "vagus_gpu_throttle": vagus_gpu,
             "vagus_sedative_modulator": vagus_sed,
         },
+        "wear": wear_summary,
         "attractor": att_scores,
         "s_meta": s_meta,
         "affect": aff_summary,
@@ -153,6 +173,7 @@ def _build_coupling_snapshot(bundle: dict[str, Any], ts: float) -> dict[str, Any
             "attractor_ceiling": max_att >= 0.399,
             "s_meta_low": s_meta is not None and float(s_meta) < 0.02,
             "vagus_gpu_saturated": vagus_gpu is not None and float(vagus_gpu) > 0.99,
+            "wear_gate_active": bool(gw_gate and gw_gate.get("state") != "green"),
             "entropy_missing": ent_missing,
         },
     }
@@ -253,6 +274,16 @@ def _run_cycle() -> dict[str, Any]:
         homeo_out["producing"] = bool(bundle.get("producing"))
         bundle["homeostasis"] = homeo_out
         _publish("kernel.homeostasis", homeo_out)
+        # gpu_wear: Arrhenius + rainflow thermal wear & hysteretic macro/temporal gate
+        try:
+            from ..soma.gpu_wear import get_tracker as _get_wear_tracker
+            _raw_gpus = (((raw.get("soma") or {}).get("gpu") or {}).get("gpus") or [])
+            _gpu = _raw_gpus[0] if (_raw_gpus and isinstance(_raw_gpus[0], dict)) else {}
+            _gw = _get_wear_tracker().step(_gpu, t0)
+            bundle["gpu_wear"] = _gw
+            _publish("kernel.gpu_wear", _gw)
+        except Exception:
+            logger.exception("gpu_wear failed")
         # desire: falta estrutural = distância do ótimo homeostático;
         # compute() já publica agency.desire na malha + DesireEngine Rust
         try:

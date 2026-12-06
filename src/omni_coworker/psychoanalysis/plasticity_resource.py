@@ -41,6 +41,7 @@ class ResourceLane(str, Enum):
     MODEL_SWAP_REGIME = "model_swap_regime"
     ATTENTION_ENTROPY = "attention_entropy"
     THERMAL = "thermal"
+    GPU_WEAR = "gpu_wear"
     ACTIVATION_WINDOW = "activation_window"
     HOMEOSTASIS = "homeostasis"
 
@@ -358,6 +359,53 @@ def _derive_temp_ratio(soma: dict[str, Any], thermal_ceiling_c: float = 85.0) ->
     return 0.0
 
 
+@dataclass(frozen=True)
+class GpuWearInputs:
+    """Marcadores de desgaste físico térmico (Arrhenius + rainflow)."""
+
+    gate_state: str = "green"
+    excursion: bool = False
+    acc_rate_norm_1h: float = 0.0
+    thermal_duty_1h: float = 0.0
+    shock_cycles_1h: int = 0
+    cohesion: float = 1.0
+
+
+def assess_gpu_wear(inp: GpuWearInputs) -> ResourceAssessment:
+    """Mapeia o gate de desgaste físico (macro/temporal) para postura de recurso."""
+    st = str(inp.gate_state or "green").lower()
+    if st == "red" or (st == "yellow" and inp.excursion):
+        return ResourceAssessment(
+            lane=ResourceLane.GPU_WEAR,
+            posture=ResourcePosture.HOLD_BOUNDARY,
+            confidence=0.9 if st == "red" else 0.75,
+            primary_axis="arrhenius_rainflow_wear",
+            recommended_action="reduzir carga térmica / evitar reload pesado",
+            reasons=[
+                f"gpu_wear_gate={st}",
+                f"rate_norm_1h={inp.acc_rate_norm_1h:.2f}",
+                f"duty_1h={inp.thermal_duty_1h:.2f}",
+            ],
+        )
+    if st == "yellow":
+        return ResourceAssessment(
+            lane=ResourceLane.GPU_WEAR,
+            posture=ResourcePosture.CONTEXT_REQUIRED,
+            confidence=0.7,
+            primary_axis="arrhenius_rainflow_wear",
+            recommended_action="monitorar taxa de desgaste térmico",
+            reasons=["gpu_wear_gate=yellow", f"cohesion={inp.cohesion:.2f}"],
+        )
+    return ResourceAssessment(
+        lane=ResourceLane.GPU_WEAR,
+        posture=ResourcePosture.READY_TO_PROTOTYPE,
+        confidence=0.85,
+        primary_axis="arrhenius_rainflow_wear",
+        recommended_action="desgaste físico nominal",
+        reasons=["gpu_wear_nominal"],
+    )
+
+
 def assess_worker_bundle(bundle: dict[str, Any]) -> list[ResourceAssessment]:
     """Agrega o snapshot do kernel em posturas (lista ordenada por lane).
 
@@ -390,4 +438,15 @@ def assess_worker_bundle(bundle: dict[str, Any]) -> list[ResourceAssessment]:
             angst=int(homeo.get("angst", 0)),
         )),
     ]
+    gw = bundle.get("gpu_wear")
+    if isinstance(gw, dict):
+        gw_gate = gw.get("gate") or {}
+        assessments.append(assess_gpu_wear(GpuWearInputs(
+            gate_state=str(gw_gate.get("state", "green")),
+            excursion=bool(gw.get("excursion", False)),
+            acc_rate_norm_1h=float(gw.get("acc_rate_norm_1h") or 0.0),
+            thermal_duty_1h=float(gw.get("thermal_duty_1h") or 0.0),
+            shock_cycles_1h=int(gw.get("shock_cycles_1h") or 0),
+            cohesion=float(gw.get("cohesion") if gw.get("cohesion") is not None else 1.0),
+        )))
     return assessments

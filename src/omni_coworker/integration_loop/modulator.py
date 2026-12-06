@@ -148,18 +148,22 @@ def derive_modulation(cycle: CycleResult, bundle: dict[str, Any]) -> Modulation:
         delta = round(max(-0.1, min(0.1, delta + 0.02)), 4)
 
     boost = round(max(0.0, min(1.0, 1.0 - ms)), 4) if ms is not None else 0.3
+    gw = bundle.get("gpu_wear") if isinstance(bundle.get("gpu_wear"), dict) else {}
+    gw_state = str(((gw.get("gate") or {}).get("state") or "green")).lower()
     if verify_trigger:
         suffix = "[regime:verify]"
+    elif rec == "executor" and gw_state == "red":
+        suffix = "[regime:execute:wear_throttle]"
     elif rec == "executor" and str(homeo.get("gpu_state", "")).lower() == "critical":
         suffix = "[regime:execute:gpu_throttle]"
     else:
         suffix = {"analyst": "[regime:reflect]", "executor": "[regime:execute]",
                   "balanced": "[regime:steady]"}[rec]
 
-    # posturas de recurso: HOLD_BOUNDARY em vram/thermal pressiona o ciclo
+    # posturas de recurso: HOLD_BOUNDARY em vram/thermal/gpu_wear pressiona o ciclo
     try:
         postures = _resource_postures(cycle, bundle)
-        if _has_hold(postures, {"vram_pressure", "thermal"}) or _has_hold(postures):
+        if _has_hold(postures, {"vram_pressure", "thermal", "gpu_wear"}) or _has_hold(postures):
             delta = round(delta + 0.05, 4)
             delta = max(-0.1, min(0.1, delta))
     except Exception:

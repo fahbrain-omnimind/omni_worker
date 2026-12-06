@@ -722,6 +722,19 @@ def _ecosystem_extras_compute(bundle: dict[str, Any]) -> dict[str, Any]:
     _rl, _rp = _circuit_pressure()
     out["rate_limit_pressure"] = round(_rl, 4)
     out["retry_pressure"] = round(_rp, 4)
+    # gpu_wear macro/temporal degradation channel (Arrhenius + rainflow)
+    _gw = bundle.get("gpu_wear") if isinstance(bundle, dict) else None
+    if not isinstance(_gw, dict):
+        try:
+            from ..shared_workspace import bus as _sw_bus
+            _ev = _sw_bus.latest("kernel.gpu_wear")
+            _gw = (_ev.get("payload") if isinstance(_ev, dict) else None) or {}
+        except Exception:
+            _gw = {}
+    _gw_gate = (_gw.get("gate") or {}) if isinstance(_gw, dict) else {}
+    out["gpu_wear_pressure"] = round(float(_gw_gate.get("pressure") or 0.0), 4)
+    out["gpu_wear_rate_norm_1h"] = round(float(_gw.get("acc_rate_norm_1h") or 0.0), 4)
+    out["gpu_thermal_duty_1h"] = round(float(_gw.get("thermal_duty_1h") or 0.0), 4)
     _dodecatiad_extras(bundle, out)
     if j["panic"]:
         out["kernel_panic_flag"] = True  # presence-only semantics (affect.rs:107)

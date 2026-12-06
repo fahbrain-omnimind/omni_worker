@@ -109,6 +109,9 @@ def cycle(bundle: dict[str, Any]) -> dict[str, Any]:
     if isinstance(used, (int, float)) and isinstance(total, (int, float)) \
             and total:
         feeds["vram_ratio"] = float(used) / float(total)
+    gw = bundle.get("gpu_wear") if isinstance(bundle.get("gpu_wear"), dict) else None
+    if gw and isinstance(gw.get("acc_rate_norm_1h"), (int, float)):
+        feeds["wear_rate_norm"] = float(gw["acc_rate_norm_1h"])
     for model, att in (bundle.get("attractor") or {}).items():
         sc = att.get("attractor_score") if isinstance(att, dict) else None
         if isinstance(sc, (int, float)):
