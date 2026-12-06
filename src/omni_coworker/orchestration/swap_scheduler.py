@@ -23,12 +23,22 @@ Nunca despeja executor ocupado.
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import time
+from pathlib import Path
 from typing import Any
 
 logger = logging.getLogger(__name__)
+
+_EVENT_RETENTION_S = 24 * 3600.0
+
+
+def _state_path() -> Path:
+    base = os.environ.get("OMNI_STATE_DIR")
+    root = Path(base) if base else Path(__file__).resolve().parents[3] / "data"
+    return root / "swap_scheduler_state.json"
 
 
 def _vram_ratio() -> float:
@@ -76,6 +86,39 @@ class SwapScheduler:
                                       "last_evict": None, "last_reload": None,
                                       "checks": 0, "events": [],
                                       "last_activation_count": None}
+        self.state_file = _state_path()
+        self._load_events()
+
+    def _load_events(self) -> None:
+        """Restaura eventos persistidos (sobrevivem a restart do scheduler)."""
+        try:
+            d = json.loads(self.state_file.read_text(encoding="utf-8"))
+        except Exception:  # noqa: BLE001
+            return
+        if not isinstance(d, dict):
+            return
+        evs = d.get("events") or []
+        self.state["events"] = [e for e in evs if isinstance(e, dict)]
+        if isinstance(d.get("last_evict"), (int, float)):
+            self.state["last_evict"] = float(d["last_evict"])
+
+    def _persist(self) -> None:
+        """Grava eventos (janela 24h) atomicamente p/ consumo do host_state."""
+        try:
+            now = time.time()
+            self.state["events"] = [
+                e for e in self.state["events"]
+                if isinstance(e.get("t"), (int, float))
+                and e["t"] > now - _EVENT_RETENTION_S]
+            payload = {k: self.state.get(k) for k in
+                       ("executor", "last_evict", "last_reload", "checks",
+                        "vram_ratio", "events")}
+            self.state_file.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self.state_file.with_suffix(".tmp")
+            tmp.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+            os.replace(tmp, self.state_file)
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("swap_scheduler persist failed: %s", exc)
 
     def _executor_active(self, current: int | None) -> bool:
         """True when the executor produced NEW activations since last tick.
@@ -132,6 +175,7 @@ class SwapScheduler:
                     self.state["last_evict"] = time.time()
                     self.state["events"].append({"t": time.time(), "evt": "externally_unloaded"})
                     self.state["vram_ratio"] = round(ratio, 3)
+                    self._persist()
                     return dict(self.state)
                 under_pressure = (
                     (free_gb is not None and free_gb < min_free_gb)
@@ -149,6 +193,7 @@ class SwapScheduler:
                         self.state["executor"] = "unloaded"
                         self.state["last_evict"] = time.time()
                         self.state["events"].append({"t": time.time(), "evt": "evicted"})
+                        logger.info("swap: executor evicted (vram_ratio=%.3f)", ratio)
             else:
                 unloaded_for = (time.time() - (self.state["last_evict"] or time.time())) \
                     if self.state["last_evict"] else 0.0
@@ -164,15 +209,52 @@ class SwapScheduler:
                         self.state["executor"] = "loaded"
                         self.state["last_reload"] = time.time()
                         self.state["events"].append({"t": time.time(), "evt": "reloaded"})
+                        logger.info("swap: executor reloaded (vram_ratio=%.3f)", ratio)
         self.state["vram_ratio"] = round(ratio, 3)
+        self._persist()
         return dict(self.state)
 
     def loop(self, once: bool = False) -> None:
-        while True:
-            self.tick()
-            if once:
-                return
-            time.sleep(self.interval_s)
+        if not self._acquire_lock():
+            return
+        try:
+            while True:
+                st = self.tick()
+                logger.info(
+                    "swap tick checks=%s executor=%s vram=%s events=%d",
+                    st.get("checks"), st.get("executor"),
+                    st.get("vram_ratio"), len(st.get("events") or []))
+                if once:
+                    return
+                time.sleep(self.interval_s)
+        finally:
+            self._release_lock()
+
+    def _acquire_lock(self) -> bool:
+        """Instância única: evita evict/reload concorrente no mesmo executor."""
+        import fcntl
+        self._lock_fh = open(  # noqa: SIM115
+            self.state_file.with_suffix(".lock"), "w", encoding="utf-8")
+        try:
+            fcntl.flock(self._lock_fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return True
+        except OSError:
+            self._lock_fh.close()
+            self._lock_fh = None
+            logger.warning("another swap_scheduler holds the lock — exiting")
+            return False
+
+    def _release_lock(self) -> None:
+        if getattr(self, "_lock_fh", None) is None:
+            return
+        try:
+            import fcntl
+            fcntl.flock(self._lock_fh, fcntl.LOCK_UN)
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("swap lock release failed: %s", exc)
+        finally:
+            self._lock_fh.close()
+            self._lock_fh = None
 
 
 if __name__ == "__main__":

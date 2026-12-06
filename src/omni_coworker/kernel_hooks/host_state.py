@@ -185,6 +185,9 @@ _ECOSYSTEM_TTL_S = 60.0
 _ecosystem_cache: dict[str, Any] = {"ts": 0.0, "data": {}}
 _ecosystem_lock = threading.Lock()
 
+_gc_cache: dict[str, float] = {"ts": 0.0, "mb": 0.0}
+_GC_TTL_S = 600.0
+
 
 def _in_pytest() -> bool:
     """Hermeticidade: sob pytest nunca tocar rede/dados de produção."""
@@ -521,6 +524,106 @@ def _circuit_pressure() -> tuple[float, float]:
     return open_n / total, retry_n / total
 
 
+def _swap_evictions(cutoff: float) -> int:
+    """Evictions reais de VRAM registradas pelo swap_scheduler (1h).
+
+    O scheduler persiste `data/swap_scheduler_state.json` a cada tick.
+    Conta 'evicted' (pressão de VRAM) e 'externally_unloaded' (unload
+    detectado) — ambos liberam o cache de modelo do executor.
+    """
+    try:
+        import json as _j
+        raw = _j.loads(
+            (_omni_data_dir() / "swap_scheduler_state.json").read_text(
+                encoding="utf-8"))
+        evs = raw.get("events") or []
+        n = 0
+        for e in evs:
+            if not isinstance(e, dict) or e.get("evt") not in (
+                    "evicted", "externally_unloaded"):
+                continue
+            try:
+                if float(e.get("t") or 0.0) > cutoff:
+                    n += 1
+            except (TypeError, ValueError):
+                continue
+        return n
+    except Exception:  # noqa: BLE001
+        return 0
+
+
+def _gc_freed_mb() -> float:
+    """MB de RSS realmente devolvidos por um gc.collect() no worker.
+
+    Medição direta no processo (RSS antes/depois + malloc_trim), TTL 600s.
+    0.0 é resultado honesto quando o coletor não devolve páginas ao SO
+    (comportamento comum do glibc) ou em ambiente de teste.
+    """
+    if _in_pytest():
+        return 0.0
+    now = time.time()
+    if now - _gc_cache["ts"] < _GC_TTL_S:
+        return _gc_cache["mb"]
+    try:
+        import ctypes
+        import gc
+
+        import psutil
+        proc = psutil.Process()
+        rss0 = proc.memory_info().rss
+        collected = gc.collect()
+        try:
+            ctypes.CDLL("libc.so.6").malloc_trim(0)
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("malloc_trim unavailable: %s", exc)
+        rss1 = proc.memory_info().rss
+        mb = max(0.0, (rss0 - rss1) / (1024.0 * 1024.0))
+        _gc_cache.update(ts=now, mb=round(mb, 2))
+        logger.debug("gc_freed_mb=%.2f collected=%d", mb, collected)
+        return _gc_cache["mb"]
+    except Exception:  # noqa: BLE001
+        _gc_cache.update(ts=now, mb=0.0)
+        return 0.0
+
+
+def _memtrias_significant_episodes() -> float:
+    """Episódios significativos de memória: memtrias não-esquecidos.
+
+    Equivalente local da episodic-memory do soberano (contagem de lexemes
+    qdrant) — o corpus de memória de longo prazo realmente persistido.
+    Alimenta corpus_resonance no affect.rs (significantes/ativos).
+    """
+    if _in_pytest():
+        return 0.0
+    try:
+        con = sqlite3.connect(
+            f"file:{_omni_data_dir() / 'memtrias.sqlite'}?mode=ro",
+            uri=True)
+        try:
+            return float(con.execute(
+                "SELECT COUNT(*) FROM memories WHERE forgotten = 0"
+            ).fetchone()[0])
+        finally:
+            con.close()
+    except Exception:  # noqa: BLE001
+        return 0.0
+
+
+def _d15_unexpected_shifts() -> float:
+    """Planetas cujo setor d15 mudou vs baseline de 24h.
+
+    Efeméride local (astro_d15, elementos JPL públicos) — sem rede, sem
+    repositório privado. [INTERPRETAÇÃO] baseline 24h da cadência diária.
+    """
+    if _in_pytest():
+        return 0.0
+    try:
+        from .astro_d15 import unexpected_d15_shifts
+        return float(len(unexpected_d15_shifts(24.0)))
+    except Exception:  # noqa: BLE001
+        return 0.0
+
+
 def _ecosystem_extras(bundle: dict[str, Any]) -> dict[str, Any]:
     """Windowed counts — locked wrapper (evita cache stampede)."""
     now = time.time()
@@ -558,6 +661,14 @@ def _ecosystem_extras_compute(bundle: dict[str, Any]) -> dict[str, Any]:
             1 for f in (data / "backups").glob("*.tar.gz")
             if f.is_file() and f.stat().st_mtime > cutoff) if (data / "backups").is_dir() else 0,
         "resolved_count": _trust_ok_count(cutoff_iso),
+        # relief: evictions reais do swap_scheduler + RSS devolvido por GC
+        "cache_evicted_n": _swap_evictions(cutoff),
+        "gc_freed_mb": _gc_freed_mb(),
+        # corpus_resonance: memórias de longo prazo persistidas (memtrias)
+        "intelligent_significant_episodes": _memtrias_significant_episodes(),
+        # resist: setores d15 locais vs baseline 24h (efeméride JPL)
+        "unexpected_d15_shift_n": _d15_unexpected_shifts(),
+        # neo_friction: sem pipeline NEO local — omitido (= 0 no kernel)
         # memory_score inputs (affect.rs:211-213)
         "consciousness_captures_n": _sqlite_count(
             "memtrias.sqlite", "memories", "ts", cutoff),
