@@ -20,6 +20,7 @@ from __future__ import annotations
 import logging
 import os
 import sqlite3
+import threading
 import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -175,12 +176,18 @@ def build_host_state(
 # build_host_state não cobria (OW-AUD-013). Contagens em janela de 1h —
 # os denominadores do kernel (/2, /3, /10, /50) assumem eventos recentes,
 # não acumulado desde boot. Fontes: barramento sqlite, memtrias,
-# integration_loop, somatic_probes, trust_events, backups, journalctl.
+# integration_loop, somatic_probes, trust_events, backups, dmesg.
 # [INTERPRETAÇÃO] mapeamento semântico dos contadores.
 
 _ECOSYSTEM_WINDOW_S = 3600.0
 _ECOSYSTEM_TTL_S = 60.0
 _ecosystem_cache: dict[str, Any] = {"ts": 0.0, "data": {}}
+_ecosystem_lock = threading.Lock()
+
+
+def _in_pytest() -> bool:
+    """Hermeticidade: sob pytest nunca tocar rede/dados de produção."""
+    return bool(os.environ.get("PYTEST_CURRENT_TEST"))
 
 
 def _omni_data_dir() -> Path:
@@ -202,28 +209,46 @@ def _sqlite_count(db: str, table: str, ts_col: str, cutoff: float,
         return 0
 
 
-def _journal_scan() -> dict[str, int]:
-    """One journalctl pass: OOM kills, segfaults, kernel panic (1h)."""
+def _kernel_log_scan() -> dict[str, int]:
+    """Kernel faults in the last hour via dmesg ring buffer.
+
+    journalctl returns empty in this VM (no systemd journal) — dmesg
+    is the real source. Timestamps are kernel uptime seconds; window
+    cutoff derived from /proc/uptime. Counts segfault/oom-kill/panic.
+    """
     out = {"oom": 0, "segv": 0, "panic": 0}
     try:
+        import re
         import subprocess
         r = subprocess.run(
-            ["journalctl", "--since", "-1 hour", "--no-pager", "-q"],
-            check=False, capture_output=True, text=True, timeout=15)
+            ["dmesg"], check=False, capture_output=True, text=True,
+            timeout=10)
         if r.returncode != 0:
             return out
-        low = r.stdout.lower()
-        out["oom"] = low.count("oom-kill") + low.count("out of memory")
-        out["segv"] = low.count("segmentation fault")
-        out["panic"] = 1 if "kernel panic" in low else 0
+        uptime = float(
+            Path("/proc/uptime").read_text().split()[0])
+        cutoff_up = uptime - _ECOSYSTEM_WINDOW_S
+        for line in r.stdout.splitlines():
+            m = re.match(r"\[\s*([\d.]+)\]", line)
+            if not m or float(m.group(1)) < cutoff_up:
+                continue
+            low = line.lower()
+            if "segfault" in low:
+                out["segv"] += 1
+            if "oom-kill" in low or "out of memory" in low:
+                out["oom"] += 1
+            if "kernel panic" in low:
+                out["panic"] = 1
     except Exception as exc:  # noqa: BLE001
-        logger.debug("journal_scan unavailable: %s", exc)
+        logger.debug("kernel_log_scan unavailable: %s", exc)
     return out
 
 
 def _trust_ok_count(cutoff_iso: str) -> int:
     """loop.stage.ok events in trust_events.jsonl within the window."""
     try:
+        import json as _j
+        cutoff_dt = datetime.fromisoformat(cutoff_iso)
         path = _omni_data_dir() / "trust_events.jsonl"
         n = 0
         with open(path, "rb") as fh:
@@ -234,12 +259,13 @@ def _trust_ok_count(cutoff_iso: str) -> int:
                 if '"loop.stage.ok"' not in raw:
                     continue
                 try:
-                    import json as _j
                     ev = _j.loads(raw)
-                    if str(ev.get("ts", "")) >= cutoff_iso:
+                    ts = str(ev.get("ts", ""))
+                    dt = datetime.fromisoformat(ts)
+                    if dt >= cutoff_dt:
                         n += 1
                 except Exception:  # noqa: BLE001
-                    logger.debug("trust_events line skipped: malformed json")
+                    logger.debug("trust_events line skipped: malformed")
                     continue
         return n
     except Exception:  # noqa: BLE001
@@ -297,6 +323,8 @@ def _desire_refusal_rate(now: float, cutoff: float) -> float:
                 end = float(ep.get("exited_at") or now)
             except (TypeError, ValueError):
                 continue
+            if end < start:
+                continue
             total += max(0.0, min(end, now) - max(start, cutoff))
         return min(1.0, total / _ECOSYSTEM_WINDOW_S)
     except Exception:  # noqa: BLE001
@@ -318,10 +346,18 @@ def _solar_cv() -> float:
     bom (<7d) ou 0.0. [INTERPRETAÇÃO] cv = std/mean de f107_obs.
     """
     import json as _j
+    if _in_pytest():
+        return 0.0  # sem rede sob pytest
     data = _omni_data_dir()
     cache_json = data / _SOLAR_CACHE_JSON
     cache_pq = data / _SOLAR_CACHE_PARQUET
     try:
+        # cache_json fresco → devolve CV sem reler parquet (custo ~0)
+        if cache_json.exists():
+            prev = _j.loads(cache_json.read_text(encoding="utf-8"))
+            age = time.time() - float(prev.get("computed_at", 0))
+            if age < _SOLAR_REFRESH_S:
+                return float(prev.get("cv", 0.0))
         fresh = (cache_pq.exists()
                  and time.time() - cache_pq.stat().st_mtime
                  < _SOLAR_REFRESH_S)
@@ -360,6 +396,8 @@ def _solar_cv() -> float:
 
 def _kaggle_completion_rate() -> float:
     """battery_runs smoke pass ratio — real refactor-battery history."""
+    if _in_pytest():
+        return 0.0  # histórico de produção não é fixture de teste
     try:
         db = Path(__file__).resolve().parents[3] / "scripts" / \
             "refactor_battery" / "battery_results.sqlite"
@@ -378,17 +416,28 @@ def _kaggle_completion_rate() -> float:
 
 
 def _ecosystem_extras(bundle: dict[str, Any]) -> dict[str, Any]:
-    """Windowed counts from real ecosystem sources for dormant kernel inputs."""
+    """Windowed counts — locked wrapper (evita cache stampede)."""
     now = time.time()
     if now - _ecosystem_cache["ts"] < _ECOSYSTEM_TTL_S and _ecosystem_cache["data"]:
         return dict(_ecosystem_cache["data"])
+    with _ecosystem_lock:
+        now = time.time()
+        if (now - _ecosystem_cache["ts"] < _ECOSYSTEM_TTL_S
+                and _ecosystem_cache["data"]):
+            return dict(_ecosystem_cache["data"])
+        return _ecosystem_extras_compute(bundle)
+
+
+def _ecosystem_extras_compute(bundle: dict[str, Any]) -> dict[str, Any]:
+    """Windowed counts from real ecosystem sources for dormant kernel inputs."""
+    now = time.time()
 
     cutoff = now - _ECOSYSTEM_WINDOW_S
     cutoff_iso = (datetime.now(UTC) - timedelta(seconds=_ECOSYSTEM_WINDOW_S)
                   ).isoformat()
     data = _omni_data_dir()
 
-    j = _journal_scan()
+    j = _kernel_log_scan()
     out: dict[str, Any] = {
         # chaos_score inputs (affect.rs:203-206)
         "oom_kills_n": int(j["oom"]),
@@ -397,8 +446,10 @@ def _ecosystem_extras(bundle: dict[str, Any]) -> dict[str, Any]:
             "shared_workspace.sqlite", "events", "ts", cutoff,
             "topic = 'ops.supervisor' AND payload_json LIKE '%up_triggered%'"),
         # relief_score inputs (affect.rs:192-195)
+        # conta só o artefato principal (.tar.gz) — sha256/manifest
+        # são sidecars do mesmo archive e inflariam a contagem 3x
         "cleanup_files_n": sum(
-            1 for f in (data / "backups").glob("*")
+            1 for f in (data / "backups").glob("*.tar.gz")
             if f.is_file() and f.stat().st_mtime > cutoff) if (data / "backups").is_dir() else 0,
         "resolved_count": _trust_ok_count(cutoff_iso),
         # memory_score inputs (affect.rs:211-213)
