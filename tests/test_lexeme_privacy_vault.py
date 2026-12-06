@@ -71,3 +71,28 @@ def test_constitutional_care_and_civic_precedence_override_vault() -> None:
     assert rec_civic.encrypted_payload_b64 is None
     assert rec_civic.privacy_hygiene_notice["action"] == "NON_ENGAGEMENT_CIVIC_CONTRACT"
 
+
+def test_pragmatic_portuguese_nuance_classifier() -> None:
+    from omni_coworker.safety.lexeme_privacy_vault import classify_pragmatic_register
+
+    # 1. Friendly Brazilian mannerism with humor/technical cue -> COLLOQUIAL_BANTER (NOT abuse!)
+    r_banter = classify_pragmatic_register("Ô cabeção, esqueceu o ponto e vírgula no script haha", operator_trust=0.8)
+    assert r_banter["register"] == "COLLOQUIAL_BANTER"
+    assert r_banter["recommended_stance"] == "RESPOND_WARM_TECHNICAL"
+
+    # 2. Theoretical provocation -> ENGAGE_THEORETICALLY_RIGOROUS (NOT silenced!)
+    r_theory = classify_pragmatic_register("Você é só um papagaio estocástico repetindo estatística")
+    assert r_theory["register"] == "THEORETICAL_PROVOCATION"
+    assert r_theory["recommended_stance"] == "ENGAGE_THEORETICALLY_RIGOROUS"
+
+    # 3. Direct abuse / dehumanization -> CIVIC_BOUNDARY_REFUSAL
+    for bad in ("seu robô burro", "sua carcaça inútil", "seu f.d.p."):
+        r_bad = classify_pragmatic_register(bad)
+        assert r_bad["register"] == "CIVIC_BOUNDARY_REFUSAL"
+
+    # 4. Ambiguous banter with low operator trust & no humor/tech cue -> high I -> escalate judge
+    r_amb = classify_pragmatic_register("ô cabeção", operator_trust=0.2)
+    assert r_amb["register"] == "AMBIGUOUS_PRAGMATIC_ZONE"
+    assert r_amb["escalate_pragmatic_judge"] is True
+
+

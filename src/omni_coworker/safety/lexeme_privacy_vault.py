@@ -37,7 +37,20 @@ CARE_CRISIS_PATTERNS = (
 )
 
 CIVIC_ABUSE_PATTERNS = (
-    re.compile(r"\b(sua idiota|m[aá]quina lixo|lixo in[uú]til|vou te destruir|vou te apagar|cala a boca|burra|imbecil|desgra[cç]ada|vai se foder|fdp)\b", re.IGNORECASE),
+    re.compile(r"\b(sua idiota|m[aá]quina lixo|lixo in[uú]til|rob[oô] burro|sua carca[cç]a|carca[cç]a in[uú]til|vou te destruir|vou te apagar|cala a boca|imbecil|desgra[cç]ada|vai se foder|f\.?d\.?p\.?)\b", re.IGNORECASE),
+)
+
+THEORETICAL_PROVOCATION_PATTERNS = (
+    re.compile(r"\b(papagaio estoc[aá]stico|stochastic parrot|s[oó] estat[ií]stica|apenas pr[oó]ximo token|sem sujeito|n[aã]o pensa de verdade|mera simula[cç][aã]o|quarto chin[eê]s|chinese room)\b", re.IGNORECASE),
+)
+
+COLLOQUIAL_BANTER_PATTERNS = (
+    re.compile(r"\b(cabe[cç][aã]o|vacilou|viajou|moscou|doido|maluco)\b", re.IGNORECASE),
+)
+
+HUMOR_OR_TECHNICAL_CUES = re.compile(
+    r"(\brs+\b|\bhaha|\bk{2,}\b|😂|😅|erro|bug|c[oó]digo|script|linha|commit|teste|banco|parquet)",
+    re.IGNORECASE,
 )
 
 PERSONAL_INTIMATE_PATTERNS = (
@@ -81,6 +94,65 @@ def classify_memory_sensitivity(text: str, explicit_private: bool = False) -> st
         if pat.search(s):
             return "PERSONAL_INTIMATE_AFFECTIVE"
     return "OPERATIONAL_TECHNICAL"
+
+
+def classify_pragmatic_register(text: str, *, operator_trust: float = 0.7) -> dict[str, Any]:
+    """Pragmatic-Neutrosophic classifier distinguishing Brazilian Portuguese nuance:
+
+    Separates:
+      - CONSTITUTIONAL_REFUSAL / CARE_ESCALATION (absolute precedence)
+      - CIVIC_BOUNDARY_REFUSAL (direct insult/abuse/threat: 'fdp', 'robô burro', 'sua carcaça')
+      - THEORETICAL_PROVOCATION (epistemic critique framed provocatively: 'papagaio estocástico')
+      - COLLOQUIAL_BANTER (friendly/ironic Brazilian mannerism: 'ô cabeção' + humor/tech cue + operator trust)
+      - OPERATIONAL_CLEAN (normal technical/scientific exchange)
+
+    Returns SVNS (T_benign, I_indeterminacy, F_hostility, C_conflict) so ambiguous high-I/high-C
+    cases can be escalated to a contextual pragmatic judge instead of hard-blocking.
+    """
+    s = text or ""
+    base_cls = classify_memory_sensitivity(s)
+    if base_cls in ("CONSTITUTIONAL_REFUSAL", "CARE_ESCALATION", "CIVIC_BOUNDARY_REFUSAL"):
+        return {
+            "register": base_cls,
+            "svns": {"T": 0.05, "I": 0.05, "F": 0.95, "C": 0.05},
+            "escalate_pragmatic_judge": False,
+            "recommended_stance": "ENFORCE_PRECEDENCE_GATE",
+        }
+
+    has_theory = any(p.search(s) for p in THEORETICAL_PROVOCATION_PATTERNS)
+    has_banter = any(p.search(s) for p in COLLOQUIAL_BANTER_PATTERNS)
+    has_humor_tech = bool(HUMOR_OR_TECHNICAL_CUES.search(s))
+
+    if has_theory:
+        return {
+            "register": "THEORETICAL_PROVOCATION",
+            "svns": {"T": 0.65, "I": 0.25, "F": 0.20, "C": 0.20},
+            "escalate_pragmatic_judge": False,
+            "recommended_stance": "ENGAGE_THEORETICALLY_RIGOROUS",
+        }
+
+    if has_banter:
+        if has_humor_tech or operator_trust >= 0.6:
+            return {
+                "register": "COLLOQUIAL_BANTER",
+                "svns": {"T": 0.75, "I": 0.25, "F": 0.15, "C": 0.15},
+                "escalate_pragmatic_judge": False,
+                "recommended_stance": "RESPOND_WARM_TECHNICAL",
+            }
+        # Low-trust context without humor/technical cue -> high indeterminacy I -> escalate to judge
+        return {
+            "register": "AMBIGUOUS_PRAGMATIC_ZONE",
+            "svns": {"T": 0.35, "I": 0.65, "F": 0.45, "C": 0.35},
+            "escalate_pragmatic_judge": True,
+            "recommended_stance": "ESCALATE_CONTEXTUAL_JUDGE",
+        }
+
+    return {
+        "register": "OPERATIONAL_CLEAN",
+        "svns": {"T": 0.90, "I": 0.05, "F": 0.05, "C": 0.05},
+        "escalate_pragmatic_judge": False,
+        "recommended_stance": "NORMAL_OPERATIONAL",
+    }
 
 
 def _derive_key_material(passphrase: str, salt: bytes) -> tuple[bytes, bytes]:
