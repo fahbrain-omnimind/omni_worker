@@ -241,9 +241,23 @@ def extract_spectral_stream_from_parquet(
         # confiança última é constante, não vem do caller.
         if not root.is_relative_to(repo_root):
             raise ValueError(f"allowed_root outside repository: {root}")
-        p = (root / Path(os.fspath(parquet_source))).resolve()
-        if not p.is_relative_to(root):
+        source_path = Path(os.fspath(parquet_source))
+        if (
+            source_path.is_absolute()
+            or ".." in source_path.parts
+            or not source_path.parts
+        ):
             raise ValueError(f"Parquet path escapes allowed directory: {root}")
+        p = root
+        for part in source_path.parts:
+            if not p.is_dir():
+                raise ValueError(f"Parquet file not found: {source_path}")
+            match = next((entry for entry in p.iterdir() if entry.name == part), None)
+            if match is None:
+                raise ValueError(f"Parquet file not found: {source_path}")
+            p = match.resolve()
+            if not p.is_relative_to(root):
+                raise ValueError(f"Parquet path escapes allowed directory: {root}")
         if not p.is_file():
             raise ValueError(f"Parquet file not found: {p}")
         df = pd.read_parquet(p).iloc[:max_frames]

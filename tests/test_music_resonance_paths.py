@@ -3,7 +3,8 @@ from pathlib import Path
 import pytest
 
 
-def test_parquet_path_must_stay_inside_allowed_root(monkeypatch):
+@pytest.mark.parametrize("source", ["../../../etc/passwd", str(Path("/etc/passwd"))])
+def test_parquet_path_must_stay_inside_allowed_root(monkeypatch, source):
     pytest.importorskip("torch")
     pandas = pytest.importorskip("pandas")
     pytest.importorskip("scipy")
@@ -20,6 +21,6 @@ def test_parquet_path_must_stay_inside_allowed_root(monkeypatch):
 
     with pytest.raises(ValueError, match="escapes allowed directory"):
         extract_spectral_stream_from_parquet(
-            "../../../etc/passwd",
+            source,
             allowed_root=allowed_root,
         )
