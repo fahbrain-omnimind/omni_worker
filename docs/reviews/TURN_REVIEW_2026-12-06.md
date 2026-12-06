@@ -785,3 +785,38 @@ O grupo `psychoanalysis` implementa a portagem CPU/RAM do aparato psicanalítico
 **(d)** `[INTERPRETAÇÃO]` β-elementos "indigestos" (lin.19-20) = experiência bruta pré-função-alfa (Bion 1962/63) — livro §19/B§9: blanket clínico usa Z/M/R/T como coarse-graining análogo a β→α.
 
 ---
+
+
+## Batch 12 — psychology (5 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+## REVISÃO DE CÓDIGO READ-ONLY — Grupo `psychology` (5 arquivos)
+
+### Resumo do grupo (5 linhas)
+O grupo implementa módulos psicológicos portados do soberano: **scars** (trauma→regras de defesa persistentes), **desire_engine** (falta estrutural lacaniana computável), **desire_epsilon** (ε_desire com pesos psicanalíticos), **hawking_motivation** (evaporação de conhecimento não usado→urgência). Todos usam SQLite WAL para persistência sobrevivente a restart e publicam em tópicos de barramento (`agency.desire.*`, `soma.scar`) sem consumidores verificados no código. Pesos e fórmulas são portados literalmente do soberano sem calibração empírica independente (**NÃO LOCALIZADO**).
+
+---
+
+### 1. `src/omni_coworker/psychology/__init__.py`
+**(a)** P2: L7-8 — exporta apenas `TraumaIntegration` e `get_scars`; `DesireEngine`, `HawkingMotivationEngine`, `DesireEpsilon` não exportados, forçando imports internos frágeis.  
+**(b)** Gap: nenhum — arquivo apenas reexporta.  
+**(c)** Adicionar `__all__` completo com todas as classes públicas do pacote.  
+**(d)** [INTERPRETAÇÃO] — Livro §140-143: `Sujeito-Processo` como entidade distribuída; exports parciais quebram a clausura operacional da API psicológica.
+
+---
+
+### 2. `src/omni_coworker/psychology/desire_engine.py`
+**(a)** P0: L166-170, L188-194, L218-220 — `try/except Exception` silenciosos em `ingest_observables`, `epsilon_desire`, `compute` mascaram falhas e retornam valores *stale*; L224-230 — `encounter_desire` modifica `last.intensity/vector` como side effect invisível; L71-85, L87-94, L96-102, L104-109 — heurísticas baseadas em `str(...).lower()` e thresholds hardcoded (5, 10) sem validação. P1: L172-176, L196-201, L232-235 — `bus.publish` falha silenciosamente (fail-open sem observabilidade).  
+**(b)** Publica `agency.desire.lack`, `agency.desire.epsilon`, `agency.desire` mas **nenhum consumidor identificado** no codebase; consome `desire_epsilon` internamente mas sem subscription pattern.  
+**(c)** Substituir `except Exception` por logging estruturado + re-raise ou fallback explícito; extrair heurísticas para classe testável com thresholds configuráveis.  
+**(d)** [DADO] Livro L140: `desire_engine.py:223,236` confirmam `alpha = min(1.0, lack_of_being + somatic_heat * 0.3)` e `epsilon = alpha·beta·gamma` — código divergente (usa `lack_of_being` direto, sem `somatic_heat`). Livro §193-199: `SARA`/`DMN` análogos silício ↔ homeostase; `desire_engine` não integra telemetria térmica (`phase_lock`, `H_t`).
+
+---
+
+### 3. `src/omni_coworker/psychology/desire_epsilon.py`
+**(a)** P0: L24 — docstring admite **"NÃO LOCALIZADO"** calibração empírica dos pesos; L52-107 — 15+ constantes mágicas (0.15, 0.20, -0.10, 0.08, 0.12, 0.06, 0.08, 0.05, 0.12, 0.06, 0.15, 0.05, 0.03, 0.10, 0.04) sem fonte rastreável; L87-96 — lógica `nasio_drive_phase`/`fantasy_polarity` com branches arbitrários; L106 — clamp mínimo 0.1 sem justificativa. P1: L56-63, L77-80 — conversão `float()` sem validação de range/NaN.  
+**(b)** Módulo **puro computacional** — zero publicação/consumo no barramento; `ingest_observables` espera chaves específicas do mesh (`freud_tension`, `ferenczi_is_cleaved`, etc.) mas não há produtor verificado.  
+**(c)** Mover pesos para config YAML/JSON versionado com metadados de proveniência (commit soberano, data, autor).  
+**(d)** [DADO] Livro L140, Tabela A3-C9: fórmulas epsilon/Maat/phase_lock conferem com código soberano — este port replica pesos mas **não** a integração com `somatic_heat` (ver desire_engine). Livro §26.9: 6 sub-redes clínicas (FreudNet..LacanGraphNet) geram vetor 272D→464D; `desire_epsilon` usa subconjunto flat sem mediação da malha.
+
+---
