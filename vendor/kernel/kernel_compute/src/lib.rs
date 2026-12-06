@@ -47,6 +47,7 @@ pub mod phi_star;
 pub mod phi_star_py;
 pub mod neutrosophic;
 pub mod scoring;
+pub mod transcendent_dodecatiad;
 
 #[pymodule]
 fn omnimind_kernel_compute(m: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -92,6 +93,11 @@ fn omnimind_kernel_compute(m: &Bound<'_, PyModule>) -> PyResult<()> {
 
     // phi_star (Gaussian Φ* — Oizumi 2016 cheap online metric)
     phi_star_py::register(m)?;
+
+    // transcendent_dodecatiad (Bounded Coupled Phi + D12/D13/D15/D27/Q19 + Negative M_- + Symmetric Reading)
+    m.add_function(wrap_pyfunction!(transcendent_dodecatiad::rust_project_q19, m)?)?;
+    m.add_function(wrap_pyfunction!(transcendent_dodecatiad::compute_transcendent_dodecatiad, m)?)?;
+    m.add_function(wrap_pyfunction!(transcendent_dodecatiad::symmetric_operator_model_reading, m)?)?;
 
     Ok(())
 }
