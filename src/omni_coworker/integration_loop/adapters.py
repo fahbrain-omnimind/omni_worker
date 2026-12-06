@@ -24,15 +24,25 @@ logger = logging.getLogger(__name__)
 _DIM = 64  # sensory embedding dim
 
 
+def _latest_topic_payload(topic: str) -> dict[str, Any] | None:
+    """Read latest payload from hot bus, falling back to persisted store."""
+    try:
+        from ..shared_workspace import bus, store
+
+        ev = bus.latest(topic)
+        if ev and isinstance(ev.get("payload"), dict):
+            return ev["payload"]
+        hist = store.history(topic, n=1)
+        if hist and isinstance(hist[-1].get("payload"), dict):
+            return hist[-1]["payload"]
+    except Exception:
+        logger.debug("%s unavailable from bus/store", topic, exc_info=True)
+    return None
+
+
 def collect_kernel_bundle() -> dict[str, Any] | None:
     """Latest kernel.cycle bundle from the mesh; None when absent."""
-    try:
-        from ..shared_workspace import bus
-        ev = bus.latest("kernel.cycle")
-        return (ev or {}).get("payload")
-    except Exception:
-        logger.warning("kernel.cycle unavailable from bus", exc_info=True)
-        return None
+    return _latest_topic_payload("kernel.cycle")
 
 
 def collect_sensory() -> dict[str, Any]:
@@ -45,8 +55,16 @@ def collect_sensory() -> dict[str, Any]:
         except Exception:
             logger.warning("collect_cycle fallback failed", exc_info=True)
             bundle = {}
-    # fresh per-cycle soul/soma are already inside the bundle
-    return bundle or {}
+    bundle = dict(bundle or {})
+    if not bundle.get("soma"):
+        soma_pl = _latest_topic_payload("kernel.soma")
+        if soma_pl:
+            bundle["soma"] = soma_pl
+    if not bundle.get("homeostasis"):
+        homeo_pl = _latest_topic_payload("kernel.homeostasis")
+        if homeo_pl:
+            bundle["homeostasis"] = homeo_pl
+    return bundle
 
 
 def collect_meaning_context(query: str) -> dict[str, Any]:

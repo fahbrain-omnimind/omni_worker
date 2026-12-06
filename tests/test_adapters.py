@@ -60,3 +60,25 @@ def test_node_db_extended(tmp_path):
     assert m["spec"] == "test spec"
     missions = db.list_missions()
     assert len(missions) >= 1
+
+
+def test_collect_sensory_hydrates_soma_and_homeostasis_from_store(monkeypatch):
+    from omni_coworker.integration_loop import adapters
+    from omni_coworker.shared_workspace import bus, store as sw_store
+
+    monkeypatch.setattr(bus, "latest", lambda _t: None)
+    monkeypatch.setattr(
+        sw_store,
+        "history",
+        lambda topic, n=1: (
+            [{"payload": {"gpu_vram_used_gb": 21.8, "gpu_vram_total_gb": 24.1}}]
+            if topic == "kernel.soma"
+            else ([{"payload": {"state": "optimal", "gpu_state": "critical"}}]
+                  if topic == "kernel.homeostasis" else [])
+        ),
+    )
+    from omni_coworker.kernel_daemon import collector
+    monkeypatch.setattr(collector, "collect_cycle", lambda: {"ts": 1.0})
+    bundle = adapters.collect_sensory()
+    assert bundle["soma"]["gpu_vram_used_gb"] == 21.8
+    assert bundle["homeostasis"]["gpu_state"] == "critical"
