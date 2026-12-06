@@ -44,7 +44,16 @@ dados), **[INTERPRETAÇÃO]**, **[LIMITE]** (restrição conhecida).
 - Testes: `PYTHONPATH=src python -m pytest tests/ -x -q`
 - Lint: `ruff check <arquivos>`
 - Code index dual (repo: 384D fast + 768D precisão code-only):
-  `python scripts/code_index_search.py "consulta" -k 5` (rebuild: `start_omni_worker.sh --reindex`).
+  `python scripts/code_index_search.py "consulta" -k 5` (rebuild:
+  `start_omni_worker.sh --reindex`). Persistência privada:
+  `scripts/code_index_sync_hf.py --push/--pull` (dataset
+  `fabricioslv/omni-worker-code-index`); restore no boot + incremental.
+- Free router MCP: `scripts/free_router_mcp.py` expõe `list_free_models` e
+  `delegate_free` (OpenRouter `:free` / NVIDIA NIM, rotação 429/5xx, chave
+  via env ou credencial Kilo — nunca exposta). Configurado em `kilo.json`.
+- ACP nativo disponível nos 3 CLIs: `kilo acp`, `devin acp`, `agy acp`
+  (stdio); `agy mcp` gerencia MCPs. Um front-end ACP pode reusar
+  `agents/free_router.delegate`.
 - Brains vivos: analyst `gemma-4-26B-A4B-it` :8098, executor `gemma-4-E4B-it`
   :8099, API :8081. Estado: `data/` ou `OMNI_STATE_DIR`.
 - Watchdog: `scripts/omni_supervisor.sh` (loop 60s; avisa via `ops.supervisor`
