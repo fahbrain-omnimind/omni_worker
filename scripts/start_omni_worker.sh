@@ -38,7 +38,7 @@
 #   OMNI_HW_TIER        (auto: xl>=60GB | std>=18GB | min) — exportado p/ baterias
 #   OMNI_JUDGE_BRAIN=1  força o 3º brain fora do tier xl
 #   ANALYST_NGL / EXECUTOR_NGL  layers na GPU (analyst default 99 = full
-#     GPU; executor default 31/42 = ~26% das layers na RAM, aliviando ~1GB
+#     GPU; executor default 28/42 = ~33% das layers na RAM, aliviando VRAM
 #     de VRAM; perde-se latência — medir após mudanças)
 #   OMNI_SUPERVISOR=0   desliga o watchdog omni_supervisor.sh
 #   PYTHONPATH: só o pacote próprio (deps de repos irmãos estão vendored)
@@ -478,8 +478,8 @@ if [ "${1:-up}" != "--no-brains" ]; then
   if [ "$OMNI_BRAIN_BACKEND" = "gguf" ]; then
     ensure_llama_server || exit 1
     # Prioridade 1: Executor multimodal (E4B-Q4_0 + mmproj) na :8099 (~4.5GB VRAM, visão nativa)
-    # EXECUTOR_NGL: 31/42 = ~26% das layers em RAM (E4B); alivia a VRAM.
-    start_brain_gguf executor "$EXECUTOR_GGUF_REPO" "$EXECUTOR_GGUF_FILE" "$EXECUTOR_MMPROJ_FILE" "$EXECUTOR_PORT" 18099 "${EXECUTOR_NGL:-31}" 8192 || exit 1
+    # EXECUTOR_NGL: 28/42 = ~33% das layers em RAM (E4B); alivia a VRAM.
+    start_brain_gguf executor "$EXECUTOR_GGUF_REPO" "$EXECUTOR_GGUF_FILE" "$EXECUTOR_MMPROJ_FILE" "$EXECUTOR_PORT" 18099 "${EXECUTOR_NGL:-28}" 8192 || exit 1
     # Prioridade 2: Analyst multimodal (26B-A4B-Q4_0 + mmproj) na :8098 (~16GB VRAM)
     # ANALYST_NGL: default 99. Ex.: ~80% das layers (~20% RAM offload) se VRAM apertar.
     start_brain_gguf analyst "$ANALYST_GGUF_REPO" "$ANALYST_GGUF_FILE" "$ANALYST_MMPROJ_FILE" "$ANALYST_PORT" 18098 "${ANALYST_NGL:-99}" 8192 || true

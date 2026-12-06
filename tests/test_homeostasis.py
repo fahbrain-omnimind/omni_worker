@@ -30,10 +30,22 @@ def test_state_machine_levels(ctl):
     assert ctl.regulate(_soma(cpu=97))["state"] == "emergency"
 
 
-def test_vram_counts_as_resource(ctl):
+def test_vram_is_isolated_from_host_state(ctl):
     out = ctl.regulate(_soma(vram_used=21.5, vram_total=23))
-    assert out["state"] == "critical"  # 93.5% vram
-    assert out["metrics"]["vram_percent"] > 90
+    assert out["state"] == "optimal"          # host saudável
+    assert out["host_state"] == "optimal"
+    assert out["gpu_state"] == "critical"     # 93.5% VRAM
+    assert out["gpu_pressure"] is True
+    assert out["action"] == "monitor"         # não seda o host
+    assert out["throttled"] is False
+    assert ctl.should_execute_task(TaskPriority.BACKGROUND) is True
+
+
+def test_host_critical_still_regulates(ctl):
+    out = ctl.regulate(_soma(ram=92))
+    assert out["state"] == "critical"
+    assert out["action"] == "reduce_load"
+    assert out["gpu_state"] == "optimal"
 
 
 def test_emergency_throttles_and_recovers(ctl):

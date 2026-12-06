@@ -180,6 +180,35 @@ desde 07:21.
 
 ---
 
+## Adendo (10:59Z) — correção de política: GPU não seda o host
+
+**[DADO]** A auditoria acima encontrou `CRITICAL`/`reduce_load` causado
+apenas pela VRAM (91,07%), com CPU 21,5%, RAM 16,2% e disco 25,2%
+saudáveis. Isso foi corrigido em 2026-12-06:
+
+- `ResourceMetrics.get_host_state()` = max(cpu, ram, disk);
+  `get_gpu_state()` = eixo VRAM separado; `get_overall_state()` mantém
+  compatibilidade retornando o estado do host.
+- `regulate()` usa o estado do host para `action`/`throttle`; publica
+  `host_state`, `gpu_state` e `gpu_pressure` sem escalar o host inteiro.
+- `_vagus_sedative()` conta somente eventos com `host_state`; eventos
+  legados sem esse campo são ignorados.
+- E4B passou a `EXECUTOR_NGL=28/42` (~33% das layers em RAM): 3.386 MiB
+  de VRAM no E4B, 20.351 MiB usados / 23.034 MiB (90,39%), latência
+  medida ~19 tok/s (54 tokens em ~2,9 s).
+
+**[DADO]** Após restart (10:58:34 UTC): `state=optimal`,
+`host_state=optimal`, `gpu_state=critical`, `gpu_pressure=true`,
+`action=monitor`, `throttled=false`; `vagus_sedative_modulator=0.0`;
+supervisor `ok`. A VRAM continua reportada e administrada pelo
+`swap_scheduler` (evict/reload), não pela sedação global.
+
+**[DADO]** Testes: 52 passed (`test_homeostasis`, `test_metastability`,
+`test_bion_bridge`, `test_ports_owstu012`, `test_kernel_daemon`,
+`test_astro_d15_host_state_extras`).
+
+---
+
 ## Veredito
 
 **[INTERPRETAÇÃO]** Sim: o sistema ficou autônomo e estável nas últimas

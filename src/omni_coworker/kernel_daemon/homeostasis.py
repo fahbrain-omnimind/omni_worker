@@ -14,10 +14,14 @@ Arquitetura / Architecture:
     - sem asyncio loop interno — cadência externa do daemon;
     - `current_phi` alimentado do mesh `soul.phi` (sublimação:
       phi>0.3 + task CRITICAL ignora EMERGENCY);
-    - thresholds incluem VRAM no max() — GPU conta como recurso.
+    - VRAM é um eixo separado (`gpu_state`); saturação de GPU NÃO
+      rebaixa o estado global do host. O swap_scheduler protege a VRAM
+      (evict/reload do executor). Estado global = max(cpu, ram, disk).
+      [2026-12-06 — correção de equilíbrio: GPU não seda o host inteiro]
 
 Princípios teóricos invocados / Theoretical principles:
-    Homeostase: estados OPTIMAL→EMERGENCY por uso máximo de recursos;
+    Homeostase do host: estados OPTIMAL→EMERGENCY por uso máximo de
+    CPU/RAM/disco; a GPU é reportada à parte (gpu_state/gpu_pressure);
     "soul over body" — tarefa crítica com phi alto sobrevive ao
     throttle (sublimação controlada, não auto-aplicação destrutiva).
 
@@ -51,29 +55,49 @@ class TaskPriority(str, Enum):
 
 @dataclass
 class ResourceMetrics:
-    """cpu/ram/disk/vram snapshot; state = worst axis."""
+    """cpu/ram/disk/vram snapshot.
+
+    `state` = pior eixo do HOST (cpu/ram/disk).
+    `gpu_state` = eixo separado da VRAM; não escala o estado global.
+    """
     cpu_percent: float
     memory_percent: float
     disk_percent: float
     vram_percent: float = 0.0
     timestamp: float = field(default_factory=time.time)
 
-    def get_overall_state(self) -> ResourceState:
-        m = max(self.cpu_percent, self.memory_percent,
-                self.disk_percent, self.vram_percent)
-        if m >= 95: return ResourceState.EMERGENCY
-        if m >= 90: return ResourceState.CRITICAL
-        if m >= 80: return ResourceState.WARNING
-        if m >= 60: return ResourceState.GOOD
+    @staticmethod
+    def _state_from_percent(pct: float) -> ResourceState:
+        if pct >= 95: return ResourceState.EMERGENCY
+        if pct >= 90: return ResourceState.CRITICAL
+        if pct >= 80: return ResourceState.WARNING
+        if pct >= 60: return ResourceState.GOOD
         return ResourceState.OPTIMAL
+
+    def get_host_state(self) -> ResourceState:
+        """Worst HOST axis (cpu/ram/disk) — excludes GPU by design."""
+        return self._state_from_percent(
+            max(self.cpu_percent, self.memory_percent, self.disk_percent))
+
+    def get_gpu_state(self) -> ResourceState:
+        """Separate GPU axis; the swap_scheduler consumes this pressure."""
+        return self._state_from_percent(self.vram_percent)
+
+    def get_overall_state(self) -> ResourceState:
+        """Backward-compatible alias: global state = host state."""
+        return self.get_host_state()
 
     def to_dict(self) -> dict[str, Any]:
         return {"cpu_percent": self.cpu_percent,
                 "memory_percent": self.memory_percent,
                 "disk_percent": self.disk_percent,
                 "vram_percent": self.vram_percent,
+                "gpu_state": self.get_gpu_state().value,
+                "gpu_pressure": self.get_gpu_state() in (
+                    ResourceState.WARNING, ResourceState.CRITICAL,
+                    ResourceState.EMERGENCY),
                 "timestamp": self.timestamp,
-                "state": self.get_overall_state().value}
+                "state": self.get_host_state().value}
 
 
 class HomeostaticController:
@@ -118,7 +142,8 @@ class HomeostaticController:
         self._metrics = m
         self._history.append(m.to_dict())
         self._history = self._history[-100:]
-        state = m.get_overall_state()
+        state = m.get_host_state()
+        gpu_state = m.get_gpu_state()
         action = "monitor"
         sublimated = False
 
@@ -140,7 +165,13 @@ class HomeostaticController:
 
         changed = state != self.prev_state
         self.prev_state = state
-        rec = {"timestamp": time.time(), "state": state.value,
+        rec = {"timestamp": time.time(),
+               "state": state.value,
+               "host_state": state.value,
+               "gpu_state": gpu_state.value,
+               "gpu_pressure": gpu_state in (
+                   ResourceState.WARNING, ResourceState.CRITICAL,
+                   ResourceState.EMERGENCY),
                "action": action, "state_changed": changed,
                "sublimated": sublimated}
         self._regulation_history.append(rec)

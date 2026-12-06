@@ -277,13 +277,13 @@ def _trust_ok_count(cutoff_iso: str) -> int:
 
 
 def _vagus_sedative(cutoff: float) -> float:
-    """Fração de avaliações homeostáticas em ação sedativa (1h).
+    """Fração de avaliações homeostáticas do HOST em ação sedativa (1h).
 
-    kernel.homeostasis publica action=reduce_load|emergency_throttle
-    quando o chassi entra em estresse crítico — é o equivalente real
-    do 'vagus sedative' do affect.rs:88/490 (reduz stress em até 60%).
-    [INTERPRETAÇÃO] mapeamento: sedativo_ativo = ações_parassimpáticas /
-    total de avaliações na janela.
+    Só eventos com `host_state` (CPU/RAM/disco) contam: a VRAM é eixo
+    separado (gpu_state) e não seda o host inteiro. Eventos legados sem
+    `host_state` são ignorados para não carregar a semântica antiga.
+    [INTERPRETAÇÃO] sedativo = ações reduce_load/emergency_throttle do
+    host / total de avaliações do host na janela.
     """
     try:
         con = sqlite3.connect(
@@ -293,6 +293,7 @@ def _vagus_sedative(cutoff: float) -> float:
             rows = con.execute(
                 "SELECT json_extract(payload_json,'$.action'), COUNT(*) "
                 "FROM events WHERE topic='kernel.homeostasis' AND ts > ? "
+                "AND json_extract(payload_json,'$.host_state') IS NOT NULL "
                 "GROUP BY 1", (cutoff,)).fetchall()
         finally:
             con.close()
