@@ -2608,3 +2608,93 @@ O artigo propõe um framework de roteamento adaptativo para redes híbridas comp
 *   **Arquitetura:** Integração do *FasterNet Block* nos módulos *C2f* (criando o `C2f_FB`) para redução de parâmetros.
 *   **Neck:** Substituição do *PANet* pelo *Bi-directional Feature Pyramid Network (BiFPN)* para melhor fusão de características.
 *   **Loss Function:** Uso de **WIoUv3** (Wise-IoU v3) com mecanismo dinâmico não-monotônico para mitigar gradientes prejudiciais de amostras de baixa qualidade.
+
+
+### Corpus Card — `Hybrid-machine-learning-based-3-dimensional-UAV-node-localiz_2025_Cognitive-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Hybrid-machine-learning-based-3-dimensional-UAV-node-localiz_202_fd2b9966.md`
+
+### Síntese de Literatura: Hybrid ML for 3D UAV Localization
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um framework de aprendizado de máquina híbrido para otimizar a localização de nós 3D e a distribuição de recursos em redes sem fio assistidas por UAVs (drones) operando em frequências THz (6G). A tese central é que a combinação de diferentes arquiteturas de redes neurais permite gerenciar a mobilidade dinâmica e a alta densidade de usuários de forma mais eficiente que métodos heurísticos ou de teoria dos jogos tradicionais.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura Híbrida:**
+    *   **GNN (Graph Neural Networks):** Agregação de características espaciais (nós e arestas do grafo de rede).
+    *   **DNN (Deep Neural Networks):** Alocação eficiente de recursos.
+
+
+### Corpus Card — `Improvement-of-multi-parameter-anomaly-detection-method--Add_2025_Cognitive-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Improvement-of-multi-parameter-anomaly-detection-method--Add_202_bed9bd3b.md`
+
+### Síntese de Literatura: Detecção de Anomalias em Parâmetros
+
+**1. Tema & Tese**
+`[DADO]` O estudo aborda a detecção de anomalias em logs de sistema, focando especificamente em **anomalias de parâmetros** (valores numéricos/inteiros) em vez de apenas anomalias de sequência. A tese central é que o uso de modelos BERT (Masked Language Model) apresenta baixa precisão quando os intervalos de parâmetros inteiros se sobrepõem. Para resolver isso, os autores propõem a introdução de **tokens relacionais** (baseados na soma dos valores dos tokens) para aumentar a distância vetorial entre combinações de parâmetros, melhorando a distinção entre estados normais e anômalos.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Método:** Extensão do `BERTMaskedLM` para logs multi-parâmetros.
+*   **Mecanismo de Melhoria:** Adição de um token que codifica a relação entre parâmetros (ex: soma do `TokenID` da lista de parâmetros) para evitar *overfitting* em intervalos sobrepostos.
+*   **Métrica de Desempenho:** Aumento de mais de **0.002 no F1-score** em comparação com métodos anteriores.
+
+
+### Corpus Card — `Innovative-strategy-and-practice-of-using-underwater-robot-fo_2025_Cognitive.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Innovative-strategy-and-practice-of-using-underwater-robot-fo_20_309efcd0.md`
+
+### Síntese de Literatura: Robótica Subaquática e Manutenção Preditiva
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga o uso de robôs subaquáticos (AUVs e ROVs) equipados com IA e sensores para inspeção e manutenção de cabos submarinos. A tese defende que a integração de sistemas robóticos autônomos e manutenção preditiva supera os métodos convencionais (mergulhadores/ROVs tradicionais) ao aumentar a precisão, reduzir custos operacionais e mitigar riscos humanos em ambientes de alta pressão e baixa visibilidade.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Métricas de Ajuste de Modelo:** CFI = 0.94; RMSEA = 0.047; SRMR = 0.052.
+*   **Fator de Influência:** Estratégia de Manutenção & Redução de Custos ($\beta = 0.55, p < 0.01$).
+*   **Tecnologias:** Digital Twinning, Visão 3D, Machine Learning, HUVs (Hybrid Underwater Vehicles) e comunicação acústica/óptica.
+
+
+### Corpus Card — `Integrated-model-for-segmentation-of-glomeruli-in-kidne_2025_Cognitive-Robot.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Integrated-model-for-segmentation-of-glomeruli-in-kidne_2025_Cog_66281b5a.md`
+
+### Síntese de Literatura: FResMRCNN para Segmentação de Glomérulos
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe o modelo **FResMRCNN**, uma evolução da arquitetura Mask R-CNN, para a detecção e segmentação automática de glomérulos em imagens histopatológicas de rins (coloração PAS). A tese defende que a integração de uma **Feature Pyramid Network (FPN)** com um backbone **ResNet101** permite representar características em múltiplas escalas, superando a variabilidade morfológica dos glomérulos e reduzindo a carga de trabalho manual de patologistas.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura:** FResMRCNN (Mask R-CNN + FPN + ResNet101).
+*   **Dataset:** HuBMAP Kidney dataset (microscopia de alta resolução).
+*   **Métricas de Performance:**
+
+
+### Corpus Card — `LFEN--A-language-feature-enhanced-network-for-scene-text_2025_Cognitive-Robo.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/LFEN--A-language-feature-enhanced-network-for-scene-text_2025_Co_b8385935.md`
+
+### Síntese de Literatura: LFEN (Cognitive Robotics, 2025)
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe a **LFEN (Language Feature Enhanced Network)**, uma arquitetura para reconhecimento e correção de texto em cenas naturais. A tese central é que a integração direta de características linguísticas (em vez de uma conexão serial de classificação $\rightarrow$ reconhecimento) mitiga a acumulação de erros e resolve a ambiguidade entre idiomas com caracteres similares, utilizando semântica intrínseca para correção via Seq2Seq.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura LFEN:** Integração de *embeddings* de características de linguagem diretamente no modelo de reconhecimento.
+*   **Extração de Características:** Divisão em módulos de extração de características e redução de dimensionalidade.
+*   **Classificação Multiescala:** Uso de características **globais** e **locais** (amostragem por blocos de imagem) para distinguir idiomas similares.
+
+
+### Corpus Card — `LiPE--Lightweight-human-pose-estimator-for-mobile-applicati_2025_Cognitive-R.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/LiPE--Lightweight-human-pose-estimator-for-mobile-applicati_2025_701b8202.md`
+
+### Síntese de Literatura: LiPE (2025)
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta o **LiPE** (*Lightweight Human Pose Estimator*), um modelo de estimativa de pose humana projetado para dispositivos móveis com recursos computacionais limitados. A tese central é que é possível alcançar alta eficiência computacional (redução drástica de parâmetros e MACs) mantendo uma precisão satisfatória, permitindo aplicações em tempo real para análise de movimentos (ex: educação física) sem a necessidade de hardware de alto desempenho.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura:** Backbone **MobileNetV2** (utiliza *depth-wise convolution* e *inverted bottleneck*) + módulos de *upsampling* via **depthwise separable deconvolution** e *point-wise convolution*.
+*   **Mecanismo de Atenção:** Uso de módulos **Squeeze-and-Excitation (SE)** para pesos dinâmicos de canais.
+*   **Métricas de Eficiência:** Redução de **93.2% em MACs** (operações de multiplicação-acumulação) e **93.9% no número de parâmetros** em relação ao baseline, com perda de apenas 3.2% na precisão.
