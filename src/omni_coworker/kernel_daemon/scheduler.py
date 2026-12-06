@@ -277,6 +277,16 @@ def run_cycle() -> dict[str, Any]:
                     _publish("kernel.cli_supervision", _sv)
         except Exception:
             logger.exception("cli_supervision failed")
+        # body_vector: "memory corporal vetor" (chassi + Dodecatíade + morfologia dendrítica) exposto aos agentes
+        try:
+            from ..agency.body_vector import publish_body_vector as _publish_bv
+
+            _bv = _publish_bv(bundle)
+            if _bv:
+                bundle["body_vector"] = _bv
+                _publish("kernel.body_vector", _bv)
+        except Exception:
+            logger.exception("body_vector failed")
         # ignition: GWT-lite broadcast diversity + synergy proxy (OW-STU-016)
         try:
             from . import ignition

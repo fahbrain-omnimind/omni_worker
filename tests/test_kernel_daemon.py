@@ -167,3 +167,31 @@ def test_cli_supervision_in_tick(tmp_path, monkeypatch):
     sv = bundle.get("cli_supervision")
     assert sv, "cli_supervision ausente no tick"
     assert sv[0]["cli"] == "agy" and sv[0]["verdict"] == "warn"
+
+
+def test_body_vector_current_and_publish(tmp_path, monkeypatch):
+    monkeypatch.setenv("OMNI_STATE_DIR", str(tmp_path))
+    from omni_coworker.agency import body_vector
+
+    bv = body_vector.current_body_vector({})
+    assert "chassis" in bv and "dodecatiad" in bv
+    assert "dendritic_morphology" in bv and "per_model_mps" in bv
+    assert "pressure_level" in bv["chassis"]
+    published = body_vector.publish_body_vector({})
+    assert published["ts"] > 0
+    assert bus.latest("mesh.body_vector") is not None
+
+
+def test_body_vector_in_tick(tmp_path, monkeypatch):
+    log = tmp_path / "act.jsonl"
+    _write_log(log, [{"ts": "1", "model": "m", "gen_tokens": 5,
+                      "chi_eff_mean": 9.1, "pr_traj": 3.5, "svd_entropy_mean": 2.05}])
+    monkeypatch.setattr(collector, "ACTIVATIONS_LOG", log)
+    from omni_coworker.agency import body_vector as _bvmod
+
+    monkeypatch.setattr(_bvmod, "_ACTIVATIONS_LOG", log)
+    bundle = scheduler.run_cycle()
+    bv = bundle.get("body_vector")
+    assert bv is not None, "body_vector ausente no tick"
+    assert "m" in (bv.get("per_model_mps") or {})
+    assert bus.latest("kernel.body_vector") is not None

@@ -477,6 +477,17 @@ def erika_motor(limit: int = 16) -> dict[str, Any]:
     }
 
 
+@app.get("/erika/body-vector")
+def erika_body_vector() -> dict[str, Any]:
+    """Memory corporal vetor: chassis + Dodecatíade + morfologia dendrítica (MPS por modelo)."""
+    try:
+        from ..agency.body_vector import current_body_vector
+
+        return current_body_vector()
+    except Exception as exc:  # noqa: BLE001
+        return {"status": "unavailable", "error": str(exc)}
+
+
 @app.get("/erika/music/state")
 def music_state() -> dict[str, Any]:
     return {**_MUSIC_INJECTOR.state(), "active": _MUSIC_ACTIVE}
