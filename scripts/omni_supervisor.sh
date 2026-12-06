@@ -116,7 +116,7 @@ trigger_up() { # reason
 }
 
 check_once() {
-  local down=() vram=""
+  local down=() discovered=() vram=""
   port_open "$API_PORT" /soul/state || down+=("worker_api:8081")
   port_open "$ANALYST_PORT" || down+=("brain_analyst:8098")
   port_open "$EXECUTOR_PORT" || down+=("brain_executor:8099")
@@ -126,8 +126,21 @@ check_once() {
   for svc in state_guard swap_scheduler archive_loop pulse_sync; do
     pid_alive "$svc" || down+=("$svc")
   done
+  # Descoberta dinâmica de daemons/timers extras registrados em runtime_config/pids/*.pid
+  local pf svc
+  for pf in "$PID_DIR"/*.pid; do
+    [ -e "$pf" ] || continue
+    svc=$(basename "$pf" .pid)
+    case "$svc" in
+      .*|worker_api|brain_analyst|brain_executor|brain_judge|omni_supervisor|state_guard|swap_scheduler|archive_loop|pulse_sync)
+        continue ;;
+    esac
+    discovered+=("$svc")
+    pid_alive "$svc" || down+=("$svc")
+  done
   vram=$(nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits 2>/dev/null | head -1 | tr -d ' ' || echo "n/a")
 
+  local disc_csv; disc_csv=$(IFS=,; echo "${discovered[*]:-}")
   if [ "${#down[@]}" -eq 0 ]; then
     if [ -s "$FAIL_COUNT_FILE" ] && [ "$(cat "$FAIL_COUNT_FILE")" != "0" ] || [ -f "$CIRCUIT_FILE" ]; then
       echo 0 > "$FAIL_COUNT_FILE"
@@ -135,23 +148,24 @@ check_once() {
       log "[OK] topologia recuperada — falhas resetadas" >> "$LOG_DIR/supervisor.log"
       publish_event "recovered" "{}"
     fi
-    status_json "ok" "" "$vram"
+    status_json "ok" "" "$vram" "$disc_csv"
     return 0
   fi
 
   local reason; reason=$(IFS=,; echo "${down[*]}")
   log "[DOWN] ${down[*]} (vram ${vram}MiB)" >> "$LOG_DIR/supervisor.log"
-  status_json "degraded" "$reason" "$vram"
+  status_json "degraded" "$reason" "$vram" "$disc_csv"
   publish_event "component_down" "{\"down\": [\"$(IFS=\",\"; echo "${down[*]}")\"]}"
   trigger_up "$reason"
   return 1
 }
 
-status_json() { # state, reason, vram
-  "$VENV_PYTHON" - "$1" "$2" "$3" "$STATUS_JSON" <<'PY' 2>/dev/null || true
+status_json() { # state, reason, vram, discovered
+  "$VENV_PYTHON" - "$1" "$2" "$3" "$STATUS_JSON" "${4:-}" <<'PY' 2>/dev/null || true
 import json, sys, time
-state, reason, vram, path = sys.argv[1:5]
+state, reason, vram, path, disc = sys.argv[1:6]
 doc = {"ts": time.time(), "state": state, "down": reason.split(",") if reason else [],
+       "discovered": [x for x in disc.split(",") if x],
        "vram_mib": vram, "pid_dir": "runtime_config/pids"}
 try:
     with open(path, "w") as f:
