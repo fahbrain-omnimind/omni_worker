@@ -105,6 +105,14 @@ def main() -> int:
     else:
         errors["predictions"] = "missing:predictions"
 
+    docs_figures = REPO_ROOT / "docs" / "figures"
+    if renders and docs_figures.is_dir():
+        import shutil
+        for p_str in renders.values():
+            src_p = Path(p_str)
+            if src_p.is_file():
+                shutil.copy2(src_p, docs_figures / src_p.name)
+
     summary: dict[str, Any] = {
         "origin": result.get("origin"),
         "snapshots": sorted(snaps),
