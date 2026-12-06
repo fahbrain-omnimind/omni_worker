@@ -538,3 +538,63 @@ O estudo apresenta a geração de um conjunto de dados aprimorado de fatores de 
 *   **Hipótese do Equilíbrio MR:GR:** O MR possui afinidade 10x maior que o GR.
     *   **MR (Alta afinidade):** Ativado continuamente; regula o tônus basal e a resposta rápida (vigilância, medo, seleção de *coping*).
     *   **GR (Baixa afinidade):** Ativado durante picos de estresse/circadianos; regula a adaptação, gasto energético, memória e o feedback negativo (evitar *overshoot* inflamatório).
+
+
+### Corpus Card — `Sensorimotor-foundations-of-self-conscious_2024_Current-Opinion-in-Behaviora.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Sensorimotor-foundations-of-self-conscious_2024_Current-Opinion-_ba7b40b7.md`
+
+### Síntese de Literatura: Fundamentos Sensorimotores da Autoconsciência
+
+**[DADO] Tema & Tese**
+O artigo revisa a gênese da autoconsciência pré-reflexiva *in utero*. A tese central é que a consciência não emerge apenas de processos corticais tardios, mas de uma **organização sensorimotora antecipatória** e de uma agência expressa através de engajamento autogerativo (ex: sucção do polegar), estabelecendo a base para a consciência reflexiva adulta.
+
+**[DADO] Conceitos/Métricas-chave**
+* **Agência Sensorimotora:** Capacidade do feto de organizar movimentos corporalmente de forma prospectiva (com foco no futuro/resultado da ação).
+* **Consciência Pré-reflexiva:** Estado de percepção de si como agente, anterior à linguagem ou abstração.
+* **Antecipação Perceptual:** Evidência de planejamento de ação (ex: alcance para o toque) detectada via ultrassonografia 4D e análise cinemática.
+* **Dinâmica Intrínseca:** O organismo é visto como um sistema dinâmico que acomoda respostas a ações de forma não-reflexiva.
+
+
+### Corpus Card — `(E-Book Mathematics)Wilfred Kaplan(Advanced Calculus Fifth Edition 2003)(300Dpi)(754S) Pearson Education & Prentice Hall.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/E-Book_Mathematics_Wilfred_Kaplan_Advanced_Calculus_Fifth_Editi_12d6942e.md`
+
+### Síntese de Literatura: Advanced Calculus (Wilfred Kaplan)
+
+**1. Tema & Tese**
+`[DADO]` O texto é o prefácio e o índice remissivo da 5ª edição de *Advanced Calculus* de Wilfred Kaplan. A tese central é a aplicação de métodos matemáticos rigorosos (cálculo multivariável, análise real e equações diferenciais) para resolver problemas complexos de engenharia, com ênfase em motivação física e aplicações práticas (como vibrações e termodinâmica).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Álgebra Linear & Geometria:** Vetores (produto escalar/triplo), determinantes, matrizes, transformações lineares e tensores (covariantes/contravariantes).
+*   **Cálculo Multivariável:** Derivadas parciais, gradiente, divergência, rotacional (curl), integrais de linha e superfície, e o Teorema de Stokes.
+*   **Análise & Séries:** Séries de Fourier, séries de Taylor, séries de Laurent, convergência uniforme e o teste da raiz.
+
+
+### Corpus Card — `1-s2.0-S0273117726013268-main.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/1-s2.0-S0273117726013268-main.pdf_ddb192a6.md`
+
+### Síntese de Literatura: TomoNet
+
+**1. Tema & Tese**
+`[DADO]` O estudo apresenta o **TomoNet**, um framework de aprendizado profundo baseado em redes neurais para tomografia GNSS. A tese central é que o uso de um **Multilayer Perceptron (MLP)** com um módulo de ponderação de elevação treinável pode substituir as inversões clássicas de mínimos quadrados, superando a instabilidade, o alto custo computacional e a sensibilidade à geometria de observação das técnicas tradicionais para o monitoramento da refratividade troposférica.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura:** MLP (Multilayer Perceptron) + Módulo de ponderação de elevação (adaptável à geometria).
+*   **Objetivo:** Mapeamento direto da inversão entre o vetor de atraso inclinado (*slant-delay*) e o campo de refratividade 3D.
+*   **Métricas de Desempenho:** Redução de até **25% no RMSE** em baixas altitudes e **14% de redução média** no erro em todas as altitudes comparado ao método ATOM.
+
+
+### Corpus Card — `1-s2.0-S1359645426007858-main.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/1-s2.0-S1359645426007858-main.pdf_cf7edb62.md`
+
+### Síntese de Literatura: Modelagem PFC de Coarsening de Subgrãos
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga o fenômeno de **coarsening (engrossamento) de subgrãos** em metais deformados plasticamente através de modelagem *Phase Field Crystal* (PFC). A tese central é que o engrossamento ocorre via dissolução/rearranjo de sub-fronteiras e migração de fronteiras de subgrãos (SGBs), e que a presença de fronteiras de alto ângulo (HAGBs) **não é um pré-requisito** para esse processo, sendo que o engrossamento pode ser mais eficiente na ausência delas.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **PFC (Phase Field Crystal):** Método de mesoescala que mantém resolução atômica e permite escalas de tempo estendidas (superando limitações de Dinâmica Molecular).
+*   **Mecanismos de Evolução:** Migração de fronteiras de subgrãos (SGB migration), coalescência de subgrãos e rotação de rede (lattice rotation).
+*   **Estruturas Envolvidas:** Dislocation entanglements (emaranhados), subgrain boundaries (SGBs - baixo ângulo <15°) e high-angle grain boundaries (HAGBs - alto ângulo >15°).
