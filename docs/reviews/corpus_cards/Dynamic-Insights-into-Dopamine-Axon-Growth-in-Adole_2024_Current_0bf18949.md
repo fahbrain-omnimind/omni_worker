@@ -2,23 +2,24 @@
 
 - **fonte:** `/content/neuro_system_engineering_mathematics/txt/ScienceDirect_articles_15Nov2026_10-29-32.744/Dynamic-Insights-into-Dopamine-Axon-Growth-in-Adole_2024_Current-Opinion-in-.pdf.txt`
 - **modelo:** `gemma-local-26b`
-- **utc:** `2026-12-06T13:54:56.968055+00:00`
+- **utc:** `2026-12-06T14:00:25.407981+00:00`
 
 ### Síntese de Literatura: Dinâmica Dopaminérgica na Adolescência
 
 **1. Tema & Tese**
-`[DADO]` A pesquisa foca na maturação do sistema dopaminérgico mesocorticolímbico durante a adolescência. A tese central argumenta que a adolescência é um **período crítico de neuroplasticidade**, onde o crescimento axonal dopaminérgico (especialmente em direção ao córtex pré-frontal - PFC) é dinâmico e suscetível a influências ambientais (estresse, substâncias), o que correlaciona o atraso ou alteração nesse crescimento ao risco de transtornos psiquiátricos na vida adulta.
+`[DADO]` O estudo aborda a maturação do sistema dopaminérgico mesocorticolímbico durante a adolescência. A tese central é que a adolescência é um **período crítico de neuroplasticidade**, onde o crescimento axonal dopaminérgico (especialmente em direção ao córtex pré-frontal - PFC) é dinâmico e suscetível a influências ambientais (estresse, substâncias), o que pode determinar o risco de transtornos psiquiátricos na vida adulta.
 
 **2. Conceitos/Equações/Métricas-chave**
 `[DADO]`
 * **Heterogeneidade da VTA:** Populações neuronais distintas (medial-posterior $\rightarrow$ PFC; lateral $\rightarrow$ NAcc) com perfis transcriptômicos únicos.
-* **Eixo Netrin-1/DCC:** Sistema de sinalização molecular essencial para o *pathfinding* (orientação) e alvo para intervenções em depressão.
-* **Dinâmica de Crescimento:** O NAcc atinge níveis adultos precocemente (PND 20 em roedores), enquanto a inervação do PFC aumenta gradualmente durante a adolescência.
-* **Janelas de Plasticidade:** Períodos de "sensibilidade diferencial" onde a expressão gênica e a conectividade são altamente moduláveis por estímulos externos.
+* **Crescimento Axonal Gradual:** Diferença de maturação entre o NAcc (atinge níveis adultos precocemente) e o PFC (crescimento gradual da adolescência para a idade adulta).
+* **Via de Guia Netrin-1/DCC:** Sistema molecular crucial para o direcionamento (pathfinding) dos axônios dopaminérgicos.
+* **Janelas de Plasticidade:** Períodos em que populações neuronais são altamente suscetíveis a estímulos internos ou externos.
+* **Pico de Incidência:** Meta-análise indica que o pico de início de transtornos psiquiátricos ocorre em torno dos 14.5 anos.
 
 **3. Aplicação ao `omni_worker`**
 `[INTERPRETAÇÃO]`
-* **`affect 28D` & `desire/refusal`:** A maturação assíncrona entre o NAcc (recompensa/desejo) e o PFC (controle/refusal) explica desequilíbrios no processamento de afetos e impulsividade.
-* **`homeostase (host != gpu_state)`:** O sistema dopaminérgico busca um estado de equilíbrio funcional, mas o "host" (ambiente/estresse) pode desviar o "gpu_state" (arquitetura neural/conexões), gerando um erro de trajetória que não se estabiliza na homeostase esperada.
-* **`metaestabilidade`:** A transição entre o estado juvenil e adulto é um estado de alta plasticidade (metaestável), onde pequenas perturbações podem colapsar o sistema para um estado patológico.
-* **`kernel.self_review`:** A necessidade de monitorar o "crescimento" de processos internos (axonal/algorítmico) para evitar que o desvio de trajetória durante fases críticas comprometa a integridade do sistema a longo prazo.
+* **`affect 28D` & `desire/refusal`:** A maturação assíncrona entre o sistema de recompensa (NAcc) e o controle cognitivo (PFC) explica a desregulação entre o impulso/desejo e a capacidade de recusa/controle, fundamentando a volatilidade do *affect*.
+* **`homeostase (host != gpu_state)`:** O crescimento axonal é um processo de "ajuste fino" (fine-tuning). Se o ambiente (host) impõe estresse, a trajetória de maturação desvia do estado de equilíbrio ideal (gpu_state), gerando vulnerabilidade sistêmica.
+* **`metaestabilidade`:** A transição entre populações neuronais e a plasticidade de janelas temporais sugerem um sistema em estado de transição constante, onde o equilíbrio entre estabilidade estrutural e flexibilidade funcional é crítico.
+* **`kernel.self_review`:** A análise de trajetórias de desenvolvimento (transcriptômica e axonal) atua como um mecanismo de auditoria do sistema, onde falhas no "pathfinding" (guia Netrin-1) resultam em erros de execução (transtornos psiquiátricos).

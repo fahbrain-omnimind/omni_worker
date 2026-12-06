@@ -2,24 +2,24 @@
 
 - **fonte:** `/content/neuro_system_engineering_mathematics/txt/ScienceDirect_articles_15Nov2026_10-29-32.744/Developmental-exposure-to-cannabis-compromises-do_2024_Current-Opinion-in-Be.pdf.txt`
 - **modelo:** `gemma-local-26b`
-- **utc:** `2026-12-06T13:54:40.588151+00:00`
+- **utc:** `2026-12-06T14:00:10.527270+00:00`
 
-### Síntese de Literatura: Desenvolvimento e Cannabis
+### Síntese de Literatura: Desenvolvimento e Dopamina
 
 **1. Tema & Tese**
-`[DADO]` A exposição ao THC (cannabis) durante janelas críticas do neurodesenvolvimento (gestação e adolescência) compromete a maturação do sistema dopaminérgico. A tese central é que essa interferência no sistema endocanabinoide desvia a trajetória de desenvolvimento de circuitos cerebrais, aumentando a vulnerabilidade a transtornos psiquiátricos (como esquizofrenia) e comportamentos mal-adaptativos na vida adulta.
+`[DADO]` A exposição ao cannabis (especialmente THC) durante janelas críticas do neurodesenvolvimento (gestação e adolescência) compromete a maturação do sistema dopaminérgico mesolímbico. A tese central é que essa interferência entre o sistema endocanabinoide e a dopamina altera trajetórias de desenvolvimento, aumentando a vulnerabilidade a transtornos psiquiátricos (ex: esquizofrenia) e comportamentos mal-adaptativos na vida adulta.
 
-**2. Conceitos/Equações/Métricas-chave**
+**2. Conceitos/Métricas-chave**
 `[DADO]`
-* **Sistemas Interconectados:** Interação funcional entre o sistema dopaminérgico (mesolímbico) e o sistema endocanabinoide.
-* **Janelas de Susceptibilidade:** Períodos de alta plasticidade (adolescência/fetal) onde insultos ambientais causam danos persistentes.
-* **Variáveis de Risco:** Concentração de THC, potência da substância e exposição *in utero*.
-* **Diferencial de Resposta:** Modulação por estados hormonais e dimorfismo sexual na expressão gênica e plasticidade sináptica.
-* **Desfechos:** Déficits cognitivos, alterações na arquitetura dendrítica e desregulação de circuitos de recompensa.
+* **Interação Dopamina-Endocanabinoide:** Regulação mútua em circuitos de recompensa e basal ganglha.
+* **Janelas de Susceptibilidade:** Períodos de alta plasticidade (adolescência/fetal) onde insultos ambientais causam danos permanentes.
+* **Vulnerabilidade Diferencial:** A resposta ao THC varia conforme o estado hormonal, endocanabinoide e predisposição genética.
+* **Disfunção Mesolímbica:** Alteração na sinalização de recompensa, atenção, cognição e humor.
+* **Fatores de Risco:** Concentração de THC, legalização/acessibilidade e exposição *in utero*.
 
 **3. Aplicação ao `omni_worker`**
 `[INTERPRETAÇÃO]`
-* **`affect 28D` & `desire/refusal`:** A desregulação do sistema de recompensa (dopamina) altera o gradiente de motivação, afetando o equilíbrio entre o impulso de busca (*desire*) e a capacidade de regulação/recusa (*refusal*), impactando diretamente o processamento de estados afetivos.
-* **Homeostase (`host != gpu_state`):** A exposição externa (cannabis) atua como um "ruído" ambiental que altera o *set-point* biológico, criando uma divergência entre o estado de desenvolvimento esperado (*host*) e o estado funcional real (*gpu_state*), gerando instabilidade sistêmica.
-* **`metaestabilidade`:** A interferência na maturação de circuitos sugere que o sistema perde sua capacidade de retornar a estados estáveis após estímulos, operando em regimes de desequilíbrio dinâmico (vulnerabilidade psiquiátrica).
-* **`kernel.self_review`:** O desvio na trajetória de desenvolvimento representa uma falha na "auto-correção" dos programas de diferenciação neuronal, onde o erro de execução (insulto ambiental) é codificado permanentemente no hardware neural.
+* **`affect 28D` & `desire/refusal`:** A desregulação do sistema de recompensa (dopamina) altera o gradiente de valor entre o desejo (busca por recompensa/estímulo) e a recusa (controle de impulsos), desestabilizando o processamento afetivo.
+* **Homeostase (`host != gpu_state`):** O uso de substâncias durante o desenvolvimento cria um descompasso entre o estado biológico do "host" (neurodesenvolvimento) e o estado de processamento esperado, gerando um erro de trajetória que não pode ser corrigido apenas com "reboot" (intervenção tardia).
+* **Metaestabilidade:** A exposição altera a dinâmica de transição entre estados de equilíbrio neural, tornando o sistema propenso a estados patológicos (psicose) sob estresse.
+* **`kernel.self_review`:** O sistema de monitoramento interno (feedback dopaminérgico) é corrompido, impedindo que o agente corrija desvios de comportamento de forma eficaz durante a fase de aprendizado/maturação.
