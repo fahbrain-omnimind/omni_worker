@@ -36,7 +36,10 @@ def _latest_topic_payload(topic: str) -> dict[str, Any] | None:
         if hist and isinstance(hist[-1].get("payload"), dict):
             return hist[-1]["payload"]
     except Exception:
-        logger.debug("%s unavailable from bus/store", topic, exc_info=True)
+        if topic == "kernel.cycle":
+            logger.warning("kernel.cycle unavailable from bus", exc_info=True)
+        else:
+            logger.debug("%s unavailable from bus/store", topic, exc_info=True)
     return None
 
 

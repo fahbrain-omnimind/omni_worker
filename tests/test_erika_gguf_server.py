@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import subprocess
 
-from omni_coworker.server import erika_gguf_server as egs
+import pytest
+
+pytest.importorskip("torch")
+from omni_coworker.server import erika_gguf_server as egs  # noqa: E402
 
 
 def test_query_vram_gb_returns_used_and_total(monkeypatch):
