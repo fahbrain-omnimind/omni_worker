@@ -3853,3 +3853,153 @@ Verificação rápida de mais 4 arquivos para fechar os achados (abstracts):
 ## 10 achados (com caminho)
 
 1. **Stress ≠ focus — afeto é multidimensional, não escalar** [DADO]: em LOSO estrito (N=13), regressão de estresse falhou (ρ=−0.006, p=0.97) mas foco foi significativo (ρ=0.52, p<0.001); correlação stress–focus fraca e *positiva* (ρ=0.33). `Multimodal-Eye-Tracking-...-Stres_2026_Procedia-Comp.pdf.txt` — lição: estimar "estado interno" como escalar único é methodologicalamente errado.
+
+
+### Corpus Card — `Text-GCFExplainer--Global-Counterfactual-Explainer-for-G_2026_Procedia-Compu.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Text-GCFExplainer--Global-Counterfactual-Explainer-for-G_2026_Pr_1923c72f.md`
+
+### Síntese de Literatura: Text-GCFExplainer
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe o **Text-GCFExplainer**, um framework de explicabilidade global para Graph Neural Networks (GNNs) aplicadas a dados textuais (via grafos de dependência sintática). A tese central é que, enquanto métodos atuais de explicabilidade contrafactual são locais (focados em instâncias individuais), é necessário um método que capture o comportamento global do modelo em nível de dataset para o domínio de NLP, garantindo fluência linguística e regras de recurso reutilizáveis.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Representação:** Grafos de dependência $G = (V, E)$ onde nós são palavras com atributos sintáticos/semânticos.
+*   **Operações de Edição de Grafo:** Modificações linguisticamente restritas para gerar contrafactuais.
+*   **Métricas de Qualidade:** Perplexidade (para garantir fluência textual), Cobertura (coverage), Custo (cost) e Tempo de execução (runtime).
+
+
+### Corpus Card — `The-impact-of-the-algorithm-AI--specifically-method-HS-_2026_Procedia-Comput.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/The-impact-of-the-algorithm-AI--specifically-method-HS-_2026_Pro_2b42138e.md`
+
+### Síntese de Literatura: Algoritmo HS-PSO em Manobras Navais
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga a otimização da trajetória de navios em manobras portuárias utilizando inteligência de enxame. A tese central é que o método híbrido **PSO-HS** (Particle Swarm Optimization com *Hybrid Strategy*), incorporando **aprendizado reverso** (*reverse learning*) e **ajuste de peso adaptativo**, supera o PSO clássico ao alcançar resultados superiores de eficiência e estabilidade com menor investimento computacional e minimização de tempo/energia.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Algoritmo:** PSO-HS (Híbrido com estratégia de aprendizado reverso e peso de inércia adaptativo).
+*   **Controle:** Controlador baseado em **Desigualdades de Matrizes Lineares (LMI)** para sistemas não-lineares.
+*   **Função Objetivo:** Otimização baseada em três condições:
+
+
+### Corpus Card — `The-level-of-artificial-intelligence-adoption-in-E_2026_Procedia-Computer-Sc.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/The-level-of-artificial-intelligence-adoption-in-E_2026_Procedia_4ab84798.md`
+
+### Síntese de Literatura: Adoção de IA na UE (2026)
+
+**1. Tema & Tese**
+`[DADO]` O estudo analisa a diversidade da adoção de ferramentas de Inteligência Artificial (IA) em empresas da União Europeia, correlacionando o nível de implementação com o tamanho da organização (PMEs vs. Grandes Empresas) e a maturidade digital. A tese central é que o tamanho da empresa é um fator determinante: grandes empresas lideram a adoção, mas apresentam alta heterogeneidade (falta de estratégia unificada), enquanto PMEs possuem baixa adoção, porém com processos mais homogêneos.
+
+**2. Conceitos/Métricas-chave**
+`[DADO]`
+* **Variáveis de Implementação:** Planejamento, implementação inicial e uso avançado.
+* **Determinantes de Sucesso:** Qualidade de dados, infraestrutura de TI, competências de funcionários e governança (ética/segurança).
+* **Barreiras de Entrada:** Acesso a financiamento, gestão de dados e integração com sistemas legados.
+
+
+### Corpus Card — `Toward-Structured-Expectation-Management-in-AI-Project_2026_Procedia-Compute.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Toward-Structured-Expectation-Management-in-AI-Project_2026_Proc_18f0ee51.md`
+
+### Síntese de Literatura: Gestão de Expectativas em Projetos de IA
+
+**1. Tema & Tese**
+`[DADO]` O artigo aborda a complexidade de alinhar expectativas divergentes de múltiplos stakeholders (desenvolvedores, especialistas de domínio, gestores) em projetos de Machine Learning (ML). A tese central é que o uso de **Assurance Cases** (casos de garantia), estruturados por um **Modelo de Referência**, permite transformar expectativas implícitas em argumentos explícitos e justificáveis, mitigando riscos e aumentando a transparência no ciclo de vida da IA.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Assurance Case:** Método sistemático para substanciar alegações (*claims*) através da decomposição em sub-alegações apoiadas por evidências.
+*   **Goal Structuring Notation (GSN):** Notação utilizada para organizar visualmente a hierarquia de objetivos e evidências.
+*   **Modelo de Referência para Controle de Expectativas:** Estrutura que guia a identificação de premissas contextuais e estratégias de decomposição.
+
+
+### Corpus Card — `Unmasking-Cultural-Patterns--Sensitivity-Analysis-of_2026_Procedia-Computer-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Unmasking-Cultural-Patterns--Sensitivity-Analysis-of_2026_Proced_8986496b.md`
+
+### Síntese de Literatura: Unmasking Cultural Patterns
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga a classificação automática da origem geográfica de músicas tradicionais através de *Music Information Retrieval* (MIR). A tese central é que características acústicas (rítmicas, melódicas e timbrísticas) possuem uma ligação estatisticamente significativa com a identidade cultural/geográfica, e que a análise de sensibilidade pode identificar os descritores mais discriminativos, permitindo a redução de dimensionalidade sem perda de precisão.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Descritores de Áudio:** 240 features divididas em: Rítmicas, Melódicas e Timbrísticas (espectrais).
+*   **Métricas de Importância (Análise de Sensibilidade):** 
+    *   *Permutation Feature Importance* (PFI).
+
+
+### Corpus Card — `Using-Physical-and-Statistical-Features-for-Explainable_2026_Procedia-Comput.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Using-Physical-and-Statistical-Features-for-Explainable_2026_Pro_4534aa35.md`
+
+### Síntese de Pesquisa: Explainable AI em Propagação de Infrassom
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe um framework de **IA Explicável (XAI) centrada em dados** para modelagem de propagação de infrassom na média atmosfera. A tese central é que a robustez de modelos de aprendizado profundo (como CRNNs) frente a condições **Out-of-Distribution (OOD)** pode ser prevista através da análise de métricas de distância entre as estatísticas físicas do conjunto de treinamento e os dados de inferência, permitindo diagnosticar falhas de generalização sem necessidade de retreinamento.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Objetivo de Saída:** Estimativa de *Transmission Loss* (TL) (perda de transmissão de ondas acústicas).
+*   **Descritores Físicos (Features):**
+    *   Comprimentos de **autocorrelação espacial** (escala de coerência).
+
+
+### Corpus Card — `Vector-Quantized-Graph-Learning-for-Drug-Disease-Associat_2026_Procedia-Comp.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Vector-Quantized-Graph-Learning-for-Drug-Disease-Associat_2026_P_db6ae0ea.md`
+
+Como o arquivo fornecido contém apenas o cabeçalho e metadados (sem o corpo do texto técnico ou equações), a síntese baseia-se na estrutura de metadados disponível:
+
+**1. Tema & Tese**
+`[DADO]` O artigo, publicado na *Procedia Computer Science* (2026), propõe o uso de **Vector-Quantized Graph Learning (VQGL)** para a associação entre fármacos e doenças (*Drug-Disease Association*). A tese central foca em otimizar a representação de dados complexos em grafos através de quantização vetorial para melhorar a precisão na descoberta de relações biológicas.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]` 
+* **Vector Quantization (VQ):** Técnica de compressão/quantização de representações contínuas em códigos discretos.
+* **Graph Learning:** Aprendizado de representações em estruturas de grafos (nós e arestas).
+* **Drug-Disease Association (DDA):** Problema de predição de interações entre entidades químicas e patológicas.
+
+
+### Corpus Card — `Virtual-Conductor---Recording-a-Gesture-Database-fo_2026_Procedia-Computer-S.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Virtual-Conductor---Recording-a-Gesture-Database-fo_2026_Procedi_d98a5e48.md`
+
+### Síntese de Pesquisa: Virtual Conductor (2026)
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta o desenvolvimento de um banco de dados multimodal de gestos de regência orquestral, capturados via sensores de movimento e orientação. A tese central é que a criação de um dataset especializado e um modelo de IA de autoaprendizado permite o reconhecimento de uma "gramática gestual" complexa (tempo, dinâmica e articulação), viabilizando plataformas educacionais interativas para regentes.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Sistemas de Regência:** Divisão funcional entre mão direita (organização temporal/compassos como 3/4, 4/4) e mão esquerda (expressividade, dinâmica e articulação).
+*   **Métricas de Precisão:** Referência a modelos de alta acurácia (97–100%) em datasets de captura de movimento via Redes Neurais (NN), Random Forests (RF) e SVM.
+*   **Técnicas de Processamento:** Uso de *Dynamic Time Warping* (DTW) para reconhecimento de padrões e *Machine Learning* para tradução de trajetórias espaciais em comandos musicais.
+
+
+### Corpus Card — `Virtual-Human-Generative-Model--Masked-Modeling-Approach_2026_Procedia-Compu.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Virtual-Human-Generative-Model--Masked-Modeling-Approach_2026_Pr_abb4ce9c.md`
+
+### Síntese de Literatura: VHGM-MAE
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta o **VHGM-MAE**, um modelo generativo baseado em *Masked Autoencoders* (MAE) projetado para o *Virtual Human Generative Model*. A tese central é que o uso de uma arquitetura baseada em **Transformers** com paradigma de **modelagem mascarada** permite reconstruir atributos de saúde faltantes e gerar dados sintéticos em cenários de alta dimensionalidade ($p > 2000$), heterogeneidade de tipos de dados e dados faltantes não aleatórios (MNAR).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura:** *Transformer-based Masked Autoencoder* (MAE) para capturar dependências complexas.
+*   **Abordagem de Probabilidade:** *Likelihood-based modeling* para lidar com dados multimodais (reais, ordinais, categóricos, contagem).
+*   **Desafios Superados:** 
+
+
+### Corpus Card — `When-Agile-Transformation-Meets-Resistance--Insights-fr_2026_Procedia-Comput.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/When-Agile-Transformation-Meets-Resistance--Insights-fr_2026_Pro_446b803e.md`
+
+### Síntese de Literatura: Resistência à Transformação Ágil
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga a resistência à mudança durante a transição para práticas ágeis no contexto de transformações digitais. A tese central é que a resistência não deve ser vista apenas como oposição às práticas ágeis em si, mas como uma reação a **disrupções organizacionais** profundas causadas pelos diferentes modos de integração da agilidade.
+
+**2. Conceitos/Métricas-chave**
+`[DADO]`
+* **Modos de Integração Ágil:** Progressiva (equipes isoladas), Parcial (ambientes híbridos) e Total (toda a organização).
+* **Categorias de Resistência:** Fatores culturais, estruturais e relacionados a papéis (roles).
+* **Drivers de Disrupção:** Incerteza de papéis, interrupção de rotinas estabelecidas e desafios de coordenação em ambientes híbridos.
