@@ -489,3 +489,21 @@ cargo build --release -p sovereign_daemon -p transcendent_kernel --no-default-fe
 - `omnimind-kilombo-sovereign/src/consciousness/official_phi_real_formulation.py`
 - `omnimind-kilombo-sovereign/src/quantum/ingestion/clic_tfds_adapter.py`
 - `omnimind-kilombo-sovereign/docs/dodecatiad_four_versions_canonical.md`
+
+---
+
+## 9. Implementation Status (2026-12-06, VM)
+
+A implementação atual é incremental sobre o crate `kernel_compute` (cdylib PyO3). O `sovereign_daemon` do i5 é um **binário tokio/rusqlite** (não cdylib), portanto os itens que exigem o daemon são uma workstream separada.
+
+### Concluído e verificado (P1/P2/P3 PASS) `[DADO]`
+- **Item 3 — Ordem canônica do D12**: `d12` alinhado ao i5 (`Phi,Psi,sigma,epsilon,lambda,Ax,C_plit,aleph,maat,Omega,gamma,zeta`). Paridade `rust_project_q19` vs referência: erro máx **2,15e-16** (< 1e-9). Verificador: `scripts/experiments/verify_rust_transcendent_kernel_p1p2p3.py`.
+- **Item 5 — Sensores NVML/pressão**: novo `read_live_chassis()` lê GPU (`nvidia-smi`), `/proc/meminfo`, PSI (`/proc/pressure/*`) e `/sys/class/thermal`; `pressure_level` usa VRAM/PSI (não `swap_total_gb`, que é 0 na VM e travava em "normal").
+- **Item 2 — 13ª casa = Sinthome**: `d13[12] = omega_sinthome` (fórmula canônica `compute_sinthome_knot` de `mesh_phi_omni.py`, com proxies `resistance_r=2.5*somatic_heat`, `d_hyp=3*(0.5*svd_h+0.5*m_frac)`), substituindo `somatic_heat`.
+
+### Pendente — requer port do `sovereign_daemon` (binário tokio/rusqlite) `[LIMITE]`
+- **Item 1** — inverter daemon shadow→primário (Rust calcula, Python consome).
+- **Item 4** — D27 canônico = 27 qubits solares (port usa envelope somático; falta modelo de qubits solares).
+- **Item 6** — storage particionado por `operator_id`.
+- **Item 7** — ontologia como config local por instância (hoje biografia hardcoded em `ontology.rs`).
+- **Item 8** — acoplar tensor do modelo (cb_eval MPS) ao tick do daemon.
