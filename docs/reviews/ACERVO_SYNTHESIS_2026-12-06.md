@@ -3183,3 +3183,153 @@ O estudo investiga o desequilíbrio entre a oferta de conquistas científicas e 
 *   **Mecanismos de Comutação:** Transição entre *filamentary switching* (abrupto) e *area-dependent switching* (dependente da área, mediado por barreiras de interface).
 *   **Transporte de Carga:** Envolve processos como emissão Schottky, Poole-Frenkel e condução limitada por carga espacial (SCLC).
 *   **Métricas de Desempenho:** 
+
+
+### Corpus Card — `Lead-free-Cs2CuBiCl6-double-perovskite-for-ReRAM-_2026_Memories---Materials-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Lead-free-Cs2CuBiCl6-double-perovskite-for-ReRAM-_2026_Memories-_79e84f99.md`
+
+### Síntese de Literatura: Cs2CuBiCl6 para ReRAM
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga a perovskita dupla livre de chumbo, **Cs2CuBiCl6**, como camada ativa para memórias de acesso aleatório resistivas (ReRAM). A tese defende que este material é uma alternativa sustentável e estável para computação neuromórfica, onde o desempenho de comutação (switching) é dependente da natureza química dos eletrodos utilizados.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Mecanismos de Comutação:** 
+    *   *Electrochemical Metallization (ECM):* em eletrodos ativos.
+    *   *Valence Change Mechanism (VCM):* em eletrodos inertes.
+
+
+### Corpus Card — `Memory-power-efficient-2-D-FIR-filter-designs-explo_2026_Memories---Material.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Memory-power-efficient-2-D-FIR-filter-designs-explo_2026_Memorie_3f609e6c.md`
+
+### Síntese de Literatura: Filtros FIR 2-D Eficientes em Memória
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe arquiteturas VLSI para filtros FIR 2-D que otimizam o consumo de energia e a área através da exploração de simetrias nos coeficientes (Simetria Rotacional de Quatro Pontas - FRS e Simetria Octogonal - OS). A tese central é que a combinação de simetrias complexas com a Aritmética Distribuída (DA) de porta dupla e processamento em bloco reduz drasticamente a complexidade aritmética e o uso de memória sem perda de qualidade de imagem.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Simetrias:** FRS (Four-Fold Rotational Symmetry) e OS (Octagonal Symmetry).
+*   **Técnica de Cálculo:** Aritmética Distribuída (DA) baseada em LUT (Look-Up Table) de porta dupla.
+*   **Métricas de Desempenho (OS vs. State-of-the-art):**
+
+
+### Corpus Card — `True-random-number-generators-in-modern_2026_Memories---Materials--Devices--.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/True-random-number-generators-in-modern_2026_Memories---Material_8b4d70aa.md`
+
+### Síntese de Literatura: TRNGs em Criptografia Moderna
+
+**1. Tema & Tese**
+`[DADO]` O artigo revisa o estado da arte dos Geradores de Números Aleatórios Verdadeiros (TRNGs) em hardware, contrastando-os com Geradores Pseudoaleatórios (PRNGs). A tese central é que, com a miniaturização de nós tecnológicos (CMOS) e o aumento de ataques de IoT, a segurança da informação (Triade CIA: Confidencialidade, Integridade e Disponibilidade) depende de fontes de entropia física robustas e imprevisíveis para servir como "âncora de confiança" (Root of Trust).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Triade CIA:** Confidencialidade, Integridade e Disponibilidade.
+* **Fontes de Entropia:** Ruído térmico, ruído de disparo (*shot noise*), variabilidade de fabricação (PVT: Processo, Voltagem, Temperatura) e efeitos quânticos.
+* **Tecnologias de Implementação:** CMOS, TFET (Tunnel FET), RRAM (Resistive RAM), Spintronics e Fotônica.
+
+
+### Corpus Card — `Multi-armed-bandit-based-resource-allocation_2025_Memories---Materials--Devi.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Multi-armed-bandit-based-resource-allocation_2025_Memories---Mat_5eb8a884.md`
+
+### Síntese de Literatura: MAB em NMP
+
+**1. Tema & Tese**
+`[DADO]` O artigo aborda a alocação de recursos em arquiteturas de **Memory-Centric Networks (MCN)** utilizando **Near Memory Processing (NMP)** para mitigar o "memory wall". A tese defende que o uso de uma estratégia de **Multi-Armed Bandit (MAB)** para decidir o *task offloading* (CPU vs. NMP) e o *task allocation* (mapeamento de tarefas em núcleos NMP) otimiza o sistema de forma genérica, equilibrando exploração e exploração para minimizar o arrependimento (*regret*).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Algoritmo:** Política **Upper Confidence Bound (UCB)** para coleta de recompensas e otimização de *regret*.
+*   **Problemas de Decisão:** 
+    1. *Task Offloading*: Decidir se a execução ocorre na CPU ou no NMP.
+
+
+### Corpus Card — `Performance-investigation-of-1T1R-memory-c_2025_Memories---Materials--Device.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Performance-investigation-of-1T1R-memory-c_2025_Memories---Mater_3766be4d.md`
+
+### Síntese de Literatura: Performance de Célula 1T1R com GAA MBC-FET
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga a implementação de células de memória 1T1R (um transistor, um resistor) utilizando a tecnologia **Gate-All-Around Multi-Bridge-Channel FET (GAA MBC-FET)**. A tese central é que a arquitetura de canais verticalmente empilhados (GAA MBC-FET) supera a tecnologia FinFET ao oferecer maior controle eletrostático, mitigando efeitos de canal curto (SCE) e melhorando a eficiência energética e a velocidade em comparação com designs de canal único.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Tecnologia:** GAA MBC-FET (transistores com múltiplos canais empilhados verticalmente).
+*   **Configurações de Canais:** C1 (2 canais) a C4 (5 canais), variando a altura total do canal (9nm a 24nm).
+*   **Métricas de Desempenho (SCE):** 
+
+
+### Corpus Card — `Physical-Unclonable-Function--PUF--device-based-on-s_2025_Memories---Materia.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Physical-Unclonable-Function--PUF--device-based-on-s_2025_Memori_6d4491ea.md`
+
+### Síntese de Literatura: PUF em Amplificadores de Tensão
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe o uso de **Physical Unclonable Functions (PUF)** baseadas em incertezas de fabricação de transistores em amplificadores de tensão de estágio único para gerar assinaturas seguras em dispositivos IoT. A tese defende que variações aleatórias nos parâmetros de fabricação de transistores **BJT** (Bipolar) e **MOS** (Metal-Oxide-Semiconductor) permitem criar chaves criptográficas virtualmente unclonáveis, mitigando ataques de clonagem e injeção de dados falsos.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Métricas de Desempenho:**
+    *   **Uniqueness (Unicidade):** 44.98% (BJT).
+    *   **Uniformity (Uniformidade):** 52.40% (BJT).
+
+
+### Corpus Card — `Role-of-electrode-materials-in-resistive-switching-m_2025_Memories---Materia.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Role-of-electrode-materials-in-resistive-switching-m_2025_Memori_b466d2e1.md`
+
+### Síntese de Literatura: Memristores RRAM (TaOx)
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga como a escolha do material do eletrodo (Ti, Pd, W) influencia a dinâmica do filamento condutivo (CF) em memristores baseados em óxido de tântalo ($TaO_x$). A tese central é que a acoplagem entre a condutividade térmica do eletrodo e os mecanismos de transporte de vacâncias de oxigênio (drift, difusão e fluxo de Soret) é determinante para a estabilidade, voltagem de formação e confiabilidade do dispositivo para computação neuromórfica.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Mecanismos de Transporte:** Drift (campo elétrico), Difusão (gradiente de concentração) e Fluxo de Soret (gradiente de temperatura).
+*   **Materiais e Desempenho:**
+    *   **Titânio (Ti):** Baixa condutividade térmica ($21.9\text{ W/m}\cdot\text{K}$); reduz voltagem de formação ($-1.72\text{ V}$); aumenta fluxo de difusão ($5.4\text{ A/cm}^2$); maior precisão ($\sigma/\mu = 0.011$ em LRS).
+
+
+### Corpus Card — `Simplifying-activations-with-linear-appro_2025_Memories---Materials--Devices.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Simplifying-activations-with-linear-appro_2025_Memories---Materi_cf025a0a.md`
+
+### Síntese de Literatura: Aproximação Linear de Ativações
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe uma aproximação linear por partes (*piecewise linear approximation*) para a função de ativação Sigmoid, visando substituir o uso de funções exponenciais complexas por operações aritméticas simples (soma, subtração e multiplicação). A tese é que essa simplificação reduz drasticamente o custo computacional e o consumo de energia em hardware (especialmente em *edge computing*) sem comprometer significativamente a precisão de modelos como DenseNet e ResNet.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Mecanismo:** Segmentação da função via linhas tangentes para manter o comportamento não-linear.
+*   **Eficiência Computacional:** Substituição de exponenciais/divisões por operações de baixo nível.
+*   **Métricas de Desempenho (Speedup):**
+
+
+### Corpus Card — `Design-and-Simulation-of-Balanced-Tern_2024_Memories---Materials--Devices--C.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Design-and-Simulation-of-Balanced-Tern_2024_Memories---Materials_85cfc405.md`
+
+### Síntese de Literatura: Balanced Ternary Priority Encoder
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe o design e a simulação de um **Codificador de Prioridade Ternário Balanceado** (*Balanced Ternary Priority Encoder*). A tese defende que a lógica ternária (base 3) oferece maior densidade lógica, eficiência computacional e redução de complexidade de interconexão em comparação ao sistema binário tradicional, especialmente para lidar com múltiplos estados de decisão (ex: maior, menor, igual; ou benigno, maligno, inflamatório).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Lógica Ternária Balanceada:** Utiliza três símbolos lógicos: $\{-1, 0, 1\}$ (trits), permitindo representar valores positivos e negativos em uma única linha de entrada.
+*   **Codificador de Prioridade:** Circuito combinacional que resolve ambiguidades quando múltiplos inputs estão ativos, selecionando o de maior prioridade.
+*   **BTLDS (Balanced Ternary Logic Design Simulator):** Ferramenta desenvolvida pelos autores para simular circuitos ternários, dado que simuladores padrão para esta lógica são escassos.
+
+
+### Corpus Card — `Design-and-Simulation-of-Reversible-Logi_2024_Memories---Materials--Devices-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Design-and-Simulation-of-Reversible-Logi_2024_Memories---Materia_1d402fe1.md`
+
+### Síntese de Literatura: HCS Macro-Model & Reversible Logic
+
+**1. Tema & Tese**
+`[DADO]` O artigo aborda o design e a simulação de portas lógicas reversíveis utilizando o modelo macro **Hybrid CMOS-SET (HCS)**. A tese central é que a hibridização entre a tecnologia CMOS (alta ganho/drive) e o Transistor de Elétron Único (SET - ultra-baixo consumo) supera as limitações de escalonamento do CMOS convencional, permitindo processamento de informação sem perda de bits e minimizando a dissipação de calor através da lógica reversível.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Princípio de Landauer:** Dissipação de calor $\Delta E = KT \ln 2$ por bit perdido.
+*   **Lógica Reversível:** Garante que o número de entradas seja igual ao de saídas, permitindo a recuperação de dados e evitando a perda de informação (e consequente dissipação térmica).
+*   **HCS (Hybrid CMOS-SET):** Combina a alta velocidade/ganho do CMOS com o baixo consumo/escala nano do SET.
