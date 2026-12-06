@@ -3518,3 +3518,153 @@ Ranking pronto. Agora leio os 8 mais relevantes (abstract + conclusão) e, em pa
 5. **PUF por mismatch de fabricação** — `.../13-30-25.127/Physical-Unclonable-Function--PUF--device...pdf.txt` [DADO]: unicidade 44.98%, uniformidade 52.40%, steadiness/confiabilidade >99.4% (BJT). → identidade "inclamável" do worker análoga a fingerprint para TrustSystem.
 6. **Plataforma intestinal padronizada** — `.../14-27-27.827/An-intestinal-simulation-platform...pdf.txt` [DADO]: ambiente in vitro biomimético reproduz peristaltismo com frequência/amplitude/forma de onda controladas e módulo de monitoramento. → harness de teste homeostático reproduzível para `host_state`.
 7. **Decision support fuzzy-TOPSIS** — `.../16-39-00.176/A-Hybrid-Decision-Support-Framework...pdf.txt` [DADO]: custo-benefício + AHP/TOPSIS estendido por lógica fuzzy para decisões sob incerteza e critérios qualitativos. → triagem de HOLD_BOUNDARY/governança.
+
+
+### Corpus Card — `Realization-of-multi-functional-features-with-ZnO-n_2024_Memories---Material.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Realization-of-multi-functional-features-with-ZnO-n_2024_Memorie_248d0d41.md`
+
+### Síntese de Pesquisa: ZnO Nanosheets/p-Si Heterojunction
+
+**1. Tema & Tese**
+`[DADO]` O estudo apresenta a fabricação de um dispositivo eletrônico multifuncional baseado em uma heterojunção de nanofolhas de ZnO (óxido de zinco) e silício tipo-p (p-Si). A tese central é que a estrutura híbrida permite a convergência de duas funções essenciais em um único componente: a colheita de energia (energy harvesting) via efeito piezoelétrico e a comutação resistiva (memristiva) para armazenamento de estados.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Mecanismo:** Heterojunção ZnO/p-Si com dopagem de fósforo para redução da resistência de folha no substrato.
+*   **Saída de Energia (Sob 0.259 kgf @ 13 Hz):** $V_{out} = 0.5548\text{ V}$; $I_{out} = 44\text{ \mu A}$; $P_{out} = 24.41\text{ \mu W}$.
+*   **Comutação Memristiva:** Razão On/Off de $10^7$.
+
+
+### Corpus Card — `A-Privacy-Preserving-Conceptual-Framework-for-Continuous-Ca_2026_Procedia-Co.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-Privacy-Preserving-Conceptual-Framework-for-Continuous-Ca_2026_d43bbff3.md`
+
+### Síntese de Literatura: Framework de Monitoramento de Cuidados
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um framework conceitual de monitoramento contínuo de processos de cuidado e suporte à decisão clínica baseado em evidências, focado em ambientes de cuidados de longa duração (geriatria). A tese central é a transição da **detecção de eventos isolados** (ex: quedas) para o **monitoramento de processos de cuidado** (ex: padrões de mobilidade, sono e adesão a protocolos), utilizando sensores 3D com IA embarcada (*edge AI*) para garantir a privacidade através da extração de dados não interpretáveis por humanos (nuvens de pontos).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Privacy-by-Design:** Separação de dados em três níveis: (i) alarmes em tempo real no nível do quarto; (ii) indicadores de tendência para intervenção preventiva; (iii) agregação de dados para benchmarking regional.
+*   **Sensing Modalities:** Uso de sensores de ambiente 3D (point-cloud) em vez de câmeras visuais para preservar a dignidade do paciente.
+*   **Indicadores de Risco:** Padrões de saída da cama (*bed-exit*), redução de mobilidade, inquietude noturna e adesão a protocolos de reposicionamento.
+
+
+### Corpus Card — `A-new-Genetic-Programming-HyperHeuristic-based-algorithm_2026_Procedia-Compu.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-new-Genetic-Programming-HyperHeuristic-based-algorithm_2026_Pr_d26e3ad4.md`
+
+### Síntese de Literatura: GH-GP para Permutation Flow Shop
+
+**[DADO] Tema & Tese**
+O artigo propõe o **GH-GP** (*Generation HyperHeuristic based on Genetic Programming*), um algoritmo de hiperheurística de geração para resolver o problema de sequenciamento de fluxo de produção (*Permutation Flow Shop - PFS*). A tese central é que, ao utilizar Programação Genética (GP) para evoluir novas heurísticas (em vez de apenas selecionar as existentes) e integrar um **mecanismo de memória de longo prazo**, o algoritmo consegue aprender com o próprio comportamento, garantindo estabilidade e performance superior em problemas de otimização combinatória sem necessidade de ajuste manual de parâmetros.
+
+**[DADO] Conceitos/Equações/Métricas-chave**
+*   **Hyperheuristics (Generation-based):** Métodos que geram novas heurísticas de baixo nível a partir de componentes de heurísticas existentes.
+*   **Genetic Programming (GP):** Técnica de computação evolutiva que evolui programas (árvores) compostos por um *set* de funções (nós/operadores como `+`, `*`, `min`, `max`) e um *set* de terminais (folhas/dados do problema como *processing time* ou *waiting time*).
+*   **Tree-Based Representation:** Estrutura de dados onde cada indivíduo é uma árvore lógica (ex: `(a+b)*(c/a)`).
+*   **Mecanismo de Aprendizado:** Uso de memória de longo prazo para otimizar a exploração do espaço de busca.
+
+
+### Corpus Card — `A-new-concept-of-an-advanced-navigation-decision-support-syste_2026_Procedia.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-new-concept-of-an-advanced-navigation-decision-support-syste_2_7525d38f.md`
+
+### Síntese de Literatura: NDSS para Navegação Ártica
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um novo Sistema de Suporte à Decisão de Navegação (NDSS) para capitães de iates no Atlântico Norte/Ártico. A tese central é que, devido à alta variabilidade dinâmica das massas de gelo e à ausência de cobertura de rádio (áreas A1-A3) em regiões remotas, o uso de Redes Neurais Artificiais (ANN) é essencial para calcular rotas seguras que evitem colisões e garantam o retorno a zonas de comunicação (VHF/MF) em caso de emergência.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **ANN (Artificial Neural Networks):** Utilizadas para processar dados de sensores e condições climáticas/gelo.
+*   **Variabilidade Dinâmica:** Fator crítico de risco (gelo derivante de degelo global).
+*   **Métricas de Saída:** 
+
+
+### Corpus Card — `AI-Driven-UAV-Based-Multi-Modal-System-for-Soil-Health-Mo_2026_Procedia-Comp.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/AI-Driven-UAV-Based-Multi-Modal-System-for-Soil-Health-Mo_2026_P_8e1aca8b.md`
+
+### Síntese de Literatura: Monitoramento de Saúde do Solo via UAV
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe um sistema de monitoramento de saúde do solo baseado em UAVs (drones) de carga pesada (ULTRADRONE), utilizando IA de borda (*Edge AI*) para realizar a fusão de dados multimodais em tempo real. A tese central é que a integração de sensores hiperespectrais, térmicos e de raios gama, processados via *deep learning* no dispositivo, transforma o monitoramento agrícola de uma coleta manual/esparsa em um processo de **informática de saúde (*health-informatics*)** contínuo, escalável e computável.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Sensores:** Imagem hiperespectral (assinaturas espectrais), Sensoriamento térmico (padrões de umidade/estresse) e Espectrometria de raios gama (composição mineral/nutrientes).
+*   **Arquiteturas de Deep Learning:** DETR (detecção de objetos), U-Net, FPN e DeepLabV3+ (segmentação semântica de estressores bióticos e abióticos).
+*   **Métricas de Processamento:** Fusão de dados multimodais, índices de vegetação, padrões radiométricos e latência de inferência em *edge computing*.
+
+
+### Corpus Card — `APU-TSP--GRU-based-Adaptive-Privacy-and-Utility-Preserv_2026_Procedia-Comput.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/APU-TSP--GRU-based-Adaptive-Privacy-and-Utility-Preserv_2026_Pro_884509ed.md`
+
+### Síntese de Literatura: APU-TSP (2026)
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe o **APU-TSP** (*Adaptive Privacy and Utility Preserving Time Series Data Protection*), um método para proteger dados de séries temporais multivariadas (sensores) através de **substituição sintética baseada em GRU** (*Gated Recurrent Unit*). A tese central é que substituir o sinal original por valores gerados por um modelo preditivo é superior à adição de ruído (como em LDP/DP), pois preserva a coerência temporal e resiste melhor a ataques de filtragem (*post-hoc filtering*), permitindo um controle adaptativo entre privacidade e utilidade.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Mecanismo de Perturbação:** Substituição por modelos generativos per-feature (GRU) em vez de ruído aditivo.
+*   **Parâmetro de Reset ($k$):** Define a frequência com que o contexto generativo é ancorado ao sinal real para evitar o *drift* temporal (deriva).
+*   **Framework de Controle Adaptativo:** Utiliza um intervalo de distorção alvo $[\delta_{low}, \delta_{high}]$ para ajustar automaticamente o nível de proteção via $k$.
+
+
+### Corpus Card — `Accurate-and-Consistent-Post-hoc-Explanations-in-Federat_2026_Procedia-Compu.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Accurate-and-Consistent-Post-hoc-Explanations-in-Federat_2026_Pr_0f45e2ac.md`
+
+### Síntese de Literatura: Fed-SHAP para Classificação de Tumores
+
+**1. Tema & Tese**
+`[DADO]` O artigo aborda o desafio de fornecer explicações de IA confiáveis e privadas em cenários de saúde distribuídos (Federated Learning). A tese central é que é possível integrar **Aprendizado Federado (FL)** com **XAI (IA Explicável) post-hoc** para classificar tumores cerebrais via radiômica, garantindo que as explicações sejam consistentes e clinicamente interpretáveis sem a necessidade de centralizar dados sensíveis.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Fed-SHAP:** Variante federada do método SHAP que utiliza **Federated Fuzzy C-means Clustering** para gerar um dataset de fundo sintético.
+*   **Radiomic Features:** Extração de características tabulares de Regiões de Interesse (ROIs) em imagens de ressonância magnética (MRI).
+*   **Arquitetura:** Uso de Multi-Layer Perceptron (MLP) para classificação (glioma, meningioma, tumor pituitário).
+
+
+### Corpus Card — `Advancing-bootstrap-inference--A-new-kernel-method-for-t_2026_Procedia-Compu.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Advancing-bootstrap-inference--A-new-kernel-method-for-t_2026_Pr_5afd0802.md`
+
+### Síntese de Literatura: Advancing Bootstrap Inference (2026)
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um novo método de **kernel bootstrap** para a construção de intervalos de predição em modelos de efeitos mistos lineares (LMM). A tese central é que métodos tradicionais (paramétricos ou de resíduos) falham ao lidar com dados que violam a normalidade ou apresentam alta granularidade. O método proposto utiliza estimativas de densidade via *kernel* para gerar erros e efeitos aleatórios a partir de distribuições baseadas em dados, superando a instabilidade de abordagens anteriores em contextos de alta heterogeneidade (ex: investimentos regionais).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Modelo Base (LMM):** $Y = X\beta + \sum_{l=1}^{L} Z_l v_l + e$, onde $v_l$ são efeitos aleatórios hierárquicos e $e$ é o erro aleatório.
+*   **Kernel Bootstrap:** Substitui a amostragem paramétrica por uma aproximação contínua da distribuição empírica via *kernel density estimation*.
+*   **Métricas de Desempenho:** Comparação com *Residual Bootstrap* e uso de intervalos **BCa** (*bias-corrected and accelerated*).
+
+
+### Corpus Card — `Alignment-free-Algorithm-for-Comparing-and-Classifyin_2026_Procedia-Computer.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Alignment-free-Algorithm-for-Comparing-and-Classifyin_2026_Proce_2bac9ec8.md`
+
+### Síntese de Literatura: Algoritmo Alignment-free para Metagenômica
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um novo algoritmo de classificação metagenômica supervisionada que opera de forma *alignment-free* (sem alinhamento global). A tese central é que é possível maximizar a informação codificada e o poder de correspondência de padrões (pattern matching) enquanto se minimiza a redundância e a não-unicidade, utilizando uma abordagem de "dividir e conquistar" e processamento multithread para lidar com grandes volumes de dados (NGS).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Estruturas de Dados:** Burrows-Wheeler Transform (BWT), *extended* BWT (eBWT), Suffix Array (SA), Longest Common Prefix (LCP) array e Document Array (DA).
+*   **Estratégia Computacional:** Abordagem *Divide and Conquer* e multithreaded para computação paralela de BWT/LCP e mesclagem em memória externa.
+*   **Métrica de Similaridade:** Baseada no agrupamento de subsequências compartilhadas (quanto mais subsequências comuns, maior a proximidade evolutiva).
+
+
+### Corpus Card — `Analysis-of-Perceptions-of-Business-Intelligence-and-Busine_2026_Procedia-Co.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Analysis-of-Perceptions-of-Business-Intelligence-and-Busine_2026_513d88cf.md`
+
+### Síntese de Literatura: Análise de Percepções de BI e BA
+
+**1. Tema & Tese**
+`[DADO]` O estudo analisa o descompasso (gap) entre a formação acadêmica de estudantes de gestão e as necessidades práticas de uso de sistemas de *Business Intelligence* (BI) e *Business Analytics* (BA) no mercado de trabalho. A tese central é que o modelo de ensino atual, focado em infraestrutura e relatórios, falha em preparar profissionais para a realidade de organizações orientadas a dados (*data-driven*), que exigem competências analíticas aplicadas à tomada de decisão dinâmica.
+
+**2. Conceitos/Métricas-chave**
+`[DADO]`
+* **BI (Business Intelligence):** Foco em otimização de processos, monitoramento de performance e suporte a decisões operacionais/estratégicas.
+* **BA (Business Analytics):** Foco em análise preditiva e interpretação de padrões de comportamento para vantagem competitiva.
+* **Níveis de Decisão:** Estratégico, Tático e Operacional.
