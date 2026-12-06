@@ -79,7 +79,9 @@ dados), **[INTERPRETAÇÃO]**, **[LIMITE]** (restrição conhecida).
 - Devin: `devin --permission-mode dangerous` ou
   `DEVIN_PERMISSION_MODE=dangerous` (modos: normal, accept-edits, smart,
   dangerous, autonomous).
-- agy/auggie: `agy --dangerously-skip-permissions` (+ `--print` para
-  modo não interativo, `--mode auto` quando aplicável).
+- agy/auggie: **sempre** `agy --dangerously-skip-permissions --mode auto
+  --print "<prompt>"` — a flag vem ANTES do --print (ordem errada faz o
+  --print engolir a flag e travar). Em turno, usar
+  `scripts/turn_review.sh --run agy`.
 - Em scripts/despachos, passar a flag explicitamente — aliases de shell
   não valem para processos não interativos.

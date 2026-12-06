@@ -147,6 +147,7 @@ def main() -> int:
     ap.add_argument("--list", nargs="?", const="auto",
                     help="listar modelos free e sair")
     ap.add_argument("--ask", help="delegar um prompt e sair")
+    ap.add_argument("--ask-file", help="delegar o prompt de um arquivo (longos)")
     ap.add_argument("--task", default="generic")
     ap.add_argument("--provider", default="auto")
     ap.add_argument("--model", default=None)
@@ -157,6 +158,8 @@ def main() -> int:
         print(json.dumps(list_free_models(args.list), indent=2,
                          ensure_ascii=False))
         return 0
+    if args.ask_file:
+        args.ask = Path(args.ask_file).read_text(encoding="utf-8")
     if args.ask:
         try:
             res = delegate(args.ask, task=args.task, provider=args.provider,
