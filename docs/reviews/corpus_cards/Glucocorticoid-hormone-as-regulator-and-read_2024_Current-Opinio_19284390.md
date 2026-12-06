@@ -2,24 +2,24 @@
 
 - **fonte:** `/content/neuro_system_engineering_mathematics/txt/ScienceDirect_articles_15Nov2026_10-29-32.744/Glucocorticoid-hormone-as-regulator-and-read_2024_Current-Opinion-in-Behavio.pdf.txt`
 - **modelo:** `gemma-local-26b`
-- **utc:** `2026-12-06T14:00:50.399129+00:00`
+- **utc:** `2026-12-06T14:10:45.509453+00:00`
 
-### Síntese de Literatura: Regulação por Glucocorticoides
+### Síntese de Literatura: Regulação por Glicocorticoides
 
 **1. Tema & Tese**
-`[DADO]` O artigo discute o papel dos hormônios glucocorticoides (CORT) — cortisol e corticosterona — como reguladores mestres e indicadores (*readouts*) da resiliência. A tese central é que a resiliência não é um estado estático, mas um processo dinâmico de adaptação mediado pelo equilíbrio entre os receptores mineralocorticoides (MR) e os receptores de glucocorticoides (GR), que operam através de mecanismos genômicos (lentos) e não genômicos (rápidos).
+`[DADO]` O artigo discute o papel pleiotrópico dos hormônios glicocorticoides (CORT: cortisol/corticosterona) como reguladores mestres da resiliência. A tese central é que a resiliência não é apenas um resultado, mas um processo dinâmico mediado pelo equilíbrio entre os receptores mineralocorticoides (MR) e os receptores de glicocorticoides (GR), que atuam de forma complementar através de mecanismos genômicos (lentos) e não genômicos (rápidos).
 
 **2. Conceitos/Equações/Métricas-chave**
 `[DADO]`
-*   **Hipótese do Equilíbrio MR:GR:** O MR possui afinidade 10x maior que o GR; o MR mantém o controle tônico (circadiano/basal), enquanto o GR é ativado durante picos de estresse e para feedback.
+*   **Hipótese do Equilíbrio MR:GR:** O MR possui afinidade 10 vezes maior que o GR; o MR mantém o controle tônico (circadiano/basal), enquanto o GR é ativado em picos de estresse ou ritmos circadianos.
 *   **Mecanismos de Ação:** 
-    *   *Nongenômicos (Rápidos):* Via membrana; envolvem atenção, vigilância e seleção de estilos de enfrentamento (*coping*).
-    *   *Genômicos (Lentos):* Via nuclear; envolvem gasto energético, memória e modulação imune.
-*   **Padrões de Secreção:** A ritmicidade (circadiana/ultradiana) do CORT é um marcador de resiliência; ritmos "achatados" (ausência de trough/vale) indicam falha na resiliência.
-*   **Coping Styles:** O MR seleciona o estilo de enfrentamento (baseado em memória/decisão); o GR facilita a adaptação e o retorno à homeostase.
+    *   *Nongenômicos (Rápidos):* Via membrana; MR focado em atenção, vigilância e seleção de estilos de enfrentamento (*coping*).
+    *   *Genômicos (Lentos):* Via nuclear; GR focado em gasto energético, regulação imune, memória e feedback do eixo HPA.
+*   **Padrões de Secreção:** A ritmicidade (circadiana/ultradiana) do CORT é um *readout* (indicador) da resiliência; ritmos achatados indicam falha na resiliência.
 
 **3. Aplicação ao `omni_worker`**
 `[INTERPRETAÇÃO]`
-*   **Homeostase (host != gpu_state):** O CORT atua como o regulador que tenta alinhar o estado interno (*host*) com as demandas externas, evitando o *overshoot* (excesso) de reações imunes/emocionais.
-*   **Metaestabilidade & `kernel.self_review`:** O equilíbrio MR:GR funciona como um mecanismo de *self-review* do sistema: o MR mantém a estabilidade basal (estabilidade do kernel), enquanto o GR gerencia a transição para estados de alta energia/estresse, permitindo a flexibilidade necessária para a resiliência.
-*   **`affect 28D` & `desire/refusal`:** A falha no *coping* (incapacidade de prever resultados) gera um loop de estresse persistente, correlacionando-se com estados de desregulação emocional e falha na tomada de decisão (conflito entre desejo de ação e recusa/paralisia por incerteza).
+*   **Homeostase (host != gpu_state):** O CORT atua como o regulador que tenta restaurar a homeostase do sistema após um estressor. Se o "custo" de processamento (gasto energético/imune) não for equilibrado pelo feedback do GR, o sistema entra em desequilíbrio (estresse crônico).
+*   **Affect 28D & Metaestabilidade:** A transição entre o estado de vigilância (MR/nongenômico) e o estado de adaptação/recuperação (GR/genômico) define a estabilidade do sistema. A falha nessa transição impede a metaestabilidade necessária para o retorno ao estado basal.
+*   **Desire/Refusal (Coping Styles):** O MR seleciona o "estilo de enfrentamento" (decisão/memória), enquanto o GR decide a magnitude da resposta adaptativa. O "fracasso no coping" (incapacidade de prever resultados) correlaciona-se com a persistência de sinais de estresse, impedindo o encerramento do ciclo de processamento.
+*   **Kernel.self_review:** O feedback do eixo HPA via GR funciona como um mecanismo de *self-review* do sistema, monitorando a intensidade da resposta para evitar o *overshoot* (excesso de resposta imune/emocional) que causaria neurodegeneração.

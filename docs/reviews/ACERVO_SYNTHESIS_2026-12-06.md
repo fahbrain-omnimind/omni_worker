@@ -1648,3 +1648,153 @@ O estudo apresenta a geração de um conjunto de dados aprimorado de fatores de 
 *   **PPC (Prescribed Performance Control):** Uso de funções de erro para definir limites de convergência e *overshoot*.
 *   **BLF (Barrier Lyapunov Functions):** Funções que divergem ao aproximar limites de estado, garantindo que variáveis não excedam regiões admissíveis.
 *   **RBF (Radial Basis Function):** Aproximadores neurais para compensar não linearidades desconhecidas da planta.
+
+
+### Corpus Card — `Cognitive-flexibility-training-for-impact-in_2024_Current-Opinion-in-Behavio.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Cognitive-flexibility-training-for-impact-in_2024_Current-Opinio_bdd1aa8a.md`
+
+### Síntese de Literatura: Treinamento de Flexibilidade Cognitiva (CF)
+
+**1. Tema & Tese**
+`[DADO]` A revisão aborda a **Flexibilidade Cognitiva (CF)** como uma habilidade multifacetada essencial para a adaptação em ambientes dinâmicos e incertos. A tese central propõe que, para que o treinamento de CF tenha impacto real (educacional/clínico), ele deve ser **personalizado, adaptativo** e focado em processos de controle de ordem superior, em vez de apenas estratégias específicas de tarefas, visando promover o aprendizado ao longo da vida.
+
+**2. Conceitos/Métricas-chave**
+`[DADO]`
+*   **Componentes da CF:** *Attentional shifting* (mudança de atenção), *strategy updating* (atualização de estratégia), *reversal learning* (aprendizado de reversão), *task switching* (troca de tarefa) e *set-shifting* (mudança de conjunto/regras).
+*   **Substratos Neurais:** Circuitos fronto-estriatais; DLPFC (reconfiguração de conjuntos), OFC (reversão/recompensa), e Córtex Cingulado Anterior (controle executivo).
+*   **Fatores de Eficácia:** Engajamento (curiosidade/inferência), níveis de dificuldade progressivos, diferenças individuais (SES, cultura, motivação) e a distinção entre *near transfer* (transferência próxima) e *far transfer* (transferência distante).
+
+
+### Corpus Card — `Developmental-exposure-to-cannabis-compromises-do_2024_Current-Opinion-in-Be.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Developmental-exposure-to-cannabis-compromises-do_2024_Current-O_1d6ae2ef.md`
+
+### Síntese de Literatura: Desenvolvimento e Dopamina
+
+**1. Tema & Tese**
+`[DADO]` A exposição ao cannabis (especialmente THC) durante janelas críticas do neurodesenvolvimento (gestação e adolescência) compromete a maturação do sistema dopaminérgico mesolímbico. A tese central é que essa interferência entre o sistema endocanabinoide e a dopamina altera trajetórias de desenvolvimento, aumentando a vulnerabilidade a transtornos psiquiátricos (ex: esquizofrenia) e comportamentos mal-adaptativos na vida adulta.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Janelas de Susceptibilidade:** Períodos de alta plasticidade (adolescência/in utero) onde insultos ambientais derivam a maturação de circuitos.
+*   **Interação Dopamina-Endocanabinoide:** Regulação mútua nos gânglios da base; o THC interfere na sinalização dopaminérgica.
+*   **Vulnerabilidade Diferencial:** A resposta ao THC varia conforme o estado hormonal e o perfil genético do indivíduo.
+
+
+### Corpus Card — `Dynamic-Insights-into-Dopamine-Axon-Growth-in-Adole_2024_Current-Opinion-in-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Dynamic-Insights-into-Dopamine-Axon-Growth-in-Adole_2024_Current_0bf18949.md`
+
+### Síntese de Literatura: Dinâmica Dopaminérgica na Adolescência
+
+**1. Tema & Tese**
+`[DADO]` O estudo aborda a maturação do sistema dopaminérgico mesocorticolímbico durante a adolescência. A tese central é que a adolescência é um **período crítico de neuroplasticidade**, onde o crescimento axonal dopaminérgico (especialmente em direção ao córtex pré-frontal) é dinâmico e suscetível a influências ambientais (estresse, substâncias), o que pode determinar o risco de transtornos psiquiátricos na vida adulta.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Heterogeneidade da VTA:** Populações de neurônios dopaminérgicos segregadas (projeções para NAcc vs. PFC) com perfis transcriptômicos distintos.
+* **Crescimento Axonal Gradual:** Diferença de maturação entre o Núcleo Accumbens (PND 20 em roedores) e o Córtex Pré-Frontal (crescimento lento e prolongado na adolescência).
+* **Sistema de Guia Netrin-1/DCC:** Via molecular crucial para o direcionamento (pathfinding) dos axônios dopaminérgicos.
+
+
+### Corpus Card — `Editorial-Board_2024_Current-Opinion-in-Behavioral-Sciences.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Editorial-Board_2024_Current-Opinion-in-Behavioral-Sciences.pdf_7064d4d6.md`
+
+### Síntese de Literatura: Editorial Board (COBS 2024)
+
+**1. Tema & Tese**
+`[DADO]` O documento apresenta o corpo editorial e as coleções temáticas da revista *Current Opinion in Behavioral Sciences* (Elsevier, 2024). A tese central reside na intersecção multidisciplinar entre neurociência, psicologia comportamental e evolução, abordando desde a cognição subcortical até a consciência e a desumanização.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Domínios de Estudo:** Evolução cerebral, cognição cerebelar, consciência (limiares de vida/morte), desumanização, neuroestimulação e cognição subcortical.
+*   **Métricas de Abrangência:** Publicação bimestral, indexação SCOPUS, cobertura global (EUA, UK, China, Japão, etc.).
+*   **Eixos Temáticos:** A relação entre processos biológicos subjacentes e comportamentos complexos.
+
+
+### Corpus Card — `Glucocorticoid-hormone-as-regulator-and-read_2024_Current-Opinion-in-Behavio.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Glucocorticoid-hormone-as-regulator-and-read_2024_Current-Opinio_19284390.md`
+
+### Síntese de Literatura: Regulação por Glicocorticoides
+
+**1. Tema & Tese**
+`[DADO]` O artigo discute o papel pleiotrópico dos hormônios glicocorticoides (CORT: cortisol/corticosterona) como reguladores mestres da resiliência. A tese central é que a resiliência não é apenas um resultado, mas um processo dinâmico mediado pelo equilíbrio entre os receptores mineralocorticoides (MR) e os receptores de glicocorticoides (GR), que atuam de forma complementar através de mecanismos genômicos (lentos) e não genômicos (rápidos).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Hipótese do Equilíbrio MR:GR:** O MR possui afinidade 10 vezes maior que o GR; o MR mantém o controle tônico (circadiano/basal), enquanto o GR é ativado em picos de estresse ou ritmos circadianos.
+*   **Mecanismos de Ação:** 
+    *   *Nongenômicos (Rápidos):* Via membrana; MR focado em atenção, vigilância e seleção de estilos de enfrentamento (*coping*).
+
+
+### Corpus Card — `Shifting-attention-to-orient-or-avoid--a-unifying-acc_2024_Current-Opinion-i.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Shifting-attention-to-orient-or-avoid--a-unifying-acc_2024_Curre_e87e43c4.md`
+
+### Síntese de Literatura: Tail of the Striatum (TS)
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um framework unificador para o **Tail of the Striatum (TS)**, uma subdivisão estriatal com forte conectividade sensorial (visual/auditiva). A tese é que o TS e suas projeções dopaminérgicas (clSNc/SNL) atuam como um sistema de **salicência**, fornecendo um sinal de aprendizado (*teaching signal*) que promove **deslocamentos rápidos de atenção** para facilitar a orientação (em direção a estímulos valiosos) ou a esquiva (em direção a ameaças), garantindo a sobrevivência.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **TS (Tail of the Striatum):** Domínio sensorial do estriado; recebe inputs do córtex temporal associativo (TeA) e tálamo, mas pouco do córtex pré-frontal/motor.
+*   **Dopamina no TS:** Atua como sinal de erro de predição de ação/salicência, não apenas valor de recompensa.
+*   **Circuitos de Saída:** Projeções para o Colículo Superior (SC) e Substância Negra Reticulada (cdlSNr), conectando percepção e ação motora.
+
+
+### Corpus Card — `Subcortical-malleability-as-a-result-of-cognitively-_2024_Current-Opinion-in.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Subcortical-malleability-as-a-result-of-cognitively-_2024_Curren_b17bf16c.md`
+
+### Síntese de Literatura: Neuroplasticidade Subcortical
+
+**1. Tema & Tese**
+`[DADO]` O estudo revisa como experiências cognitivamente desafiadoras — especificamente o bilinguismo — induzem neuroplasticidade em estruturas subcorticais (núcleo caudado, putamen, glóbulo pálido, tálamo e cerebelo). A tese central é que o bilinguismo atua como um desafio de longo prazo que exige controle executivo constante para gerenciar a competição entre línguas, resultando em adaptações estruturais, funcionais e metabólicas dinâmicas que podem conferir reserva cognitiva contra o declínio neurodegenerativo.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Dynamic Restructuring Model (DRM):** Propõe uma trajetória de "expansão e renormalização" (as regiões expandem durante a aquisição e contraem/estabilizam com a prática).
+*   **Unified Bilingual Experiences Trajectory (UBET):** Modelo que integra variáveis como duração, intensidade, diversidade de uso, frequência de *switching* e proficiência.
+*   **Métricas de Adaptação:** Mudanças em volume de matéria cinzenta/branca, conectividade funcional em estado de repouso (*resting-state*) e concentrações de metabólitos subcorticais.
+
+
+### Corpus Card — `The-role-of-the-cerebellum-in-multiple-sclerosis--_2024_Current-Opinion-in-B.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/The-role-of-the-cerebellum-in-multiple-sclerosis--_2024_Current-_1974df55.md`
+
+### Síntese de Literatura: O Papel do Cerebelo na EM
+
+**1. Tema & Tese**
+`[DADO]` O estudo revisa o papel do cerebelo na Esclerose Múltipla (EM), argumentando que sua importância transcende o controle motor, sendo crucial para funções cognitivas (atenção, memória, linguagem). A tese central é que o dano cerebelar em MS não é apenas estrutural (atrofia de substância cinzenta), mas envolve a desintegração de redes de conectividade funcional que impactam o comportamento e a cognição.
+
+**2. Conceitos/Métricas-chave**
+`[DADO]`
+* **Patologias:** Neuroinflamação, neurodegeneração (atrofia de substância cinzenta/GM) e lesões em substância branca (WM).
+* **Paradoxo Clínico-Radiológico:** Discrepância entre o que é visto em exames de imagem e a gravidade dos sintomas clínicos.
+* **Conectividade:** Alterações na comunicação funcional entre o cerebelo e redes cerebrais (ex: *Default Mode Network* - DMN).
+
+
+### Corpus Card — `The-role-of-the-cerebellum-in-timin_2024_Current-Opinion-in-Behavioral-Scien.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/The-role-of-the-cerebellum-in-timin_2024_Current-Opinion-in-Beha_5dfa42cf.md`
+
+### Síntese de Literatura: O Papel do Cerebelo no Tempo
+
+**1. Tema & Tese**
+`[DADO]` O artigo revisa a função do cerebelo no processamento temporal (percepção e ação). A tese central é que a capacidade de *timing* do cerebelo é intrínseca à sua função de **predição sensorial** (modelos *forward*), integrando-se em uma rede com o tálamo e os núcleos da base para sustentar ações proativas e a adaptação rápida a erros de previsão.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Oscilações na Banda Beta (14–30 Hz):** Frequência crucial para regular funções de *timing* e construir expectativas temporais.
+*   **Modelos de Predição (*Forward Models*):** Mecanismo de comparação entre a predição sensorial e a realidade para correção de erros (ex: evitar tropeços).
+*   **Localização Funcional:** Foco nos lobulinhos **VI** e **Crus I** para processamento de tempo e conectividade somatossensorial.
+
+
+### Corpus Card — `Theta-gamma-coupling-as-a-ubiquitous-brain-mechanism--i_2024_Current-Opinion.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Theta-gamma-coupling-as-a-ubiquitous-brain-mechanism--i_2024_Cur_c1b1b388.md`
+
+### Síntese de Literatura: Acoplamento Theta-Gamma
+
+**1. Tema & Tese**
+`[DADO]` O artigo revisa o mecanismo de acoplamento entre oscilações cerebrais lentas (theta, 4–8 Hz) e rápidas (gamma, >30 Hz). A tese central é que o **entrainment theta-gamma** é um mecanismo ubíquo e fundamental para a integração de informações em larga escala, atuando como um "código" para organizar múltiplos itens na memória e sustentar processos cognitivos essenciais, como atenção, imaginação, sonhos e a própria consciência.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Cross-Frequency Coupling (CFC):** Mecanismo de sincronização de fase entre frequências distintas.
+*   **Código Theta-Gamma:** Onde ciclos de gamma codificam itens individuais e a fase da onda theta organiza esses itens sequencialmente (ex: memória de trabalho/WM).
+*   **Hierarquia de Informação:** Theta (frequência lenta) atua no controle/organização; Gamma (frequência rápida) reflete a experiência sensorial e memorização.
