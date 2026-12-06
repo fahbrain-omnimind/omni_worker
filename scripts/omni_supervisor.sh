@@ -57,7 +57,8 @@ ANALYST_PORT="${ANALYST_PORT:-8098}"
 EXECUTOR_PORT="${EXECUTOR_PORT:-8099}"
 JUDGE_PORT="${JUDGE_PORT:-8100}"
 
-LOG="$(date -u +%Y-%m-%dT%H:%M:%SZ) [supervisor]"
+# timestamp por linha (bug OW-AUD-022/agy: LOG fixo congelava no boot)
+log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) [supervisor] $*"; }
 
 port_open() { curl -s -o /dev/null -m 2 "http://127.0.0.1:$1${2:-/health}"; }
 pid_alive()  { [ -f "$PID_DIR/$1.pid" ] && kill -0 "$(cat "$PID_DIR/$1.pid")" 2>/dev/null; }
@@ -88,15 +89,15 @@ trigger_up() { # reason
   last=0; [ -f "$LAST_UP_FILE" ] && last=$(cat "$LAST_UP_FILE" 2>/dev/null || echo 0)
   fails=0; [ -f "$FAIL_COUNT_FILE" ] && fails=$(cat "$FAIL_COUNT_FILE" 2>/dev/null || echo 0)
   if up_running; then
-    echo "$LOG [SKIP] up já em andamento (PID $(cat "$UP_PID_FILE"))" >> "$LOG_DIR/supervisor.log"
+    log "[SKIP] up já em andamento (PID $(cat "$UP_PID_FILE"))" >> "$LOG_DIR/supervisor.log"
     return 0
   fi
   if [ $((now - last)) -lt "$MIN_UP_INTERVAL_S" ]; then
-    echo "$LOG [RATE] última tentativa há $((now - last))s < ${MIN_UP_INTERVAL_S}s — aguardando" >> "$LOG_DIR/supervisor.log"
+    log "[RATE] última tentativa há $((now - last))s < ${MIN_UP_INTERVAL_S}s — aguardando" >> "$LOG_DIR/supervisor.log"
     return 0
   fi
   if [ "$fails" -ge "$MAX_UP_FAILURES" ]; then
-    echo "$LOG [ALERTA] $fails falhas consecutivas de up — não tentando mais até recuperar" >> "$LOG_DIR/supervisor.log"
+    log "[ALERTA] $fails falhas consecutivas de up — não tentando mais até recuperar" >> "$LOG_DIR/supervisor.log"
     if [ ! -f "$CIRCUIT_FILE" ]; then
       touch "$CIRCUIT_FILE"
       publish_event "up_circuit_open" "{\"reason\": \"$reason\", \"failures\": $fails}"
@@ -104,7 +105,7 @@ trigger_up() { # reason
     return 1
   fi
   rm -f "$CIRCUIT_FILE"
-  echo "$LOG [CORRIGE] $reason → start_omni_worker.sh up (background)" >> "$LOG_DIR/supervisor.log"
+  log "[CORRIGE] $reason → start_omni_worker.sh up (background)" >> "$LOG_DIR/supervisor.log"
   publish_event "up_triggered" "{\"reason\": \"$reason\"}"
   echo "$now" > "$LAST_UP_FILE"
   echo $((fails + 1)) > "$FAIL_COUNT_FILE"
@@ -131,7 +132,7 @@ check_once() {
     if [ -s "$FAIL_COUNT_FILE" ] && [ "$(cat "$FAIL_COUNT_FILE")" != "0" ] || [ -f "$CIRCUIT_FILE" ]; then
       echo 0 > "$FAIL_COUNT_FILE"
       rm -f "$CIRCUIT_FILE"
-      echo "$LOG [OK] topologia recuperada — falhas resetadas" >> "$LOG_DIR/supervisor.log"
+      log "[OK] topologia recuperada — falhas resetadas" >> "$LOG_DIR/supervisor.log"
       publish_event "recovered" "{}"
     fi
     status_json "ok" "" "$vram"
@@ -139,7 +140,7 @@ check_once() {
   fi
 
   local reason; reason=$(IFS=,; echo "${down[*]}")
-  echo "$LOG [DOWN] ${down[*]} (vram ${vram}MiB)" >> "$LOG_DIR/supervisor.log"
+  log "[DOWN] ${down[*]} (vram ${vram}MiB)" >> "$LOG_DIR/supervisor.log"
   status_json "degraded" "$reason" "$vram"
   publish_event "component_down" "{\"down\": [\"$(IFS=\",\"; echo "${down[*]}")\"]}"
   trigger_up "$reason"

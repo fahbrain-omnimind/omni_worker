@@ -68,7 +68,8 @@ PY
                >"$TR/kilo_txt_raw.md" 2>"$TR/txt.log" ;;
       router) cd "$REPO" && .venv/bin/python scripts/free_router_mcp.py \
                --ask-file "$TR/router.prompt" --task long-read \
-               --max-tokens 3000 --min-context 800000 \
+               --max-tokens "${ROUTER_MAX_TOKENS:-6000}" \
+               --min-context 800000 ${ROUTER_MODEL:+--model "$ROUTER_MODEL"} \
                >"$TR/free_router_livro.json" 2>"$TR/router.log" ;;
       gemma) "$REPO/.venv/bin/python" "$TR/gemma_ask.py" >"$TR/gemma.log" 2>&1 ;;
       *) echo "agente desconhecido: $AG"; exit 1 ;;
