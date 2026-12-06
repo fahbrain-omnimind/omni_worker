@@ -890,3 +890,38 @@ O módulo `agents` implementa um sistema multi-agente coworker com agentes espec
 - **Gap sensor/bus:** Resultado da análise (`reading`, `insights`) **não publicado no bus** — tópico `agent.analyst.reading` sem consumidor.
 - **Melhoria:** Trocar `except Exception: pass` por log estruturado + métrica; publicar `AnalystReading` no bus com `channel="agent.analyst.reading"`.
 - **Cruzamento teórico:** "Leitura clínica" mapeia a **análise psicanalítica de sessão** (§7.1 livro_vfinal.md); fallback estático viola princípio de **não-simulação** (REGRA ZERO).
+
+
+## Batch 15 — activation_beta (10 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+**Resumo do grupo `activation_beta` (5 linhas)**  
+Módulo de features atratoriais sobre ativações do modelo (janela deque in-process, sem torch). Implementa P0 do OW-STU-009: `attractor.py` deriva `norm_drift`, `entropy_collapse`, `attractor_score`; `dendritic_scan.py`/`dendritic_morphology.py` aplicam tese Giseli de Sousa (profundidade dendrítica ↔ reconhecimento) ao grafo de camadas; `hidden_spectral.py` calcula effective rank SVD + bond dimension MPS; `phi_layer.py` proxies informacionais (breadth, MI temporal); `spiking_glial.py` gate de degeneração (habituação/sensibilização/vagus). `framing_detector.py` classifica framing por distância a centróides calibrados (OW-RES-DIVA-002). `neuroanatomy.py` lente interpretativa 10D→regiões BH2. `attractor_bench.py` probes Hopfield/RBM executáveis. Nenhum I/O bloqueante; integração via `kernel.attractor`, `kernel.dendritic`, `kernel.phi_layer`, `bion_bridge`.
+
+---
+
+### 1. `__init__.py` (29 linhas)
+**(a)** N/A — apenas re-exports.  
+**(b)** N/A.  
+**(c)** Adicionar `__version__` ou metadados de build para rastreabilidade de deploy.  
+**(d)** N/A.  
+[DADO]
+
+### 2. `attractor.py` (218 linhas)
+**(a)** P1: L43–47 `push()` aceita `records` None/empty mas itera sem validar estrutura de cada `r` (ex.: `layers` ausente, `norm` não-numérico) — pode injetar NaNs silenciosos na janela. L134–142 `drift_concentration` divide por `tot` que pode ser 0 (já tratado), mas `per_layer[out["divergent_layer"]]` indexa antes da checagem se `tot>0` — ordem correta mas frágil. L169–194 `glial_verdict()` chama `rehydrate()` toda vez se `_REHYDRATED=False` mas `_REHYDRATED` só vira True no `except` — race condition se `rehydrate()` falhar parcialmente.  
+**(b)** Tópico `kernel.attractor` publicado por `features()` — consumidor não identificado no código (presume-se `bion_bridge`/`integration_loop`); `glial_gate` embutido em `features()` (L203) consome `spiking_glial.glial_gate` mas resultado não é publicado separadamente — gap de observabilidade.  
+**(c)** Validar schema de `record` em `push()` (ex.: `pydantic` ou `dataclass` com `__post_init__`) e logar contagem de registros descartados.  
+**(d)** Princípio OW-STU-009: "atrator = colapso de variabilidade" (L15–17) alinhado com `livro_vfinal.md` cap. 3 (dinâmica atratora como metabolização β→α).  
+[DADO]
+
+### 3. `attractor_bench.py` (224 linhas)
+**(a)** P2: L168 `del seed` mas `RealNoiseStream` usa fonte "auto" não determinística — bench não reproduzível apesar de `seed` no signature. L176 `real_noise.next_vector(hopfield.n, noise * hopfield.n ** 0.5)` escala ruído com `sqrt(n)` mas `RealNoiseStream` não documenta contrato de magnitude — acoplamento implícito frágil. L208 `data01 = (patterns + 1.0) / 2.0` assume padrões bipolares ±1 — falha silenciosa se `store()` receber valores fora desse range.  
+**(b)** `bench_dmn_proxy` gera métricas `switches`, `mean_dwell` — nenhum consumidor identificado (não publicado em bus). `bench_rbm_vs_hopfield` retorna dict — sem persistência/agregação.  
+**(c)** Tornar benches determinísticos: injetar `RealNoiseStream` com seed fixa ou mock; adicionar `assert` de range nos inputs de `store()`.  
+**(d)** Hopfield (1982) / RBM CD-1 (Hinton 2002) citados em docstring — alinhado com `neuro_system_engineering_mathematics/txt` cap. 4 (memória atratorial) e `livro_vfinal.md` cap. 5 (DMN como wander atratorial).  
+[DADO]
+
+### 4. `dendritic_morphology.py` (236 linhas)
+**(a)** P1: L56 `adj = (W > 0.01).astype(float)` threshold hardcoded 0.01 — sensível a escala de `W` (valores canônicos 0.2–0.9 em `load_worker_weight_matrix`). L93–109 `prune_deep_connections` itera `range(0, n - jump, 2)` — só adiciona atalhos em índices pares, ignora metade dos pares funcionais possíveis. L127–136 `_mutate` zera conexões fora de `allowed_list` com prob 0.2 — pode destruir conectividade canônica (ex.: `Lambda→Phi` L234) se peso <0.15.  
+**(b)** `compare_depth_vs_recognition` retorna `results` + `evolved_score` — não publicado em bus/tópico; `_snr_discrimination` usa atratores fixos `A=[0,1]`, `B=[5,6]` — hardcoded, não parametrizável.  
+**(c)** Expor threshold de binarização como parâmetro; tornar `allowed_list` configurável; preservar arestas canônicas em `_mutate`.  
