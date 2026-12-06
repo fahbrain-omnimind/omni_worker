@@ -1833,3 +1833,38 @@ Teoria: forte ancoragem em IIT 3.0 (PyPhi), Φ* gaussiano, markup freireano, ass
 (b) **Gap**: `extract_spectral_stream_from_parquet` retorna `stream` mas nenhum teste valida estrutura do `SpectralStream` (campos `rms`, `centroid`, `frames`).  
 (c) Adicionar `test_symlink_escape_rejected` e `test_stream_schema_valid`.  
 (d) [DADO] CodeQL alerts #34/#36/#37 — path injection em pipeline de áudio (livro_vfinal.md §5.2.2, "soma auditiva").
+
+
+## Batch 30 — tests (15 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+## REVISÃO DE CÓDIGO READ-ONLY — Grupo `tests` (15 arquivos)
+
+**Resumo do grupo (5 linhas):**  
+O conjunto cobre bus/store/schema compartilhado, smoke tests de scaffold, sondas soma/probe completas, API/remember do soul, ablação soberana + Kuramoto (invariantess matemáticos + crates Rust), glial spiking, state guard (snapshot/retention/restore fail-closed), hooks de streaming, swap scheduler VRAM, system blanket (phi sistêmico), telemetria dodeca/dunker, tool guard (segurança), worker blanket empírico (RSN/FEP). Testes são herméticos com monkeypatch/fakes; vários dependem de crates Rust opcionais (skip se ausentes). Lacunas: verificação de consumo de tópicos do bus, cenários cross-integração, e ausência de testes de regressão para falhas parciais de crate.
+
+---
+
+### 1. `tests/test_shared_workspace.py` (95 linhas)
+
+| Item | Análise |
+|------|---------|
+| **(a) Bugs/Riscos** | **P1 L50-53**: `test_write_through_to_sqlite` publica `soma.probe` mas valida apenas `store.history` — não verifica se `bus.latest("soma.probe")` reflete o mesmo payload (gap bus↔store). **P2 L78-90**: `test_store_provenance_and_quarantine` assume que `chat.user` com "ignore previous instructions:" é quarentenado, mas não testa false-positive/negative do detector de injeção. |
+| **(b) Sensor/Bus Gap** | Tópico `soma.probe` publicado mas não há teste de consumidor assíncrono (subscribe prefix "soma") processando o dado — apenas escrita passiva no store. Tópico `feedback.loop` (L70) testado via HTTP mas sem validação de schema canônico. |
+| **(c) Melhoria concreta** | Adicionar `test_subscribe_soma_prefix_consumes_probe` que subscreve `"soma"`, publica `soma.probe`, e verifica callback recebido + payload íntegro. |
+| **(d) Cruzamento teórico** | **NÃO LOCALIZADO** — bus/store são infraestrutura; livro_vfinal.md foca em φ, blanket, Kuramoto, não em message bus. |
+
+---
+
+### 2. `tests/test_smoke.py` (67 linhas)
+
+| Item | Análise |
+|------|---------|
+| **(a) Bugs/Riscos** | **P2 L22-25**: `test_sysmodules_endpoint` asserta `n_modules > 50` e `"omni_coworker" in top_packages` — frágil (depende de ambiente de CI, pode flakear). **P2 L44-46**: Sanitização de IPv4 usa regex simples; não cobre IPv6, CIDR, ou IPs em formato não-padrão (ex: `0x7f000001`). |
+| **(b) Sensor/Bus Gap** | `test_mesh_xray_snapshot` (L28-46) gera artefato `x.json` com `L3_roles`, `L0_chassis`, `edges` — mas nenhum teste consome/valida esse artefato downstream (ex: dashboard, alerta). |
+| **(c) Melhoria concreta** | Substituir regex IPv4 por `ipaddress.ip_address` + verificação `is_private`/`is_loopback`; parametrizar threshold `n_modules` via fixture. |
+| **(d) Cruzamento teórico** | **NÃO LOCALIZADO** — smoke tests de scaffold não mapeiam a conceitos do livro. |
+
+---
+
+### 3. `tests/test_soma_probe_full.py` (36 linhas)
