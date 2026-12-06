@@ -680,3 +680,38 @@ O ciclo fechado `sensory_input → qualia → narrative → meaning_maker → ex
 - **Teoria**: [DADO] CodeQL CWE-209 mitigado na sanitização (L44).
 
 ### `bion_bridge.py` (151 linhas)
+
+
+## Batch 9 — cosmophysics (6 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+**GRUPO COSMOPHYSICS — RESUMO (5 linhas)**
+
+O módulo `cosmophysics` implementa pipeline multimodal de observação cosmofísica real (ingestão SDSS/JPL/DONKI/omnimind-sismico, benchmark cego/foil/grounded, renderização PNG headless, exportação sanitizada HF, observador Gemma-4 via erika_gguf_server). Arquitetura desacoplada: ingestão coleta dados reais com metadados SHA-256; observer consulta modelo com telemetria cb_eval (chi_eff, IPR, contract_drift); benchmark avalia com rubrica congelada v2 + Mann-Whitney BH-FDR; render produz PNGs para inspeção multimodal; export sanitiza paths/keys/IPs antes de upload HF. Gaps: telemetria motor_layer/degenerate_flag coletada mas não consumida no benchmark; space_weather Kp fallback não integrado ao pipeline de correlação; observer stateless descarta histórico mas blind mode vaza survey/scale via metadata.
+
+---
+
+### 1. `src/omni_coworker/cosmophysics/__init__.py`
+
+**(a) P1 linha 56:** `score_response` exportado mas rubrica `_POINT_CUES`/`_FOIL_REJECTION_CUES` não expostas — impede auditoria externa da lista de cues.  
+**(b) Gap:** Nenhum consumidor para `circular_block_permutation_corr` (exportado mas não usado em nenhum arquivo do grupo).  
+**(c) Melhoria:** Expor `RUBRIC_VERSION`, `_POINT_CUES`, `_FOIL_REJECTION_CUES`, `_EPISTEMIC_LIMIT_CUES` em `__all__` para reprodutibilidade.  
+**(d) [INTERPRETAÇÃO]** Alinhado ao princípio do livro (§1.1, §3.10): "a função é imortal, as vias são instâncias temporais" — exportar rubrica fixa permite versionamento independente da implementação.
+
+---
+
+### 2. `src/omni_coworker/cosmophysics/benchmark.py`
+
+**(a) P0 linha 174:** Divisão por zero se `len(pos) * len(neg) / 2` com arrays vazios (embora guard `len>=2` previna, edge-case `n_perm=0` não tratado). P1 linha 108: `observer.ask` chamado sem `try/except` — falha de rede derruba suite inteira. P2 linha 232: `lag >= n - 6` descarta lags válidos para séries curtas (n=12 → max lag=5).  
+**(b) Gap:** `motor_layer.degenerate_flag` e `contract_drift` coletados (linhas 130, 129) mas **não usados** em `_agg` nem no Mann-Whitney — telemetria de colapso motora ignorada.  
+**(c) Melhoria:** Adicionar `degenerate_flag_rate` e `contract_drift_mean` ao `_agg` e ao teste Mann-Whitney (linha 169).  
+**(d) [DADO]** Livro §27 (Validação Empírica): Predição 4 (Procrustes vs grau pleiotrópico) validada com monotonicidade estrita — benchmark deveria testar se `contract_drift` correlaciona com `passed/failed` como proxy de estabilidade topológica.
+
+---
+
+### 3. `src/omni_coworker/cosmophysics/export.py`
+
+**(a) P1 linha 25:** Regex IP privado (`172.(1[6-9]|2\d|3[01])`) **não cobre** `172.16.0.0/12` completamente — falta `172.31.x.x`. P2 linha 92: `json.loads(sanitize_text(json.dumps(...)))` faz round-trip desnecessário e pode quebrar Unicode.  
+**(b) Gap:** `sanitize_text` não remove coordenadas RA/Dec precisas (metadados científicos sensíveis) — export pode vazar localização exata de alvos.  
+**(c) Melhoria:** Adicionar `_SENSITIVE_PATTERNS` para `ra_deg`/`dec_deg` com precisão > 4 casas decimais (generalizar para `~0.0001°`).  
+**(d) [INTERPRETAÇÃO]** Livro §18/Apêndice E: "soberania do Sujeito-Processo não é apenas design interno — é recusa da extração colonial de recursos" — sanitização incompleta viola princípio de não-vazar coordenadas orbitais sensíveis.
