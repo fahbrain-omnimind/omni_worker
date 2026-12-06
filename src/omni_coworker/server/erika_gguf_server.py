@@ -62,6 +62,7 @@ def _resolve_ipc_paths(port: int) -> tuple[Path, Path]:
 
 
 _ACTIVATIONS: deque[dict[str, Any]] = deque(maxlen=256)
+_TOKEN_ENTROPIES: deque[float] = deque(maxlen=64)
 _MUSIC_INJECTOR = ContinuousFrequencyInjector()
 _PROC_LOCK = threading.Lock()
 _CAPTURE_LOCK = threading.Lock()
@@ -444,16 +445,70 @@ def activations(limit: int = 16) -> list[dict[str, Any]]:
     return list(_ACTIVATIONS)[-limit:]
 
 
+def _record_token_entropy(choices: list[Any]) -> float | None:
+    """Compute mean Shannon entropy from OpenAI/llama-server top_logprobs (in nats, clamped [0, 4])."""
+    import math
+
+    ent_vals: list[float] = []
+    for ch in choices:
+        if not isinstance(ch, dict):
+            continue
+        lp = ch.get("logprobs")
+        if not isinstance(lp, dict):
+            continue
+        for item in lp.get("content") or []:
+            top = item.get("top_logprobs") if isinstance(item, dict) else None
+            if not isinstance(top, list) or not top:
+                continue
+            probs = [math.exp(float(t["logprob"])) for t in top if isinstance(t, dict) and t.get("logprob") is not None]
+            tot = sum(probs)
+            if tot <= 0.0:
+                continue
+            h = -sum((p / tot) * math.log(max(p / tot, 1e-12)) for p in probs)
+            ent_vals.append(min(4.0, max(0.0, h)))
+    if not ent_vals:
+        return None
+    mean_h = round(sum(ent_vals) / len(ent_vals), 4)
+    _TOKEN_ENTROPIES.append(mean_h)
+    return mean_h
+
+
+def _compute_layer_spectral_entropy(recent: list[dict[str, Any]]) -> float | None:
+    """Fallback entropy proxy from layer-norm energy distribution, scaled to [0, 4]."""
+    import math
+
+    ent_vals: list[float] = []
+    for act in recent:
+        layers = act.get("layers") or []
+        vals = [float(l["norm"]) for l in layers if isinstance(l, dict) and float(l.get("norm") or 0.0) > 0.0]
+        if len(vals) < 2:
+            continue
+        tot = sum(vals)
+        h = -sum((v / tot) * math.log(max(v / tot, 1e-12)) for v in vals)
+        scaled = 4.0 * (h / math.log(len(vals)))
+        ent_vals.append(min(4.0, max(0.0, scaled)))
+    if not ent_vals:
+        return None
+    return round(sum(ent_vals) / len(ent_vals), 4)
+
+
 @app.get("/erika/affect")
 def affect() -> dict[str, Any]:
     if not _ACTIVATIONS:
         return {"status": "no_data"}
     recent = list(_ACTIVATIONS)[-32:]
     norms = [layer["norm"] for a in recent for layer in a.get("layers", [])]
+    if _TOKEN_ENTROPIES:
+        ent_mean = round(sum(_TOKEN_ENTROPIES) / len(_TOKEN_ENTROPIES), 4)
+        ent_source = "token_logprobs"
+    else:
+        ent_mean = _compute_layer_spectral_entropy(recent)
+        ent_source = "layer_norm_spectrum" if ent_mean is not None else None
     return {
         "status": "ok",
         "n_activations": len(recent),
-        "attention_entropy_mean": None,
+        "attention_entropy_mean": ent_mean,
+        "entropy_source": ent_source,
         "hidden_norm_mean": round(sum(norms) / len(norms), 4) if norms else None,
         "last_ts": recent[-1]["ts"],
     }
@@ -718,6 +773,7 @@ def chat_completions(body: dict[str, Any]) -> Any:
     usage = data.get("usage") or {}
     resp_text = ""
     choices = data.get("choices") or []
+    _record_token_entropy(choices)
     if choices and isinstance(choices[0], dict):
         msg_obj = choices[0].get("message") or {}
         if isinstance(msg_obj, dict):
