@@ -4313,3 +4313,63 @@ Arquivo gerado: `/tmp/batch_report.md`
 [ ] Format output max 120 lines with [DADO]/[INTERPRETAÇÃO]/NÃO LOCALIZADO
 [0m
 [0m✱ [0mGrep "affect|emotion|stress|homeostat|oxytocin|psycho|monte|aleatory|dodeca"[90m in /content/neuro_system_engineering_mathematics/txt/ScienceDirect_articles_15Nov2026_16-42-26.228 · 50 matches[0m
+
+
+### Corpus Card — `Benchmarking-Fully-Homomorphic-Encryption-for-Deep-Neural-N_2026_Procedia-Co.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Benchmarking-Fully-Homomorphic-Encryption-for-Deep-Neural-N_2026_40142810.md`
+
+### Síntese de Pesquisa: Benchmarking FHE para DNNs
+
+**1. Tema & Tese**
+`[DADO]` O estudo realiza um benchmark sistemático do uso de Criptografia Totalmente Homomórfica (FHE), especificamente o esquema **CKKS**, para inferência de Redes Neurais Profundas (MLPs) no dataset MNIST. A tese central é que a implementação de FHE exige um equilíbrio crítico entre parâmetros criptográficos (grau do módulo, comprimento da cadeia de modulus e fator de escala) para evitar o "hard failure" (falha por esgotamento do orçamento multiplicativo) e gerenciar o trade-off entre precisão, latência e tamanho do ciphertext.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Esquema CKKS:** Criptografia para aritmética aproximada sobre o anel $\mathbb{Z}_q[X]/(X^n+1)$.
+*   **Parâmetros:** $n$ (grau do módulo polinomial), $q$ (cadeia de modulus de coeficientes), $\Delta$ (fator de escala).
+*   **Orçamento Multiplicativo (Level Budget):** Cada multiplicação homomórfica consome um nível da cadeia de primos; redes de profundidade $d$ com ativação quadrática $x^2$ exigem um orçamento de $d-1$ multiplicações.
+
+
+### Corpus Card — `Sentiment-Analysis-of-Congolese-Scientific-Communications-_2026_Procedia-Com.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Sentiment-Analysis-of-Congolese-Scientific-Communications-_2026_0e0cd21f.md`
+
+### Síntese de Literatura: Análise de Sentimento em Comunicações Científicas (DRC)
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga a análise de sentimento em comunicações científicas digitais de pesquisadores do Congo (DRC) via plataformas como ResearchGate, WhatsApp e X. A tese central é que, em contextos de baixos recursos linguísticos e alta diversidade (francês, inglês, línguas locais e *code-switching*), uma abordagem de **supervisão fraca (weak supervision)** pode construir corpora de alta confiança para treinar modelos de linguagem, superando a escassez de anotações manuais.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Supervisão Fraca (Weak Supervision):** Uso de regras de rotulagem com pesos de sinal e limiares de confiança para gerar dados de treinamento.
+*   **Modelos Comparados:** TF-IDF + Regressão Logística, CNN, LSTM e Transformers (família BERT multilingue).
+*   **Incerteza Contextual:** Uso de **entropia preditiva** como sinal de interpretabilidade para inspeção de erros.
+
+
+### Corpus Card — `Signing-Avatar-Synthesis-via-a-Hybrid-T5-GAN-Approach--Au_2026_Procedia-Comp.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Signing-Avatar-Synthesis-via-a-Hybrid-T5-GAN-Approach--Au_2026_P_018ae666.md`
+
+### Síntese de Literatura: Muanji et al. (2026)
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe um sistema híbrido de tradução automática de fala para Língua de Sinais Francesa (LSF) via síntese de avatar. A tese central é que a integração de um modelo **T5** (para conversão sintática de texto para *gloss*) com uma **CGAN** (para síntese de gestos) supera as limitações de sistemas baseados em concatenação, resolvendo o problema da falta de co-articulação natural e a divergência sintática (SVO para SOV).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura Híbrida:** T5 (Fine-tuned) $\rightarrow$ Post-correction (Fuzzy Search) $\rightarrow$ CGAN (Landmark Synthesis).
+*   **Regularização:** Uso de **L1 agressiva** ($\lambda = 1000$) na CGAN para garantir transições suaves.
+*   **Métricas de Performance:**
+
+
+### Corpus Card — `Spatial-Reallocation-and-Equity-Impacts-of-Congestion-Pric_2026_Procedia-Com.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Spatial-Reallocation-and-Equity-Impacts-of-Congestion-Pric_2026_c08201fb.md`
+
+### Síntese de Pesquisa: Realocação Espacial e Impactos de Equidade
+
+**1. Tema & Tese**
+`[DADO]` O estudo analisa os impactos da implementação do *Congestion Pricing* (taxação de congestionamento) em Nova York (2025) sobre o tráfego de veículos de aluguel (FHV/TNCs e Táxis). A tese central é que a taxação não causa uma supressão uniforme da demanda, mas sim uma **reorganização sistêmica** caracterizada por realocação espacial (desvio de rotas para evitar zonas tarifadas), substituição de serviços (mudança de TNC para Táxis) e assimetrias direcionais (impacto maior em destinos do que em origens).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Mecanismos de Resposta:** 
+    * *Demand Contraction:* Redução na frequência/duração de viagens para a zona tarifada (CRZ).
+    * *Geographic Reallocation:* Reorganização espacial para evitar o custo (ex: encerrar viagens na borda da zona).
