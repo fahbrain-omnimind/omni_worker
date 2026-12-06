@@ -4188,3 +4188,128 @@ O estudo propõe um modelo de rede convolucional espaço-temporal guiado por flu
 *   **EQELM (Emulated Quantum-Inspired Extreme Learning Machine):** Modelo que utiliza mapeamento de características por oscilações (baseado em *angle-encoding*) para aumentar a não-linearidade.
 *   **Pipeline:** Pré-processamento de ciclos $\rightarrow$ Extração de características acústicas $\rightarrow$ Transformação oscilatória $\rightarrow$ Classificação analítica via ELM.
 *   **Métricas/Benchmarks:** Avaliado no dataset **ICBHI 2017** (4 classes: normal, crackle, wheeze, ambos).
+
+
+### Corpus Card — `AIoT-Based-Livestock-Disease-Monitoring-for-Low-Resource-A_2026_Procedia-Com.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/AIoT-Based-Livestock-Disease-Monitoring-for-Low-Resource-A_2026_e61d13a2.md`
+
+### Síntese de Literatura: AIoT para Monitoramento de Doenças Pecuárias
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe uma arquitetura **AIoT (Artificial Intelligence of Things)** multimodal para o monitoramento contínuo de doenças em animais (ex: tuberculose bovina) em cenários de **baixa disponibilidade de recursos** (regiões em desenvolvimento). A tese defende que a integração de sensores *wearables*, visão computacional e processamento na borda (*edge computing*) pode superar o atraso de diagnóstico clínico tradicional, permitindo detecção precoce (janela de 24-72h) e mitigação de impactos socioeconômicos.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura de 4 camadas:** *Multimodal field sensing* $\rightarrow$ *Edge AI inference* $\rightarrow$ *Cloud analytics* $\rightarrow$ *Application delivery*.
+*   **Tecnologias de Conectividade:** LoRaWAN e NB-IoT (foco em baixo consumo e longo alcance).
+*   **Processamento:** TinyML (inferência local em dispositivos de baixo poder computacional).
+
+
+### Corpus Card — `Active-Infrared-Thermography-for-Timber-Inspection--Effe_2026_Procedia-Compu.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Active-Infrared-Thermography-for-Timber-Inspection--Effe_2026_Pr_db1a576b.md`
+
+### Síntese de Literatura: Termografia Ativa em Madeira
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga a eficácia da Termografia Infravermelha (IRT) Ativa para a detecção de defeitos subsuperficiais em vigas de madeira de escala estrutural. A tese central é que a detectabilidade de anomalias térmicas é governada primordialmente pela **distância (profundidade)** entre o defeito e a superfície de inspeção, superando a influência do diâmetro do defeito ou da intensidade da excitação térmica.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **IRT Ativa:** Uso de excitação térmica externa para gerar fluxo de calor transiente.
+*   **Difusão de Calor (Heat Diffusion):** Mecanismo que limita a propagação do contraste térmico de defeitos profundos até a superfície.
+*   **Contraste Térmico:** Diferença de temperatura medida na superfície; aumenta com o diâmetro do defeito, mas diminui drasticamente com a profundidade.
+
+
+### Corpus Card — `Adaptive-Benchmarking-of-Industrial-Semantic-Interoperabil_2026_Procedia-Com.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Adaptive-Benchmarking-of-Industrial-Semantic-Interoperabil_2026_3d33b3df.md`
+
+### Síntese de Literatura: Adaptive Benchmarking (Tavakkoli et al., 2026)
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe um framework de benchmark reprodutível para avaliar estratégias de interoperabilidade semântica industrial (Industry 4.0) sob condições de escala, segurança e falhas. A tese central é que não existe uma estratégia única ideal: o desempenho depende do trade-off entre latência, fidelidade semântica e robustez, sendo a **seleção adaptativa** a estratégia mais resiliente em ambientes de erro.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Estratégias Avaliadas:** Adaptive selection (seleção adaptativa), Direct translation (tradução direta), Ontology-based mediation (mediação por ontologia), OPC UA-mediated exchange e SOA.
+* **Variáveis de Estresse (Fatores):** Escala de carga, modos de segurança e falhas injetadas (mapeamentos ambíguos, metadados ausentes, mismatch de esquema, falha de autenticação e alta carga).
+* **Métricas de Desempenho:** Latência (end-to-end), throughput (vazão bruta), sucesso de conclusão (completion success) e robustez (capacidade de operar sob degradação).
+
+
+### Corpus Card — `Addressing-Gender-Bias-and-Discrimination-in-AI-System_2026_Procedia-Compute.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Addressing-Gender-Bias-and-Discrimination-in-AI-System_2026_Proc_65d62a56.md`
+
+### Síntese de Literatura: Viés de Gênero em IA
+
+**[DADO] Tema & Tese**
+O artigo realiza uma revisão sistemática do estado da arte sobre o viés de gênero em sistemas de IA. A tese central é que o viés não é apenas um erro técnico, mas um fenômeno multifatorial que emerge de dados históricos desequilibrados, escolhas de design de modelos, falta de representatividade no desenvolvimento e contextos socio-técnicos opacos, exigindo abordagens interdisciplinares (técnicas, organizacionais e legais) para uma IA responsável.
+
+**[DADO] Conceitos/Métricas-chave**
+*   **Origens do Viés:** Dados de treinamento enviesados (ex: dados clínicos geograficamente distorcidos), sub-representação de mulheres no desenvolvimento e seleção de atributos (*feature selection*).
+*   **Estratégias de Mitigação:** Pré-processamento, reamostragem (*re-sampling*), modelos conscientes de equidade (*fairness-aware models*) e auditoria algorítmica.
+*   **Lacunas Identificadas:** Falta de foco em **interseccionalidade**, ausência de *benchmarks* padronizados e escassez de avaliações em cenários do mundo real.
+*   **Domínios Críticos:** Recrutamento, saúde, finanças e reconhecimento facial.
+
+
+### Corpus Card — `An-AI-Driven-Multicriteria-Model-for-Subscriber-Centric-P_2026_Procedia-Comp.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/An-AI-Driven-Multicriteria-Model-for-Subscriber-Centric-P_2026_P_6f850c7d.md`
+
+### Síntese de Literatura: Modelo CAHP-AI
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe o framework **CAHP-AI**, um modelo híbrido de decisão multicritério para avaliar a qualidade do serviço elétrico na África Subsaariana. A tese central é que indicadores técnicos tradicionais (SAIDI/SAIFI) falham ao ignorar a percepção multidimensional do usuário; portanto, é necessário integrar a preferência do assinante com métricas de engenharia para decisões de investimento relevantes.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Framework CAHP-AI:** Integração de *Conjoint Analysis* (análise de preferências) com *Analytic Hierarchy Process* (AHP).
+*   **Fases do Modelo:**
+    1.  **K-Means Clustering:** Segmentação de assinantes em clusters de preferência.
+
+
+### Corpus Card — `Analysis-of-Diabetic-Retinopathy-Fundus-Imagery-using-Li_2026_Procedia-Compu.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Analysis-of-Diabetic-Retinopathy-Fundus-Imagery-using-Li_2026_Pr_e8426a1c.md`
+
+### Síntese de Literatura: Análise de Retinopatia Diabética (DR)
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe o desenvolvimento de uma arquitetura de Redes Neurais Convolucionais (CNN) de baixo peso (*lightweight*) para a detecção precoce de Retinopatia Diabética (DR) em imagens de fundo de olho. A tese central é que modelos computacionais leves podem oferecer diagnósticos rápidos, consistentes e de baixo custo, superando limitações de exames manuais e auxiliando o manejo clínico em regiões subatendidas.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura:** CNNs leves (foco em redução de parâmetros treináveis) e *Global Max Pooling*.
+*   **Dataset:** APTOS 2019 (2.838 imagens de retina).
+*   **Métrica Crítica:** Minimização da taxa de **Falsos Negativos (FN)** para evitar diagnósticos errôneos de ausência de doença.
+
+
+## Batch 43 — corpus (80 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+Let me search with a higher limit and also look at the file structures:
+Now let me read the top candidate files' abstracts and conclusions. Let me identify and read the most relevant ones:
+Let me check a few more files to complete my selection of the top 8:
+Now let me create the concise markdown report under 120 lines:
+46 lines — well under the 120-line limit. Let me verify the content:
+Relatório de revisão de lote concluído. 47 linhas (limite 120).
+
+**Resumo:**
+
+- **8 arquivos** ranqueados por relevância das 80 usando keywords *affect|emotion|stress|homeostat|oxytocin|psycho|monte|aleatory|dodeca*
+- **3 grupos temáticos:** "emotion/affect" (4 files), "stress" (4 files), "affect" verbo (~7 files)
+- **homeostat** e **oxytocin**: NÃO LOCALIZADO em todos os arquivos
+- **10 achados** com caminhos e tags [DADO]/[INTERPRETAÇÃO]/NÃO LOCALIZADO
+- **Cruzamento runtime:** affect 28D, host_state, vagus, metaestabilidade, desire/refusal
+- **Proposta:** Dataset Multimodal Emotional Awareness (MEAD) + módulo `affect_tuner` fine-tuning LLM com reconhecimento emocional speech-based
+
+Arquivo gerado: `/tmp/batch_report.md`
+[0m
+> code · nvidia/nemotron-3.5-lightning:free
+[0m
+[0m# [0mTodos
+[•] Search all 80 files for relevance keywords (affect|emotion|stress|homeostat|oxytocin|psycho|monte|aleatory|dodeca)
+[ ] Rank and select top 8 most relevant files
+[ ] Read abstract+conclusion of top 8 files
+[ ] Create thematic map (groups+counts)
+[ ] 10 findings with path + cross-analysis with runtime
+[ ] 1 proposal for dataset/module for training
+[ ] Format output max 120 lines with [DADO]/[INTERPRETAÇÃO]/NÃO LOCALIZADO
+[0m
+[0m✱ [0mGrep "affect|emotion|stress|homeostat|oxytocin|psycho|monte|aleatory|dodeca"[90m in /content/neuro_system_engineering_mathematics/txt/ScienceDirect_articles_15Nov2026_16-42-26.228 · 50 matches[0m
