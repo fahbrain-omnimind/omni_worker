@@ -424,7 +424,10 @@ def create_brain_router():
         return router
 
 
+import threading as _threading
+
 _CLIENTS: dict = {}
+_CLIENTS_LOCK = _threading.Lock()
 
 
 def get_brain_client(role: str = "analyst"):
@@ -435,13 +438,25 @@ def get_brain_client(role: str = "analyst"):
     pt-BR: Retorna cliente httpx cacheado para o backend analista
     (default) ou executor.
     """
-    client = _CLIENTS.get(role)
-    if client is not None:
-        return client
-    try:
-        import httpx
-        client = httpx.Client(base_url=_base_for_role(role), timeout=300.0)
-        _CLIENTS[role] = client
-        return client
-    except Exception:  # noqa: BLE001
-        return None
+    with _CLIENTS_LOCK:
+        client = _CLIENTS.get(role)
+        if client is not None and not getattr(client, "is_closed", False):
+            return client
+        try:
+            import httpx
+            client = httpx.Client(base_url=_base_for_role(role), timeout=300.0)
+            _CLIENTS[role] = client
+            return client
+        except Exception:  # noqa: BLE001
+            return None
+
+
+def close_brain_clients() -> None:
+    """Close and clear cached brain HTTP clients."""
+    with _CLIENTS_LOCK:
+        for client in _CLIENTS.values():
+            try:
+                client.close()
+            except Exception:  # noqa: BLE001, S110
+                pass
+        _CLIENTS.clear()
