@@ -645,3 +645,38 @@ O grupo `store` implementa a camada de persistência e indexação do worker: SQ
 ### `src/omni_coworker/store/evaporation.py`
 - **P1 L58-59**: `half_life <= 0` defaulta 7 dias — **magic number** sem constante nomeada; não documentado por que 7 dias.
 - **P2 L62**: `retention = 1.0 / (1.0 + use_count)` — use_count=0 resulta em 1.0 (retenção máxima), contradiz "uso repetido retém"; chunk nunca usado tem retenção 1.0.
+
+
+## Batch 8 — integration_loop (11 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+# REVISÃO `integration_loop` — 11 ARQUIVOS
+
+## Resumo do grupo (5 linhas)
+O ciclo fechado `sensory_input → qualia → narrative → meaning_maker → expectation → sensory_feedback` roda em CPU/RAM (numpy), consome `kernel.cycle` da malha e publica `feedback.loop`. Arquitetura: estágios puros + orquestrador com governance (breakers/quarentena) + persistência ring/sqlite/jsonl + modulação determinística. Principais riscos: estado global mutável não thread-safe (`_STATE`, `_FN`, `_CONTAINER`, `_PHYLO`, `_W_NARRATIVE`), thresholds hardcoded, e gaps de consumo (modulação, quilting, β-não-metabolizado, resource_postures). Teoria: Bion β→α, Lacan point de capiton, INRC, assinatura filogenética, soberano fail-closed.
+
+---
+
+### `__init__.py` (20 linhas)
+- **Riscos**: Nenhum — apenas exports.
+- **Gap**: Nenhum.
+- **Melhoria**: Adicionar `__version__` do schema para compatibilidade forward.
+- **Teoria**: [DADO] Design basis OW-DSN-002 referenciado.
+
+### `adapters.py` (62 linhas)
+- **P1 L30-32**: `bus.latest("kernel.cycle")` sem verificação de frescor — pode retornar bundle stale.
+- **P2 L43-47**: Fallback `collect_cycle()` importa `..kernel_daemon.collector` — risco de dependência circular.
+- **P2 L58**: `search()` no FAISS sem timeout — pode bloquear ciclo.
+- **Gap**: Bundle `kernel.cycle` válido mas campos `models/homeostasis/soul/soma` todos opcionais — nenhum validador de completude.
+- **Melhoria**: Adicionar `max_age_s` no `bus.latest` e timeout no `search()`.
+- **Teoria**: [DADO] OW-DSN-002: fontes primárias mesh + fallback daemon.
+
+### `api.py` (89 linhas)
+- **P1 L86-88**: `except Exception` captura `KeyboardInterrupt`/`SystemExit` — usar `except BaseException` ou específico.
+- **P2 L35**: `_loop.status()` lê `_STATE` global sem lock — race condition com thread do loop.
+- **P2 L41-71**: `_sanitize_for_api` muta `safe` in-place mas retorna novo dict — inconsistente.
+- **Gap**: `POST /loop/run` sem consumidor identificado — quem dispara ciclos on-demand?
+- **Melhoria**: Trocar `except Exception` por `except (RuntimeError, ValueError)`; adicionar rate-limit no `/run`.
+- **Teoria**: [DADO] CodeQL CWE-209 mitigado na sanitização (L44).
+
+### `bion_bridge.py` (151 linhas)
