@@ -2743,3 +2743,108 @@ O artigo propõe um framework de roteamento adaptativo para redes híbridas comp
 *   **Controle de Admitância (*Admittance Control*):** Utilizado para gerar resistência virtual e permitir o treinamento de resistência.
 *   **Treinamento de Resistência Progressiva:** Aumento gradual da carga para adaptação do paciente.
 *   **Métricas de Monitoramento:** 
+
+
+### Corpus Card — `Research-on-the-analysis-and-application-of-technological-sup_2025_Cognitive.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Research-on-the-analysis-and-application-of-technological-sup_20_eb2182cb.md`
+
+### Síntese de Literatura: Análise de Estrutura de Oferta e Demanda Tecnológica
+
+**[DADO] Tema & Tese**
+O estudo investiga o desequilíbrio entre a oferta de conquistas científicas e a demanda do mercado regional (estudo de caso: Província de Guizhou, China). A tese defende que o uso de mineração de texto via modelos de tópicos pode identificar lacunas estruturais que impedem a transferência tecnológica eficiente, propondo otimização via políticas e colaboração regional.
+
+**[DADO] Conceitos/Equações/Métricas-chave**
+*   **Modelos de Tópicos:** *Latent Dirichlet Allocation* (LDA) e *BERTopic* (o LDA superou o BERTopic na precisão do estudo).
+*   **Distribuição de Cauda Longa (*Long-tail distribution*):** Característica observada tanto no lado da oferta quanto da demanda.
+*   **Métricas de Desequilíbrio (Exemplos):**
+    *   *Mineração/Digital:* Alta demanda (20.3% e 14.3%) vs. Baixa oferta (5.1% e 3.1%).
+
+
+### Corpus Card — `Robotic-terrain-classification-based-on-convolutional-and-l_2025_Cognitive-R.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Robotic-terrain-classification-based-on-convolutional-and-l_2025_3bf7814a.md`
+
+### Síntese de Literatura: Classificação de Terreno Robótico (Hu, 2025)
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe um framework de classificação de terreno para robótica móvel em ambientes não estruturados. A tese defende que a integração de **Transformada de Fourier**, **filtragem adaptativa** e redes neurais profundas (**CNN + LSTM**) com **mecanismos de atenção** supera as limitações de métodos tradicionais (como SVM ou sensores táteis simples) ao lidar com ruído ambiental e variabilidade de sinais, melhorando a robustez e a percepção para navegação autônoma.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura:** Fusão de características via **CNN** (extração espacial/padrões) e **LSTM** (dependências temporais/sequenciais).
+*   **Processamento de Sinal:** Uso de **Transformada de Fourier** para análise de frequência e **Filtros Adaptativos** para redução de ruído.
+*   **Mecanismo de Atenção:** Utilizado para priorizar características relevantes na fusão de dados.
+
+
+### Corpus Card — `Small-target-drone-algorithm-in-low-altitude-complex-urban-_2025_Cognitive-R.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Small-target-drone-algorithm-in-low-altitude-complex-urban-_2025_03756ecd.md`
+
+### Síntese de Literatura: ESMS-YOLOv7
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe o algoritmo **ESMS-YOLOv7** para a detecção de pequenos alvos de drones (UAVs) em cenários urbanos complexos de baixa altitude. A tese central é que modificações estruturais no modelo YOLOv7 original permitem superar as limitações de detecção de objetos diminutos, que sofrem com a perda de características e integração visual com fundos complexos (ruído de cenário).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura de Melhoria:** Integração de três módulos específicos:
+    *   **ELAN-C:** Para extração de características.
+    *   **SimSPPFCSPC-R:** Para processamento de pirâmide de características.
+
+
+### Corpus Card — `TrOCR-driven-seal-instrument-detection-and-recognition-for-_2025_Cognitive-R.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/TrOCR-driven-seal-instrument-detection-and-recognition-for-_2025_4e12a72a.md`
+
+### Síntese de Literatura: TrOCR-driven Seal Recognition
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um framework de percepção robótica para detecção e reconhecimento de selos (carimbos) em documentos físicos, integrando detecção via **YOLO** e reconhecimento via **TrOCR**. A tese defende que a integração de modelos baseados em *Transformers* supera as limitações de pipelines tradicionais ao lidar com textos curvos, degradados e ruídos de fundo, permitindo que robôs cognitivos realizem tarefas de verificação de identidade e autenticação de documentos de forma autônoma.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura de Três Estágios:** Detecção (YOLO) $\rightarrow$ Segmentação/Denoising $\rightarrow$ Reconhecimento (TrOCR).
+*   **Mecanismos de Percepção:** Localização espacial precisa, supressão adaptativa de ruído e reconhecimento de texto curvo.
+*   **Desafios Cognitivos:** *Perceptual grounding* (segmentação em ambientes ruidosos) e *Cognitive interpretation* (raciocínio multimodal para padrões não lineares/circulares).
+
+
+### Corpus Card — `Zero-dynamics-attack-detection-based-on-data-association-_2025_Cognitive-Rob.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Zero-dynamics-attack-detection-based-on-data-association-_2025_C_ff4b0cc0.md`
+
+### Síntese de Literatura: Detecção de Ataques de Dinâmica Zero (ZDA)
+
+**1. Tema & Tese**
+`[DADO]` O artigo aborda a vulnerabilidade de sistemas ciber-físicos (CPS) de fase não-mínima a ataques de dinâmica zero (ZDA), que são estratégias furtivas que exploram a dinâmica interna para desestabilizar o sistema sem serem detectadas. A tese propõe o **Enhanced Zero-Dynamics Attack (EZDA)**, que supera a convergência local através da divergência de dados, e um modelo de detecção baseado em **associação de dados** via modelo autorregressivo para identificar tanto ZDA quanto EZDA.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Sistemas de Fase Não-Mínima:** Caracterizados por zeros instáveis em suas funções de transferência.
+* **ZDA (Zero-Dynamics Attack):** Ataque que falsifica valores observáveis e injeta valores especiais, mantendo-se indetectável ao explorar a "fraqueza" na conexão entre estados internos (não observáveis) e externos.
+* **EZDA (Enhanced ZDA):** Versão do ataque que utiliza a divergência de dados para evitar a limitação de convergência local.
+
+
+### Corpus Card — `Zero-shot-intelligent-fault-diagnosis-via-semantic-fusio_2025_Cognitive-Robo.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Zero-shot-intelligent-fault-diagnosis-via-semantic-fusio_2025_Co_720b7104.md`
+
+### Síntese de Literatura: DFSFEM (2025)
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe o **DFSFEM** (*Deep Fault Semantic Fusion Embedding Model*), um modelo de aprendizado de poucos disparos (*Zero-shot learning*) para diagnóstico de falhas em rolamentos. A tese central é que métodos tradicionais falham ao transitar entre ambientes controlados (laboratório) e condições reais (indústria) devido ao *domain drift*. O DFSFEM resolve isso através da fusão de características semânticas e de um módulo de métrica neural, permitindo identificar falhas nunca vistas anteriormente sem necessidade de amostras prévias do erro específico.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Semantic Fusion Embedding Module:** Melhora a representabilidade e adaptabilidade de características entre domínios.
+* **Neural Network-based Metric Module:** Substitui métricas de distância tradicionais (manuais/estáticas) por uma rede neural que aprende a similaridade entre vetores.
+* **Zero-Shot Learning (ZSL):** Capacidade de detectar padrões de falha sem amostras de treinamento do tipo de falha específico.
+
+
+### Corpus Card — `A-kernel-for-multi-parameter-persistent-homology_2019_Computers---Graphics--.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-kernel-for-multi-parameter-persistent-homology_2019_Computers-_6eb2ef22.md`
+
+### Síntese de Literatura: Multi-parameter Persistent Homology
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe a construção do primeiro **kernel para homologia persistente multiparamétrica**, estabelecendo uma ponte teórica entre a Análise de Dados Topológica (TDA) e o Aprendizado de Máquina (ML) para dados multivariados. A tese central é que, embora diagramas de persistência multidimensionais não possuam uma estrutura de espaço de Hilbert direta, é possível integrar kernels de um parâmetro ponderados ao longo de subespaços lineares (fatias/slices) para permitir o uso de métodos baseados em kernel (como SVM) em dados complexos.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Multi-parameter Persistent Homology:** Extensão da persistência para dois ou mais parâmetros independentes (ex: temperatura e pressão).
+* **Kernel Construction:** Integração de um kernel de um parâmetro ponderado ao longo de retas (subespaços afins unidimensionais).
+* **Stability (Estabilidade):** O kernel é provadamente estável, garantindo que pequenas mudanças nos dados resultem em pequenas mudanças no espaço de Hilbert.
