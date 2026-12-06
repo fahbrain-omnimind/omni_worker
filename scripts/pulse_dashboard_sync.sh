@@ -92,6 +92,10 @@ beat() {
     >/dev/null 2>&1 \
     && echo "$LOG_PREFIX sismico: snapshots+renders atualizados" \
     || echo "$LOG_PREFIX WARN: sismico sync falhou (mantém último cache)"
+  PYTHONPATH="$REPO/src" "$VENV_PYTHON" "$REPO/scripts/operator_history_ingest.py" \
+    >/dev/null 2>&1 \
+    && echo "$LOG_PREFIX operator-history: sessões+dodecatiade atualizadas" \
+    || echo "$LOG_PREFIX WARN: operator-history ingest falhou"
   PYTHONPATH="$REPO/src" "$VENV_PYTHON" "$REPO/scripts/dashboard_export.py" || {
     echo "$LOG_PREFIX ERROR: dashboard_export.py falhou"; return 1; }
 

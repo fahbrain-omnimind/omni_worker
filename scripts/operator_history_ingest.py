@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+"""Operator-history ingest: CLI sessions -> coupling metrics + dodecatiade.
+
+EN: Reads the real local session stores of the agent CLIs and emits a
+machine-readable dataset for the neural/coupling learning engine:
+
+- Kilo: ~/.local/share/kilo/kilo.db (session/message/part JSON columns)
+- Devin: ~/.local/share/devin/cli/transcripts/*.json (step transcript)
+- agy/auggie: no local session store found on this VM; existing CLI logs
+  are registered as unstructured artifacts (honest NÃO LOCALIZADO).
+
+For each session window, the dodecatiade classifier
+(`soul.dodeca.compute_dodeca`) is run over the real `kernel.cycle` soul
+states stored in shared_workspace.sqlite. [INTERPRETAÇÃO]: the houses
+describe the machine soul during the session, not a semantic reading of
+the transcript text. Coupling ratios are simple real counts.
+
+Output: $OMNI_STATE_DIR/operator_history/sessions.json (default
+data/operator_history/), which is local-only (under /data/*).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import os
+import sqlite3
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "src"))
+
+from omni_coworker.soul.dodeca import compute_dodeca
+
+logger = logging.getLogger(__name__)
+
+KILO_DB = Path.home() / ".local/share/kilo/kilo.db"
+DEVIN_DIR = Path.home() / ".local/share/devin/cli/transcripts"
+AGY_LOG_GLOB = "/tmp/omni_audit/agy_*.log"
+
+
+def _data_dir() -> Path:
+    base = os.environ.get("OMNI_STATE_DIR")
+    return Path(base) if base else REPO_ROOT / "data"
+
+
+def _iso(value: float | str | None) -> str | None:
+    if value is None:
+        return None
+    try:
+        if isinstance(value, str):
+            return value
+        return datetime.fromtimestamp(float(value), UTC).isoformat()
+    except (TypeError, ValueError, OSError):
+        return None
+
+
+def _ro(path: Path) -> sqlite3.Connection:
+    return sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+
+
+def _kilo_sessions(db: Path) -> list[dict[str, Any]]:
+    if not db.is_file():
+        return []
+    con = _ro(db)
+    try:
+        rows = con.execute(
+            "SELECT id, title, directory, agent, model, cost, "
+            "tokens_input, tokens_output, tokens_reasoning, "
+            "time_created, time_updated FROM session "
+            "ORDER BY time_created").fetchall()
+        out: list[dict[str, Any]] = []
+        for (sid, title, directory, agent, model, cost, tin, tout,
+             treason, t0, t1) in rows:
+            roles = dict(con.execute(
+                "SELECT json_extract(data,'$.role'), COUNT(*) FROM message "
+                "WHERE session_id=? GROUP BY 1", (sid,)).fetchall())
+            ptypes = dict(con.execute(
+                "SELECT json_extract(data,'$.type'), COUNT(*) FROM part "
+                "WHERE session_id=? GROUP BY 1", (sid,)).fetchall())
+            try:
+                model_id = json.loads(model).get("id") if model else None
+            except (TypeError, ValueError):
+                model_id = None
+            out.append({
+                "source": "kilo",
+                "session_id": sid,
+                "title": title or "",
+                "directory": directory or "",
+                "agent": agent,
+                "model": model_id,
+                "started_utc": _iso(t0 / 1000.0 if t0 else None),
+                "ended_utc": _iso(t1 / 1000.0 if t1 else None),
+                "t0": (t0 / 1000.0) if t0 else None,
+                "t1": (t1 / 1000.0) if t1 else None,
+                "messages": {str(k or "unknown"): int(v)
+                             for k, v in roles.items()},
+                "parts": {str(k or "unknown"): int(v)
+                          for k, v in ptypes.items()},
+                "tokens": {"input": tin or 0, "output": tout or 0,
+                           "reasoning": treason or 0},
+                "cost_usd": cost or 0.0,
+            })
+        return out
+    finally:
+        con.close()
+
+
+def _devin_sessions(root: Path) -> list[dict[str, Any]]:
+    if not root.is_dir():
+        return []
+    out: list[dict[str, Any]] = []
+    for p in sorted(root.glob("*.json")):
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("devin transcript unreadable %s: %s", p.name, exc)
+            continue
+        steps = d.get("steps") or []
+        sources: dict[str, int] = {}
+        stamps: list[str] = []
+        for s in steps:
+            if not isinstance(s, dict):
+                continue
+            src = str(s.get("source") or "unknown")
+            sources[src] = sources.get(src, 0) + 1
+            if s.get("timestamp"):
+                stamps.append(str(s["timestamp"]))
+        model = (d.get("agent") or {}).get("model_name")
+        metrics = d.get("final_metrics") or {}
+        out.append({
+            "source": "devin",
+            "session_id": d.get("session_id") or p.stem,
+            "title": p.stem,
+            "directory": "",
+            "agent": "devin",
+            "model": model,
+            "started_utc": stamps[0] if stamps else None,
+            "ended_utc": stamps[-1] if stamps else None,
+            "t0": _epoch(stamps[0]) if stamps else None,
+            "t1": _epoch(stamps[-1]) if stamps else None,
+            "messages": sources,
+            "parts": {"steps": len(steps)},
+            "tokens": {"input": metrics.get("total_prompt_tokens", 0),
+                       "output": metrics.get("total_completion_tokens", 0),
+                       "reasoning": 0},
+            "cost_usd": 0.0,
+        })
+    return out
+
+
+def _epoch(iso: str) -> float | None:
+    try:
+        return datetime.fromisoformat(iso).timestamp()
+    except (TypeError, ValueError):
+        return None
+
+
+def _dodeca_window(start: float | None, end: float | None,
+                   con: sqlite3.Connection | None,
+                   cap: int = 240) -> dict[str, Any]:
+    if con is None or start is None:
+        return {"samples": 0, "note": "sem kernel.cycle na janela"}
+    end = end or start
+    try:
+        rows = con.execute(
+            "SELECT ts, payload_json FROM events "
+            "WHERE topic='kernel.cycle' AND ts BETWEEN ? AND ? "
+            "ORDER BY ts", (start, end)).fetchall()
+    except Exception:  # noqa: BLE001
+        return {"samples": 0, "note": "shared_workspace indisponível"}
+    if len(rows) > cap:
+        stride = max(1, len(rows) // cap)
+        rows = rows[::stride][:cap]
+    faces: dict[str, int] = {}
+    soul_sum = {"phi": 0.0, "psi": 0.0, "sigma": 0.0, "epsilon": 0.0}
+    used = 0
+    for _, payload_json in rows:
+        try:
+            soul = (json.loads(payload_json) or {}).get("soul") or {}
+            state = {k: float(soul[k]) for k in soul_sum
+                     if isinstance(soul.get(k), (int, float))}
+            if len(state) < len(soul_sum):
+                continue
+            res = compute_dodeca(state=state)
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("dodeca sample skipped: %s", exc)
+            continue
+        used += 1
+        for k in soul_sum:
+            soul_sum[k] += state[k]
+        face = res.get("active_face")
+        if face:
+            faces[str(face).split("=")[0]] = faces.get(
+                str(face).split("=")[0], 0) + 1
+    mean = ({k: round(v / used, 4) for k, v in soul_sum.items()}
+            if used else {})
+    return {
+        "samples": used,
+        "dominant_faces": dict(sorted(faces.items(),
+                                      key=lambda kv: kv[1], reverse=True)),
+        "mean_soul": mean,
+        "note": "[INTERPRETAÇÃO] dodecatiade do kernel durante a sessão; "
+                "casas S05/S06/S08/S09/S14/S15 exigem daemons canônicos",
+    }
+
+
+def _agy_artifacts() -> list[dict[str, Any]]:
+    import glob
+    out: list[dict[str, Any]] = []
+    for p in sorted(glob.glob(AGY_LOG_GLOB)):
+        try:
+            st = Path(p).stat()
+        except OSError:
+            continue
+        out.append({
+            "source": "agy",
+            "session_id": Path(p).stem,
+            "title": Path(p).name,
+            "structured": False,
+            "started_utc": _iso(st.st_mtime),
+            "bytes": st.st_size,
+            "note": "NÃO LOCALIZADO: store de sessão do agy ausente nesta VM; "
+                    "registro apenas do log CLI existente",
+        })
+    return out
+
+
+def _coupling(rec: dict[str, Any]) -> dict[str, Any]:
+    msgs = rec.get("messages") or {}
+    parts = rec.get("parts") or {}
+    user = int(msgs.get("user", 0))
+    assistant = int(msgs.get("assistant", 0))
+    tools = int(parts.get("tool", 0))
+    total_turns = user + assistant
+    duration = None
+    if rec.get("t0") and rec.get("t1"):
+        duration = round(max(0.0, float(rec["t1"]) - float(rec["t0"])), 1)
+    return {
+        "operator_turns": user,
+        "assistant_turns": assistant,
+        "tool_calls": tools,
+        "tool_per_assistant_turn": round(tools / assistant, 3) if assistant else 0.0,
+        "operator_share": round(user / total_turns, 3) if total_turns else 0.0,
+        "duration_s": duration,
+        "note": "[INTERPRETAÇÃO] contagens reais; razões descrevem "
+                "acoplamento operador-máquina, não conteúdo semântico",
+    }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--kilo-db", default=str(KILO_DB))
+    ap.add_argument("--devin-dir", default=str(DEVIN_DIR))
+    ap.add_argument("--workspace-db",
+                    default=str(_data_dir() / "shared_workspace.sqlite"))
+    ap.add_argument("--out", default=str(
+        _data_dir() / "operator_history" / "sessions.json"))
+    args = ap.parse_args()
+
+    sessions = _kilo_sessions(Path(args.kilo_db))
+    sessions += _devin_sessions(Path(args.devin_dir))
+
+    ws_path = Path(args.workspace_db)
+    con = _ro(ws_path) if ws_path.is_file() else None
+    try:
+        for rec in sessions:
+            rec["coupling"] = _coupling(rec)
+            rec["dodeca"] = _dodeca_window(
+                rec.get("t0"), rec.get("t1"), con)
+            rec.pop("t0", None)
+            rec.pop("t1", None)
+    finally:
+        if con is not None:
+            con.close()
+
+    agy = _agy_artifacts()
+    consumers = sorted(sessions, key=lambda r: r.get("started_utc") or "")
+    payload = {
+        "generated_utc": datetime.now(UTC).isoformat(),
+        "sources": {
+            "kilo": sum(1 for s in sessions if s["source"] == "kilo"),
+            "devin": sum(1 for s in sessions if s["source"] == "devin"),
+            "agy_structured": 0,
+            "agy_unstructured_logs": len(agy),
+        },
+        "sessions": consumers,
+        "agy_artifacts": agy,
+        "notes": [
+            "[DADO] contagens extraídas dos stores locais listados.",
+            "[INTERPRETAÇÃO] dodecatiade alinhada à janela temporal da sessão.",
+            "agy: NÃO LOCALIZADO store local de sessões nesta VM.",
+        ],
+    }
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+                   encoding="utf-8")
+    print(json.dumps({k: payload[k] for k in ("sources", "notes")},
+                     indent=2, ensure_ascii=False))
+    print(f"wrote {out} ({len(consumers)} sessions + {len(agy)} agy logs)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
