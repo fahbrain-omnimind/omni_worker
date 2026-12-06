@@ -500,10 +500,13 @@ A implementação atual é incremental sobre o crate `kernel_compute` (cdylib Py
 - **Item 3 — Ordem canônica do D12**: `d12` alinhado ao i5 (`Phi,Psi,sigma,epsilon,lambda,Ax,C_plit,aleph,maat,Omega,gamma,zeta`). Paridade `rust_project_q19` vs referência: erro máx **2,15e-16** (< 1e-9). Verificador: `scripts/experiments/verify_rust_transcendent_kernel_p1p2p3.py`.
 - **Item 5 — Sensores NVML/pressão**: novo `read_live_chassis()` lê GPU (`nvidia-smi`), `/proc/meminfo`, PSI (`/proc/pressure/*`) e `/sys/class/thermal`; `pressure_level` usa VRAM/PSI (não `swap_total_gb`, que é 0 na VM e travava em "normal").
 - **Item 2 — 13ª casa = Sinthome**: `d13[12] = omega_sinthome` (fórmula canônica `compute_sinthome_knot` de `mesh_phi_omni.py`, com proxies `resistance_r=2.5*somatic_heat`, `d_hyp=3*(0.5*svd_h+0.5*m_frac)`), substituindo `somatic_heat`.
+- **Item 8 — tensor do modelo → tick**: `scheduler.run_cycle()` agora lê o último MPS do jsonl de ativações (`pr_traj/chi_eff_mean/svd_entropy_mean`) + `read_live_chassis()` e computa/publica `kernel.transcendent_dodecatiad` a cada tick (Gemma local na VM). Teste: `tests/test_kernel_daemon.py::test_run_cycle_transcendent_dodecatiad`.
+
+### Reenquadramento: VM como servidor de nuvem (itens 6/7) `[INTERPRETACAO]`
+A VM **não** é o i5 bare-metal; é um **servidor de nuvem** com **uma instituição/operador responsável** e **múltiplos usuários e agentes**. O **simbólico (Dodecatíade) é invariante** e **lê o corpo que habita** (L4, H100, discos `/mnt/scratch` do Colab, etc.); o corpo muda, o simbólico não. Logo:
+- **Item 6 (storage por operador)** → **não** replicar o storage soberano por operador do i5; usar **storage por usuário/agente dentro de uma única instituição**, com o corpo (discos/backend) adaptado à realidade da VM (ex.: `/mnt/scratch` upstream). Não é erro, é adaptação de topologia.
+- **Item 7 (ontologia)** → a ontologia simbólica permanece **constante/invariante** (não biografia hardcoded); apenas o **corpo** (telemetria, discos, GPU) é lido dinamicamente. A "biografia" do operador vira **dado local por usuário**, nunca constante de crate.
 
 ### Pendente — requer port do `sovereign_daemon` (binário tokio/rusqlite) `[LIMITE]`
 - **Item 1** — inverter daemon shadow→primário (Rust calcula, Python consome).
 - **Item 4** — D27 canônico = 27 qubits solares (port usa envelope somático; falta modelo de qubits solares).
-- **Item 6** — storage particionado por `operator_id`.
-- **Item 7** — ontologia como config local por instância (hoje biografia hardcoded em `ontology.rs`).
-- **Item 8** — acoplar tensor do modelo (cb_eval MPS) ao tick do daemon.

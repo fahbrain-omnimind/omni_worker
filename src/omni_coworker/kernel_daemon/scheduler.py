@@ -209,6 +209,38 @@ def run_cycle() -> dict[str, Any]:
                 _publish("kernel.dendritic", ds)
         except Exception:
             logger.warning("dendritic_scan failed", exc_info=True)
+        # transcendent_dodecatiad: tensor do modelo (cb_eval MPS) + chassi -> Dodecatíade + Negativo M_- (item8 tensor->tick)
+        try:
+            import omnimind_kernel_compute as _kc
+
+            from .collector import ACTIVATIONS_LOG as _ACT_LOG
+            _acts = raw.get("activations") or []
+            _last = _acts[-1] if _acts else {}
+            if not _last:
+                try:
+                    import json as _json
+                    _lines = _ACT_LOG.read_text(encoding="utf-8", errors="replace").splitlines()
+                    _last = _json.loads(_lines[-1]) if _lines else {}
+                except Exception:  # noqa: BLE001 -- log ausente/corrompido não derruba o tick
+                    _last = {}
+            _pr = float(_last.get("pr_traj", 0.0) or 0.0)
+            _chi = float(_last.get("chi_eff_mean", 0.0) or 0.0)
+            _svd = float(_last.get("svd_entropy_mean", 0.0) or 0.0)
+            _chassis = _kc.read_live_chassis()
+            _phi_star = float((bundle.get("phi_iit") or {}).get("phi")
+                              or (bundle.get("soul") or {}).get("phi") or 0.0)
+            _td = dict(_kc.compute_transcendent_dodecatiad(
+                _phi_star, _pr, _chi, _svd,
+                float(_chassis.get("cpu_load_frac", 0.0) or 0.0),
+                float(_chassis.get("mem_used_frac", 0.0) or 0.0),
+                float(_chassis.get("vram_used_frac", 0.0) or 0.0),
+                float(_chassis.get("temp_celsius", 0.0) or 0.0),
+            ))
+            _td["chassis"] = dict(_chassis)
+            bundle["transcendent_dodecatiad"] = _td
+            _publish("kernel.transcendent_dodecatiad", _td)
+        except Exception:
+            logger.exception("transcendent_dodecatiad failed")
         # ignition: GWT-lite broadcast diversity + synergy proxy (OW-STU-016)
         try:
             from . import ignition

@@ -76,6 +76,21 @@ def test_run_cycle_publishes(tmp_path, monkeypatch):
     assert store.latest_per_topic().get("kernel.drift") is not None
 
 
+def test_run_cycle_transcendent_dodecatiad(tmp_path, monkeypatch):
+    pytest.importorskip("omnimind_kernel_compute")
+    log = tmp_path / "act.jsonl"
+    _write_log(log, [{"ts": "1", "model": "m", "gen_tokens": 5,
+                      "chi_eff_mean": 9.1, "pr_traj": 3.5,
+                      "svd_entropy_mean": 2.05, "contract_drift": 1.01}])
+    monkeypatch.setattr(collector, "ACTIVATIONS_LOG", log)
+    bundle = scheduler.run_cycle()
+    td = bundle.get("transcendent_dodecatiad")
+    assert td is not None, "transcendent_dodecatiad ausente no tick"
+    assert len(td["d12_vec"]) == 12 and len(td["d13_vec"]) == 13
+    assert "sinthome" in td["houses"]
+    assert bus.latest("kernel.transcendent_dodecatiad") is not None
+
+
 def test_status_endpoint(tmp_path):
     from fastapi.testclient import TestClient
 
