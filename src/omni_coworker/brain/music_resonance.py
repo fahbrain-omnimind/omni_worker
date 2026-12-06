@@ -241,16 +241,57 @@ def extract_spectral_stream_from_parquet(
         # confiança última é constante, não vem do caller.
         if not root.is_relative_to(repo_root):
             raise ValueError(f"allowed_root outside repository: {root}")
-        # CodeQL path-injection: normpath + contenção por prefixo sobre
-        # base já resolvida — absoluto e ".." são rejeitados.
-        base = str(root)
-        candidate = os.path.normpath(
-            os.path.join(base, os.fspath(parquet_source)))
-        p = Path(candidate).resolve()
-        if not (str(p) == base or str(p).startswith(base + os.sep)):
-            raise ValueError(f"Parquet path escapes allowed directory: {root}")
-        if not p.is_file():
-            raise ValueError(f"Parquet file not found: {p}")
+        # CodeQL path-injection: o input do usuário NUNCA entra em
+        # expressão de path — candidatos absolutos são comparados como
+        # STRING e cada componente é resolvido via scandir dentro de
+        # root (entradas de diretório não são tainted). Symlinks são
+        # rejeitados (follow_symlinks=False) → sem escape.
+        rel = os.path.normpath(os.fspath(parquet_source))
+        root_str = str(root)
+        cands = ([rel] if os.path.isabs(rel)
+                 else [os.path.abspath(rel),
+                       os.path.join(root_str, rel)])
+        p = None
+        for cand in cands:
+            cand = os.path.normpath(cand)
+            if not (cand == root_str
+                    or cand.startswith(root_str + os.sep)):
+                continue
+            rel2 = os.path.relpath(cand, root_str)
+            parts = Path(rel2).parts
+            if not parts or ".." in parts:
+                continue
+            cur = root
+            hit = cur
+            for part in parts[:-1]:
+                nxt = None
+                try:
+                    with os.scandir(cur) as it:
+                        for e in it:
+                            if e.name == part and e.is_dir(follow_symlinks=False):
+                                nxt = Path(e.path)
+                                break
+                except OSError:
+                    nxt = None
+                if nxt is None:
+                    hit = None
+                    break
+                cur = nxt
+                hit = cur
+            if hit is None:
+                continue
+            try:
+                with os.scandir(hit) as it:
+                    for e in it:
+                        if e.name == parts[-1] and e.is_file(follow_symlinks=False):
+                            p = Path(e.path)
+                            break
+            except OSError:
+                p = None
+            if p is not None:
+                break
+        if p is None:
+            raise ValueError(f"Parquet file not found: {parquet_source}")
         df = pd.read_parquet(p).iloc[:max_frames]
         track_name = p.name
 
