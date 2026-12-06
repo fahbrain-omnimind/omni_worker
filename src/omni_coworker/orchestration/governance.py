@@ -125,13 +125,17 @@ class TrustSystem:
     DEFAULT_TRUST = 0.5
 
     def __init__(self, default_trust: float = DEFAULT_TRUST) -> None:
+        import threading
+
+        self._lock = threading.RLock()
         self.default_trust = float(default_trust)
         self._state_dir = Path(os.getenv("OMNI_STATE_DIR", "data"))
         self._scores_path = self._state_dir / "trust_scores.json"
         self._events_path = self._state_dir / "trust_events.jsonl"
         self._scores: dict[str, float] = {}
         self._events: list[dict[str, Any]] = []
-        self._load()
+        with self._lock:
+            self._load()
 
     def _node_db(self):
         from ..store.node_db import NodeDB
@@ -187,14 +191,16 @@ class TrustSystem:
 
     def get_trust(self, agent: str = "CodeAgent") -> float:
         """Return current trust for an agent (default DEFAULT_TRUST)."""
-        return self._scores.get(agent, self.default_trust)
+        with self._lock:
+            return self._scores.get(agent, self.default_trust)
 
     def set_trust(self, agent: str, value: float) -> float:
         """Set trust explicitly, clamped to [0.0, 1.0]."""
-        value = max(0.0, min(1.0, float(value)))
-        self._scores[agent] = value
-        self._save_scores()
-        return value
+        with self._lock:
+            value = max(0.0, min(1.0, float(value)))
+            self._scores[agent] = value
+            self._save_scores()
+            return value
 
     def record_event(self, event_type: str, agent: str = "CodeAgent") -> float:
         """Apply the event delta to an agent's trust.
@@ -203,30 +209,36 @@ class TrustSystem:
         pt-BR: Tipos de evento desconhecidos são no-ops (confiança
         inalterada).
         """
-        delta = self.EVENT_DELTAS.get(event_type, 0.0)
-        before = self.get_trust(agent)
-        after = round(max(0.0, min(1.0, before + delta)), 6)
-        self._scores[agent] = after
-        record = {"event": event_type, "agent": agent, "delta": delta, "before": before, "after": after, "ts": _now()}
-        self._events.append(record)
-        self._save_scores()
-        self._append_event(record)
-        return after
+        with self._lock:
+            delta = self.EVENT_DELTAS.get(event_type, 0.0)
+            before = self._scores.get(agent, self.default_trust)
+            after = round(max(0.0, min(1.0, before + delta)), 6)
+            self._scores[agent] = after
+            record = {"event": event_type, "agent": agent, "delta": delta, "before": before, "after": after, "ts": _now()}
+            self._events.append(record)
+            self._save_scores()
+            self._append_event(record)
+            return after
 
     def events(self) -> list[dict[str, Any]]:
         """Return the event log."""
-        return list(self._events)
+        with self._lock:
+            return list(self._events)
 
     def summary(self) -> dict[str, Any]:
         """Per-agent trust map + event count."""
-        return {
-            "trust": dict(self._scores),
-            "default_trust": self.default_trust,
-            "events": len(self._events),
-        }
+        with self._lock:
+            return {
+                "trust": dict(self._scores),
+                "default_trust": self.default_trust,
+                "events": len(self._events),
+            }
 
+
+import threading as _threading
 
 _SHARED_TRUST: TrustSystem | None = None
+_TRUST_LOCK = _threading.Lock()
 
 
 def get_trust_system() -> TrustSystem:
@@ -239,7 +251,9 @@ def get_trust_system() -> TrustSystem:
     """
     global _SHARED_TRUST
     if _SHARED_TRUST is None:
-        _SHARED_TRUST = TrustSystem()
+        with _TRUST_LOCK:
+            if _SHARED_TRUST is None:
+                _SHARED_TRUST = TrustSystem()
     return _SHARED_TRUST
 
 

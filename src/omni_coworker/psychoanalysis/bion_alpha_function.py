@@ -64,11 +64,20 @@ class BionAlphaFunction:
         self.narrative_builder = narrative_builder or self._default_narrative_builder
         self.use_llm_symbolizer = use_llm_symbolizer
         self.processing_history: list[dict[str, Any]] = []
+        self._last_unproc_warn_ts: float = 0.0
+        self._unproc_warn_interval_s: float = 300.0
         logger.info(f"BionAlphaFunction inicializada: rate={transformation_rate:.2f}, tolerance={tolerance_threshold:.2f}")
 
     def transform(self, beta: BetaElement) -> AlphaElement | None:
         if not self._is_processable(beta):
-            logger.warning(f"BetaElement não-processável: emotional_charge={beta.emotional_charge:.2f}")
+            import time
+
+            now = time.monotonic()
+            if (now - self._last_unproc_warn_ts) >= self._unproc_warn_interval_s:
+                self._last_unproc_warn_ts = now
+                logger.warning(f"BetaElement não-processável: emotional_charge={beta.emotional_charge:.2f}")
+            else:
+                logger.debug(f"BetaElement não-processável: emotional_charge={beta.emotional_charge:.2f}")
             self._record_failure(beta, reason="too_intense")
             return None
         try:

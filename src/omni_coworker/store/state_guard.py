@@ -76,6 +76,34 @@ def _latest_snapshot() -> Path | None:
     return snaps[0] if snaps else None
 
 
+def _copy_state_tree_safe(src_root: Path, stage_state: Path) -> None:
+    """Copy state tree excluding volatile SQLite WAL/SHM, then snapshot DBs via sqlite3.backup."""
+    import sqlite3
+
+    def _ignore(_dir: str, names: list[str]) -> set[str]:
+        ignored = set(_UPSTREAM_EXCLUDED_DIRS & set(names))
+        for name in names:
+            if name.endswith(("-wal", "-shm", "-journal")):
+                ignored.add(name)
+        return ignored
+
+    shutil.copytree(src_root, stage_state, ignore=_ignore)
+    for src_db in sorted(src_root.rglob("*")):
+        if not src_db.is_file() or src_db.suffix not in (".sqlite", ".db"):
+            continue
+        rel = src_db.relative_to(src_root)
+        if any(part in _UPSTREAM_EXCLUDED_DIRS for part in rel.parts):
+            continue
+        dst_db = stage_state / rel
+        dst_db.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            with sqlite3.connect(f"file:{src_db}?mode=ro", uri=True) as src_con:
+                with sqlite3.connect(str(dst_db)) as dst_con:
+                    src_con.backup(dst_con)
+        except sqlite3.Error:
+            pass
+
+
 def snapshot(force: bool = False) -> dict:
     """Create a snapshot (skip if unchanged), prune to N_SNAPSHOTS.
 
@@ -114,10 +142,7 @@ def snapshot(force: bool = False) -> dict:
         stage_state = staging / "state"
         src_root = _state_root()
         if src_root.exists():
-            shutil.copytree(
-                src_root, stage_state,
-                ignore=lambda _d, names: _UPSTREAM_EXCLUDED_DIRS & set(names),
-            )
+            _copy_state_tree_safe(src_root, stage_state)
         else:
             stage_state.mkdir(parents=True)
         manifest = _hash_tree(stage_state, skip_parts=SNAPSHOT_DIR_NAME)
