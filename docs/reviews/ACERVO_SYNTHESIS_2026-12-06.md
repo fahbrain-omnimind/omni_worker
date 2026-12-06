@@ -298,3 +298,153 @@ _Pendente — cruzar com docs/datasets/HF_PUBLIC_DATASETS_20261206.md (61 datase
 ---
 
 **Total linhas: ~138** — dentro do limite ~140.
+
+
+### Corpus Card — `(E-Book Mathematics)Wilfred Kaplan(Advanced Calculus Fifth Edition 2003)(300Dpi)(754S) Pearson Education & Prentice Hall.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/E-Book_Mathematics_Wilfred_Kaplan_Advanced_Calculus_Fifth_Editi_12d6942e.md`
+
+### Síntese de Literatura: Advanced Calculus (Kaplan)
+
+**[DADO] Tema & Tese**
+O texto é o prefácio e o índice remissivo da 5ª edição de *Advanced Calculus* de Wilfred Kaplan. A obra visa fornecer uma base matemática rigorosa para estudantes de engenharia, transcendendo o cálculo elementar para abordar aplicações físicas complexas. A tese central é a integração entre o rigor matemático (teoremas e definições) e a motivação física/geométrica, utilizando vetores como linguagem fundamental para conectar álgebra linear, análise real e equações diferenciais.
+
+**[DADO] Conceitos/Equações/Métricas-chave**
+*   **Álgebra Linear & Geometria:** Vetores (produto escalar, vetorial e triplo), determinantes, matrizes, transformações lineares e tensores ($n$-dimensional).
+*   **Cálculo Multivariado:** Derivadas parciais, gradiente, divergência, rotacional (*curl*), integrais de linha e de superfície, e coordenadas ortogonais.
+*   **Análise & Séries:** Séries de Taylor, Fourier, Laurent, convergência uniforme, séries de potências e a função Zeta de Riemann.
+*   **Equações Diferenciais:** Equações diferenciais ordinárias (EDOs) e parciais (EDPs), sistemas lineares, métodos de variação de parâmetros e problemas de contorno de Sturm-Liouville.
+
+
+### Corpus Card — `1-s2.0-S0273117726013268-main.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/1-s2.0-S0273117726013268-main.pdf_ddb192a6.md`
+
+### Síntese de Literatura: TomoNet
+
+**1. Tema & Tese**
+`[DADO]` O estudo apresenta o **TomoNet**, um framework de aprendizado profundo baseado em redes neurais para tomografia GNSS. A tese central é que o uso de um **Multilayer Perceptron (MLP)** com um módulo de ponderação de elevação treinável pode substituir as inversões clássicas de mínimos quadrados, superando a instabilidade, o custo computacional e a sensibilidade à geometria de observação das técnicas tradicionais para o monitoramento da refratividade troposférica.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura:** MLP combinado com módulo de *elevation-weighting* (adaptação ao operador de projeção).
+*   **Objetivo:** Mapeamento direto da inversão entre o vetor de atraso inclinado (*slant-delay*) e o campo de refratividade 3D.
+*   **Métricas de Desempenho:** Redução de até **25% no RMSE** em baixas altitudes e **14% de redução média** no erro global em comparação ao método ATOM.
+
+
+### Corpus Card — `1-s2.0-S1359645426007858-main.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/1-s2.0-S1359645426007858-main.pdf_cf7edb62.md`
+
+### Síntese de Literatura: Modelagem PFC de Coarsening de Subgrãos
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga o fenômeno de **coarsening (engrossamento) de subgrãos** em metais deformados plasticamente através de modelagem *Phase Field Crystal* (PFC). A tese central é que o engrossamento ocorre via dissolução/rearranjo de sub-fronteiras e migração de fronteiras de subgrãos (SGBs), podendo ocorrer de forma eficiente **mesmo sem a presença de fronteiras de grãos de alto ângulo (HAGBs)**, desafiando a suposição clássica de que HAGBs seriam pré-requisitos para a coalescência.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **PFC (Phase Field Crystal):** Método que une resolução atômica com escalas de tempo estendidas (superando limitações de Dinâmica Molecular).
+*   **SGBs (Subgrain Boundaries):** Fronteiras de baixo ângulo (<15°) que organizam redes de deslocamentos.
+*   **Mecanismos de Evolução:** 
+
+
+### Corpus Card — `1-s2.0-S2666818125001470-main.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/1-s2.0-S2666818125001470-main.pdf_650242de.md`
+
+### Síntese de Literatura: ETADM para FPDEs
+
+**[DADO] Tema & Tese**
+O artigo apresenta o método **ETADM** (*Elzaki Transform Adomian Decomposition Method*), uma técnica híbrida analítico-numérica para resolver Equações Diferenciais Parciais Fracionárias (FPDEs) não lineares. A tese defende que a combinação do Transformado de Elzaki (ZT) com o Método de Decomposição de Adomian (ADM) permite obter soluções em série convergentes para equações complexas (como Klein–Gordon e Burgers) sem a necessidade de linearização ou perturbação, superando métodos como VIM e ADM em eficiência computacional.
+
+**[DADO] Conceitos/Equações/Métricas-chave**
+*   **ETADM:** Método híbrido que integra o Transformado de Elzaki com a decomposição de Adomian.
+*   **Transformado de Elzaki (ZT):** Definido como $E[f(t)] = T(s) = s \int_{0}^{\infty} f(\vartheta) e^{-\frac{\vartheta}{s}} d\vartheta$.
+*   **Representação em Série:** $f(t) = \sum_{n=0}^{\infty} a_n t^n$, onde o ZT atua sobre a série para simplificar a resolução.
+*   **Equações Alvo:** Equação de Klein–Gordon (KGE) e Equação de Burgers (modelos de fluxo e ondas de choque).
+
+
+### Corpus Card — `1-s2.0-S2666818125001809-main.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/1-s2.0-S2666818125001809-main.pdf_7d6177ba.md`
+
+### Síntese de Literatura: LT-RPSM em NFPDEs
+
+**1. Tema & Tese**
+`[DADO]` O estudo apresenta o método **Laplace Transform-Residual Power Series Method (LT-RPSM)** para obter soluções aproximadas e exatas de Equações Diferenciais Parciais Fracionárias Não Lineares (NFPDEs) sob a derivada de **Caputo**. A tese defende que a integração da Transformada de Laplace com o método de série de potências residual é uma técnica altamente eficaz e computacionalmente modesta para modelar fenômenos físicos complexos (como dinâmica de gases e Fokker-Planck) que possuem dependências de longo prazo.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Operador de Derivada:** Derivada Fracionária (FD) de ordem $\alpha$ no sentido de **Caputo**.
+*   **Método:** LT-RPSM (combinação de Transformada de Laplace + RPSM).
+*   **Problemas Resolvidos:** Equações de Fokker-Planck não lineares, dinâmica de gases não lineares e equações de Klein-Gordon.
+
+
+### Corpus Card — `1-s2.0-S2773064625000179-main.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/1-s2.0-S2773064625000179-main.pdf_b054eab7.md`
+
+### Síntese de Literatura: SOT-MTJ para LiM
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um design de **latch não-volátil (NV)** baseado em tecnologia **SOT-MTJ** (Spin-Orbit Torque Magnetic Tunnel Junction) assistida por **SHE** (Spin Hall Effect). A tese defende que a integração de memória e lógica (Logic-in-Memory - LiM) via SOT-MTJ supera as limitações de arquiteturas Von Neumann e tecnologias CMOS tradicionais, mitigando correntes de fuga (*leakage*) e latência de transferência de dados através de uma arquitetura híbrida e eficiente energeticamente.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Mecanismos de Comutação:** STT (Spin-Transfer Torque) e SHE (Spin Hall Effect) atuando de forma híbrida para reduzir o atraso de incubação e o consumo de energia.
+*   **Componentes:** MTJ (com camadas de Referência e Livre e barreira de MgO) + CMOS.
+*   **Métricas de Desempenho (NV Latch):** 
+
+
+### Corpus Card — `1-s2.0-S3118016726000030-main.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/1-s2.0-S3118016726000030-main.pdf_37bf8584.md`
+
+### Síntese de Literatura: Evolução Dinâmica em Cristais de Framework
+
+**1. Tema & Tese**
+`[DADO]` O artigo revisa a evolução dinâmica em cristais de framework funcionais (MOFs, COFs, zeólitas), argumentando que a funcionalidade desses materiais não é estática, mas emerge de estados transientes, metaestáveis ou continuamente evoluções durante processos (catálise, adsorção, eletroquímica). A tese central é a transição da caracterização de "atribuição de estrutura estática" para a "identificação de estados dinâmicos" via métodos *in situ* e *operando*.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Sistemas:** MOFs (nós inorgânicos/linkers orgânicos), COFs (esqueletos covalentes), polímeros de coordenação e zeólitas.
+*   **Fenômenos Dinâmicos:** Deformação de rede, transições de fase, rearranjos de ligação, redistribuição de íons/convidados e heterogeneidade espacial.
+*   **Metodologias:** 
+
+
+### Corpus Card — `25_Model_free_adaptive_control.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/25_Model_free_adaptive_control.pdf_f9fc170d.md`
+
+### Síntese de Literatura: MFAC em Sistemas Multi-Agente
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe um método de **Controle Adaptativo Livre de Modelo (MFAC)** baseado em **Backstepping** para resolver o problema de rastreamento de trajetória em sistemas multi-agente (MAS) não lineares de segunda ordem. A tese central é que a combinação de MFAC (baseado em dados I/O) com a técnica de *backstepping* permite manter a estabilidade e o rastreamento mesmo sob **ataques de rede mistos** (como DoS e injeção de dados falsos), sem a necessidade de um modelo matemático preciso do sistema.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **MFAC (Model-Free Adaptive Control):** Controle baseado estritamente em dados de entrada/saída (I/O), eliminando a dependência de modelos dinâmicos complexos.
+*   **Backstepping:** Método de decomposição de sistemas de segunda ordem em dois subsistemas interconectados via variáveis de controle virtual.
+*   **Mixed Attacks:** Perturbações externas de rede (DoS, FDI, Deception) que afetam a comunicação e a integridade dos dados.
+
+
+### Corpus Card — `Acoplamentoefaticomodelo_Cunha_2021.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Acoplamentoefaticomodelo_Cunha_2021.pdf_3004457d.md`
+
+### Síntese de Literatura: Acoplamento Efático (Cunha, 2021)
+
+**1. Tema & Tese**
+`[DADO]` O trabalho investiga o **acoplamento efático**, fenômeno onde correntes iônicas transmembranas geram campos elétricos no espaço extracelular que afetam neurônios vizinhos. A tese defende que o modelo **Integra-e-Dispara Quadrático (QIF)**, quando adaptado para incluir o potencial efático, é capaz de mimetizar com sucesso a comunicação neuronal não sináptica observada em experimentos empíricos, tanto no regime sublimiar quanto supralimiar.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Modelo QIF Adaptado:** $\frac{dV_m}{dt} = \frac{(V_m - V_{rest})(V_m - V_{lim})}{C_1} + I_{int} - I_m$, onde $I_m$ é a corrente efática derivada do potencial extracelular $V_e$.
+*   **Potencial Efático ($V_e$):** $V_e = I_{ext} \cdot C_2$, representando o campo gerado pela corrente externa.
+*   **Regime Sublimiar:** Analisado via **Estatística Circular** (diferença de fase entre estímulo e resposta da membrana).
+
+
+### Corpus Card — `Calculation of Gamma-Ray Buildup Factors up to Depths of 100 mfp by the Method of Invariant Embedding, (III).pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Calculation_of_Gamma-Ray_Buildup_Factors_up_to_Depths_of_100_mfp_d085a7e6.md`
+
+### Síntese de Literatura: Cálculo de Fatores de Build-up (IE Method)
+
+**[DADO] Tema & Tese**
+O estudo apresenta a geração de um conjunto de dados aprimorado de fatores de *buildup* de raios gama para fontes isotrópicas em meios homogêneos infinitos. A tese central é que o **Método de Invariant Embedding (IE)** permite calcular com precisão e eficiência os fatores de *buildup* em profundidades extremas (até 100 mfp), superando as limitações de modelos padrão (como o ANSI/ANS-6.4.3) ao integrar melhor o efeito de *bremsstrahlung* e consistência de seções de choque (PHOTX).
+
+**[DADO] Conceitos/Equações/Métricas-chave**
+*   **Método de Invariant Embedding (IE):** Técnica de transporte de radiação para calcular o *buildup* em profundidades de até 100 mfp (Mean Free Paths).
+*   **Bremsstrahlung:** Tratamento realista da distribuição de energia-ângulo de fótons secundários (baseado em EGS4/Hirayama).
+*   **Seção de Choque PHOTX:** Utilizada de forma consistente para todos os materiais (low-Z e high-Z).
+*   **Métricas de Comparação:** Comparação quantitativa com o padrão ANSI/ANS-6.4.3; avaliação de erro na precisão do cálculo de transporte.
