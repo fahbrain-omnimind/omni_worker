@@ -17,11 +17,9 @@ publicado no barramento e inscrito como memória `body`.
 
 from __future__ import annotations
 
-import json
 import logging
 import os
 import time
-from collections import deque
 from pathlib import Path
 from typing import Any
 
@@ -35,19 +33,23 @@ _ACTIVATIONS_LOG = Path(os.getenv(
 
 def _tail_lines(n: int = 200) -> list[dict[str, Any]]:
     try:
-        lines = _ACTIVATIONS_LOG.read_text(encoding="utf-8", errors="replace").splitlines()
-    except OSError:
+        from ..kernel_daemon.collector import tail_jsonl
+
+        return tail_jsonl(_ACTIVATIONS_LOG, n)
+    except Exception:  # noqa: BLE001
         return []
-    out: list[dict[str, Any]] = []
-    for line in deque(lines, maxlen=n):
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            out.append(json.loads(line))
-        except json.JSONDecodeError:
-            continue
-    return out
+
+
+def _mps_fields(rec: dict[str, Any]) -> dict[str, Any]:
+    """MPS metrics live under `mps_layer` in production records."""
+    m = rec.get("mps_layer") or rec
+    return {
+        "chi_eff_mean": m.get("chi_eff_mean"),
+        "pr_traj": m.get("pr_traj"),
+        "svd_entropy_mean": m.get("svd_entropy_mean"),
+        "contract_drift": m.get("contract_drift"),
+        "ts": rec.get("ts"),
+    }
 
 
 def _per_model_mps() -> dict[str, dict[str, Any]]:
@@ -57,13 +59,7 @@ def _per_model_mps() -> dict[str, dict[str, Any]]:
         model = str(r.get("model", "") or "")
         if not model:
             continue
-        latest[model] = {
-            "chi_eff_mean": r.get("chi_eff_mean"),
-            "pr_traj": r.get("pr_traj"),
-            "svd_entropy_mean": r.get("svd_entropy_mean"),
-            "contract_drift": r.get("contract_drift"),
-            "ts": r.get("ts"),
-        }
+        latest[model] = _mps_fields(r)
     return latest
 
 
@@ -78,13 +74,14 @@ def current_body_vector(bundle: dict | None = None) -> dict[str, Any]:
         chassis = dict(kc.read_live_chassis())
         acts = b.get("activations") or _tail_lines(1)
         last = acts[-1] if acts else {}
+        mps = _mps_fields(last)
         phi_star = float((b.get("phi_iit") or {}).get("phi")
                          or (b.get("soul") or {}).get("phi") or 0.0)
         td = dict(kc.compute_transcendent_dodecatiad(
             phi_star,
-            float(last.get("pr_traj", 0.0) or 0.0),
-            float(last.get("chi_eff_mean", 0.0) or 0.0),
-            float(last.get("svd_entropy_mean", 0.0) or 0.0),
+            float(mps.get("pr_traj", 0.0) or 0.0),
+            float(mps.get("chi_eff_mean", 0.0) or 0.0),
+            float(mps.get("svd_entropy_mean", 0.0) or 0.0),
             float(chassis.get("cpu_load_frac", 0.0) or 0.0),
             float(chassis.get("mem_used_frac", 0.0) or 0.0),
             float(chassis.get("vram_used_frac", 0.0) or 0.0),

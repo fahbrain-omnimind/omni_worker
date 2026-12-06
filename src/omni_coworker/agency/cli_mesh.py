@@ -28,6 +28,11 @@ logger = logging.getLogger(__name__)
 
 _MESH_DIR = "mesh"
 _LOG_NAME = "cli_activity.jsonl"
+_SUPERVISED: dict[str, float] = {}
+_CONTEXT_KEYS = (
+    "transcendent_dodecatiad", "chassis", "homeostasis",
+    "soul", "affect", "body_vector", "self_review",
+)
 
 
 def _mesh_log() -> Path:
@@ -65,18 +70,32 @@ def active_clis(window_s: float = 300.0) -> list[dict[str, Any]]:
     cutoff = time.time() - window_s
     latest: dict[str, dict[str, Any]] = {}
     try:
-        for line in _mesh_log().read_text(encoding="utf-8", errors="replace").splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                r = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            if float(r.get("ts", 0.0)) >= cutoff:
-                latest[r["cli"]] = r
+        p = _mesh_log()
+        size = p.stat().st_size
+        with open(p, "rb") as fh:
+            if size > 1024 * 1024:
+                fh.seek(size - 1024 * 1024)
+                fh.readline()
+            text = fh.read().decode("utf-8", errors="replace")
+        lines = text.splitlines()
     except OSError:
         return []
+    for line in lines:
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            r = json.loads(line)
+            if not isinstance(r, dict):
+                continue
+            if float(r.get("ts", 0.0)) < cutoff:
+                continue
+            cli = r.get("cli")
+            if not cli:
+                continue
+            latest[cli] = r
+        except (json.JSONDecodeError, TypeError, ValueError, AttributeError):
+            continue
     return sorted(latest.values(), key=lambda r: -float(r.get("ts", 0.0)))
 
 
@@ -85,7 +104,8 @@ def _bibliography_digest(limit: int = 5) -> list[str]:
     try:
         import sqlite3
 
-        db = "/content/acervo_vetorizado/acervo_manifest.sqlite"
+        acervo = os.getenv("OMNI_ACERVO_DIR", "/content/acervo_vetorizado")
+        db = os.path.join(acervo, "acervo_manifest.sqlite")
         if not os.path.exists(db):
             return []
         con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
@@ -110,7 +130,10 @@ def supervise(cli_id: str, pid: int, activity: str,
               context: dict | None = None) -> dict[str, Any]:
     """Ask the local Gemma to supervise one active CLI against federation rules."""
     biblio = _bibliography_digest()
-    state_ctx = json.dumps(context or {}, ensure_ascii=False)[:600]
+    ctx_src = context or {}
+    focused = {k: ctx_src.get(k) for k in _CONTEXT_KEYS
+               if ctx_src.get(k) is not None}
+    state_ctx = json.dumps(focused, ensure_ascii=False, default=str)[:1500]
     summary = (
         f"cli={cli_id}; pid={pid}; activity={activity}; "
         f"machine_state={state_ctx}; bibliography_sample={biblio}"
@@ -181,10 +204,15 @@ def supervise(cli_id: str, pid: int, activity: str,
 
 def supervise_active(window_s: float = 300.0,
                      context: dict | None = None) -> list[dict[str, Any]]:
-    """Supervise every CLI active within the window."""
+    """Supervise every CLI active within the window (deduped per window)."""
     out = []
+    now = time.time()
     for r in active_clis(window_s):
-        out.append(supervise(r["cli"], int(r["pid"]), r.get("activity", ""), context))
+        cli = r["cli"]
+        if now - _SUPERVISED.get(cli, 0.0) < window_s:
+            continue
+        _SUPERVISED[cli] = now
+        out.append(supervise(cli, int(r["pid"]), r.get("activity", ""), context))
     return out
 
 

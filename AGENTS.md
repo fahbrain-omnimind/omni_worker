@@ -43,8 +43,11 @@ dados), **[INTERPRETAÇÃO]**, **[LIMITE]** (restrição conhecida).
 - NUNCA buscar recursivamente em `/content/drive` (nuvem, trava).
 - Testes: `PYTHONPATH=src python -m pytest tests/ -x -q`
 - Lint: `ruff check <arquivos>`
-- Brains vivos: analyst `gemma-4-12B-it` :8098, executor `gemma-4-E4B-it`
+- Brains vivos: analyst `gemma-4-26B-A4B-it` :8098, executor `gemma-4-E4B-it`
   :8099, API :8081. Estado: `data/` ou `OMNI_STATE_DIR`.
+- Watchdog: `scripts/omni_supervisor.sh` (loop 60s; avisa via `ops.supervisor`
+  no barramento e re-executa `start_omni_worker.sh up` idempotente com
+  rate-limit/circuit-breaker). Desligar: `OMNI_SUPERVISOR=0`.
 - Produção pública: `OMNI_GATE_FAIL_CLOSED=1`, bind loopback, secrets
   nunca em código/argv (GitHub + GitLab `omni-group535144/omni_worker`,
   `HF_TOKEN` masked+protected; restaurar via `scripts/restore_env.sh`).

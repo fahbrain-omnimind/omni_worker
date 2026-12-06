@@ -482,8 +482,9 @@ def erika_body_vector() -> dict[str, Any]:
     """Memory corporal vetor: chassis + Dodecatíade + morfologia dendrítica (MPS por modelo)."""
     try:
         from ..agency.body_vector import current_body_vector
+        from ..kernel_daemon import scheduler as _kd_sched
 
-        return current_body_vector()
+        return current_body_vector(_kd_sched.status().get("last_bundle"))
     except Exception as exc:  # noqa: BLE001
         return {"status": "unavailable", "error": str(exc)}
 

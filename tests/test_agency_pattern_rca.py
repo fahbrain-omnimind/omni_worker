@@ -1,6 +1,3 @@
-import os
-import tempfile
-
 from omni_coworker.agency.pattern_watch import (
     detect_anomalies,
     detect_bias,
@@ -47,8 +44,8 @@ def test_rca_trace():
     assert "db" in path or "cache" in path
 
 
-def test_rca_module_level():
-    os.environ["OMNI_STATE_DIR"] = tempfile.mkdtemp()
+def test_rca_module_level(tmp_path, monkeypatch):
+    monkeypatch.setenv("OMNI_STATE_DIR", str(tmp_path))
     fid = register_failure("worker", "crash", 2)
     path = trace_root_cause(fid)
     assert path and path[0] == "worker"

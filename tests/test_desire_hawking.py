@@ -1,8 +1,4 @@
-import os
-import tempfile
 from datetime import UTC, datetime, timedelta
-
-os.environ.setdefault("OMNI_STATE_DIR", tempfile.mkdtemp())
 
 from omni_coworker.psychology.desire_engine import Desire, DesireEngine
 from omni_coworker.psychology.hawking_motivation import (

@@ -158,7 +158,8 @@ def test_event_bus_publish_subscribe_history():
     assert len(bus.history()) == 2
 
 
-def test_quarantine_and_rollback_smoke():
+def test_quarantine_and_rollback_smoke(tmp_path, monkeypatch):
+    monkeypatch.setenv("OMNI_STATE_DIR", str(tmp_path))
     q = QuarantineSystem()
     q.quarantine("agent-b", "repeated failures", {"failures": 3})
     assert q.is_quarantined("agent-b")

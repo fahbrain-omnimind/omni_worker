@@ -73,6 +73,50 @@ def _read_new_activations(log: Path = ACTIVATIONS_LOG) -> list[dict]:
     return records
 
 
+def tail_jsonl(path: Path, n: int = 1, chunk: int = 65536,
+               max_bytes: int = 8 * 1024 * 1024) -> list[dict]:
+    """Last `n` JSON records read from the end of the file.
+
+    I/O proportional to the tail window, never the whole file — safe for
+    multi-GB activation logs called every tick.
+    """
+    try:
+        size = path.stat().st_size
+    except OSError:
+        return []
+    if size <= 0:
+        return []
+    out: list[dict] = []
+    with open(path, "rb") as fh:
+        fh.seek(0, os.SEEK_END)
+        end = fh.tell()
+        pos = end
+        buf = b""
+        while pos > 0 and len(out) < n and (end - pos) < max_bytes:
+            step = min(chunk, pos)
+            pos -= step
+            fh.seek(pos)
+            buf = fh.read(step) + buf
+            lines = buf.split(b"\n")
+            buf = lines[0]
+            for line in reversed(lines[1:]):
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    out.append(json.loads(line))
+                except json.JSONDecodeError:
+                    continue
+                if len(out) >= n:
+                    break
+            if pos == 0 and buf.strip() and len(out) < n:
+                try:
+                    out.append(json.loads(buf))
+                except json.JSONDecodeError:
+                    pass
+    return list(reversed(out))
+
+
 def _http_json(url: str) -> dict | None:
     """Bounded GET; None on any failure (never blocks the cycle)."""
     try:

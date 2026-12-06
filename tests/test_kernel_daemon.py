@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from datetime import UTC, datetime
 
 import pytest
 
@@ -79,9 +80,11 @@ def test_run_cycle_publishes(tmp_path, monkeypatch):
 def test_run_cycle_transcendent_dodecatiad(tmp_path, monkeypatch):
     pytest.importorskip("omnimind_kernel_compute")
     log = tmp_path / "act.jsonl"
-    _write_log(log, [{"ts": "1", "model": "m", "gen_tokens": 5,
-                      "chi_eff_mean": 9.1, "pr_traj": 3.5,
-                      "svd_entropy_mean": 2.05, "contract_drift": 1.01}])
+    _write_log(log, [{"ts": datetime.now(UTC).isoformat(), "model": "m",
+                      "gen_tokens": 5,
+                      "mps_layer": {"chi_eff_mean": 9.1, "pr_traj": 3.5,
+                                    "svd_entropy_mean": 2.05,
+                                    "contract_drift": 1.01}}])
     monkeypatch.setattr(collector, "ACTIVATIONS_LOG", log)
     bundle = scheduler.run_cycle()
     td = bundle.get("transcendent_dodecatiad")
@@ -170,6 +173,7 @@ def test_cli_supervision_in_tick(tmp_path, monkeypatch):
 
 
 def test_body_vector_current_and_publish(tmp_path, monkeypatch):
+    pytest.importorskip("omnimind_kernel_compute")
     monkeypatch.setenv("OMNI_STATE_DIR", str(tmp_path))
     from omni_coworker.agency import body_vector
 
@@ -184,8 +188,10 @@ def test_body_vector_current_and_publish(tmp_path, monkeypatch):
 
 def test_body_vector_in_tick(tmp_path, monkeypatch):
     log = tmp_path / "act.jsonl"
-    _write_log(log, [{"ts": "1", "model": "m", "gen_tokens": 5,
-                      "chi_eff_mean": 9.1, "pr_traj": 3.5, "svd_entropy_mean": 2.05}])
+    _write_log(log, [{"ts": datetime.now(UTC).isoformat(), "model": "m",
+                      "gen_tokens": 5,
+                      "mps_layer": {"chi_eff_mean": 9.1, "pr_traj": 3.5,
+                                    "svd_entropy_mean": 2.05}}])
     monkeypatch.setattr(collector, "ACTIVATIONS_LOG", log)
     from omni_coworker.agency import body_vector as _bvmod
 
@@ -193,5 +199,25 @@ def test_body_vector_in_tick(tmp_path, monkeypatch):
     bundle = scheduler.run_cycle()
     bv = bundle.get("body_vector")
     assert bv is not None, "body_vector ausente no tick"
-    assert "m" in (bv.get("per_model_mps") or {})
+    mps = (bv.get("per_model_mps") or {}).get("m") or {}
+    assert mps.get("pr_traj") == 3.5 and mps.get("chi_eff_mean") == 9.1
     assert bus.latest("kernel.body_vector") is not None
+
+
+def test_idle_seconds_iso_ts_and_no_evidence(monkeypatch):
+    monkeypatch.setattr(scheduler, "_LAST_ACT_TS", None)
+    iso = datetime.now(UTC).isoformat()
+    idle = scheduler._idle_seconds({"activations": [{"ts": iso}]})
+    assert 0.0 <= idle < 10.0
+    idle2 = scheduler._idle_seconds({"activations": []})
+    assert idle2 >= idle
+    monkeypatch.setattr(scheduler, "_LAST_ACT_TS", None)
+    assert scheduler._idle_seconds({"activations": [{"ts": "1"}]}) == 0.0
+    assert scheduler._idle_seconds({"activations": []}) == 0.0
+
+
+def test_self_review_due_cooldown(monkeypatch):
+    monkeypatch.setattr(scheduler, "_LAST_SELF_REVIEW_TS", 0.0)
+    assert scheduler._self_review_due(200.0) is True
+    assert scheduler._self_review_due(200.0) is False
+    assert scheduler._self_review_due(10.0) is False

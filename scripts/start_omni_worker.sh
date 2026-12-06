@@ -37,6 +37,10 @@
 #   OMNI_STATE_DIR      (default: <repo>/data)
 #   OMNI_HW_TIER        (auto: xl>=60GB | std>=18GB | min) — exportado p/ baterias
 #   OMNI_JUDGE_BRAIN=1  força o 3º brain fora do tier xl
+#   ANALYST_NGL / EXECUTOR_NGL  layers na GPU (default 99 = full GPU;
+#     reduza p/ offload parcial RAM — ex.: E4B ~50%, 26B ~80% — se VRAM
+#     estiver disputada com o worker_api; perde-se um pouco de velocidade)
+#   OMNI_SUPERVISOR=0   desliga o watchdog omni_supervisor.sh
 #   PYTHONPATH: só o pacote próprio (deps de repos irmãos estão vendored)
 # ============================================================================
 set -uo pipefail
@@ -464,9 +468,11 @@ if [ "${1:-up}" != "--no-brains" ]; then
   if [ "$OMNI_BRAIN_BACKEND" = "gguf" ]; then
     ensure_llama_server || exit 1
     # Prioridade 1: Executor multimodal (E4B-Q4_0 + mmproj) na :8099 (~4.5GB VRAM, visão nativa)
-    start_brain_gguf executor "$EXECUTOR_GGUF_REPO" "$EXECUTOR_GGUF_FILE" "$EXECUTOR_MMPROJ_FILE" "$EXECUTOR_PORT" 18099 99 8192 || exit 1
+    # EXECUTOR_NGL: default 99 (tudo na GPU). Ex.: ~metade das layers p/ split VRAM/RAM.
+    start_brain_gguf executor "$EXECUTOR_GGUF_REPO" "$EXECUTOR_GGUF_FILE" "$EXECUTOR_MMPROJ_FILE" "$EXECUTOR_PORT" 18099 "${EXECUTOR_NGL:-99}" 8192 || exit 1
     # Prioridade 2: Analyst multimodal (26B-A4B-Q4_0 + mmproj) na :8098 (~16GB VRAM)
-    start_brain_gguf analyst "$ANALYST_GGUF_REPO" "$ANALYST_GGUF_FILE" "$ANALYST_MMPROJ_FILE" "$ANALYST_PORT" 18098 99 8192 || true
+    # ANALYST_NGL: default 99. Ex.: ~80% das layers (~20% RAM offload) se VRAM apertar.
+    start_brain_gguf analyst "$ANALYST_GGUF_REPO" "$ANALYST_GGUF_FILE" "$ANALYST_MMPROJ_FILE" "$ANALYST_PORT" 18098 "${ANALYST_NGL:-99}" 8192 || true
   else
     # Backend legado PyTorch NF4 (somente texto; usar OMNI_BRAIN_BACKEND=gguf para multimodal)
     start_brain analyst "$ANALYST_MODEL" "$ANALYST_PORT" || exit 1
@@ -513,6 +519,15 @@ start_proc archive_loop "archive_loop.log" \
 if [ "${OMNI_PULSE_SYNC:-1}" = "1" ]; then
   start_proc pulse_sync "pulse_sync.log" \
     bash "$REPO/scripts/pulse_dashboard_sync.sh" --loop "${PULSE_INTERVAL_S:-1800}"
+fi
+
+# --- 4c. Supervisor basal (watchdog: aviso + correção + subida) --------------
+# Sonda endpoints/pidfiles a cada SUPERVISOR_INTERVAL_S; ao detectar
+# componente morto publica ops.supervisor no barramento e re-executa
+# `up` (idempotente) em background com rate-limit/circuit-breaker.
+if [ "${OMNI_SUPERVISOR:-1}" = "1" ]; then
+  start_proc omni_supervisor "supervisor.log" \
+    bash "$REPO/scripts/omni_supervisor.sh" --loop "${SUPERVISOR_INTERVAL_S:-60}"
 fi
 
 # --- 5. Reidratação da memória topológica (memtrias.sqlite) se vazia --------

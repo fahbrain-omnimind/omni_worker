@@ -102,7 +102,8 @@ class HomeostaticController:
         ram_u, ram_t = soma.get("ram_used_gb", 0.0), soma.get("ram_total_gb", 0.0)
         ram_pct = (soma.get("ram_percent") or soma.get("memory_percent")
                    or (ram_u / ram_t * 100.0 if ram_t else 0.0))
-        disk = ((soma.get("disk") or {}).get("percent")
+        disk = ((soma.get("disk") or {}).get("root_percent")
+                or (soma.get("disk") or {}).get("percent")
                 or soma.get("disk_percent") or 0.0)
         return ResourceMetrics(
             cpu_percent=soma.get("cpu_percent") or 0.0,

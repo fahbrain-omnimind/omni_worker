@@ -21,28 +21,69 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import threading
 import time
 from typing import Any
 
 logger = logging.getLogger(__name__)
 INTERVAL_S = float(os.getenv("OMNI_KERNEL_DAEMON_INTERVAL_S", "60"))
 _SELF_REVIEW_IDLE_S = float(os.getenv("OMNI_SELF_REVIEW_IDLE_S", "120"))
+_SELF_REVIEW_MIN_INTERVAL_S = float(
+    os.getenv("OMNI_SELF_REVIEW_MIN_INTERVAL_S", "600"))
 _STATE: dict[str, Any] = {"cycles": 0, "errors": 0, "last_bundle": None,
                         "last_ts": None, "last_duration_s": None}
 _HOMEOSTASIS: Any = None
+_CYCLE_LOCK = threading.Lock()
+_LAST_ACT_TS: float | None = None
+_LAST_SELF_REVIEW_TS = 0.0
+_MIN_ACT_TS = 946684800.0  # 2000-01-01: timestamps anteriores são inválidos
+
+
+def _parse_act_ts(ts: Any) -> float | None:
+    """Activation `ts` may be epoch seconds or an ISO-8601 string."""
+    if ts is None:
+        return None
+    try:
+        v = float(ts)
+    except (TypeError, ValueError):
+        v = None
+    if v is not None:
+        return v if v >= _MIN_ACT_TS else None
+    try:
+        from datetime import datetime
+        v = datetime.fromisoformat(str(ts)).timestamp()
+    except (TypeError, ValueError):
+        return None
+    return v if v >= _MIN_ACT_TS else None
 
 
 def _idle_seconds(raw: dict[str, Any]) -> float:
-    """Seconds since the last model activation (user activity proxy)."""
+    """Seconds since the last observed model activation.
+
+    Tracks the newest activation timestamp across cycles (the collector
+    only returns the incremental delta). With no activation evidence the
+    system is not claimed idle — returns 0.0.
+    """
+    global _LAST_ACT_TS
     acts = raw.get("activations") or []
-    if acts:
-        ts = acts[-1].get("ts")
-        if ts is not None:
-            try:
-                return max(0.0, time.time() - float(ts))
-            except (TypeError, ValueError):
-                pass
-    return _SELF_REVIEW_IDLE_S
+    ts = _parse_act_ts(acts[-1].get("ts")) if acts else None
+    if ts is not None:
+        _LAST_ACT_TS = ts
+    if _LAST_ACT_TS is None:
+        return 0.0
+    return max(0.0, time.time() - _LAST_ACT_TS)
+
+
+def _self_review_due(idle: float) -> bool:
+    """True when idle long enough AND the review cooldown elapsed."""
+    global _LAST_SELF_REVIEW_TS
+    now = time.time()
+    if idle < _SELF_REVIEW_IDLE_S:
+        return False
+    if now - _LAST_SELF_REVIEW_TS < _SELF_REVIEW_MIN_INTERVAL_S:
+        return False
+    _LAST_SELF_REVIEW_TS = now
+    return True
 
 
 def _homeostasis():
@@ -54,7 +95,12 @@ def _homeostasis():
 
 
 def run_cycle() -> dict[str, Any]:
-    """One collect→aggregate→publish pass; updates _STATE."""
+    """Serialized collect→aggregate→publish pass; updates _STATE."""
+    with _CYCLE_LOCK:
+        return _run_cycle()
+
+
+def _run_cycle() -> dict[str, Any]:
     from .collector import collect_cycle
     from .features import aggregate
     from .feedback import _publish, publish_feedback
@@ -228,18 +274,16 @@ def run_cycle() -> dict[str, Any]:
             import omnimind_kernel_compute as _kc
 
             from .collector import ACTIVATIONS_LOG as _ACT_LOG
+            from .collector import tail_jsonl as _tail_jsonl
             _acts = raw.get("activations") or []
             _last = _acts[-1] if _acts else {}
             if not _last:
-                try:
-                    import json as _json
-                    _lines = _ACT_LOG.read_text(encoding="utf-8", errors="replace").splitlines()
-                    _last = _json.loads(_lines[-1]) if _lines else {}
-                except Exception:  # noqa: BLE001 -- log ausente/corrompido não derruba o tick
-                    _last = {}
-            _pr = float(_last.get("pr_traj", 0.0) or 0.0)
-            _chi = float(_last.get("chi_eff_mean", 0.0) or 0.0)
-            _svd = float(_last.get("svd_entropy_mean", 0.0) or 0.0)
+                _tail = _tail_jsonl(_ACT_LOG, 1)
+                _last = _tail[-1] if _tail else {}
+            _mps = _last.get("mps_layer") or _last
+            _pr = float(_mps.get("pr_traj", 0.0) or 0.0)
+            _chi = float(_mps.get("chi_eff_mean", 0.0) or 0.0)
+            _svd = float(_mps.get("svd_entropy_mean", 0.0) or 0.0)
             _chassis = _kc.read_live_chassis()
             _phi_star = float((bundle.get("phi_iit") or {}).get("phi")
                               or (bundle.get("soul") or {}).get("phi") or 0.0)
@@ -257,13 +301,14 @@ def run_cycle() -> dict[str, Any]:
             logger.exception("transcendent_dodecatiad failed")
         # self_review: em ociosidade o Gemma (local) revisa o próprio acoplamento (servidor trabalha sobre si)
         try:
-            _idle = _idle_seconds(raw)
-            if _idle >= _SELF_REVIEW_IDLE_S:
-                from ..agency.dream import self_review as _self_review
-                _sr = _self_review(_idle, bundle)
-                if _sr:
-                    bundle["self_review"] = _sr
-                    _publish("kernel.self_review", _sr)
+            if os.getenv("OMNI_SELF_REVIEW", "1") == "1":
+                _idle = _idle_seconds(raw)
+                if _self_review_due(_idle):
+                    from ..agency.dream import self_review as _self_review
+                    _sr = _self_review(_idle, bundle)
+                    if _sr:
+                        bundle["self_review"] = _sr
+                        _publish("kernel.self_review", _sr)
         except Exception:
             logger.exception("self_review failed")
         # cli_supervision: identifica CLIs ativos na malha PID e aciona o Gemma para supervisionar (federação)

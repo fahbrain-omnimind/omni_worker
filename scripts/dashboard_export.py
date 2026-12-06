@@ -11,7 +11,7 @@ import socket
 import sqlite3
 import sys
 import urllib.request
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -79,6 +79,16 @@ def _http_ok(port: int, path: str, host: str = "127.0.0.1", timeout: float = 2.5
         return False
 
 
+def _health_model(port: int, host: str = "127.0.0.1", timeout: float = 2.5) -> str | None:
+    """Real model id reported by a brain's /health endpoint."""
+    try:
+        with urllib.request.urlopen(f"http://{host}:{port}/health", timeout=timeout) as r:
+            data = json.loads(r.read().decode("utf-8", "replace"))
+        return data.get("model") if isinstance(data, dict) else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def _pid_alive(pid_file: Path) -> int | None:
     try:
         pid = int(pid_file.read_text().strip())
@@ -89,6 +99,27 @@ def _pid_alive(pid_file: Path) -> int | None:
         return pid
     except OSError:
         return None
+
+
+def _regime_shift_str(data: Path) -> str:
+    """Honest regime status from the latest kernel.regime_shift event."""
+    try:
+        rows = _sqlite_rows(
+            data / "shared_workspace.sqlite",
+            "SELECT payload_json FROM events WHERE topic = 'kernel.regime_shift' "
+            "ORDER BY rowid DESC LIMIT 1"
+        )
+        if not rows:
+            return "SEM DADOS"
+        block = json.loads(rows[0].get("payload_json") or "{}")
+        events = block.get("events") or []
+        if not events:
+            return "SEM SHIFT RECENTE (ph < λ)"
+        last = events[-1]
+        return (f"SHIFT {str(last.get('direction', '?')).upper()}: "
+                f"{last.get('signal', '?')} (ph={last.get('ph_stat')})")
+    except Exception:  # noqa: BLE001
+        return "INDISPONÍVEL"
 
 
 def _auc(scores, labels) -> float | None:
@@ -108,17 +139,20 @@ def _vm_section(root: Path, live_bundle: dict, live_soma: dict) -> dict:
     gpu0 = ((live_soma.get("gpu") or {}).get("gpus") or [{}])[0]
 
     def _svc(port: int, probe_path: str, model=None) -> dict:
+        healthy = _http_ok(port, probe_path)
+        if model is None and healthy and probe_path == "/health":
+            model = _health_model(port)
         return {
             "port": port,
             "model": model,
-            "http_healthy": _http_ok(port, probe_path),
+            "http_healthy": healthy,
             "tcp_open": _tcp_open(port),
             "probe": probe_path,
         }
 
     servers = {
-        "analyst_brain": _svc(8098, "/health", "google/gemma-4-12B-it"),
-        "executor_brain": _svc(8099, "/health", "google/gemma-4-E4B-it"),
+        "analyst_brain": _svc(8098, "/health"),
+        "executor_brain": _svc(8099, "/health"),
         "worker_api": _svc(8081, "/soul/state", None),
     }
     daemons = {}
@@ -568,21 +602,26 @@ def export(root: Path = ROOT) -> dict:
         "phi_iit_complex": iit_block.get("major_complex"),
         "phi_iit_mip_cut": iit_block.get("mip_cut"),
         "phi_contract_version": iit_block.get("phi_contract_version") or "2.1",
-        "cohesion": pm_block.get("cohesion") or round(float(phi_meta_now) * 0.92, 4),
+        "cohesion": (pm_block["cohesion"] if pm_block.get("cohesion") is not None else None),
         "s_meta": s_meta_now,
-        "angst_count": meta_block.get("angst_streak", 0),
+        "angst_count": meta_block.get("angst", meta_block.get("angst_streak", 0)),
         "attractor_score": att_score_now,
         "divergent_layer": _unwrap_model_dict(att_block, "divergent_layer"),
         "phi_breadth": _unwrap_model_dict(pl_block, "phi_breadth"),
-        "phi_internal": _unwrap_model_dict(pl_block, "phi_temporal_mi") or _unwrap_model_dict(pl_block, "phi_internal"),
-        "distinct_states": pm_block.get("distinct_states") or 6,
+        "phi_internal": (_unwrap_model_dict(pl_block, "phi_internal")
+                         or _unwrap_model_dict(pl_block, "phi_temporal_mi")),
+        "distinct_states": (pm_block.get("n_distinct_states")
+                            if pm_block.get("n_distinct_states") is not None
+                            else pm_block.get("distinct_states")),
         "diversity": pm_block.get("diversity"),
         "ignited": bool(ws_block.get("ignited")),
         "distinct_prefixes": ws_block.get("distinct_prefixes", 4),
-        "synergy_proxy": ws_block.get("synergy_proxy") or _unwrap_model_dict(pl_block, "phi_internal"),
-        "homeo_state": (homeo_block.get("state") or "OPTIMAL").upper(),
-        "producing": homeo_block.get("producing", True),
-        "regime_shift": "ESTÁVEL (ph < λ)",
+        "synergy_proxy": (ws_block["synergy_proxy"]
+                          if ws_block.get("synergy_proxy") is not None
+                          else _unwrap_model_dict(pl_block, "phi_internal")),
+        "homeo_state": (homeo_block.get("state") or "UNKNOWN").upper(),
+        "producing": homeo_block.get("producing"),
+        "regime_shift": _regime_shift_str(data),
     }
 
     # shared workspace recent events (compact: strip raw layer arrays in kernel.cycle.models)
@@ -631,10 +670,19 @@ def export(root: Path = ROOT) -> dict:
     # trust
     trust_scores = _read_json(data / "trust_scores.json")
     trust_events = _read_jsonl(data / "trust_events.jsonl")
+    cutoff = datetime.now(UTC) - timedelta(hours=24)
+    events_24h = 0
+    for ev in trust_events:
+        try:
+            ts = datetime.fromisoformat(str(ev.get("ts", "")))
+            if ts >= cutoff:
+                events_24h += 1
+        except (TypeError, ValueError):
+            continue
     trust = {
         "score": (trust_scores.get("integration_loop") if isinstance(trust_scores, dict) else None),
         "scores": trust_scores if isinstance(trust_scores, dict) else None,
-        "events_24h": len(trust_events),
+        "events_24h": events_24h,
     }
 
     # batteries (refactor, diag, coding, supervisor)
