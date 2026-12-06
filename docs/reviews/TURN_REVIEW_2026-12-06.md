@@ -855,3 +855,38 @@ O grupo implementa camadas de segurança constitucional, cognitiva, pedagógica 
 - **P0 L79**: Condição `if (chi_eff is not None and float(chi_eff) < c_min) or (ipr_mean is not None and float(ipr_mean) < i_min):` — **parênteses errados**: `chi_eff < c_min OR ipr_mean < i_min` dispara veto S mesmo se só um cai; spec Borromean exige **ambos** anômalos para veto S (cross-veto).
 - **P1 L93**: `framing_spread is None or float(framing_spread) <= t_spread` — `None` trata como veto (conservador), mas `framing_detector` pode não rodar; deveria pular veto I se ausente.
 - **P2 L148-156**: `log_admissibility_decision` suprime `OSError` silenciosamente — perda de audit trail em disco cheio/perms.
+
+
+## Batch 14 — agents (11 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+# REVISÃO DE CÓDIGO READ-ONLY — Grupo `agents` (11 arquivos)
+
+## Resumo do Grupo (5 linhas)
+O módulo `agents` implementa um sistema multi-agente coworker com agentes especializados (Analyst, Code, Debug, Reviewer), bus síncrono pub/sub, ponte para CLIs externos (ACP/shell), roteador de modelos free, e gestão de modes/personas com modelo sticky. A arquitetura separa roles de brain-server (analyst/executor/judge) da lógica dos agentes, usa matriz de permissão + portão constitucional para submissão de código, e provê disjuntores fail-open. Padrões-chave: injeção SOMA (telemetria viva), peer-swap dinâmico em OOM, AffectTracer (escada L0-L4), e TrustSystem. Lacunas teóricas: integração sensor/bus incompleta, observabilidade cross-agente limitada, e ausência de métricas de coerência sistêmica ([INTERPRETAÇÃO] neuro_system_engineering_mathematics/txt §3.2, §4.1).
+
+---
+
+### 1. `src/omni_coworker/agents/__init__.py`
+- **P0/P1/P2:** Nenhum — arquivo apenas exporta submódulos.
+- **Gap sensor/bus:** Não aplica.
+- **Melhoria:** Adicionar `__version__` e `__agent_registry__` para descoberta programática de agentes disponíveis.
+- **Cruzamento teórico:** N/A.
+
+---
+
+### 2. `src/omni_coworker/agents/_llm.py`
+- **P1 L73-94:** Peer-swap em OOM (500/503/507) descarrega peer e recarrega role atual — **race condition** se múltiplas threads chamarem simultaneamente; `_canonical_available` cache global não thread-safe.
+- **P2 L28-38:** `_soma_inject` suprime exceções silenciosamente (`except Exception`) — telemetria ausente não é logada nem métrica.
+- **Gap sensor/bus:** SOMA injetado no chat mas **resultado do AffectTracer** (`affect_level`, `affect_reasons`) **não publicado no bus** — dado coletado e não consumido.
+- **Melhoria:** Adicionar `threading.Lock` no peer-swap; publicar `affect_trace` no canal `agent.affect` via `get_message_bus()`.
+- **Cruzamento teórico:** AffectTracer implementa escada L0-L4 ([DADO] livro_vfinal.md §7.3); peer-swap ecoa "redundância ativa" (§4.2).
+
+---
+
+### 3. `src/omni_coworker/agents/analyst_agent.py`
+- **P2 L29-35:** `analyze_session` importado dinamicamente — falha silenciosa (`except Exception: pass`) oculta erros de importação/config.
+- **P2 L56-63:** `brain_chat_json` retorna `None` em falha — fallback estático (L66-81) **hardcoded** com `acceptance_criteria` genéricos, sem contexto da sessão.
+- **Gap sensor/bus:** Resultado da análise (`reading`, `insights`) **não publicado no bus** — tópico `agent.analyst.reading` sem consumidor.
+- **Melhoria:** Trocar `except Exception: pass` por log estruturado + métrica; publicar `AnalystReading` no bus com `channel="agent.analyst.reading"`.
+- **Cruzamento teórico:** "Leitura clínica" mapeia a **análise psicanalítica de sessão** (§7.1 livro_vfinal.md); fallback estático viola princípio de **não-simulação** (REGRA ZERO).
