@@ -4373,3 +4373,173 @@ Arquivo gerado: `/tmp/batch_report.md`
 * **Mecanismos de Resposta:** 
     * *Demand Contraction:* Redução na frequência/duração de viagens para a zona tarifada (CRZ).
     * *Geographic Reallocation:* Reorganização espacial para evitar o custo (ex: encerrar viagens na borda da zona).
+
+
+### Corpus Card — `Spatial-Statistical-Learning-for-Healthcare-Optimization-in_2026_Procedia-Co.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Spatial-Statistical-Learning-for-Healthcare-Optimization-in_2026_9ab066cb.md`
+
+### Síntese de Literatura: Spatial Statistical Learning (SSL)
+
+**1. Tema & Tese**
+`[DADO]` O artigo revisa o uso de **Aprendizado Estatístico Espacial (SSL)** para otimizar sistemas de saúde na África. A tese central é que a integração de dependências espaciais, heterogeneidade populacional e fatores ambientais em modelos de IA supera as limitações de métodos convencionais, permitindo predições epidemiológicas precisas (malária, HIV, Ebola) e uma alocação de recursos mais equitativa em contextos de infraestrutura fragmentada.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Fundamento:** Primeira Lei da Geografia de Tobler (entidades próximas são mais similares que as distantes).
+*   **Dependência Espacial:** O modelo não assume independência entre observações; a localização é um componente estrutural da informação.
+*   **Técnicas de Modelagem:**
+
+
+### Corpus Card — `Techno-Economic-Feasibility-Analysis-of-a-Solar-Dominant-_2026_Procedia-Comp.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Techno-Economic-Feasibility-Analysis-of-a-Solar-Dominant-_2026_P_9247d757.md`
+
+### Síntese de Literatura: Análise de Viabilidade Solar-Residencial
+
+**1. Tema & Tese**
+`[DADO]` O estudo realiza uma análise técnico-econômica de uma comunidade residencial sustentável em Wharton County, Texas, projetada para 2.000 unidades. A tese central é que, embora a viabilidade financeira de sistemas renováveis isolados seja desafiadora, a integração da infraestrutura solar/baterias como um **ativo operacional integrado** ao desenvolvimento imobiliário (em vez de um sistema de lucro independente) torna o modelo tecnicamente plausível e economicamente viável a longo prazo.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Capacidade Instalada:** 31.7 MW (PV de rastreamento de eixo único).
+*   **Produção vs. Demanda:** 68.95 GWh/ano (geração) vs. 31 GWh/ano (demanda residencial) $\rightarrow$ Superávit de ~220%.
+*   **Redução de Emissões:** ~20.000 toneladas métricas de $CO_2$/ano (via deslocamento de matriz ERCOT e eletrificação térmica).
+
+
+### Corpus Card — `The-relationship-between-renewable-energy-consumption--carb_2026_Procedia-Co.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/The-relationship-between-renewable-energy-consumption--carb_2026_b2c1d115.md`
+
+### Síntese de Literatura: Relação Energia Renovável e Pegada de Carbono (Turquia)
+
+**1. Tema & Tese**
+`[DADO]` O estudo analisa a interconexão entre o consumo de energia renovável, a pegada de carbono, o déficit comercial e o Investimento Estrangeiro Direto (IED) na Turquia (1990–2021). A tese central é que existe uma relação de equilíbrio de longo prazo entre essas variáveis, onde o IED e o consumo de energia renovável atuam como motores para a redução da pegada de carbono, enquanto o déficit comercial e a pegada de carbono influenciam o fluxo de investimentos e o consumo energético.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **ARDL (Auto Regressive Distributed Lag):** Utilizado para testar a existência de relações de equilíbrio de longo prazo (cointegração).
+*   **Teste de Toda-Yamamoto:** Aplicado para identificar a causalidade unidirecional ou bidirecional entre as variáveis em modelos VAR.
+*   **Hipótese do "Pollution Haven" vs. "Pollution Halo":** Debate sobre se o IED traz poluição (havens) ou tecnologia limpa (halos).
+
+
+### Corpus Card — `Towards-AI-Driven-Tool-Wear-Diagnostics-through-Therma_2026_Procedia-Compute.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Towards-AI-Driven-Tool-Wear-Diagnostics-through-Therma_2026_Proc_471af8bf.md`
+
+### Síntese de Literatura: FUSAID Framework
+
+**[DADO] Tema & Tese**
+O artigo propõe o **FUSAID** (*fusion-based signal AI diagnostics*), uma arquitetura de IA híbrida para o diagnóstico de desgaste de ferramentas em usinagem CNC. A tese central é que a fusão multimodal de sinais térmicos e elétricos, integrada com princípios de física (*physics-informed*), supera as limitações de modelos puramente baseados em dados (falta de consistência física) e modelos puramente físicos (incapacidade de lidar com dinâmicas estocásticas/não-lineares), permitindo maior robustez e generalização em regimes variáveis.
+
+**[DADO] Conceitos/Equações/Métricas-chave**
+*   **Multimodal Signal Fusion:** Integração de sinais de temperatura e corrente do fuso (*spindle current*).
+*   **Latent Thermo-Mechanical Process:** O desgaste é modelado como um processo latente que se manifesta através do acoplamento térmico-elétrico.
+*   **Physics-Constrained Feature Construction:** Uso de restrições físicas para guiar a construção de características e regularização do aprendizado.
+*   **Paradigmas Comparados:** Modelos baseados em física (interpretáveis, mas rígidos) vs. Modelos *Data-driven* (precisos, mas "caixas-pretas" sem consistência física).
+
+
+### Corpus Card — `Towards-an-adaptive-power-consumption-data-security-model-_2026_Procedia-Com.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Towards-an-adaptive-power-consumption-data-security-model-_2026_b7a48770.md`
+
+### Síntese de Literatura: Modelo de Segurança Adaptativo para Smart Grids
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um modelo de **Extended RBAC** (Controle de Acesso Baseado em Papéis Estendido) para proteger dados de consumo de energia em *Smart Grids* hospitalares. A tese defende que o RBAC tradicional é insuficiente para ambientes críticos, sendo necessário integrar **restrições contextuais** (tempo, localização, serviço e emergências) para garantir a segurança sem a complexidade excessiva do ABAC (Attribute-Based Access Control).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Extended RBAC:** Evolução do RBAC que adiciona camadas de contexto ao papel do usuário.
+*   **Variáveis de Contexto:** Afiliação de serviço, escopo geográfico, restrições temporais, origem da rede e **condições de emergência**.
+*   **Stack Tecnológica:** Implementação via **Keycloak** (Gestão de Identidade/IAM via OIDC/OAuth2) e **ASP.NET Core** (Ponto de Enforce de Política).
+
+
+### Corpus Card — `A-Comprehensive-and-Comparative-Study-of-Dynamic-Vide_2026_Procedia-Computer.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-Comprehensive-and-Comparative-Study-of-Dynamic-Vide_2026_Proce_9a1e1800.md`
+
+### Síntese de Literatura: Dynamic Video Watermarking
+
+**[DADO] Tema & Tese**
+O artigo realiza um estudo comparativo sobre métodos de **watermarking dinâmico** em vídeos. A tese central é que, enquanto o watermarking estático (fixo) é vulnerável a ataques temporais, o **watermarking dinâmico** — que altera a marca d'água conforme o tempo ou o contexto — oferece maior robustez para proteção de direitos autorais, autenticação de origem e detecção de adulterações em fluxos de vídeo sensíveis.
+
+**[DADO] Conceitos/Equações/Métricas-chave**
+*   **Domínios de Embedding:**
+    *   *Spatial Domain:* Alteração de valores de pixel (ex: LSB - *Least Significant Bit*).
+    *   *Frequency Domain:* Transformação de coeficientes (DCT - *Discrete Cosine Transform*; DWT - *Discrete Wavelet Transform*).
+    *   *Compressed Domain:* Alteração de vetores de movimento em fluxos comprimidos (MPEG).
+
+
+### Corpus Card — `A-Faster-and-Scalable-Framework-for-Testing-Web-Applica_2026_Procedia-Comput.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-Faster-and-Scalable-Framework-for-Testing-Web-Applica_2026_Pro_e3c5c654.md`
+
+### Síntese de Pesquisa: Framework de Teste de WAF (XSS)
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta um framework automatizado de *fuzzing* multithreaded para testar a eficácia de Web Application Firewalls (WAFs) contra ataques de Cross-Site Scripting (XSS). A tese defende que testes manuais são insuficientes e que uma abordagem sistemática, escalável e multithreaded é necessária para identificar vulnerabilidades de bypass que as regras baseadas em assinaturas não detectam.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Métrica de Desempenho:** Ganho de 4–6x em velocidade via processamento multithreaded comparado a métodos single-threaded.
+* **Escopo de Teste:** 20.536 combinações de payloads geradas a partir de 151 tags HTML e 136 *event listeners*.
+* **Métrica de Eficácia:** Taxa média de bypass de 21% em diversas implementações de WAF.
+
+
+### Corpus Card — `A-Fused-Interpretable-Architecture-for-PCOS-Detection--Leve_2026_Procedia-Co.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-Fused-Interpretable-Architecture-for-PCOS-Detection--Leve_2026_1b08f298.md`
+
+### Síntese de Literatura: Arquitetura Fusa para Detecção de PCOS
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe uma arquitetura de diagnóstico para a Síndrome dos Ovários Policísticos (PCOS) que resolve a falta de interpretabilidade em ferramentas de IA médica. A tese defende que a fusão de modelos de aprendizado profundo (Deep Learning) com técnicas de Inteligência Artificial Explicável (XAI) aumenta a confiança e a transparência clínica, emulando o processo de decisão humana ao cruzar dados demográficos e imagens de ultrassom.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Workflow de 3 estágios:** 1) Modelo de triagem (dados demográficos); 2) Modelo de prognóstico (imagens de ultrassom); 3) Estratégia de fusão ao nível de decisão.
+*   **Métricas de Desempenho:** 
+    *   Modelo Demográfico: 99% de acurácia no teste (96% em k-fold cross validation).
+
+
+### Corpus Card — `A-Hybrid-Deep-Learning-Framework-for-Improved-Pneumonia_2026_Procedia-Comput.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-Hybrid-Deep-Learning-Framework-for-Improved-Pneumonia_2026_Pro_3c0728dc.md`
+
+### Síntese de Literatura: Framework Híbrido para Detecção de Pneumonia
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um framework de aprendizado profundo híbrido para a classificação de pneumonia em imagens de radiografia de tórax (CXR) pediátrica. A tese central é que a integração de **Swin Transformers** (para captura de dependências globais e locais via mecanismos de atenção) com **Redes Neurais Convolucionais (CNNs)** (para classificação robusta) supera as limitações de modelos puramente baseados em CNN (falta de contexto global) ou Transformers puros (ineficiência computacional/dados).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura:** Swin Transformer (Self-attention e Cross-attention) + CNN + Conexões Residuais.
+*   **Mecanismos:** Atenção hierárquica para extração de características e *residual connections* para otimizar o fluxo de gradiente e convergência.
+*   **Dataset:** 5.863 imagens de raios-X pediátricos (AP X-ray).
+
+
+## Batch 44 — corpus (80 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+O `audit.csv` existe em `/content/omni_worker/data/study_datasets/neuro_system_engineering_mathematics/audit.csv` (773 linhas, índice do corpus inteiro). Agora vou ranquear o lote pelos keywords.
+
+O paper de Dream Analysis menciona "psychoanalytic" — relevante. Vou confirmar que `Contents_` é só front-matter e pegar tamanhos dos 8 candidatos.
+
+`Contents_` é só o sumário da edição — ruído, fora do top-8. Lendo abstracts+conclusões dos 8 mais relevantes.
+
+Tenho os 8 papers lidos. Agora o cruzamento com o runtime — vou localizar os módulos citados no skill.
+
+# Revisão de Lote — 80 arquivos `.pdf.txt` (Procedia CS 282 / FTNCT08)
+
+**Método:** ranking por `rg -ic 'affect|emotion|stress|homeostat|oxytocin|psycho|monte|aleatory|dodeca'` nos 2 diretórios do lote + leitura de abstract/conclusão dos 8 mais relevantes do lote. `audit.csv` localizado em `/content/omni_worker/data/study_datasets/neuro_system_engineering_mathematics/audit.csv` (773 linhas, corpus inteiro — não restrito ao lote). Nada modificado.
+
+## Mapa temático do lote [DADO — classificação por título+amostra]
+
+| Grupo | n | Exemplos |
+|---|---|---|
+| Saúde/diagnóstico clínico (DL) | 15 | PCOS, pneumonia, pele ×2, COVID, retinopatia, ALS-biomarcadores, risco-ED |
+| Afeto/emotion/psique/diálogo-HCI | 13 | stress-transformers, FeelFrames, VVA-idoso, dream-LLM, PRCI, depressão |
+| Segurança/auth/cripto/federado | 9 | auth multifatorial, biometria-GRU, cipher-id, IoT-IDS, FedMedNet, PIDFL, solo-FL |
+| Energia/agro/ambiente/industrial | 13 | solar, renováveis, H₂/O₂, demanda, qualidade-ar, solo, RUL |
+| Veículos/visão terrestre | 4 | road-surface, manobras, lane-change, oclusão-Grafo |
+| Redes/comms/sensoriamento/mídia | 8 | 5G-slicing, radar, satélite, remote-sensing, xApp, IoT-survey |
+| Quantum/otimização/metaheurística | 9 | QC-KC-Crow, QC-Pri-Tree, Salp, Grey-Wolf, PSO, NAS-Bayesiano |
+| ML genérico/NLP/software | 8 | prompt-QA, bibliometria, IAML, transfer-learning |
+| Metadado (sumário) | 1 | `Contents_2026_Procedia-Computer-Science` |
+
+## 10 achados (cluster afetivo = núcleo do lote) [DADO]
+
+Base `B = /content/neuro_system_engineering_mathematics/txt/ScienceDirect_articles_15Nov2026_16-43-01.117/`
+
