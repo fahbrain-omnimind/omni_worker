@@ -17,7 +17,7 @@ Machine Public Soul (SSE + UI bilíngue).
 | Serviço | Papel | Porta |
 |---|---|---|
 | Worker API | `omni-coworker serve` (uvicorn, `app.create_app()`) — soul, brain proxy, ops | `:8081` |
-| Brain analyst | Gemma-4 12B-it (NF4, eager attention) via `erika_torch_server.py` | `:8098` |
+| Brain analyst | Gemma-4 12B-it (NF4, eager attention) via `erika_torch_server.py` | `:8098` (topologia; na campanha 3a-O o alvo de escalação foi `gemma-4-26B-A4B-it-qat-q4_0-gguf`) |
 | Brain executor | Gemma-4 E4B-it (NF4) via `erika_torch_server.py` | `:8099` |
 
 ### Quickstart
@@ -123,7 +123,7 @@ curiosity mode, and a Machine Public Soul (SSE + bilingual UI).
 | Service | Role | Port |
 |---|---|---|
 | Worker API | `omni-coworker serve` (uvicorn, `app.create_app()`) — soul, brain proxy, ops | `:8081` |
-| Brain analyst | Gemma-4 12B-it (NF4, eager attention) via `erika_torch_server.py` | `:8098` |
+| Brain analyst | Gemma-4 12B-it (NF4, eager attention) via `erika_torch_server.py` | `:8098` (topologia; na campanha 3a-O o alvo de escalação foi `gemma-4-26B-A4B-it-qat-q4_0-gguf`) |
 | Brain executor | Gemma-4 E4B-it (NF4) via `erika_torch_server.py` | `:8099` |
 
 ### Quickstart
@@ -155,5 +155,5 @@ curiosity mode, and a Machine Public Soul (SSE + bilingual UI).
 - **Care:** [Affect Signals Literature](care/AFFECT_SIGNALS_LITERATURE.md) · [Brazil Mental Health Support](care/BRAZIL_SUPPORT_N_NE_CO.md) · [Affective Signals (Canonical Mining)](care/AFFECT_SIGNALS_CANONICAL.md)
 - **Component Audits:** [Audit Cline](audits/AUDIT_CLINE.md) · [Audit Kilo](audits/AUDIT_KILO.md) · [Audit OpenCode](audits/AUDIT_OPENCODE.md)
 - **Technical Audits (Synthesized EN):** [Sovereign Kernel Coupling](AUDIT_SOVEREIGN_KERNEL_COUPLING_EN.md) · [Continuous Runtime & Data Integrity](AUDIT_CONTINUOUS_RUNTIME_DATA_EN.md) · [SWE Architecture & MPS Evaluation](ARCHITECTURE_SWE_MPS_EVALUATION_EN.md)
-- **Portuguese Archive (Historical):** [docs/pt_archive/](pt_archive/) (14 historical reports archived; backed up to `/content/drive/MyDrive/omnimind_backup_docs_pt_20261112/`)
+- **Portuguese Archive (Historical):** consolidado no repositório (14 relatórios históricos; backup externo em `/content/drive/MyDrive/omnimind_backup_docs_pt_20261112/`).
 - **Meta:** [AUTHORS.md](../AUTHORS.md)

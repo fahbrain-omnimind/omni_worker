@@ -2,7 +2,7 @@
 
 # OW-STU-020 — IIT 3.0 Estrito (`PyPhi 1.2.0`) sobre o Markov Blanket Acoplado ao Gemma 4 (`B0/B1/B2`) e Plano de Continuação
 
-**Resumo executivo:** Implementação e validação empírica da proposta `E2` (`OW-STU-022` / `OW-STU-024`): cálculo exato de `big_phi_iit3`, `major_complex` e corte canônico `MIP` via [`src/omni_coworker/kernel_daemon/phi_iit.py`](../../src/omni_coworker/kernel_daemon/phi_iit.py) sobre a TPM de 4 nós (`Z, M, R, T`) de `markov_blanket.py`, executado em bateria de **15 rodadas** (`B0/B1/B2` × `SELF-1-identidade`, `CODING-c01`, `WRITING-A`, `EXEC-WCST`, `EXEC-IGT`) e cruzado com as `144` rodadas de [`OW-STU-019`](OW-STU-019_llm_kernel_triadic_coupling_4reps.md) e com o corpus sanitizado do `omni_node` (`122,485` linhas em `fabricioslv/omnimind-dodecatiad-v3-evidence`).
+**Resumo executivo:** Implementação e validação empírica da proposta `E2` (`OW-STU-022`): cálculo exato de `big_phi_iit3`, `major_complex` e corte canônico `MIP` via [`src/omni_coworker/kernel_daemon/phi_iit.py`](../../src/omni_coworker/kernel_daemon/phi_iit.py) sobre a TPM de 4 nós (`Z, M, R, T`) de `markov_blanket.py`, executado em bateria de **15 rodadas** (`B0/B1/B2` × `SELF-1-identidade`, `CODING-c01`, `WRITING-A`, `EXEC-WCST`, `EXEC-IGT`) e cruzado com as `144` rodadas de [`OW-STU-019`](OW-STU-019_llm_kernel_triadic_coupling_4reps.md) e com o corpus sanitizado do `omni_node` (`122,485` linhas em `fabricioslv/omnimind-dodecatiad-v3-evidence`).
 
 ---
 

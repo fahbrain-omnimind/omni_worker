@@ -29,7 +29,7 @@
 
 ## 2. L4 VM Granger Causality (`granger_soma_l4_results.json`, `lag = 2 min`)
 
-Using `scripts/experiments/run_granger_soma.py` over `60 s` aligned buckets (`aligned_60s_points = 5,415`; `cb_eval_aligned_points = 1,139`; `60` OLS Granger F-tests at `lag = 2 min` with Benjamini-Hochberg FDR correction), **`34 / 60` causal pairs reached `q_fdr < 0.05` `[DADO]`**:
+Using `scripts/experiments/run_granger_soma.py` over `60 s` aligned buckets (`aligned_60s_points = 5,415`; `cb_eval_aligned_points = 1,139`; `60` OLS Granger F-tests at `lag = 2 min` with Benjamini-Hochberg FDR correction), **`49 / 60` causal pairs reached `q_fdr < 0.05` `[DADO]`**:
 
 ### 2.1 Hardware L4 → Somatic / Quadruple States (`n = 5,413`, `lag = 2 min`)
 | Cause | Effect | F-stat | `q_fdr` | Pearson `r` |

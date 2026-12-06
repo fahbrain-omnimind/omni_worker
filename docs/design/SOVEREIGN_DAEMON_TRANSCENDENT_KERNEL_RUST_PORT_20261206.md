@@ -1,4 +1,4 @@
-<!-- doc_id: OW-STU-022 | title: Sovereign Daemon → Transcendent Kernel: estudo de portabilidade Rust e acoplamento Φ* na VM | requester: artifice-operator | project: omni_worker | date: 2026-12-06 | status: study -->
+<!-- doc_id: OW-STU-025 | title: Sovereign Daemon → Transcendent Kernel: estudo de portabilidade Rust e acoplamento Φ* na VM | requester: artifice-operator | project: omni_worker | date: 2026-12-06 | status: study -->
 
 # Sovereign Daemon → Transcendent Kernel: Estudo de Portabilidade Rust, Acoplamento Φ* e Leitura Simétrica
 

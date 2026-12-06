@@ -163,7 +163,7 @@ Cada linha do sobre-índice representa um arquivo Parquet processado. O schema c
 | `svns_F` | float32 | Valor espectral de F (neutrosófico falsidade) | [DERIVADO] |
 | `svns_C` | float32 | Valor espectral C = min(T,F) — constraint de consistência | [DERIVADO] |
 | `spectral_entropy` | float32 | Entropia espectral do payload (medida via FFT do sinal) | [DERIVADO] |
-| `pr_effective` | float32 | Probabilidade eficaz de retenção — taxa de informação preservada na projeção (0.0–1.0) | [DERIVADO] |
+| `pr_effective` | float32 | Razão de participação espectral (participation ratio) — `1.0 / Σ p_eig²`, faixa [1, D] (não é probabilidade em [0,1]) | [DERIVADO] |
 | `sketch_8192_sha256` | string | SHA-256 do tensor de sketch 8192D (TensorSketcher) — apenas para datasets com embedding/vectorizable payload | [DERIVADO] |
 | `raw_hf_uri` | string | URI HF original `hf://datasets/<repo>/<path>` — para rastreabilidade zero-download | [DADO] |
 
@@ -382,7 +382,7 @@ Três testes para validar que o super-index discrimina domínios reais melhor qu
 1. Para 5 datasets representative (ex.: `cosmophysics-audio`, `gaia-dr4-milkyway`, `rem-eeg`, `desi-dr1-public`, `gw-autoencoders`):
    - Gerar `q19_vec` a partir de dados reais (pipeline original).
    - Gerar 100 versões `q19_vec_permuted` scramblando a ordem das rows antes da projeção Q19.
-2. Comparar distribuição de `pr_effective` (probabilidade eficaz) entre real e permutada.
+2. Comparar distribuição de `pr_effective` (razão de participação) entre real e permutada.
 3. Testar KS-test (two-sample) entre as duas distribuições.
 
 **Expected result**: H0 rejeitada (p < 0.001), porque a estrutura determinística da matriz W (twin-prime harmonic) + concatenação d15*d27 preserva features específicas do domínio que a permutação destrói.
