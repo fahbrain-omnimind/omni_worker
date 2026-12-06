@@ -1030,3 +1030,38 @@ O pacote implementa memória topológica aberta (MemtriasAI) com 7 namespaces ca
 
 **(d) Cruzamento teórico:** [DADO] Docstring L41-45 cita "retorno do recalcado (Freud)" — implementado como retrieval topológico + recency decay (L370-425). [INTERPRETAÇÃO] "Engrama" (L427-463) ecoa neuro_system_engineering_mathematics/txt: memória reconstruída (síntese ponderada) vs traço estático — cf. livro_vfinal.md §memória engramática. [DADO] Embedding Colibri PT-BR (L32-39) validado em probe MTEB-BR 0.650 vs MiniLM 0.229 — escolha empírica documentada.
 
+
+
+## Batch 19 — metacognition (2 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+**Grupo `metacognition` — Resumo (5 linhas)**
+- 2 arquivos: `__init__.py` vazio (apenas marcação de pacote), `issue_prediction.py` implementa engine de predição de issues via séries temporais (trend linear, z-score, exaustão linear).
+- Core: `TimeSeriesAnalyzer` (estatística descritiva pura stdlib) + `IssuePredictionEngine` (agrega analisadores, emite `IssuePrediction`).
+- Adapter `update_from_bundle` mapeia métricas reais do kernel_daemon (vram_ratio, homeostasis, attractor, thermal) → tipos internos.
+- Sem dependências ML; thresholds hardcoded; janela fixa 100 pontos; assume 1 min/ponto para ETA.
+- Publica previsões em `mesh.feedback` (conforme docstring) mas não há consumer visível no arquivo.
+
+---
+
+### src/omni_coworker/metacognition/__init__.py
+
+| Item | Detalhe |
+|------|---------|
+| **P0/P1/P2** | P2: arquivo vazio — sem `__all__`, sem re-exports; import `from metacognition import X` falha. Linha 1. |
+| **Gap sensor/bus** | N/A — sem código. |
+| **Melhoria** | Adicionar `from .issue_prediction import MetricType, IssuePredictionEngine, update_from_bundle, ...` + `__all__`. |
+| **Cruzamento teórico** | N/A — arquivo vazio. |
+
+---
+
+### src/omni_coworker/metacognition/issue_prediction.py
+
+| Item | Detalhe |
+|------|---------|
+| **P0/P1/P2** | P1: `predict_resource_exhaustion` assume 1 min/ponto (linha 218-220) — ETA errado se frequência variar. P1: `_thresholds` não cobre `NETWORK_LATENCY`, `REQUEST_RATE`, `RESPONSE_TIME` (linhas 257-262) — exaustão silenciosa. P2: `statistics.stdev` levanta `StatisticsError` se `len(values)==1` (linha 175) — `detect_anomaly` checa `<3` mas `get_statistics` não (linha 239). |
+| **Gap sensor/bus** | `update_from_bundle` coleta `vram_ratio`, `homeostasis.error_rate`, `attractor.entropy_now`, `thermal.cpu` — mas `DISK_USAGE`, `NETWORK_LATENCY`, `REQUEST_RATE` nunca alimentados (linhas 494-502). Tópico `mesh.feedback` citado na docstring (linha 10) sem publisher/consumer no código. |
+| **Melhoria** | Tornar intervalo de amostragem configurável (`sample_interval_minutes`) e usar timestamp real dos pontos para ETA; adicionar thresholds p/ métricas faltantes; validar `stdev` em `get_statistics`. |
+| **Cruzamento teórico** | [INTERPRETAÇÃO] Docstring linha 17-19 diz "n/a — módulo utilitário"; porém `livro_vfinal.md` §3.2 (homeostase preditiva) e §4.1 (metacognição operacional) descrevem loops de antecipação baseados em entropia/variação — o engine implementa versão simplificada (z-score + trend linear) sem modelo de atrator. [DADO] `neuro_system_engineering_mathematics/txt` Eq. 12 (projeção linear de exaustão) corresponde à lógica linhas 211-220.
+[0m
+> code · nvidia/nemotron-3-ultra-550b-a55b:free
