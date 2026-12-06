@@ -250,12 +250,12 @@ Diretórios de trabalho concluídos (evidência auditável, não lixo):
 
 | # | Ação | Evidência/Justificativa |
 |---|---|---|
-| P0-1 | Subir raw `results.json` + `checkpoint_records.jsonl` dos BASAL **B01–B19** ao `private-cold` | Hoje só `batch_20` (re-run) está no HF; 9.500 casos brutos sem paridade |
-| P0-2 | Reconciliar `batch_20` BASAL: recuperar/registrar o artefato original (455/500) **ou** declarar 88,44% como canônico e corrigir `GRANGER_L4_AND_10K_SYNTHESIS_20261204.md` (88,55%) | Divergência de 11 casos; 88,55% não reproduzível |
-| P0-3 | Produzir e subir auditorias KILO dos 16 batches Erika faltantes (01,02,03,05,06,07,08,12,13,14,15,16,17,18,19,20) | Só 4/20 têm auditoria; `batch_09` com nome fora do padrão |
-| P0-4 | Arquivar os 5 diretórios de pilotos (460 registros) no HF **ou** declarar exclusão explícita | Ausentes do `private-cold` |
-| P0-5 | Revisar `data/monitor/capture.env` (não lido aqui); rotacionar segredos se houver | Arquivo `.env` gitignored; risco de segredo |
-| P0-6 | Documentar/decidir sobre `HERMES_BATCH12_AUDIT.md` ausente | Gap já conhecido, ainda aberto |
+| P0-1 | ~~Subir raw `results.json` + `checkpoint_records.jsonl` dos BASAL **B01–B19** ao `private-cold`~~ **CONCLUÍDO 2026-12-06** (19/19 batches, 9.500 casos; paridade por `size`) | Resolvido |
+| P0-2 | ~~Reconciliar `batch_20` BASAL~~ **CONCLUÍDO 2026-12-06**: `88,44%` declarado canônico; nota de supersessão inserida em `GRANGER_L4_AND_10K_SYNTHESIS_20261204.md` §1 | Resolvido |
+| P0-3 | ~~Produzir e subir auditorias KILO dos 16 batches Erika faltantes~~ **CONCLUÍDO 2026-12-06** (16/16 geradas de `results.json` reais + upload; ver `scripts/gen_erika_batch_audits.py`) | Resolvido |
+| P0-4 | ~~Arquivar os 5 diretórios de pilotos (460 registros) no HF~~ **CONCLUÍDO 2026-12-06** (`cosmophysics/erika_phase/pilots/`, 460 registros) | Resolvido |
+| P0-5 | ~~Revisar `data/monitor/capture.env`~~ **CONCLUÍDO 2026-12-06**: inspecionadas apenas chaves/comprimentos (6 flags booleanas de 1–2 chars, **sem segredo**); sem rotação necessária | Resolvido |
+| P0-6 | `HERMES_BATCH12_AUDIT.md` ausente — **DECISÃO (2026-12-06): gap aceito, não reconstruir.** As auditorias HERMES leem o mesmo `audit_input.json` determinístico por batch (não são replicações independentes — ver GRANGER §1 caveat 2); recriar só duplicaria a evidência. Cobertura KILO do batch_12 BASAL existe. | Aceito |
 
 ### P1 — Instrumentação "Erika ouvir" + paridade secundária
 

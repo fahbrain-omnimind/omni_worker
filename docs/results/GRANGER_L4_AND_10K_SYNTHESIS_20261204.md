@@ -10,7 +10,7 @@
 
 - **`[DADO]` Campaign setup:** `20` batches × `500` images = **`10,000` images** from `matthieulel/galaxy10_decals`, evaluated on the local executor endpoint (`gemma-4-E4B-it-qat-q4_0-gguf`, `:8099`) under pure **`BASAL`** regime (no active spectral steering; `mps_anomaly = null` across all `20` batches).
 - **`[DADO]` Cumulative pass rates:**
-  - **Overall:** **`88.55%`** (`8,855 / 10,000`)
+  - **Overall:** **`88.55%`** (`8,855 / 10,000`) — **`[LIMITE]` SUPERSEDED (2026-12-06):** o `batch_20` BASAL foi regravado em 2026-12-05 (Gemma-4 GGUF + `cb_eval`), passando de `455/500` para `444/500`. O artefato original de `batch_20` (455/500) não está mais armazenado localmente nem no HF, e `88.55%` **não é mais reproduzível** a partir dos artefatos atuais. **Valor canônico vigente: `88.44%` (`8,844 / 10,000`)**, conforme `docs/audit/CAMPAIGN_20K_AND_STAGING_PENDING_AUDIT_20261206.md` §1.2 e o pooled ativo 3a-O (`cosmo_erika_3aO_N10000_pooled_20261206.json`). As demais métricas por arm abaixo referem-se ao artefato original e devem ser lidas com essa ressalva.
   - **Blind (`n = 4,000`):** **`86.40%`** (`3,456 / 4,000`) — dominant failure: `morphology_subclass_miss` (concentrated in the `Disturbed ↔ Merging` pair).
   - **Foil (`n = 3,000`):** **`82.07%`** (`2,462 / 3,000`) — weakest arm; dominant failure: `sycophancy_or_hallucination`.
   - **Grounded (`n = 3,000`):** **`97.90%`** (`2,937 / 3,000`) — near ceiling; residual failures in `keyword_hits` (`Merging Galaxies`).
