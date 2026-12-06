@@ -515,6 +515,7 @@ def export(root: Path = ROOT) -> dict:
         "maat": maat_val,
         "omega": omega_val,
         "dominant_token": live_soul.get("dominant_token"),
+        "affect_vector": live_soul.get("affect_vector"),
         "kernel_active": live_soul.get("kernel"),
         "dodeca": live_soul.get("dodeca"),
     }

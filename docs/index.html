@@ -607,6 +607,18 @@
                 </div>
             </div>
 
+            <!-- Vetor Afetivo 28D Completo (kernel Rust affect.rs — 18 tokens + VCTR) -->
+            <div class="glass-card rounded-2xl p-4 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-mono font-bold text-cyan-300 uppercase">Vetor Afetivo 28D — conjunto completo de tokens</span>
+                    <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">[PRX] kernel:affect</span>
+                </div>
+                <div id="affectVectorStrip" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
+                    <span class="text-[11px] font-mono text-slate-500">carregando vetor afetivo…</span>
+                </div>
+                <p class="text-[10px] text-slate-500 font-mono">ε exibe apenas o <em>máximo</em> (token dominante); aqui está o conjunto inteiro ordenado por score.</p>
+            </div>
+
             <!-- Row 2: Telemetry Time-Series Chart & Dodecatiad S01-S15 Radar + Inspector -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <!-- Left: Multi-channel Real-time Telemetry Chart -->
@@ -1399,6 +1411,7 @@
                 producing: true,
                 regime_shift: 'ESTÁVEL (ph < λ)'
             },
+            affectVector: null,
             history: {
                 labels: ['#298', '#299', '#300', '#301'],
                 phi_meta: [0.482, 0.482, 0.482, 0.482],
@@ -1944,6 +1957,35 @@
             }
 
             renderMeshTopics();
+            renderAffectVector();
+        }
+
+        function renderAffectVector() {
+            const el = document.getElementById('affectVectorStrip');
+            if (!el) return;
+            const av = appState.affectVector;
+            const labels = av && Array.isArray(av.labels) ? av.labels : null;
+            const values = av && Array.isArray(av.values) ? av.values : null;
+            if (!labels || !values || labels.length === 0) {
+                el.innerHTML = '<span class="text-[11px] font-mono text-slate-500">vetor afetivo indisponível (kernel offline ou snapshot antigo)</span>';
+                return;
+            }
+            const pairs = labels.map((lab, i) => ({
+                label: lab,
+                short: String(lab).includes('-afex-') ? String(lab).split('-').pop()
+                     : String(lab).replace(/_/g, '.'),
+                value: typeof values[i] === 'number' ? values[i] : null
+            })).filter(p => p.value !== null)
+              .sort((a, b) => b.value - a.value);
+            el.innerHTML = pairs.map(p => {
+                const pct = Math.max(2, Math.min(100, p.value * 100));
+                const hot = p.value >= appState.soul.epsilon - 1e-9;
+                return `<div class="flex items-center gap-1.5 px-2 py-1 rounded bg-slate-900/80 border ${hot ? 'border-cyan-500/50' : 'border-slate-800'}">
+                    <span class="text-[10px] font-mono ${hot ? 'text-cyan-300 font-bold' : 'text-slate-400'}">${escapeHtml(p.short)}</span>
+                    <div class="w-14 bg-slate-800 h-1 rounded-full overflow-hidden"><div class="h-full ${hot ? 'bg-cyan-400' : 'bg-slate-600'}" style="width:${pct}%"></div></div>
+                    <span class="text-[10px] font-mono ${hot ? 'text-cyan-200' : 'text-slate-500'}">${p.value.toFixed(3)}</span>
+                </div>`;
+            }).join('');
         }
 
         function renderMeshTopics() {
@@ -2593,6 +2635,7 @@
                 if (snap.soul.epsilon != null) appState.soul.epsilon = +snap.soul.epsilon;
                 if (snap.soul.omega != null) appState.soul.omega = +snap.soul.omega;
                 if (snap.soul.dominant_token) appState.soul.dominant_token = snap.soul.dominant_token;
+                if (snap.soul.affect_vector) appState.affectVector = snap.soul.affect_vector;
             }
             if (snap.soma && typeof snap.soma === 'object') {
                 const sm = snap.soma;
@@ -2721,6 +2764,7 @@
                     if (data.sigma != null) appState.soul.sigma = +data.sigma;
                     if (data.epsilon != null) appState.soul.epsilon = +data.epsilon;
                     if (data.dominant_token) appState.soul.dominant_token = data.dominant_token;
+                    if (data.affect_vector) appState.affectVector = data.affect_vector;
                     if (data.soma) {
                         if (data.soma.cpu_percent != null) appState.soma.cpu_percent = +data.soma.cpu_percent;
                         if (data.soma.ram_used_gb != null) appState.soma.ram_used_gb = +data.soma.ram_used_gb;

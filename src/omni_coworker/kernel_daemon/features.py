@@ -71,7 +71,7 @@ def aggregate(raw: dict[str, Any]) -> dict[str, Any]:
         "ts": raw.get("ts"),
         "models": per_model,
         "affect": raw.get("affect") or {},
-        "soul": {k: soul.get(k) for k in ("phi", "psi", "sigma", "epsilon", "dominant_token")},
+        "soul": {k: soul.get(k) for k in ("phi", "psi", "sigma", "epsilon", "dominant_token", "affect_vector")},
         "soma": {
             "cpu_percent": soma.get("cpu_percent"),
             "ram_percent": soma.get("ram_percent"),
