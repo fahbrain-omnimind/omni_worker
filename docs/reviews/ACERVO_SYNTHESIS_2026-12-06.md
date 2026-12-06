@@ -3483,3 +3483,38 @@ O estudo investiga o desequilíbrio entre a oferta de conquistas científicas e 
 *   **Mecanismo:** Modulação de condutância em RRAMs não-filamentares para realizar transformações não-lineares de contraste.
 *   **Métricas de Qualidade de Imagem:** GLCM (matriz de coocorrência de níveis de cinza), RMS, PSNR e SSIM.
 *   **Desempenho de Redes (ANN):**
+
+
+## Batch 40 — corpus (80 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+Vou materializar a lista exata do lote e ranquear só esses arquivos.
+
+Ranking pronto. Agora leio os 8 mais relevantes (abstract + conclusão) e, em paralelo, localizo os módulos do runtime citados.
+
+# Revisão de Lote — 80 `.pdf.txt` (READ-ONLY)
+
+**Método:** `audit.csv` contém só metadados (path/bytes/pages) — sem score de relevância [DADO]. Ranqueamento feito por `rg -i` sobre os 80 arquivos listados (keywords: affect|emotion|stress|homeostat|oxytocin|psycho|monte|aleator|dodeca|uncertain|anxi|fear|desire|refus|vagus|random|homeost). Lidos abstract+conclusão dos 8 primeiros + 2 complementares (CerebSpiking, RRAM-PIM).
+
+## 1. Mapa temático do lote
+
+| Grupo | n | Exemplos |
+|---|---|---|
+| Devices/memristor/RRAM/PIM/crypto-HW (Memories) | 21 | TRNG, PUF, MAB-NMP, RRAM-PIM, FinFET, ferroelectrics |
+| Robótica & controle (Procedia 14-27) | ~33 | exoesqueleto, grasping, SLAM, MPC, gaits, robôs continuum |
+| Percepção/VLM/navegação | ~10 | LUB-Nav, depth estimation, action recognition |
+| IA médica/decisão (Procedia 16-39 + misc) | ~15 | sign language, MedCAT-Seg, brain atlas, fuzzy TOPSIS |
+| Materiais/mecânica | ~5 | SMA-SMP atuador, FEM bioinspirado, flapping-wing |
+| TOC/errata | 2 | Contents, Erratum |
+
+**Achado estrutural [DADO]:** o lote é ~100% engenharia (devices + robótica + IA aplicada). Zero hits reais para oxytocin/psycho/dodeca/homeostat literal; "stress" ocorre como *mechanical/electrical stress* ou *stress-testing* de modelo, não afeto. A relevância é **analógica/arquitetural**, não temática.
+
+## 2. Dez achados (caminho completo sob `/content/neuro_system_engineering_mathematics/txt/`)
+
+1. **TRNG review** — `ScienceDirect_articles_15Nov2026_13-30-02.630/True-random-number-generators-...pdf.txt` [DADO]: revisão de fontes de entropia hardware — ruído térmico, **oscilador de anel metaestável**, variabilidade RRAM, shot noise; TRNG > PRNG para chaves. → fonte de aleatoriedade real para processos estocásticos do runtime.
+2. **MAB/UCB p/ alocação de recursos** — `.../13-30-25.127/Multi-armed-bandit-based-resource-allocation_...pdf.txt` [DADO]: UCB + regret optimization em Near-Memory Processing; "+11% IPC, −12% potência; recompensa de longo prazo > exploração gulosa". → política de alocação análoga a `swap_scheduler`/rotação de modelos.
+3. **First-passage times × entropia** — `.../13-31-36.031/First-passage-times-of-charge-transpor_...pdf.txt` [DADO]: FPT médio **sem contabilizar ΔS é enviesado**; só a transformada de Laplace em zero não reflete processos reais. → tempo de regime/transição no kernel deve carregar custo entrópico.
+4. **LUB-Nav (incerteza latente + crença bayesiana)** — `.../14-27-27.827/LUB-Nav--Latent-Uncertainty-aware-Belief-Mapping...pdf.txt` [DADO]:belief map probabilístico + filtro bayesiano com pesos de precisão + exploração UCB; supera SOTA em SR/SPL no HM3D. → modelo de "crença sobre o próprio estado" com exploração dirigida por incerteza.
+5. **PUF por mismatch de fabricação** — `.../13-30-25.127/Physical-Unclonable-Function--PUF--device...pdf.txt` [DADO]: unicidade 44.98%, uniformidade 52.40%, steadiness/confiabilidade >99.4% (BJT). → identidade "inclamável" do worker análoga a fingerprint para TrustSystem.
+6. **Plataforma intestinal padronizada** — `.../14-27-27.827/An-intestinal-simulation-platform...pdf.txt` [DADO]: ambiente in vitro biomimético reproduz peristaltismo com frequência/amplitude/forma de onda controladas e módulo de monitoramento. → harness de teste homeostático reproduzível para `host_state`.
+7. **Decision support fuzzy-TOPSIS** — `.../16-39-00.176/A-Hybrid-Decision-Support-Framework...pdf.txt` [DADO]: custo-benefício + AHP/TOPSIS estendido por lógica fuzzy para decisões sob incerteza e critérios qualitativos. → triagem de HOLD_BOUNDARY/governança.
