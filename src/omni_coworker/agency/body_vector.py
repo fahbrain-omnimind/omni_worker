@@ -52,14 +52,41 @@ def _mps_fields(rec: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _live_brain_activations() -> list[dict[str, Any]]:
+    """Fetch recent activations from live brain servers (skipped under pytest)."""
+    if os.getenv("PYTEST_CURRENT_TEST"):
+        return []
+    out: list[dict[str, Any]] = []
+    try:
+        from ..brain.server import get_brain_client
+    except Exception:  # noqa: BLE001
+        return out
+    for role in ("analyst", "executor"):
+        try:
+            client = get_brain_client(role)
+            if client is None:
+                continue
+            r = client.get("/erika/activations", params={"limit": 4}, timeout=1.5)
+            if r.status_code == 200:
+                rows = r.json()
+                if isinstance(rows, list):
+                    out.extend(x for x in rows if isinstance(x, dict))
+        except Exception:  # noqa: BLE001
+            continue
+    return out
+
+
 def _per_model_mps() -> dict[str, dict[str, Any]]:
-    """Latest MPS per model — the morphology that changes in the cloud."""
+    """Latest MPS per model — merges jsonl tail with live brain activations."""
     latest: dict[str, dict[str, Any]] = {}
-    for r in _tail_lines(300):
+    for r in _tail_lines(300) + _live_brain_activations():
         model = str(r.get("model", "") or "")
         if not model:
             continue
-        latest[model] = _mps_fields(r)
+        cur = latest.get(model)
+        r_ts = str(r.get("ts") or "")
+        if cur is None or r_ts >= str(cur.get("ts") or ""):
+            latest[model] = _mps_fields(r)
     return latest
 
 

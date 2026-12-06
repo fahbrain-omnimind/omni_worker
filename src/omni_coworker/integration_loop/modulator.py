@@ -89,6 +89,20 @@ def _m(cycle: CycleResult, stage: str, key: str):
     return (st.metadata.get(key) if st else None)
 
 
+def _max_attractor_score(att: Any) -> float | None:
+    """Extract attractor_score from either flat or per-model attractor dicts."""
+    if not isinstance(att, dict) or not att:
+        return None
+    if att.get("attractor_score") is not None:
+        return float(att["attractor_score"])
+    scores = [
+        float(v["attractor_score"])
+        for v in att.values()
+        if isinstance(v, dict) and v.get("attractor_score") is not None
+    ]
+    return max(scores) if scores else None
+
+
 def derive_modulation(cycle: CycleResult, bundle: dict[str, Any]) -> Modulation:
     ms = _m(cycle, "meaning_maker", "meaning_score")
     err = _m(cycle, "expectation", "pred_err")
@@ -101,7 +115,7 @@ def derive_modulation(cycle: CycleResult, bundle: dict[str, Any]) -> Modulation:
     att = (bundle.get("attractor") or {})
     meta = (bundle.get("metastability") or {})
 
-    att_score = att.get("attractor_score")
+    att_score = _max_attractor_score(att)
     s_meta = meta.get("s_meta")
     if s_meta is not None and float(s_meta) < LOW_SMETA_THRESHOLD:
         _LOW_SMETA_STREAK += 1

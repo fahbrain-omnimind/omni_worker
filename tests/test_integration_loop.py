@@ -106,10 +106,17 @@ def test_modulator_attractor_and_smeta_event_triggered_routing(monkeypatch):
           "expectation": ModuleState("expectation", metadata={"pred_err": 0.1}),
           "qualia": ModuleState("qualia", metadata={"valence": 0.1, "arousal": 0.2})}
     c = CycleResult("c_cfc", 0.0, ss, 0.1)
-    # 1) High attractor_score -> immediate verify routing to analyst
+    # 1) High attractor_score -> immediate verify routing to analyst (flat and per-model)
     mod_att = modulator.derive_modulation(c, {"attractor": {"attractor_score": 0.42}})
     assert mod_att.recommendation == "analyst"
     assert mod_att.prompt_suffix == "[regime:verify]"
+    mod_pm = modulator.derive_modulation(
+        c,
+        {"attractor": {"google/gemma-4-26B": {"attractor_score": 0.21},
+                       "google/gemma-4-E4B": {"attractor_score": 0.40}}},
+    )
+    assert mod_pm.recommendation == "analyst"
+    assert mod_pm.prompt_suffix == "[regime:verify]"
 
     # 2) Low s_meta requires 3 consecutive cycles (DETC hysteresis)
     monkeypatch.setattr(modulator, "_LOW_SMETA_STREAK", 0)
