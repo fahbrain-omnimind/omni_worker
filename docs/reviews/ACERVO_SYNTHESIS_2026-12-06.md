@@ -1198,3 +1198,153 @@ O artigo revisa a função do cerebelo no processamento temporal (percepção e 
 *   **Cross-Frequency Coupling (CFC):** Mecanismo de sincronização de fase entre diferentes frequências.
 *   **Código Theta-Gamma:** Onde ciclos de fase da onda *theta* organizam sequencialmente múltiplos itens codificados em oscilações *gamma*.
 *   **Hierarquia de Memória:** Relação entre Memória de Trabalho (WM) e Memória Episódica/Semântica via sincronização inter-regional.
+
+
+### Corpus Card — `Ultrasound-neuromodulation--planning-and-val_2024_Current-Opinion-in-Behavio.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Ultrasound-neuromodulation--planning-and-val_2024_Current-Opinio_64b4f0c5.md`
+
+### Síntese de Literatura: Neuromodulação por Ultrassom (FUS)
+
+**1. Tema & Tese**
+`[DADO]` O artigo revisa o estado da arte da neuromodulação transcraniana por ultrassom focado (FUS) em humanos. A tese central é que a transição da pesquisa para a clínica exige avanços críticos no **planejamento e validação** de tratamentos, superando barreiras físicas (espalhamento e absorção pelo crânio) através de hardware especializado, sistemas de orientação por imagem e métodos de estimativa de dose *in situ* para garantir segurança e eficácia.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **TRE (Target Registration Error):** Erro de registro do alvo; sua distribuição é inversamente proporcional ao número de pontos de referência ($N$), sendo $TRE \propto 1/N$.
+*   **Sistemas de Coordenadas:** Integração entre espaço físico, espaço da imagem, espaço do rastreador (*tracker*) e espaço do ultrassom.
+*   **Calibração de Pivô:** Técnica para estimar o *offset* entre o rastreador óptico e o foco do transdutor via rotação em torno de um ponto fixo.
+
+
+### Corpus Card — `An-experimentally-informed-model-of-meso-scale-architecture-of-Ce_2026_Acta-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/An-experimentally-informed-model-of-meso-scale-architecture-of-C_5edf5d57.md`
+
+### Síntese de Literatura: Arquitetura Meso-escala de $CeO_2$
+
+**1. Tema & Tese**
+`[DADO]` O estudo apresenta um modelo de modelagem cristalográfica para descrever a arquitetura de escala mesoscópica de catalisadores hierárquicos de $CeO_2$ decorados com Ru e dopados com Co. A tese central é que a hierarquia estrutural (derivada do precursor $Ce(HCOO)_3$) cria canais de difusão rápida e expõe facetas (110) de alta atividade, otimizando o compromisso entre atividade catalítica e estabilidade/regeneração.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Métricas de Desempenho:** $T_{50} = 130^\circ\text{C}$ (temperatura de conversão de 50%); $E_a = 33\text{ kJ/mol}$ (energia de ativação).
+*   **Escala Mesoscópica:** Regime entre o nível molecular (DFT) e o bulk (mecânica de contínuos), abrangendo porosidade, interfaces de grão e transferência de massa.
+*   **Mecanismo de Textura:** "Ajuste geométrico" (*geometric fitting*) de cristalitos de ceria baseados na similaridade de motivos estruturais entre o precursor e o óxido final.
+
+
+### Corpus Card — `Beyond-averaging---H--a-chemical-heterogeneity-descriptor-for-s_2026_Acta-Ma.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Beyond-averaging---H--a-chemical-heterogeneity-descriptor-for-s_9211a61e.md`
+
+### Síntese de Literatura: Beyond Averaging ($\delta_H$)
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe o $\delta_H$ (dispersão normalizada das entalpias de mistura binárias) como um novo descritor adimensional para prever a formação de microestruturas de fase única em ligas multicomponentes (MCA) e ligas de alta entropia (HEA). A tese central é que descritores baseados em médias ponderadas (como $\Omega$ e $\Delta H_{mix}$) falham ao mascarar a coexistência de pares atômicos altamente atrativos e repulsivos, enquanto o $\delta_H$ captura a heterogeneidade química interna que promove a segregação.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **$\delta_H$ (Descriptor de Heterogeneidade):** Quantifica a dispersão das interações químicas entre pares de elementos.
+*   **Critério de Estabilidade:** $\delta_H \leq 1.1$ (a heterogeneidade não deve exceder 1.1 vezes a energia térmica média na temperatura de solidificação).
+*   **Parâmetro de Desajuste Atômico ($\delta$):** Medida de distorção de raio atômico.
+
+
+### Corpus Card — `Complex-He-diffusion-pathways-induced-by-elemental-diversity-i_2026_Acta-Mat.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Complex-He-diffusion-pathways-induced-by-elemental-diversity-i_2_62b538dd.md`
+
+### Síntese de Literatura: Difusão de He em HEAs Refratários
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga as rotas de difusão de hélio (He) em ligas de alta entropia (HEAs) refratárias (MoNbTaVW) para entender a resistência à radiação em componentes de fusão nuclear. A tese central é que modelos baseados apenas em barreiras de energia médias (difusão lenta/sluggish) são insuficientes; em vez disso, a **diversidade elemental** cria caminhos de difusão altamente tortuosos que confinam o hélio localmente, permitindo o crescimento de cavidades sem o transporte de longo alcance.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Tortuosidade de Trajetória:** Característica de caminhos de difusão com curtos comprimentos de passo e mudanças frequentes de direção.
+* **Confinamento de Caminho (Pathway-level confinement):** Mecanismo que explica a coexistência de grandes cavidades locais com baixa redistribuição macroscópica.
+* **Potenciais de Poço de Energia Local:** Preferência de migração por elementos do grupo 5 (V, Nb, Ta).
+
+
+### Corpus Card — `Corrigendum-to--Intra-regional-strain-partitioning-within-initia_2026_Acta-M.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Corrigendum-to--Intra-regional-strain-partitioning-within-initia_a17b28bc.md`
+
+### Síntese de Literatura: Corrigendum (Acta Materialia, 2026)
+
+**1. Tema & Tese**
+`[DADO]` O documento é um errata (corrigendum) referente ao estudo de partição de deformação intra-regional em aços Mn-médio. O foco é a correção de valores de deformação local em regiões adjacentes à interface da austenita inicial, ajustando a discrepância entre a deformação global aplicada e a deformação local observada.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **$\epsilon_{global}$ (Deformação Global):** Valores de referência de 5.8% e 10.3%.
+*   **$\epsilon_{interface-adjacent}$ (Deformação na Interface):** 
+    *   Valor corrigido para $\epsilon_{global} = 5.8\%$: de ~5.6% para **~8.7%**.
+
+
+### Corpus Card — `Covariant-formula-for-the-driving-force-for-interface-mig_2026_Acta-Material.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Covariant-formula-for-the-driving-force-for-interface-mig_2026_A_8e00dfcd.md`
+
+### Síntese de Literatura: Morawiec (2026)
+
+**1. Tema & Tese**
+`[DADO]` O artigo aborda a modelagem da força motriz para a migração de interfaces (contornos de grão) em materiais cristalinos, focando na anisotropia da energia de interface. A tese central é a necessidade de uma formulação **covariante** para a contração entre o tensor de rigidez (*stiffness*) e o tensor de curvatura, corrigindo inconsistências em modelos anteriores que reduziam o tratamento tensorial a abordagens não-tensoriais baseadas apenas em direções de curvatura principal.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Tensor de Rigidez da Interface (*Interface Stiffness Tensor*):** Representa a resposta da energia da interface a mudanças na orientação (derivadas de segunda ordem da energia em relação aos parâmetros de orientação).
+*   **Tensor de Curvatura:** Descreve a geometria local da interface.
+*   **Força Motriz (*Driving Force*):** Obtida pela contração do tensor de curvatura com o *pullback* do tensor de rigidez (originalmente definido no espaço euclidiano 3D) sobre a variedade (*manifold*) da interface.
+
+
+### Corpus Card — `Defect-Energy-Formalism-for-CALPHAD-thermodynamics-of-dilute-po_2026_Acta-Ma.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Defect-Energy-Formalism-for-CALPHAD-thermodynamics-of-dilute-po_57d99179.md`
+
+### Síntese de Literatura: Defect Energy Formalism (DEF)
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta o **Defect Energy Formalism (DEF)**, uma adaptação do *Compound Energy Formalism* (CEF) para integrar termodinâmica de primeira princípios (DFT) ao framework CALPHAD. A tese central é que o DEF permite modelar a termodinâmica de defeitos pontuais diluídos (vacâncias, intersticiais, antisítios) em fases não estequiométricas (ex: $\text{Mg}_2\text{Si}$) sem a necessidade de parâmetros empíricos ajustáveis, reconciliando energias de formação atômicas com estabilidade macroscópica.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **DEF (Defect Energy Formalism):** Extensão do CEF para o limite diluído.
+*   **Energia de Gibbs de Defeito:** $G = G_{\text{bulk}} + \Delta G_{\text{defect}}$, onde $\Delta G_{\text{defect}}$ é o potencial grand-canônico excedente.
+*   **Dependência de Variáveis:** A energia de formação depende do nível de Fermi ($\mu_e$) e potenciais químicos ($\mu_i$) impostos pelo ambiente.
+
+
+### Corpus Card — `Defect-physics-and-iron-substitution-in-tremolite--A-first-pr_2026_Acta-Mate.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Defect-physics-and-iron-substitution-in-tremolite--A-first-pr_20_a5f43509.md`
+
+### Síntese de Literatura: Defect Physics in Tremolite
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga a física de defeitos e a substituição de ferro (Fe) em tremolita (um silicato complexo de Ca–Mg) via cálculos de primeiros princípios (DFT). A tese central é que a **compensação de carga** é o princípio unificador que governa a formação de defeitos: enquanto defeitos intrínsecos buscam o emparelhamento doador-aceitador, dopantes extrínsecos (Fe) ativam rotas de compensação reversas, criando clusters estáveis que determinam as propriedades ópticas (cor) do mineral.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Mecanismo de Compensação de Carga:** Regra que dita a estabilização de defeitos para manter a neutralidade elétrica.
+*   **Defeitos de Ponto:** Vacâncias de cátions de rede (alto custo energético), vacâncias de oxigênio (sensíveis ao sítio e acessíveis em condições *p-type*) e defeitos de antisítio.
+*   **Dopagem por Metais de Transição:** Substituição de Fe que gera transições de transferência de carga intervalência (Fe²⁺/Fe³⁺).
+
+
+### Corpus Card — `Editorial-Board_2026_Acta-Materialia.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Editorial-Board_2026_Acta-Materialia.pdf_86db97e3.md`
+
+### Síntese de Literatura: Acta Materialia (Editorial Board)
+
+**1. Tema & Tese**
+`[DADO]` O documento apresenta a composição do corpo editorial e do conselho de governadores da revista científica *Acta Materialia*. A tese implícita é a estruturação de uma governança acadêmica global, composta por especialistas de instituições de elite (Carnegie Mellon, Tsinghua, MIT, etc.) para validar o conhecimento em ciência e engenharia de materiais.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]` 
+*   **Estrutura Organizacional:** Coordenação centralizada (Gregory S. Rohrer) com divisões de editores associados, técnicos e assistentes.
+*   **Representatividade Geográfica/Institucional:** Presença de centros de pesquisa na América do Norte, Europa e Ásia (China, Japão, Singapura).
+*   **Comitês de Governança:** Representação de sociedades profissionais (ASM, TMS, VDeh, Swedish Society for Metallurgy) e órgãos de fomento.
+
+
+### Corpus Card — `Integrated-molecular-dynamics-modelling-of-the-full-electron-be_2026_Acta-Ma.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Integrated-molecular-dynamics-modelling-of-the-full-electron-be_bb6ed706.md`
+
+### Síntese de Literatura: Integrated MD Modelling (EB-PVD)
+
+**1. Tema & Tese**
+`[DADO]` O estudo apresenta um framework de Dinâmica Molecular (MD) integrado para modelar a cadeia completa do processo de Deposição Física de Vapor por Feixe de Elétrons (EB-PVD) em filmes finos de Níquel (Ni). A tese central é que a modelagem fragmentada (estágios isolados) é insuficiente para capturar a causalidade não-equilibrada; é necessário conectar a evaporação da fonte, o transporte de fase gasosa (formação de clusters) e a deposição no substrato para prever a microestrutura final.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Cadeia de Processo:** Evaporação (open-boundary) $\rightarrow$ Transporte de fase gasosa $\rightarrow$ Deposição $\rightarrow$ Relaxação estrutural/Recozimento.
+*   **Dinâmica de Clusters:** A densidade do vapor governa a colisão/agregação; a temperatura do vapor controla o *coarsening* (engrossamento) e a persistência dos clusters.
+*   **Regimes de Deposição:** Transição entre regime controlado pelo tamanho do cluster (em superfícies lisas) e regime controlado pelo substrato (em superfícies rugosas).
