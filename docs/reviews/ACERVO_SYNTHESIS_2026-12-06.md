@@ -4558,3 +4558,153 @@ Base `B = /content/neuro_system_engineering_mathematics/txt/ScienceDirect_articl
 *   **Representação:** Teoria de Grafos Moleculares (átomos como vértices, ligações como arestas).
 *   **Operador Laplaciano:** $L = D - A$ (onde $D$ é a matriz de grau e $A$ a matriz de adjacência).
 *   **Descriptor:** Espectro de autovalores do Laplaciano (captura conectividade e simetria estrutural).
+
+
+### Corpus Card — `Quantum-Inspired-Salp-Swarm-Algorithm--QSSA--Optimized-C_2026_Procedia-Compu.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Quantum-Inspired-Salp-Swarm-Algorithm--QSSA--Optimized-C_2026_Pr_3205dc6e.md`
+
+### Síntese de Literatura: QSSA-CNN para Diagnóstico de CKD
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe o uso do **Quantum-Inspired Salp Swarm Algorithm (QSSA)** para otimizar hiperparâmetros de uma **Rede Neural Convolucional (CNN)**, visando aumentar a precisão na predição da Doença Renal Crônica (CKD). A tese é que a integração de operadores quânticos (superposição e probabilidade) no algoritmo de enxame de salpas (SSA) supera as limitações de convergência prematura e busca local do SSA tradicional, permitindo uma exploração mais eficiente de espaços de busca de alta dimensão.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Mecanismo de Busca:** Equilíbrio entre *exploration* (exploração do espaço) e *exploitation* (refinamento local) via liderança e seguimento.
+*   **Operadores Quânticos:** Uso de **superposição** e **amplitudes de probabilidade** para aumentar a diversidade da população e a velocidade de convergência.
+*   **Hiperparâmetros Otimizados:** Número de camadas convolucionais, dimensões de filtro, *learning rate*, *dropout rate* e *batch size*.
+
+
+### Corpus Card — `Quantum-Synergy--Leveraging-AI-Enabled-Multi-Agent-System_2026_Procedia-Comp.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Quantum-Synergy--Leveraging-AI-Enabled-Multi-Agent-System_2026_P_11b77f9e.md`
+
+### Síntese de Pesquisa: Quantum Synergy (MAS-Quantum)
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um ecossistema de **Sistemas Multi-Agentes (MAS)** baseado em LLMs (via LangChain/LangGraph) para automatizar o pipeline de desenvolvimento de algoritmos quânticos. A tese central é que a divisão de tarefas entre agentes especializados (decomposição, estratégia, dados e engenharia) supera abordagens de LLM único, democratizando o acesso à computação quântica e otimizando circuitos para dispositivos NISQ.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Agentes Especializados:** *Problem Decomposition* (NL $\rightarrow$ Formal), *Strategic Planning* (seleção de paradigma como VQE/QAOA), *Data Preparation* (codificação de dados clássicos) e *Algorithm Engineering* (implementação em Qiskit/Cirq).
+*   **Métricas de Performance (MAS vs. Manual):** Redução de tempo (10.3h vs 48.2h), redução de profundidade de circuito (62 vs 100) e aumento de fidelidade (94.1% vs 92.3%).
+*   **Complexidade de Coordenação:** $O(n) = k \cdot n^2 \cdot A$ (onde $n$ é o número de qubits, $k$ a constante de coordenação e $A$ o número de agentes ativos).
+
+
+### Corpus Card — `Review-of-An-Enhanced-Deep-Learning-Based-Framework-for-_2026_Procedia-Compu.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Review-of-An-Enhanced-Deep-Learning-Based-Framework-for-_2026_Pr_841d4276.md`
+
+### Síntese de Literatura: Framework de Deep Learning para Tumores Cerebrais
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um framework de **Inteligência Artificial Explicável (XAI)** integrado a redes neurais profundas para a detecção de tumores cerebrais em estágio inicial (nascente). A tese central é que a aplicação de técnicas de **XAI** supera a natureza de "caixa-preta" dos modelos de Deep Learning tradicionais, permitindo que médicos interpretem as decisões do modelo, aumentando a confiança clínica e a precisão diagnóstica em imagens de ressonância magnética (MRI).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura:** Redes Neurais Convolucionais (**CNNs**) para extração de características de imagens médicas.
+*   **XAI (Explainable AI):** Utilização de técnicas de **visualização de características** para tornar o processo de decisão inteligível.
+*   **Objetivo Clínico:** Detecção em estágio "nascent" (inicial) para aumentar as taxas de sobrevivência.
+
+
+### Corpus Card — `Revolutionizing-Blockchain-Governance--Integrating-Gamific_2026_Procedia-Com.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Revolutionizing-Blockchain-Governance--Integrating-Gamific_2026_da0f146d.md`
+
+### Síntese de Literatura: Governança em DAOs (Surve et al., 2026)
+
+**1. Tema & Tese**
+`[DADO]` O artigo aborda a otimização da governança em Organizações Autônomas Descentralizadas (DAOs), focando no problema do baixo engajamento e desalinhamento de interesses. A tese propõe um **framework de votação por procuração (proxy voting) otimizado**, que integra gamificação baseada em reputação, credenciamento educacional e design de interface sem fricção para aumentar o *turnout* (comparecimento) e garantir a legitimidade democrática através do alinhamento de preferências.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Proxy Voting (Votação por Procuração):** Mecanismo para delegar votos, visando mitigar o custo de participação.
+*   **Reputation-based Gamification:** Uso de incentivos lúdicos e de status para estimular o engajamento.
+*   **Educational Credentialing:** Uso de sinais (signaling) de conhecimento para validar a qualidade da participação.
+
+
+### Corpus Card — `SDN-Enabled-IoT-Architecture-A-Review-of-Existing-Ben_2026_Procedia-Computer.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/SDN-Enabled-IoT-Architecture-A-Review-of-Existing-Ben_2026_Proce_f59f834f.md`
+
+### Síntese de Literatura: SDN-Enabled IoT Architecture
+
+**1. Tema & Tese**
+`[DADO]` O artigo revisa a integração de **Software-Defined Networking (SDN)** com o **Internet of Things (IoT)** para mitigar desafios de escalabilidade, alocação de recursos e segurança. A tese central é que o desacoplamento entre o **plano de controle** (centralizado/programável) e o **plano de dados** permite uma gestão dinâmica, inteligente (via Machine Learning) e eficiente de redes IoT heterogêneas e de larga escala.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquiteturas SDN:** Centralizada, Distribuída e Híbrida.
+*   **Camadas de IoT:** Sensing (percepção/dispositivos), Network (transmissão/protocolos), Middleware (abstração/interoperabilidade) e Application (processamento/nuvem).
+*   **Métricas de Desempenho:** Escalabilidade, resiliência, redução de latência e segurança.
+
+
+### Corpus Card — `SHAP-LIME-Enhanced-MCDA-Framework-for-Supply-Chain-Risk_2026_Procedia-Comput.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/SHAP-LIME-Enhanced-MCDA-Framework-for-Supply-Chain-Risk_2026_Pro_b1538d4d.md`
+
+### Síntese de Literatura: Framework SHAP-LIME-MCDA
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um framework integrado para gestão de riscos em cadeias de suprimentos, unindo Machine Learning (ML) para predição, Inteligência Artificial Explicável (XAI) para transparência e Análise de Decisão Multicritério (MCDA) para priorização. A tese central é que a integração de modelos preditivos opacos (como Random Forest) com técnicas explicativas (SHAP/LIME) e métodos de ranking (TOPSIS) supera as limitações de métodos tradicionais baseados apenas em julgamento subjetivo de especialistas, aumentando a confiança e a robustez das decisões sob incerteza.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Modelagem Preditiva:** Random Forest Classifier (utilizado para estimar a probabilidade de risco de fornecedores).
+*   **XAI (Explainable AI):** 
+    *   **SHAP (SHapley Additive exPlanations):** Decomposição de valores para entender a contribuição de cada característica no modelo.
+
+
+### Corpus Card — `Secure-and-Sovereign-Deep-Learning-for-Plant-Disease-Dete_2026_Procedia-Comp.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Secure-and-Sovereign-Deep-Learning-for-Plant-Disease-Dete_2026_P_a8a62184.md`
+
+### Síntese de Literatura: Secure and Sovereign Deep Learning
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe um sistema de detecção de doenças em plantas utilizando *Deep Learning* (Transfer Learning) que integra princípios de **soberania digital** e segurança de dados. A tese central é que a aplicação de critérios de soberania (processamento local/edge para manter a propriedade dos dados) não compromete o desempenho analítico do modelo, permitindo uma agricultura de precisão ética e independente.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquiteturas Testadas:** AlexNet, VGG, ResNet, DenseNet121 e CNNs tradicionais.
+*   **Modelo de Destaque:** **DenseNet121** (apresentou alta eficiência para cenários de *Federated Learning*).
+*   **Métricas de Performance:** Acurácia (99,657%), F1-score (0,99656) e Precisão/Recall.
+
+
+### Corpus Card — `SemDroid--Obfuscated-Android-Malware-Detection-and-Class_2026_Procedia-Compu.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/SemDroid--Obfuscated-Android-Malware-Detection-and-Class_2026_Pr_a7bd847f.md`
+
+### Síntese de Literatura: SemDroid (2026)
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta o **SemDroid**, um framework de deep learning projetado para detectar e classificar malware de Android que utiliza técnicas de **ofuscação** (como renomeação de código e *control-flow flattening*). A tese central é que métodos tradicionais falham por dependerem de características sintáticas (superficiais); o SemDroid propõe o uso de **análise de características semânticas** em múltiplas granularidades para garantir resiliência contra evasão.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Pipeline de Extração Multigranular:** Atua nos níveis de *instrução*, *método* e *aplicação*.
+*   **Arquitetura Híbrida:** Combinação de **CNNs** (padrões espaciais), **Transformers** (sequências/atenção) e **GNNs** (estruturas de grafos).
+*   **Mecanismo de Co-atenção Adversarial:** Utilizado para alinhar padrões entre o código original e o código ofuscado (*domain adaptation*).
+
+
+### Corpus Card — `SmartHydroKit--An-IoT-Integrated-Portable-Device-for-Su_2026_Procedia-Comput.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/SmartHydroKit--An-IoT-Integrated-Portable-Device-for-Su_2026_Pro_543456cd.md`
+
+### Síntese de Literatura: SmartHydroKit
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta o **SmartHydroKit**, um dispositivo portátil integrado à IoT para o monitoramento de sistemas de cultivo hidropônico sustentável. A tese central é que a integração de sensores de baixo custo com plataformas em nuvem (ThingSpeak) permite a agricultura de ambiente controlado (CEA), garantindo a produtividade de plantas medicinais independentemente de condições climáticas ou localização geográfica.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Sensores Integrados:** pH (potencial hidrogeniônico), EC (condutividade elétrica), TDS (sólidos totais dissolvidos), DHT11 (temperatura e umidade).
+*   **Arquitetura de Hardware:** Microcontrolador ESP32 com conectividade Wi-Fi/Bluetooth e sistema de gerenciamento de bateria (BMS) para portabilidade.
+*   **Métrica de Atualização:** Frequência de amostragem de dados de **30 segundos** para atualização em planilhas CSV via nuvem.
+
+
+### Corpus Card — `Sonar-Based-Surface-Target-Classification-for-Mine-Detecti_2026_Procedia-Com.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Sonar-Based-Surface-Target-Classification-for-Mine-Detecti_2026_8ea950e4.md`
+
+### Síntese de Pesquisa: Classificação de Alvos via Sonar
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga um framework de processamento de sinais e aprendizado de máquina para a classificação de alvos em sonar, visando distinguir minas submarinas de rochas/detritos. A tese central é que a aplicação de técnicas de filtragem digital prévia ao treinamento de modelos de ML aumenta significativamente a confiabilidade e a precisão da detecção em ambientes ruidosos.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Filtros Digitais Avaliados:** Butterworth (High-pass), Chebyshev (Tipo I e II) e Moving Average.
+*   **Algoritmos de Classificação:** K-Nearest Neighbors (KNN), Regressão Logística, Árvores de Decisão e Modelos de Ensemble.
+*   **Métricas de Desempenho:** Acurácia, Precisão, Recall, F1-score e AUC-ROC.
