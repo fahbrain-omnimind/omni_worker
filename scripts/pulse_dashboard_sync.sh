@@ -88,6 +88,10 @@ push_remotes() {
 beat() {
   local ts; ts="$(date -u +%FT%TZ)"
   echo "$LOG_PREFIX beat $ts — exportando latest.json..."
+  PYTHONPATH="$REPO/src" "$VENV_PYTHON" "$REPO/scripts/sismico_sync.py" --remote \
+    >/dev/null 2>&1 \
+    && echo "$LOG_PREFIX sismico: snapshots+renders atualizados" \
+    || echo "$LOG_PREFIX WARN: sismico sync falhou (mantém último cache)"
   PYTHONPATH="$REPO/src" "$VENV_PYTHON" "$REPO/scripts/dashboard_export.py" || {
     echo "$LOG_PREFIX ERROR: dashboard_export.py falhou"; return 1; }
 

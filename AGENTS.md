@@ -59,3 +59,16 @@ dados), **[INTERPRETAÇÃO]**, **[LIMITE]** (restrição conhecida).
   commita, pushe.
 - Commits descritivos; não fazer `push --force`; manter sync
   GitHub+GitLab.
+
+## Bypass de confirmação nos CLIs (2026-12-06)
+
+- Regra única: execução normal auto-aprovada; **`rm` é o único comando
+  proibido** (deny no `~/.config/kilo/kilo.jsonc` e bloqueio do sistema).
+- Kilo: `kilo run --auto` (auto-aprova o que não estiver `deny`).
+- Devin: `devin --permission-mode dangerous` ou
+  `DEVIN_PERMISSION_MODE=dangerous` (modos: normal, accept-edits, smart,
+  dangerous, autonomous).
+- agy/auggie: `agy --dangerously-skip-permissions` (+ `--print` para
+  modo não interativo, `--mode auto` quando aplicável).
+- Em scripts/despachos, passar a flag explicitamente — aliases de shell
+  não valem para processos não interativos.
