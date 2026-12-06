@@ -2098,3 +2098,153 @@ O estudo investiga a cinética de "recristalização lenta" (*sluggish recrystal
 *   **Níveis de Teoria:** GFN2-xTB (conformações de menor energia) e DFT (otimização geométrica e dados termoquímicos).
 *   **Análise Eletrônica:** QTAIM (*Quantum Theory of Atoms in Molecules*) e ELF (*Electron Localization Function*).
 *   **Métricas de Estabilidade:** Entalpia ($\Delta H$) e Energia Livre de Gibbs ($\Delta G$).
+
+
+### Corpus Card — `Computational-evaluation-of-geometries--functionals--and-sol_2026_Computatio.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Computational-evaluation-of-geometries--functionals--and-sol_202_3da4577a.md`
+
+### Síntese de Literatura: Avaliação Computacional de Fotólise UV
+
+**1. Tema & Tese**
+`[DADO]` O estudo realiza uma avaliação comparativa de métodos de química quântica (DFT/TD-DFT) para prever a fotólise de micropollutants (como diclofenaco e 6PPD) em água. A tese central é que a escolha do funcional, do conjunto de bases e do modelo de solvatação altera significativamente a precisão na descrição de estados excitados, sendo necessário o ajuste de parâmetros para modelar corretamente a degradação induzida por UV.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Métodos:** TD-DFT (Teoria do Funcional de Densidade Dependente do Tempo) para estados excitados.
+*   **Funcionais/Bases:** `CAM-B3LYP/6–31++G(d,p)` (eficiente para espectros de absorbância) vs. `ωB97X-D/def2-TZVPPD` (recomendado para orbitais moleculares detalhados).
+*   **Modelos de Solvatação:** `IEFPCM` e `SMD` (modelo baseado na densidade de carga do soluto).
+
+
+### Corpus Card — `Editorial-Board_2026_Computational-and-Theoretical-Chemistry.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Editorial-Board_2026_Computational-and-Theoretical-Chemistry.pdf_6cac8a06.md`
+
+### Síntese de Literatura: Editorial Board - Computational and Theoretical Chemistry
+
+**1. Tema & Tese**
+`[DADO]` O documento apresenta a composição do conselho editorial (Editor Emeritus, Editorial Board e Editors) da revista *Computational and Theoretical Chemistry*. A tese implícita é a estruturação de uma governança científica global, composta por especialistas de instituições de prestígio (CNRS, Tsinghua, UNAM, etc.), para validar o avanço da química computacional e teórica.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]` 
+* **Estrutura de Governança:** Divisão entre *Editor Emeritus*, *Editorial Board* e *Editors*.
+* **Representatividade Geográfica:** Diversidade de polos científicos (América do Norte, Europa, Ásia, América Latina).
+* **Métrica de Autoridade:** Afiliação institucional e especialização acadêmica como critério de curadoria científica.
+
+
+### Corpus Card — `Exploring-chemical-bonds-on-Cabenegrins-A-I-and-A-II-f_2026_Computational-an.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Exploring-chemical-bonds-on-Cabenegrins-A-I-and-A-II-f_2026_Comp_cdf90f2a.md`
+
+### Síntese de Literatura: Cabenegrins A-I e A-II
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga a estrutura eletrônica dos pterocarpanos cabenegrins A-I e A-II (isolados de *Harpalyce brasiliana*) para compreender sua atividade antiveneno. A tese central é que o uso de descritores de densidade de sobreposição (OP/TOP) e a Teoria de Átomos em Moléculas (QTAIM) permite mapear como mudanças nos deslocamentos químicos (NMR) refletem a natureza covalente e a distribuição de carga em ligações C−O e C=C.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Modelos de Análise:** OP/TOP (*Overlap Density/Topological Overlap*) e QTAIM (*Quantum Theory of Atoms in Molecules*).
+*   **Métricas de Ligação:** Densidade de sobreposição (*overlap density*), caráter covalente e distribuição de densidade eletrônica assimétrica.
+*   **Parâmetros de Ressonância:** Deslocamentos químicos ($\delta C$) e efeitos de blindagem por anisotropia/deslocalização de carga.
+
+
+### Corpus Card — `Highly-accurate-numerical-solutions-of-the-Dirac-two-cent_2026_Computational.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Highly-accurate-numerical-solutions-of-the-Dirac-two-cent_2026_C_a274352f.md`
+
+### Síntese de Literatura: Problema de Dirac de Dois Centros
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta soluções numéricas de alta precisão para a equação de Dirac em sistemas de dois centros (íons diatômicos). A tese central é que o uso do **Método de Elementos Finitos (FEM)**, aliado à redução da função de onda de quatro componentes para duas componentes (eliminando o domínio de energia negativa), permite obter níveis de energia fundamentais e excitados com precisão extrema (até 35 dígitos), superando limitações de métodos variacionais que geram soluções espúrias.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Equação de Dirac (2 centros):** Problema de autovalor não separável em coordenadas esferoidais prolatas (apenas parcialmente separável via $\varphi$).
+*   **Método de Elementos Finitos (FEM):** Utilizado para resolver o problema de contorno não linear.
+*   **Método de Newton:** Aplicado com parâmetro de iteração otimizado para convergência.
+
+
+### Corpus Card — `Hybrid-diagonal-approximation-in-time-dependent-auxil_2026_Computational-and.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Hybrid-diagonal-approximation-in-time-dependent-auxil_2026_Compu_06404f46.md`
+
+### Síntese de Literatura: HDA TD-ADFT
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta a implementação da **Aproximação Diagonal Híbrida (HDA)** no framework da **Teoria do Funcional de Densidade Auxiliar Dependente do Tempo (TD-ADFT)**. A tese central é que a HDA permite o uso de funcionais híbridos (globais e de correção de longo alcance, como o CAM-B3LYP) para calcular energias de excitação de estados **Rydberg** com alta precisão, superando o erro de autointeração da DFT convencional, mas mantendo uma eficiência computacional significativamente superior aos métodos tradicionais de alto nível (como CC3).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **HDA (Hybrid Diagonal Approximation):** Técnica para mitigar o custo computacional do termo de troca de Fock em funcionais híbridos.
+*   **TD-ADFT:** Extensão da teoria para propriedades dinâmicas via densidade auxiliar.
+*   **Rydberg Excitations:** Transições para orbitais difusos de alto número quântico principal ($n$).
+
+
+### Corpus Card — `Insights-into-mechanisms-behind-photocatalytic-degra_2026_Computational-and-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Insights-into-mechanisms-behind-photocatalytic-degra_2026_Comput_73f288f0.md`
+
+### Síntese de Literatura: Shtepliuk et al. (2026)
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga os mecanismos de degradação fotocatalítica de corantes orgânicos (especificamente o Methyl Orange - MO) utilizando nanoclusters de óxido de zinco dopados com cádmio (Cd-ZnO). A tese central é que a dopagem com Cd não apenas reduz o *band gap* para absorção de luz visível, mas permite uma via de degradação alternativa: a **degradação livre de espécies reativas de oxigênio (ROS-free)**, mediada pela transferência de carga direta na interface entre o corante e o catalisador.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Métodos:** Teoria do Funcional da Densidade (DFT) e DFT dependente do tempo (TD-DFT) com funcional híbrido B3LYP e correções de dispersão Grimme's D3(BJ).
+*   **Mecanismo de Dopagem:** O Cd substitui o Zn, baixando o nível da banda de condução (níveis 5s do Cd) e criando defeitos (vacâncias de oxigênio/sítios intersticiais) que atuam como armadilhas de carga.
+*   **Interação de Interface:** Alinhamento dos níveis LUMO entre o corante e o cluster; hibridização de orbitais moleculares; redistribuição de carga dependente do conteúdo de Cd.
+
+
+### Corpus Card — `Matrix-free-relaxation-method-for-real-space-grou_2026_Computational-and-The.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Matrix-free-relaxation-method-for-real-space-grou_2026_Computati_ef4dca2f.md`
+
+### Síntese de Literatura: Método de Relaxação Matrix-free
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta um método de relaxação *matrix-free* (sem montagem de matriz) para resolver o problema do estado fundamental da equação de Schrödinger em redes cartesianas uniformes via diferenças finitas. A tese defende que a aplicação de um stencil de Jacobi ponderado (deslocado pelo quociente de Rayleigh) é uma forma eficiente de descida de gradiente para o estado fundamental, sendo altamente adequada para computação em GPU por evitar a resolução de sistemas lineares complexos.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Equação de Schrödinger:** $H\psi = E\psi$, onde $H = -\nabla^2 + V(\mathbf{r})$.
+*   **Método:** Relaxação de Jacobi ponderada baseada no quociente de Rayleigh ($\frac{\langle\psi|H|\psi\rangle}{\langle\psi|\psi\rangle}$).
+*   **Métrica de Convergência:** Identidade de descida exata do quociente de Rayleigh e convergência do resíduo de diferenças finitas para zero.
+
+
+### Corpus Card — `Molecular-solvation-theory-for-friction-coefficients-an_2026_Computational-a.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Molecular-solvation-theory-for-friction-coefficients-an_2026_Com_a26b0e05.md`
+
+### Síntese de Literatura: Teoria de Solvatação Molecular (3D-RISM)
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga o transporte de CO2 (líquido e supercrítico) em nanoporos de rochas compactas (shale). A tese central é que a aplicação da teoria de solvatação molecular **3D-RISM-KH** combinada com a teoria de condições de contorno hidrodinâmicas (**HBC**) permite calcular com precisão os coeficientes de fricção (FC) e o comprimento de escorregamento (SL) em escala molecular, revelando como a interação fluido-superfície dita a mobilidade em confinamento extremo.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **3D-RISM-KH:** Modelo de interação de sítios de referência tridimensional com aproximação de fechamento de Kovalenko-Hirata para descrever a estrutura do solvente.
+*   **HBC (Hydrodynamic Boundary Conditions):** Teoria para avaliar propriedades de transporte na interface.
+*   **FC (Friction Coefficient):** Calculado via função de distribuição 3D-RISM e parâmetros de transporte.
+
+
+### Corpus Card — `Peripheral-nitrogen-topology-as-a-defect-chemical-design-pa_2026_Computation.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Peripheral-nitrogen-topology-as-a-defect-chemical-design-pa_2026_c5834789.md`
+
+### Síntese de Literatura: Topologia de Nitrogênio Periférico
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga como a topologia de defeitos de nitrogênio em bordas de vazios no grafeno (configurações piridínica, piridazínica, pirrólica e pirazólica) atua como um parâmetro de design químico-defetológico. A tese central é que a geometria local do nitrogênio não é apenas um descritor estrutural, mas um determinante para a engenharia de estados eletrônicos e magnéticos (spintrônica e semicondutores) sem o uso de metais de transição.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Configurações de Defeito:** Piridínica (maior equilíbrio energético), Piridazínica, Pirrólica e Pirazólica (única com *band-gap* estreito e spin compensado/não magnética).
+* **Métricas de Análise:** Energia de formação, análise de comprimento de ligação, densidade de carga (Bader analysis) e densidade de estados espin-resolvida (SPDOS).
+* **Fenômenos:** Redistribuição de carga (átomos de N como centros acumuladores de elétrons), magnetismo induzido por defeitos (via orbitais $N\ 2p$ e $C\ 2p$) e engenharia de *band-gap*.
+
+
+### Corpus Card — `Retraction-notice-to--Computational-study-of-chemical-react_2026_Computation.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Retraction-notice-to--Computational-study-of-chemical-react_2026_9dffae02.md`
+
+### Síntese de Retratação Científica (omni_worker)
+
+**1. Tema & Tese**
+`[DADO]` O documento é um aviso de **retratação** do artigo sobre o estudo computacional de reações químicas e energia de ativação em nanofluidos ($Fe_3O_4 – GO/água$). A tese original foi invalidada devido a erros substantivos que comprometem a integridade científica, tornando a correção insuficiente para restaurar a confiabilidade dos dados.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Erro de Identificação de Material:** Confusão entre Graphene Oxide (GO) e propriedades de Graphene puro.
+* **Inconsistência Termofísica:** Erros nos parâmetros dos constituintes do nanofluido.
+* **Erro de Governança Dinâmica:** Erro físico na **Equação de Momento (Eq. 2)**.
