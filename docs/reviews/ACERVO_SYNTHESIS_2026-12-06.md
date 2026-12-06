@@ -2863,3 +2863,138 @@ O estudo investiga o desequilíbrio entre a oferta de conquistas científicas e 
 * **Análise de Espaço de Parâmetros:** Exploração de combinações de "ingredientes" moleculares para prever outputs.
 * **Ensemble Visualization:** Visualização de múltiplos resultados gerados por um algoritmo estocástico para capturar incerteza.
 * **Workflow de Modelagem:** Composto por *Model Setup* $\rightarrow$ *Optimization* $\rightarrow$ *Validation*.
+
+
+### Corpus Card — `Clipping-simple-polygons-with-degenerate-intersect_2019_Computers---Graphics.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Clipping-simple-polygons-with-degenerate-intersect_2019_Computer_0c77a420.md`
+
+### Síntese de Literatura: Clipping de Polígonos
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe uma extensão do algoritmo de Greiner-Hormann para realizar o *clipping* (recorte) de polígonos arbitrários (concavos, com furos ou auto-interseccionantes) que apresentem **interseções degeneradas**. A tese central é que é possível resolver casos onde vértices coincidem com arestas ou outros vértices sem a necessidade de "perturbação de vértices" (técnica que introduz imprecisão visual/geométrica), mantendo a eficiência computacional superior a métodos de *plane sweep*.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Problema de Clipping:** Computar a interseção $P \cap Q$ entre um polígono de recorte (*clip*) e um objeto (*subject*).
+*   **Degeneração:** Casos onde a topologia falha (vértice sobre aresta ou vértice sobre vértice).
+*   **Regra Even-Odd:** Critério para determinar o interior de polígonos complexos.
+
+
+### Corpus Card — `Editorial-Board_2019_Computers---Graphics--X.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Editorial-Board_2019_Computers---Graphics--X.pdf_4e9f83d6.md`
+
+### Síntese de Literatura: Editorial Board (Computers & Graphics)
+
+**1. Tema & Tese**
+`[DADO]` O documento apresenta a composição do conselho editorial (Editor-in-Chief e Associate Editors) da revista *Computers & Graphics* (2019). O foco temático reside na governança científica de pesquisas em computação gráfica, geometria computacional e modelagem visual, abrangendo instituições globais de alto impacto.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]` 
+* **Estrutura de Governança:** Hierarquia editorial (Editor-in-Chief $\rightarrow$ Associate Editors $\rightarrow$ Editorial Advisory Board).
+* **Domínios de Especialidade:** Geometria, renderização, visualização, modelagem 3D e interação humano-computador.
+* **Referência Técnica (Cover):** Aproximação linear de Funções de Distribuição de Refletância Bidirecional (BRDF).
+
+
+### Corpus Card — `Real-time-neural-network-prediction-for-handling-two-h_2019_Computers---Grap.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Real-time-neural-network-prediction-for-handling-two-h_2019_Comp_3371ab54.md`
+
+### Síntese de Literatura: Pavllo et al. (2019)
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um pipeline de aprendizado de máquina para o rastreamento de mãos e dedos em Realidade Virtual (VR) utilizando apenas sistemas de captura de movimento ópticos (marcadores ativos). A tese central é que um modelo preditivo baseado em redes neurais pode resolver o problema de oclusões mútuas (quando uma mão esconde a outra ou os dedos) de forma mais natural e eficiente que métodos tradicionais de Cinemática Inversa (IK), inferindo restrições diretamente dos dados de movimento.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Pipeline de dois estágios:** 1) Resolução de oclusões; 2) Recuperação de transformações de juntas.
+*   **Abordagem vs. Baselines:** O método supera a Cinemática Inversa (IK) e algoritmos de interpolação/extrapolação (como Filtros de Kalman ou médias móveis de velocidade) ao não depender apenas de modelos esqueléticos pré-definidos ou dados passados/futuros (post-processing).
+*   **Aprendizado de Restrições:** O modelo aprende as restrições biomecânicas através de datasets de movimentos humanos, permitindo uma reconstrução de postura natural.
+
+
+### Corpus Card — `Representation-of-NURBS-surfaces-by-Controlled-Iterated_2019_Computers---Gra.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Representation-of-NURBS-surfaces-by-Controlled-Iterated_2019_Com_e5f4f04d.md`
+
+### Síntese de Literatura: Representação de Superfícies NURBS via CIFS
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe uma abordagem de Sistemas de Funções Iteradas Controlados (CIFS) para representar superfícies NURBS (Non-Uniform Rational B-Splines). A tese central é que o processo recursivo de geração das funções de base das NURBS é estacionário, permitindo que as NURBS sejam tratadas como um autômato finito (CIFS). Isso estabelece uma ponte matemática entre NURBS, fractais e superfícies de subdivisão.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **CIFS (Controlled Iterated Function Systems):** Extensão de IFS baseada em autômatos de múltiplos estados, capaz de lidar com formas não auto-similares (ex: vértices extraordinários).
+* **Blossoming:** Técnica de formulação usada para deduzir transformações de subdivisão a partir do vetor nodal inicial.
+* **Produto Tensorial de Autômatos:** Método para construir autômatos de superfícies NURBS a partir de autômatos de curvas.
+
+
+### Corpus Card — `A-multi-receiver-and-multi-message-anonymous-ID-based-h_2026_Cyber-Security-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-multi-receiver-and-multi-message-anonymous-ID-based-h_2026_Cyb_cf402f98.md`
+
+### Síntese de Literatura: MRA-IBHS (Zhao et al., 2026)
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um esquema de signcrição híbrida baseado em identidade (MRA-IBHS) para transmissões em broadcast. A tese central é que é possível garantir confidencialidade, autenticidade e não-repúdio para múltiplos receptores e múltiplas mensagens, mantendo a **anonymity** (anonimato) dos destinatários ao excluir explicitamente suas identidades da estrutura da signcrição.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **MRA-IBHS:** *Multi-receiver anonymous identity-based hybrid signcryption scheme*.
+*   **Mecanismo de Pre-verificação:** Permite que receptores legítimos confirmem seu status antes da decodificação, otimizando o custo computacional.
+*   **Decodificação Independente:** Uso de um conjunto de informações públicas para que cada receptor autorizado decifre mensagens de forma autônoma, sem depender de outros receptores.
+
+
+### Corpus Card — `A-practical-secure-outsourced-computation-scheme-fo_2026_Cyber-Security-and-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-practical-secure-outsourced-computation-scheme-fo_2026_Cyber-S_8e3671aa.md`
+
+### Síntese de Literatura: SOC via 3PC
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um esquema de Computação Terceirizada Segura (SOC) baseado em Computação Multipartidária (MPC) com três partes (3PC) sobre anéis (*rings*). A tese defende que, para superar o abismo entre teoria e aplicação prática, o SOC deve equilibrar simultaneamente **privacidade, robustez (Guaranteed Output Delivery - GOD), custo-efetividade e eficiência**, sendo o modelo 3PC o ponto ideal de equilíbrio para cenários de maioria honesta.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Modelos de Corrupção:** *Semi-honest* (passiva/curiosa) vs. *Malicious* (ativa/desvia do protocolo).
+*   **Robustez (GOD):** Garantia de que a corrupção de uma parte não impeça a obtenção do resultado pelas partes honestas.
+*   **Paradigma de Implementação:** *Secret-sharing-based MPC* (compartilhamento de segredos) sobre anéis, preferível ao *Garbled-Circuit* (GC) por exigir menos operações de criptografia simétrica e oferecer maior escalabilidade.
+
+
+### Corpus Card — `A-robust-audio-watermarking-method-based-on-dual-enco_2026_Cyber-Security-an.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-robust-audio-watermarking-method-based-on-dual-enco_2026_Cyber_218f4b3a.md`
+
+### Síntese de Literatura: Robust Audio Watermarking
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um método de marca d'água (watermarking) em áudio baseado em uma arquitetura **dual-encoder U-Net** e **Short-Time Fourier Transform (STFT)**. A tese central é que arquiteturas de codificador único sofrem de "emaranhamento de características" (feature entanglement), o que prejudica a imperceptibilidade e a robustez. O uso de um codificador duplo permite a fusão multiescala entre o espectrograma de amplitude do áudio e a sequência da marca d'água, garantindo que a informação seja integrada em diferentes regiões espectrais sem degradar a percepção auditiva.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura:** Dual-encoder U-Net (para embedding) + Multi-scale feature fusion module (para extração).
+*   **Domínio de Transformação:** STFT (Short-Time Fourier Transform) para análise espectral.
+*   **Mecanismo de Fusão:** Integração de características locais e globais via caminhos convolucionais paralelos com diferentes campos receptivos.
+
+
+### Corpus Card — `AeSSCrypt--Efficient-authenticated-encryption-with-cons_2026_Cyber-Security-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/AeSSCrypt--Efficient-authenticated-encryption-with-cons_2026_Cyb_41fe44ca.md`
+
+### Síntese de Literatura: AeSSCrypt
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta o **AeSSCrypt**, um esquema de criptografia autenticada (AE) que utiliza recursão inspirada em Shamir's Secret Sharing (SSS) para alcançar **overhead criptográfico constante** $O(1)$. A tese central é que é possível dissociar o custo de chamadas a primitivas caras (como o AES) do comprimento da mensagem, movendo a carga computacional para transformações algébricas leves em corpos finitos, garantindo segurança IND-CCA e escalabilidade pós-quântica.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Mecanismo:** Evolução de estado recursivo via polinômios de grau $(t-1)$ sobre $\mathbb{F}_{2^{128}}$.
+*   **Complexidade:** $2(t-1) + 1$ invocações de Permutação Pseudorrandom (PRP), independentemente de $N$ (comprimento da mensagem).
+*   **Integridade:** Acumulador de soma de partes (*share-sum accumulator*) via matrizes de Vandermonde.
+
+
+### Corpus Card — `An-intelligent-authentication--amp--intrusion-detection_2026_Cyber-Security-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/An-intelligent-authentication--amp--intrusion-detection_2026_Cyb_4d54f1c8.md`
+
+### Síntese de Literatura: IAIDS para AMI
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe o **IAIDS** (*Intelligent Authentication & Intrusion Detection System*), um framework de três fases para proteger a Infraestrutura de Medição Avançada (AMI) em *smart grids*. A tese defende que a correlação espacial de padrões de sinal (RSSI) e o aprendizado de máquina podem mitigar ataques de identidade (spoofing/Sybil) sem depender de perfis de sinal estáticos, reduzindo falsos positivos causados por variações ambientais.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Mecanismo de Detecção:**
+    1.  **Estimativa de ERSSI:** Uso de modelos físicos/ambientais (clima e terreno) via *Ray-tracing* para prever o RSSI esperado.
+    2.  **Detecção de Outliers:** Uso de *Isolation Forest* (não supervisionado) para identificar anomalias locais.
