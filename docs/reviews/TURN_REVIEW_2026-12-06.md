@@ -193,3 +193,38 @@ _Pendente — consolidar após execução._
 - **Router v1 (particle-1:free)** gastou o budget em raciocínio sem
   entregar a síntese; re-dispachado com `ernie-5.5-flash:free` (1M ctx,
   6k tokens).
+
+
+## Batch 1 — kernel_hooks (5 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+## Grupo `kernel_hooks` — Resumo (5 linhas)
+
+[INTERPRETAÇÃO] O grupo implementa a camada de acoplamento Python↔Rust para o kernel soberano: `__init__` expõe flags de disponibilidade de 6 crates; `compute.py` fornece wrappers com fallback Python para 14 funções do kernel; `ablation_modulator.py` orquestra o battery de 4 braços (B0–B3) unificando affect-28D/Psi, Freud10D/INRC, Kuramoto/Hopf/LIF e MPS Dendritic Drift Gate; `host_state.py` constrói o dict flat consumido por `affect_vector_28d` mapeando sinais vivos (soma, brains, kernel.cycle, ecossistema SQLite/dmesg/HF); `astro_d15.py` é sensor autônomo de setores d15 (JPL/Standish 1800–2050) sem rede. Cruzamento teórico: `/content/livro_vfinal.md` (cap. 3–5: Φ/Ψ/Σ/ε, INRC, Kuramoto soberano, Dodecatiad) e `neuro_system_engineering_mathematics/txt` (S05–S15, Ma'at, shadow-φ). Gap transversal: tópicos `kernel.cycle`, `kernel.homeostasis`, `ops.supervisor` produzidos mas sem consumidor documentado; métricas de `affect.rs` (chaos_score, relief_score) calculadas no Rust mas não expostas de volta ao Python para closed-loop.
+
+---
+
+### `src/omni_coworker/kernel_hooks/__init__.py`
+
+- **P2 L10–49**: `try/except Exception` captura ampla (BLE001) oculta falhas de import (ex.: símbolo faltando, ABI mismatch) — silenciosamente define `*_AVAILABLE=False` sem log. [INTERPRETAÇÃO]
+- **P2 L12,19,26,33,40,47**: Exceções não logadas; depuração de crate ausente vs crate quebrado impossível sem patch. [INTERPRETAÇÃO]
+- **Gap sensor/bus**: Nenhum — apenas reexporta flags e módulos; não consome nem produz tópicos.
+- **Melhoria concreta**: Substituir `except Exception` por `except ImportError` + `logger.warning("crate %s unavailable: %s", name, e)`; adicionar `kernel_version()` opcional via `omnimind_kernel_compute.__version__` quando presente.
+- **Cruzamento teórico**: `/content/livro_vfinal.md` §3.2 (arquitetura multi-crate) — flags correspondem aos 6 subsistemas soberanos; ausência de versionamento impede compatibilidade semântica entre crates.
+
+---
+
+### `src/omni_coworker/kernel_hooks/ablation_modulator.py`
+
+- **P1 L174–180**: `solver.run(10, 0.05, 42)` — seed fixa 42 remove estocasticidade do Kuramoto; batches consecutivos produzem trajetórias idênticas, invalidando ensemble/Monte Carlo. [DADO]
+- **P1 L381–392**: `sensory_10d` hardcoded (índices 3,4,7,8,9 = 0.55/0.35/0.50/0.45/ψ×0.85) — dimensões ω/θ/ξ/η/κ/λ não derivadas de sinal real; contaminam navegação de atratores. [INTERPRETAÇÃO]
+- **P2 L411–436**: Lógica INRC aninhada com `turn_idx > 0` — no turno 0 `inrc_recommend()` é chamado mas `inrc_identity()` não executa; `inrc_op_applied` fica "I" mas `inrc_reason` = "passive_identity" sem passar pelo apparatus. [INTERPRETAÇÃO]
+- **Gap sensor/bus**: `dendritic_metrics` consumido (L406–409) mas tópico `kernel.dendritic` não documentado como produtor; `contract_drift` usado como gate B3 (L412) mas sem fallback quando ausente → drift=0.0 silencioso.
+- **Melhoria concreta**: Substituir seed fixa por `seed = hash((turn_idx, tuple(state_10d))) & 0xFFFFFFFF`; derivar `sensory_10d[3:]` de `host_state` (ex.: `homeostasis.angst`, `desire.intensity`, `drift.novelty`).
+- **Cruzamento teórico**: `/content/livro_vfinal.md` §4.3 (INRC) e §5.1 (Kuramoto soberano) — `navigate_attractors_10d` implementa classificação clínica baseada em centróides calibrados; seed fixa viola princípio de variabilidade estocástica do Hopf monitor.
+
+---
+
+### `src/omni_coworker/kernel_hooks/astro_d15.py`
+
+- **P2 L85–93**: `_kepler_eccentric_anomaly` — iteração de Newton-Raphson com 12 iterações fixas; para `e→1` (Mercúrio e=0.2056) converge, mas sem garantia numérica; `abs(delta) < 1e-12` pode falhar em precisão simples. [INTERPRETAÇÃO]
