@@ -2548,3 +2548,63 @@ O artigo revisa o estado da arte das interfaces de conexão para montagem de inf
 *   **ERFDB (Enhanced Residual Feature Distillation Block):** Bloco CNN com mecanismo de atenção mista e camadas de realce de canal para extração progressiva de detalhes finos.
 *   **DASTB (Dual Attention Spatial Transformer Block):** Bloco Transformer que utiliza atenção espacial para refinar recursos de *multi-head self-attention* e *feed-forward networks* para preservação de detalhes.
 *   **Arquitetura de 3 Estágios:** 1. Extração de características superficiais (ERFDB) $\rightarrow$ 2. Captura de contexto global (DASTB) $\rightarrow$ 3. Recuperação de detalhes e eliminação de artefatos (CNN/Fuse Block).
+
+
+### Corpus Card — `DSR-YOLO--A-lightweight-and-efficient-YOLOv8-model-for-enh_2025_Cognitive-Ro.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/DSR-YOLO--A-lightweight-and-efficient-YOLOv8-model-for-enh_2025_328b2cd2.md`
+
+### Síntese de Literatura: DSR-YOLO (2025)
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta o **DSR-YOLO**, uma arquitetura de rede neural baseada no YOLOv8n otimizada para detecção de pedestres em cenários de condução autônoma (ADAS). A tese central é que a integração de módulos de atenção e convoluções deformáveis permite superar desafios de variação de escala e oclusões em fundos complexos, mantendo alta eficiência computacional (baixo custo de FLOPS/parâmetros).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura:** YOLOv8n + **DCNv4** (Deformable Convolutional Networks v4) para aprendizado de características geométricas + **SimAM** (módulo de atenção sem parâmetros) para redução de ruído de fundo.
+*   **Componentes:** **RFB** (Receptive Field Block) para objetos pequenos/ocluídos e novo *head* para múltiplas escalas.
+*   **Função de Perda:** **WIoUv3** (Wise-IoU v3) para otimização da regressão de *bounding boxes*.
+
+
+### Corpus Card — `Deep-reinforcement-learning-based-routing-framework-for-bidi_2025_Cognitive-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Deep-reinforcement-learning-based-routing-framework-for-bidi_202_bd63491b.md`
+
+### Síntese de Literatura: Framework de Roteamento DRL (UAV-UGV)
+
+**[DADO] Tema & Tese**
+O artigo propõe um framework de roteamento adaptativo para redes híbridas compostas por Veículos Aéreos Não Tripulados (UAVs) e Veículos Terrestres Não Tripulados (UGVs). A tese central é que protocolos tradicionais (como o GPSR padrão) falham em redes dinâmicas devido à mobilidade e interferências; a integração de **Deep Reinforcement Learning (DRL)** com o protocolo **Greedy Perimeter Stateless Routing (GPSR)** permite decisões de roteamento inteligentes e bidirecionais, otimizando a comunicação entre plataformas aéreas e terrestres.
+
+**[DADO] Conceitos/Equações/Métricas-chave**
+*   **Protocolos Base:** GPSR (Greedy Perimeter Stateless Routing) e MANETs/FANETs/RANETs.
+*   **Técnica Central:** Deep Reinforcement Learning (DRL) para adaptação dinâmica a estados de rede em tempo real.
+*   **Métricas de Desempenho:** 
+    *   Throughput (Vazão).
+
+
+### Corpus Card — `Design-cloud-computing-to-monitor-and-controller-for-high-_2025_Cognitive-Ro.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Design-cloud-computing-to-monitor-and-controller-for-high-_2025_f4ac6405.md`
+
+### Síntese de Literatura: Monitoramento de Redes de Alta Tensão via Cloud/IoT
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe um sistema de monitoramento e controle remoto para redes de alta tensão (400 kV) utilizando computação em nuvem e IoT. A tese defende que a transição de sistemas tradicionais (SCADA/RTU) para uma arquitetura baseada em nuvem com microcontroladores ESP32 oferece uma solução mais econômica, escalável e eficiente para o monitoramento de equipamentos (transformadores/disjuntores) e resposta a falhas em tempo real, superando limitações de custo e latência de manutenção física.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura:** IoT (Sensores/ESP32) $\rightarrow$ Protocolo MQTT $\rightarrow$ Cloud (Thing Board/Quick Set 5030) $\rightarrow$ Interface (Laptop/Smartphone).
+*   **Protocolo de Comunicação:** MQTT (Message Queuing Telemetry Transport) para transmissão de sinais de alerta.
+*   **Métricas de Desempenho:** Escalabilidade, custo-benefício, tempo de resposta a falhas e confiabilidade (citando índices de até 98% em estudos correlatos).
+
+
+### Corpus Card — `FB-YOLOv8s--A-fire-detection-algorithm-based-on-YOLOv_2025_Cognitive-Robotic.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/FB-YOLOv8s--A-fire-detection-algorithm-based-on-YOLOv_2025_Cogni_7dbf73e3.md`
+
+### Síntese de Literatura: FB-YOLOv8s
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta o **FB-YOLOv8s**, um algoritmo de detecção de incêndio baseado em YOLOv8s otimizado para alta precisão e eficiência computacional. A tese defende que a integração de estruturas de redes leves (FasterNet) e mecanismos de fusão de características avançados (BiFPN) resolve problemas de baixa taxa de detecção de alvos pequenos e reduz o custo computacional em comparação ao YOLOv8s original.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura:** Integração do *FasterNet Block* nos módulos *C2f* (criando o `C2f_FB`) para redução de parâmetros.
+*   **Neck:** Substituição do *PANet* pelo *Bi-directional Feature Pyramid Network (BiFPN)* para melhor fusão de características.
+*   **Loss Function:** Uso de **WIoUv3** (Wise-IoU v3) com mecanismo dinâmico não-monotônico para mitigar gradientes prejudiciais de amostras de baixa qualidade.

@@ -2008,3 +2008,38 @@ One more targeted check on the Borromeana doc's code claims (`get_module_state` 
 
 ### `docs/experiments/ple_physical_engineering_evaluation_en.md`
 - **(a)** P1: herda as divergências ledger↔doc do item anterior (`parse_ok` "100%" vs 58/60; `ple_score` todo zero; `.npz` ausentes). P2: tabela §2 é duplicata manual do doc PT — risco de drift.
+
+
+## Batch 35 — docs (24 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+Read the first 6 files. Now reading the next batch.
+
+Now reading the two large HERMES docs with line numbers.
+
+Let me verify a few referenced sources and check remaining details.
+
+Critical check needed — batch_20's `results.json` shows different schema and pass_rate than the audit claims. Inspecting.
+
+All files reviewed and cross-checked against `results.json`. Grabbing exact line numbers for the defects found.
+
+All 24 files reviewed; numbers cross-checked against `data/cosmo_queue_10k/batch_*/results.json` and `queue_state.json`. Report below.
+
+---
+
+# REVISÃO — Grupo `docs` (24 arquivos, `docs/results/`)
+
+**Resumo do grupo (5 linhas):**
+1. Composição: 20 auditorias de lote da campanha cosmofísica 10k (blind/foil/grounded, Gemma-4-E4B) + 4 documentos de síntese (literature comparison, orbital architecture, Zenodo continuity, biblio survey).
+2. Dupla cobertura: `HERMES_BATCH13–20` e `KILO_BATCH13–14` auditam os mesmos batches; a série KILO é consistentemente mais rigorosa (recomputação, coluna de direção, rubrica explícita, correções epistêmicas declaradas).
+3. **[DADO] Achado crítico:** `batch_20/results.json` foi sobrescrito em 2026-12-05 por re-run `rubric_version=v2_frozen_20261205` (`erika_mode=baseline`, pass_rate=0.888); `HERMES_BATCH20_AUDIT.md` documenta o run anterior (0.91) — números não reproduzíveis na fonte citada.
+4. Erros de dados confirmados: `HERMES_BATCH17` rotula errado uma linha MWU; `KILO_BATCH09` inverte a direção do efeito `pr_traj`; artefatos de heredoc (`EOF`/`echo done`) em KILO_BATCH07/10.
+5. Gaps de sensor/bus recorrentes: `mps_anomaly` coletado (~25–30% dos casos) mas nunca calibrado nem consumido como gate; intermediários `staging/batch_*_audit_input.json` deletados; `contract_drift` significativo mas tratado de forma inconsistente entre relatórios.
+
+---
+
+## HERMES_BATCH15_AUDIT.md (75 ln)
+- (a) Sem bugs de cálculo; pass_rate 0.90 e falhas (30/18/2=50) batem com `results.json` [DADO]. (b) Gap: `mps_anomaly=None` reportado como "confirmed intact" (l.~44) — null = campo ausente, não "sem anomalia"; a taxa por registro (~25–30%, provada inútil no KILO_BATCH11) nunca é reportada. (c) Melhoria: distinguir `null` (não medido) de `false` (medido, sem anomalia) no relatório. (d) Cruzamento: regime BASAL estável ≈ homeostase $H_t$ / histerese em `/content/livro_vfinal.md` l.101 — estabilidade de regime como critério de saúde do sujeito-processo.
+
+## HERMES_BATCH16_AUDIT.md (64 ln)
+- (a) **P2** l.61: "Five failure samples identified (3 blind, 5 foil, 1 grounded)" — soma=9≠5 e contradiz a própria tabela (39/23/1 falhas); copy-paste de template. (b) Gap: MWU stored em `results.json` (`mann_whitney_u`, `mann_whitney_foil_u`) não consumido — só pooled foil citado. (c) Melhoria: gerar a seção de falhas a partir dos records (contagens automáticas) em vez de prosa manual. (d) Cruzamento: N/A direto; taxonomia de falhas bimodal (subclass_miss vs sycophancy) ecoa a "falha crítica não-compensatória" da monografia citada em `HERMES_LITERATURE_COMPARISON.md` §3A.
