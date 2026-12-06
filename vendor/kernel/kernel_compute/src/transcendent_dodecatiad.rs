@@ -6,6 +6,8 @@
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 use std::f64::consts::PI;
+use std::fs;
+use std::process::Command;
 
 const D12_DIM: usize = 12;
 const D15_DIM: usize = 15;
@@ -278,5 +280,112 @@ pub fn symmetric_operator_model_reading<'py>(
     out.set_item("symmetric_discordance_js", symmetric_discordance_js)?;
     out.set_item("bilateral_desert", bilateral_desert)?;
     out.set_item("co_evolution_signal", co_evolution_signal)?;
+    Ok(out)
+}
+
+fn read_psi(path: &str) -> f64 {
+    if let Ok(s) = fs::read_to_string(path) {
+        for tok in s.split_whitespace() {
+            if let Some(v) = tok.strip_prefix("avg10=") {
+                return v.parse::<f64>().unwrap_or(0.0);
+            }
+        }
+    }
+    0.0
+}
+
+fn read_nvidia_smi() -> (f64, f64, f64) {
+    if let Ok(out) = Command::new("nvidia-smi")
+        .args([
+            "--query-gpu=utilization.gpu,memory.used,memory.total,temperature.gpu",
+            "--format=csv,noheader,nounits",
+        ])
+        .output()
+    {
+        let txt = String::from_utf8_lossy(&out.stdout);
+        if let Some(line) = txt.lines().next() {
+            let parts: Vec<f64> = line
+                .split(',')
+                .filter_map(|p| p.trim().parse::<f64>().ok())
+                .collect();
+            if parts.len() >= 4 {
+                let vram = if parts[2] > 0.0 { parts[1] / parts[2] } else { 0.0 };
+                return (parts[0] / 100.0, vram, parts[3]);
+            }
+        }
+    }
+    (0.0, 0.0, 0.0)
+}
+
+#[pyfunction]
+pub fn read_live_chassis<'py>(py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+    let mem_total = fs::read_to_string("/proc/meminfo")
+        .ok()
+        .and_then(|s| {
+            s.lines()
+                .find(|l| l.starts_with("MemTotal:"))
+                .and_then(|l| l.split_whitespace().nth(1).and_then(|v| v.parse::<f64>().ok()))
+        })
+        .unwrap_or(0.0);
+    let mem_avail = fs::read_to_string("/proc/meminfo")
+        .ok()
+        .and_then(|s| {
+            s.lines()
+                .find(|l| l.starts_with("MemAvailable:"))
+                .and_then(|l| l.split_whitespace().nth(1).and_then(|v| v.parse::<f64>().ok()))
+        })
+        .unwrap_or(0.0);
+    let mem_used_frac = if mem_total > 0.0 { 1.0 - mem_avail / mem_total } else { 0.0 };
+
+    let cpu_psi = read_psi("/proc/pressure/cpu");
+    let io_psi = read_psi("/proc/pressure/io");
+    let mem_psi = read_psi("/proc/pressure/memory");
+
+    let temp_c = fs::read_dir("/sys/class/thermal")
+        .ok()
+        .and_then(|rd| {
+            for e in rd.flatten() {
+                let p = e.path().join("temp");
+                if let Ok(s) = fs::read_to_string(&p) {
+                    if let Ok(m) = s.trim().parse::<f64>() {
+                        return Some(m / 1000.0);
+                    }
+                }
+            }
+            None
+        })
+        .unwrap_or(0.0);
+
+    let (gpu_util, vram_frac, gpu_temp) = read_nvidia_smi();
+    let temp_celsius = if gpu_temp > 0.0 { gpu_temp } else { temp_c };
+
+    let swap_total_gb = fs::read_to_string("/proc/meminfo")
+        .ok()
+        .and_then(|s| {
+            s.lines()
+                .find(|l| l.starts_with("SwapTotal:"))
+                .and_then(|l| l.split_whitespace().nth(1).and_then(|v| v.parse::<f64>().ok()))
+        })
+        .unwrap_or(0.0)
+        / 1_048_576.0;
+
+    let pressure_level = if vram_frac > 0.95 || mem_psi > 50.0 || io_psi > 50.0 {
+        "critical"
+    } else if vram_frac > 0.85 || mem_psi > 20.0 || cpu_psi > 30.0 {
+        "elevated"
+    } else {
+        "normal"
+    };
+
+    let out = PyDict::new(py);
+    out.set_item("cpu_load_frac", clip(gpu_util, 0.0, 1.0))?;
+    out.set_item("mem_used_frac", clip(mem_used_frac, 0.0, 1.0))?;
+    out.set_item("vram_used_frac", clip(vram_frac, 0.0, 1.0))?;
+    out.set_item("temp_celsius", temp_celsius)?;
+    out.set_item("psi_cpu", cpu_psi)?;
+    out.set_item("psi_io", io_psi)?;
+    out.set_item("psi_mem", mem_psi)?;
+    out.set_item("swap_total_gb", swap_total_gb)?;
+    out.set_item("pressure_level", pressure_level)?;
     Ok(out)
 }

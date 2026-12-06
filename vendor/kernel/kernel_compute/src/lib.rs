@@ -98,6 +98,7 @@ fn omnimind_kernel_compute(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(transcendent_dodecatiad::rust_project_q19, m)?)?;
     m.add_function(wrap_pyfunction!(transcendent_dodecatiad::compute_transcendent_dodecatiad, m)?)?;
     m.add_function(wrap_pyfunction!(transcendent_dodecatiad::symmetric_operator_model_reading, m)?)?;
+    m.add_function(wrap_pyfunction!(transcendent_dodecatiad::read_live_chassis, m)?)?;
 
     Ok(())
 }
