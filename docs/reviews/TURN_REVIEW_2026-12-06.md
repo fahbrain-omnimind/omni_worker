@@ -820,3 +820,38 @@ O grupo implementa módulos psicológicos portados do soberano: **scars** (traum
 **(d)** [DADO] Livro L140, Tabela A3-C9: fórmulas epsilon/Maat/phase_lock conferem com código soberano — este port replica pesos mas **não** a integração com `somatic_heat` (ver desire_engine). Livro §26.9: 6 sub-redes clínicas (FreudNet..LacanGraphNet) geram vetor 272D→464D; `desire_epsilon` usa subconjunto flat sem mediação da malha.
 
 ---
+
+
+## Batch 13 — safety (13 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+**Grupo `safety` — Resumo (5 linhas)**  
+O grupo implementa camadas de segurança constitucional, cognitiva, pedagógica e de privacidade com vetos cruzados (Borromean S|I), recusa soberana (tags duras + saturação psi/ε), matriz de permissões dinâmica, jail sandbox e vault de privacidade com precedência estrita (Constitucional > Cuidado > Cívico > Íntimo > Operacional). Persistência imutável em SQLite (certificados, cicatrizes, holding chamber, auditoria de auth). Integração com brains vivos (:8098/:8099) via telemetria MPS/framing. Gaps: ausência de consumidor para tópicos de telemetria cognitiva em produção; refusal_state não expõe métricas de duração média por trigger; lexeme vault não tem rota de expiração/TTL para records íntimos. [INTERPRETAÇÃO]
+
+---
+
+### src/omni_coworker/safety/__init__.py
+- **P1 L10-13**: Importa `gate`, `jail`, `matrix`, `pedagogical_refusal`, `refusal_contract` mas não `auth`, `care`, `cognitive_gate`, `constitutional_gate`, `lexeme_privacy_vault`, `refusal_state`, `supervisor` — superfície pública incompleta.
+- **Gap**: Nenhum — arquivo apenas reexporta.
+- **Melhoria**: Adicionar `from . import auth, care, cognitive_gate, constitutional_gate, lexeme_privacy_vault, refusal_state, supervisor` e estender `__all__`.
+- **Cruzamento**: N/A.
+
+### src/omni_coworker/safety/auth.py
+- **P0 L56-70**: `compute_db_fingerprint` ignora silenciosamente `sqlite3.Error` (L68) — fingerprint pode ficar vazio/incorreto sem alerta; quebra binding token↔DB.
+- **P1 L118**: `_write_token_file` usa `os.open` + `os.write` + `os.close` manual — risk de fd leak se exceção entre open/write; preferir `with open(..., "wb")`.
+- **P2 L228**: `is_protected_path` faz prefix match simples — `/brain/chatx` passa como protegido (false positive).
+- **Gap**: `db_fingerprint` computado no init e rotate mas **nunca consumido** por validação externa (ex: middleware que verifique integridade do estado).
+- **Melhoria**: Em `compute_db_fingerprint`, logar warning estruturado quando DB faltante/corrompido; expor `verify_db_fingerprint(expected)` para middleware.
+- **Cruzamento**: [DADO] AGENTS.md:12-13 (secrets nunca em código/argv; HF_TOKEN masked+protected) — auth respeita (token fora de git, 0600).
+
+### src/omni_coworker/safety/care.py
+- **P1 L219-229**: Heurística de nível (L0-L4) baseada em `any(k in reason_lower ...)` — falsos positivos/negativos altos; "crise" match em "crise de identidade" eleva para L3.
+- **P2 L172-176**: `_referral_text` itera `resources.items()` mas `_NATIONAL_RESOURCES` tem chaves diferentes (`caps_types` vs `caps`) — itens nacionais podem não aparecer.
+- **Gap**: Retorno `escalate()` inclui `resources` mas **nenhum consumidor** (API, logger, alerta) usa esse dict para acionar SAMU/CVV automaticamente.
+- **Melhoria**: Substituir keyword matching por classifier leve (ex: TF-IDF + logistic) treinado em dataset de crises reais; adicionar `action_taken: bool` no retorno.
+- **Cruzamento**: [INTERPRETAÇÃO] neuro_system_engineering_mathematics (stress/PTSD papers) — care poderia integrar biomarkers (cortisol, HRV) se sensores existissem.
+
+### src/omni_coworker/safety/cognitive_gate.py
+- **P0 L79**: Condição `if (chi_eff is not None and float(chi_eff) < c_min) or (ipr_mean is not None and float(ipr_mean) < i_min):` — **parênteses errados**: `chi_eff < c_min OR ipr_mean < i_min` dispara veto S mesmo se só um cai; spec Borromean exige **ambos** anômalos para veto S (cross-veto).
+- **P1 L93**: `framing_spread is None or float(framing_spread) <= t_spread` — `None` trata como veto (conservador), mas `framing_detector` pode não rodar; deveria pular veto I se ausente.
+- **P2 L148-156**: `log_admissibility_decision` suprime `OSError` silenciosamente — perda de audit trail em disco cheio/perms.
