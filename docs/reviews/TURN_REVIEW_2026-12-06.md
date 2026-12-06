@@ -1728,3 +1728,38 @@ O grupo `tests` cobre 24 arquivos de teste unitário/integração/anti-regressã
 
 ### 4. `tests/test_affect_tracer.py` (126 linhas)
 - **(a)** P0: `test_chaos_spike_escalates_to_l4` (linha 23–25) assert `level_n >= 4 OR score >= 0.5` — condição OR mascara falha de escalonamento real. P1: `monkeypatch.setattr(AffectTracer, "_analyst_judge", ...)` em 7 testes (linhas 30, 53, 63, 73, 83, 92, 101, 109, 117) substitui método privado — teste frágil a refatoração.  
+
+
+## Batch 27 — tests (24 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+## Resumo do grupo `tests` (24 arquivos)
+
+Cobertura hermética ampla: CLI, circuit-breaker, CMC/hipergrafo, índice de código, bateria coding/corpus/cosmophysics, gates cognitivo/glial/fail-closed, desire engine, dream/metabolize, fluid storage, free-router MCP, aparato freudiano, governança/witness. Testes usam mocks, tmp_path, monkeypatch; sem rede/backends reais. Ausência de testes de integração fim-a-fim com estado persistente entre processos. [DADO]
+
+---
+
+### 1. `tests/test_cli_and_loop.py` (209 linhas)
+- **(a)** P1 linha 156–162: `feedback_loop` roda até `max_iterations=5` sem checar se `cascade_reset` ocorreu antes; teste passa mesmo se reset não injetar `SIMPLIFY_NOTE` na iteração 4 (linha 169–171 depende de ordem). P2 linha 37–41: mock de `uvicorn` não valida `host` binding loopback em produção (`OMNI_GATE_FAIL_CLOSED=1`).
+- **(b)** Tópico `agent.circuit_breaker`/`agent.escalation` publicado (linha 126) mas não há teste de consumidor no barramento.
+- **(c)** Adicionar asserção de que `cascade_reset` ocorre **exatamente** na iteração 3 e `SIMPLIFY_NOTE` aparece a partir da 4ª chamada.
+- **(d)** Cruzamento com **livro_vfinal.md** §S.13.8 (contrato de recusa) e **neuro_system_engineering_mathematics/txt** equação de stall/cascade — loop implementa histerese de 3 stalls. [INTERPRETAÇÃO]
+
+### 2. `tests/test_cli_circuit_breaker.py` (127 linhas)
+- **(a)** P0 linha 106–113: `test_empty_output_counts_as_failure` considera saída vazia como falha **mesmo com exit 0** — viola semântica Unix; circuit breaker abre após 3 sucessos com stdout vazio. P1 linha 45–66: mock de `subprocess.Popen` duplicado (linhas 59 e 61) — segundo sobrescreve o primeiro, teste passa por acidente.
+- **(b)** Evento `agent.circuit_breaker` publicado (linha 126) sem consumidor verificado; `agent.escalation` idem.
+- **(c)** Corrigir teste: saída vazia + exit 0 = sucesso; falha apenas se exit ≠ 0 **ou** JSON inválido.
+- **(d)** Relaciona a **livro_vfinal.md** §S.13.7 (circuit breaker como defesa homeostática) — implementação usa threshold fixo 3, não adaptativo. [INTERPRETAÇÃO]
+
+### 3. `tests/test_cmc_hypergraph.py` (12 linhas)
+- **(a)** P2 linha 8–11: único teste cobre `gamma>0` mas não testa `gamma=0` (divisão por zero) nem `structural_entropy<0`.
+- **(b)** Métricas CMC/PRC computadas mas não publicadas no barramento para consumidores (ex.: `attractor.glial_verdict`).
+- **(c)** Adicionar parametrização `@pytest.mark.parametrize("gamma", [0, 0.15, 1.0])` e checar `ValueError` em gamma=0.
+- **(d)** Baseado em **neuro_system_engineering_mathematics/txt** equação CMC = (H + S)/Γ — teste valida amortecimento Γ>0. [DADO]
+
+### 4. `tests/test_code_index.py` (93 linhas)
+- **(a)** P1 linha 43–54: `_load` com `os.utime` no futuro (+5s) para forçar reload — race condition em FS com granularidade 1s; pode falhar em CI lento. P2 linha 15–23: `faiss` import opcional; fallback `np.save` não testado (exceção engolida no `except Exception`).
+- **(b)** Índice reconstruído mas evento `code_index.rebuilt` não emitido no barramento.
+- **(c)** Substituir `os.utime` por `touch` via `pathlib.Path.touch()` + `time.sleep(0.01)` determinístico.
+- **(d)** Conecta a **livro_vfinal.md** §S.12.3 (persistência de código como memória semântica) — cache invalida por mtime. [INTERPRETAÇÃO]
+
