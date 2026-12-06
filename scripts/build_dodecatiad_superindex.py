@@ -35,8 +35,33 @@ import pyarrow.parquet as pq
 from huggingface_hub import HfApi, HfFileSystem
 from scipy.stats import ks_2samp, mannwhitneyu
 
-ENGINE_VERSION = "1.0.0-pilot"
+ENGINE_VERSION = "1.1.0-phase2"
 CONTRACT_VERSION = "dodecatiad_translation_contract_v1"
+
+DEFAULT_SCHEMA_INV = Path("/content/omni_worker/data/hf_parquet_schemas_20261206.json")
+
+
+def classify_repo(repo_id: str, cols: list[str]) -> tuple[str, str]:
+    """Deterministic family + epistemic_class classifier aligned with dodecatiad_translation_contract_v1."""
+    r = repo_id.lower()
+    c_str = " ".join(c.lower() for c in cols)
+    if any(k in r for k in ("audio", "gwosc", "gravitational-wave")):
+        return "waveform_strain_acoustic", "B_homomorphic_structural"
+    if any(k in r for k in ("lhc", "40mhz", "quantum-anomaly")):
+        return "hep_particle_cascade", "A_native_physical"
+    if any(k in r for k in ("gaia", "desi", "sdss", "rubin", "euclid", "mars-")):
+        return "astro_catalog_sky", "B_homomorphic_structural"
+    if any(k in r for k in ("eeg", "fmri", "mri", "meg", "bican", "bha2", "allen", "organoid", "linnarsson", "barseq", "visium", "fci-rat", "spimquant", "neuro-bio")):
+        return "neuro_timeseries_fmri_eeg", "A_native_physical"
+    if any(k in r for k in ("384d", "neuro-nano", "vetorizado")) or "embedding" in c_str or "vector_384" in c_str:
+        return "vector_embeddings_384d", "C_structural_formal_projection"
+    if any(k in r for k in ("admissibility", "dodecatiad", "retired-bodies", "colab-baseline")):
+        return "sovereign_runtime_telemetry", "A_native_physical"
+    if any(k in r for k in ("gwas", "dengue", "nanocarrier", "pbpk", "biohub", "multimorbidity", "chimera")):
+        return "bio_genomics_structural", "B_homomorphic_structural"
+    if any(k in r for k in ("geo", "zenodo")):
+        return "geo_spatial", "C_structural_formal_projection"
+    return "tabular_general", "C_structural_formal_projection"
 
 D12_DIM = 12
 D13_DIM = 13
@@ -203,6 +228,16 @@ def compute_dodecatiad_signature(
     sketch = sketcher.compress(d13, d15, d27, q19)
     sketch_sha = hashlib.sha256(np.round(sketch, 5).tobytes()).hexdigest()
 
+    # Explicit Negative (M_-): what the low-rank / single-version reading leaves unread
+    top4_energy = float(np.sum(p_eig[: min(4, len(p_eig))]))
+    residual_energy_unexplained = float(np.clip(1.0 - top4_energy, 0.0, 1.0))
+    # Cross-version discordance between spectral D12 (resampled to 15) and temporal phi15
+    d12_15 = np.interp(np.linspace(0, 1, 15), np.linspace(0, 1, D12_DIM), d12)
+    d12_15 = d12_15 / (float(d12_15.sum()) + 1e-12)
+    cross_version_discordance = float(0.5 * np.sum(np.abs(d12_15 - phi15)))
+    # Structured negative: high unexplained energy yet low entropy (not white noise!)
+    negative_structuredness = float(residual_energy_unexplained * (1.0 - spectral_entropy))
+
     return {
         "d12_vec": d12.astype(np.float32).tolist(),
         "d13_vec": d13.astype(np.float32).tolist(),
@@ -215,6 +250,9 @@ def compute_dodecatiad_signature(
         "svns_C": round(svns_c, 5),
         "spectral_entropy": round(spectral_entropy, 5),
         "pr_effective": round(pr_effective, 4),
+        "residual_energy_unexplained": round(residual_energy_unexplained, 5),
+        "cross_version_discordance": round(cross_version_discordance, 5),
+        "negative_structuredness": round(negative_structuredness, 5),
         "sketch_8192_sha256": sketch_sha,
         "sketch_norm": round(float(np.linalg.norm(sketch)), 5),
         "sketch_std": round(float(np.std(sketch)), 6),
@@ -231,7 +269,9 @@ def scan_repo_streaming(
     sketcher: NumpyTensorSketcher,
     max_files: int = 8,
     max_rows_per_file: int = 2048,
+    layer_depth: int = 1,
     allow_private: bool = False,
+    skip_keys: set[tuple[str, str, int]] | None = None,
 ) -> list[dict[str, Any]]:
     info = api.dataset_info(repo_id)
     is_private = bool(getattr(info, "private", False))
@@ -240,7 +280,6 @@ def scan_repo_streaming(
 
     tree = list(api.list_repo_tree(repo_id, repo_type="dataset", recursive=True))
     pq_files = [f for f in tree if hasattr(f, "path") and f.path.endswith(".parquet")]
-    # Deterministic evenly spaced selection across the repo
     if len(pq_files) > max_files:
         idxs = np.linspace(0, len(pq_files) - 1, max_files, dtype=int)
         pq_files = [pq_files[i] for i in idxs]
@@ -253,35 +292,60 @@ def scan_repo_streaming(
                 pf = pq.ParquetFile(fh)
                 num_rows = pf.metadata.num_rows
                 num_cols = len(pf.schema_arrow.names)
-                if num_rows == 0 or num_cols == 0:
+                n_rgs = pf.metadata.num_row_groups
+                if num_rows == 0 or num_cols == 0 or n_rgs == 0:
                     continue
                 schema_sig = "|".join(f"{n}:{t}" for n, t in zip(pf.schema_arrow.names, pf.schema_arrow.types))
                 schema_sha = hashlib.sha256(schema_sig.encode("utf-8")).hexdigest()[:16]
-                # Read only first batch up to max_rows_per_file (constant RAM, HTTP Range!)
-                batch_iter = pf.iter_batches(batch_size=min(max_rows_per_file, num_rows))
-                first_batch = next(batch_iter)
-                df = first_batch.to_pandas()
-            mat, missing_frac = _extract_numeric_matrix(df)
-            if mat.shape[0] < 2 or mat.shape[1] < 1:
-                continue
-            sig = compute_dodecatiad_signature(mat, missing_frac, sketcher)
-            rows_out.append({
-                "engine_version": ENGINE_VERSION,
-                "contract_version": CONTRACT_VERSION,
-                "indexed_utc": datetime.now(UTC).isoformat(),
-                "repo_id": repo_id,
-                "visibility": "private" if is_private else "public",
-                "file_path": fpath,
-                "payload_family": payload_family,
-                "epistemic_class": epistemic_class,
-                "num_rows_total": int(num_rows),
-                "num_rows_sampled": int(mat.shape[0]),
-                "num_cols": int(num_cols),
-                "schema_sha256": schema_sha,
-                "raw_hf_uri": f"hf://datasets/{repo_id}/{fpath}",
-                **sig,
-            })
-            print(f"  [OK] {repo_id}/{fpath} (rows={num_rows}, sampled={mat.shape[0]}, PR={sig['pr_effective']:.2f}, H={sig['spectral_entropy']:.3f})", flush=True)
+                # Layer 1: first batch (fast); Layer 2: up to 3 stratified row-groups (start, mid, end)
+                if layer_depth >= 2 and n_rgs >= 3:
+                    rg_idxs = sorted({0, n_rgs // 2, n_rgs - 1})
+                else:
+                    rg_idxs = [0]
+
+                # Column-pruned HTTP Range projection (avoids downloading 16,384-col wide files!)
+                all_names = list(pf.schema_arrow.names)
+                if len(all_names) > 64:
+                    col_idxs = np.linspace(0, len(all_names) - 1, 64, dtype=int)
+                    sel_cols = [all_names[i] for i in sorted(set(col_idxs.tolist()))]
+                else:
+                    sel_cols = all_names
+
+                for rg_idx in rg_idxs:
+                    if skip_keys and (repo_id, fpath, rg_idx) in skip_keys:
+                        continue
+                    if rg_idx == 0:
+                        batch_iter = pf.iter_batches(batch_size=min(max_rows_per_file, num_rows), columns=sel_cols)
+                        tbl = next(batch_iter)
+                        df = tbl.to_pandas()
+                    else:
+                        tbl = pf.read_row_group(rg_idx, columns=sel_cols)
+                        if tbl.num_rows > max_rows_per_file:
+                            tbl = tbl.slice(0, max_rows_per_file)
+                        df = tbl.to_pandas()
+                    mat, missing_frac = _extract_numeric_matrix(df)
+                    if mat.shape[0] < 2 or mat.shape[1] < 1:
+                        continue
+                    sig = compute_dodecatiad_signature(mat, missing_frac, sketcher)
+                    rows_out.append({
+                        "engine_version": ENGINE_VERSION,
+                        "contract_version": CONTRACT_VERSION,
+                        "layer_depth": layer_depth,
+                        "row_group_idx": rg_idx,
+                        "indexed_utc": datetime.now(UTC).isoformat(),
+                        "repo_id": repo_id,
+                        "visibility": "private" if is_private else "public",
+                        "file_path": fpath,
+                        "payload_family": payload_family,
+                        "epistemic_class": epistemic_class,
+                        "num_rows_total": int(num_rows),
+                        "num_rows_sampled": int(mat.shape[0]),
+                        "num_cols": int(num_cols),
+                        "schema_sha256": schema_sha,
+                        "raw_hf_uri": f"hf://datasets/{repo_id}/{fpath}",
+                        **sig,
+                    })
+                    print(f"  [OK] {repo_id}/{fpath} [rg={rg_idx}] (rows={num_rows}, sampled={mat.shape[0]}, PR={sig['pr_effective']:.2f}, H={sig['spectral_entropy']:.3f})", flush=True)
         except Exception as exc:
             print(f"  [WARN] {repo_id}/{fpath}: {exc}", flush=True)
     return rows_out
@@ -373,7 +437,10 @@ def run_falsifiable_tests(records: list[dict[str, Any]], seed: int = 42) -> dict
 def main() -> int:
     ap = argparse.ArgumentParser(description="Dodecatiad Topological Super-Index Engine (Zero-Download Upstream)")
     ap.add_argument("--pilot", action="store_true", help="Run Phase 1 Pilot across 5 representative public datasets")
-    ap.add_argument("--max-files", type=int, default=6, help="Max Parquet files sampled per repo")
+    ap.add_argument("--phase2-public", action="store_true", help="Run Phase 2 across all 46 public HF Parquet datasets")
+    ap.add_argument("--schema-inv", type=Path, default=DEFAULT_SCHEMA_INV, help="HF Parquet schema inventory JSON")
+    ap.add_argument("--layer-depth", type=int, default=1, choices=(1, 2), help="1=file-level, 2=stratified row-groups")
+    ap.add_argument("--max-files", type=int, default=4, help="Max Parquet files sampled per repo")
     ap.add_argument("--max-rows", type=int, default=2048, help="Max rows streamed per Parquet file")
     ap.add_argument("--out-dir", type=Path, default=Path("/content/omni_worker/data/dodecatiad_superindex_pilot"))
     ap.add_argument("--upload-repo", type=str, default="", help="Optional HF dataset repo to publish public super-index")
@@ -384,18 +451,35 @@ def main() -> int:
     api = HfApi()
     sketcher = NumpyTensorSketcher(dim=8192, seed=42)
 
+    if args.phase2_public:
+        inv = json.loads(args.schema_inv.read_text(encoding="utf-8"))
+        targets = []
+        for item in inv:
+            if item.get("private"):
+                continue
+            s = item.get("sample_schema") or {}
+            if s.get("num_rows", 0) < 2 or s.get("num_cols", 0) < 1:
+                continue
+            cols = [c[0] for c in (s.get("cols_head") or [])]
+            fam, ep = classify_repo(item["id"], cols)
+            targets.append((item["id"], fam, ep))
+        print(f"[PHASE 2] Targeting {len(targets)} public HF Parquet datasets (layer_depth={args.layer_depth}, max_files={args.max_files})", flush=True)
+    else:
+        targets = PILOT_REPOS
+
     all_records: list[dict[str, Any]] = []
-    targets = PILOT_REPOS if args.pilot else PILOT_REPOS
     for repo_id, fam, ep_cls in targets:
         print(f"\n>>> Streaming {repo_id} [{fam} | {ep_cls}]", flush=True)
         recs = scan_repo_streaming(
             fs, api, repo_id, fam, ep_cls, sketcher,
-            max_files=args.max_files, max_rows_per_file=args.max_rows, allow_private=False,
+            max_files=args.max_files, max_rows_per_file=args.max_rows,
+            layer_depth=args.layer_depth, allow_private=False,
         )
         all_records.extend(recs)
 
     tests = run_falsifiable_tests(all_records)
-    tests_path = args.out_dir / "pilot_falsifiable_tests_20261206.json"
+    tests_name = "phase2_public_falsifiable_tests_20261206.json" if args.phase2_public else "pilot_falsifiable_tests_20261206.json"
+    tests_path = args.out_dir / tests_name
     tests_path.write_text(json.dumps(tests, indent=2, ensure_ascii=False), encoding="utf-8")
 
     # Strip raw numpy sketch before Parquet serialization
@@ -403,7 +487,7 @@ def main() -> int:
     df_out = pd.DataFrame(clean_records)
     pq_path = args.out_dir / "superindex_catalog.parquet"
     df_out.to_parquet(pq_path, index=False, compression="zstd")
-    print(f"\n[DONE] Saved {len(df_out)} super-index rows -> {pq_path} ({pq_path.stat().st_size} bytes)")
+    print(f"\n[DONE] Saved {len(df_out)} super-index rows across {df_out['repo_id'].nunique()} repos -> {pq_path} ({pq_path.stat().st_size} bytes)")
     print(json.dumps(tests, indent=2))
 
     if args.upload_repo:
@@ -414,7 +498,7 @@ def main() -> int:
                 path_in_repo=p.name,
                 repo_id=args.upload_repo,
                 repo_type="dataset",
-                commit_message=f"feat(superindex): upload {p.name} ({ENGINE_VERSION}, {len(df_out)} files)",
+                commit_message=f"feat(superindex): upload {p.name} ({ENGINE_VERSION}, {len(df_out)} rows, {df_out['repo_id'].nunique()} public repos)",
             )
         print(f"[HF] Uploaded public super-index to https://huggingface.co/datasets/{args.upload_repo}")
     return 0
