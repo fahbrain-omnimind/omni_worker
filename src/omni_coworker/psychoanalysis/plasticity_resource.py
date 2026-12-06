@@ -332,6 +332,32 @@ def assess_homeostasis(inputs: HomeostasisInputs) -> ResourceAssessment:
     )
 
 
+def _derive_vram_ratio(soma: dict[str, Any], homeo: dict[str, Any]) -> float:
+    """Deriva vram_ratio a partir de soma/homeostasis com fallback explícito."""
+    raw = soma.get("vram_ratio")
+    if raw is not None:
+        return _clip01(float(raw))
+    used = soma.get("gpu_vram_used_gb")
+    total = soma.get("gpu_vram_total_gb")
+    if used is not None and total is not None and float(total) > 0.0:
+        return _clip01(float(used) / float(total))
+    vram_pct = (homeo.get("metrics") or {}).get("vram_percent")
+    if vram_pct is not None:
+        return _clip01(float(vram_pct) / 100.0)
+    return 0.0
+
+
+def _derive_temp_ratio(soma: dict[str, Any], thermal_ceiling_c: float = 85.0) -> float:
+    """Deriva temp_ratio a partir de soma.temp_ratio ou gpu_temp_c."""
+    raw = soma.get("temp_ratio")
+    if raw is not None:
+        return _clip01(float(raw))
+    temp_c = soma.get("gpu_temp_c")
+    if temp_c is not None and thermal_ceiling_c > 0.0:
+        return _clip01(float(temp_c) / thermal_ceiling_c)
+    return 0.0
+
+
 def assess_worker_bundle(bundle: dict[str, Any]) -> list[ResourceAssessment]:
     """Agrega o snapshot do kernel em posturas (lista ordenada por lane).
 
@@ -340,7 +366,8 @@ def assess_worker_bundle(bundle: dict[str, Any]) -> list[ResourceAssessment]:
     """
     soma = bundle.get("soma") or {}
     homeo = bundle.get("homeostasis") or {}
-    vram_ratio = _clip01(float(soma.get("vram_ratio", 0.0)))
+    vram_ratio = _derive_vram_ratio(soma, homeo)
+    temp_ratio = _derive_temp_ratio(soma)
     assessments = [
         assess_vram_pressure(VramPressureInputs(
             vram_ratio=vram_ratio,
@@ -354,7 +381,7 @@ def assess_worker_bundle(bundle: dict[str, Any]) -> list[ResourceAssessment]:
             divergent_layer=bool(soma.get("divergent_layer", False)),
         )),
         assess_thermal(ThermalInputs(
-            temp_ratio=_clip01(float(soma.get("temp_ratio", 0.0))),
+            temp_ratio=temp_ratio,
             throttling=bool(soma.get("throttling", False)),
         )),
         assess_homeostasis(HomeostasisInputs(

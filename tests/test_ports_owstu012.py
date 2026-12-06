@@ -128,3 +128,34 @@ def test_worker_bundle_aggregates():
     assert by_lane["vram_pressure"] == ResourcePosture.HOLD_BOUNDARY
     assert by_lane["thermal"] == ResourcePosture.READY_TO_PROTOTYPE
     assert all(a.to_dict()["lane"] for a in out)
+
+
+def test_worker_bundle_derives_vram_and_temp_from_kernel_soma_fields():
+    bundle = {
+        "soma": {
+            "gpu_vram_used_gb": 21.851,
+            "gpu_vram_total_gb": 24.153,
+            "gpu_temp_c": 74.0,
+        },
+        "homeostasis": {"state": "optimal", "producing": False},
+    }
+    out = assess_worker_bundle(bundle)
+    by_lane = {a.lane.value: a for a in out}
+    assert by_lane["vram_pressure"].posture == ResourcePosture.HOLD_BOUNDARY
+    assert by_lane["vram_pressure"].confidence > 0.9
+    assert by_lane["thermal"].posture == ResourcePosture.CONTEXT_REQUIRED
+    assert by_lane["thermal"].confidence > 0.8
+
+
+def test_worker_bundle_falls_back_to_homeostasis_vram_percent():
+    bundle = {
+        "soma": {},
+        "homeostasis": {
+            "state": "optimal",
+            "metrics": {"vram_percent": 92.0},
+        },
+    }
+    out = assess_worker_bundle(bundle)
+    by_lane = {a.lane.value: a for a in out}
+    assert by_lane["vram_pressure"].posture == ResourcePosture.HOLD_BOUNDARY
+    assert by_lane["vram_pressure"].confidence == 0.92
