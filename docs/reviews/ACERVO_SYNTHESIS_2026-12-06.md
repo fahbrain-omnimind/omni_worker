@@ -3333,3 +3333,153 @@ O estudo investiga o desequilíbrio entre a oferta de conquistas científicas e 
 *   **Princípio de Landauer:** Dissipação de calor $\Delta E = KT \ln 2$ por bit perdido.
 *   **Lógica Reversível:** Garante que o número de entradas seja igual ao de saídas, permitindo a recuperação de dados e evitando a perda de informação (e consequente dissipação térmica).
 *   **HCS (Hybrid CMOS-SET):** Combina a alta velocidade/ganho do CMOS com o baixo consumo/escala nano do SET.
+
+
+### Corpus Card — `Design-and-reliability-assessment-of-an-ultra-thin-_2024_Memories---Material.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Design-and-reliability-assessment-of-an-ultra-thin-_2024_Memorie_a7db9a9e.md`
+
+### Síntese de Literatura: Transistores Bipolares de Corpo Ultra-Fino
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe o design e a avaliação de transistores bipolares (BJT) de corpo ultra-fino sobre isolante (SOI) para aplicações de sinais mistos. A tese central é que a redução da espessura do corpo do dispositivo (scaling da base física para 30 nm) e o uso de técnicas de dopagem eletrostática (sem necessidade de implantação iônica) superam as limitações de ganho e frequência de designs anteriores, mantendo a compatibilidade com tecnologia CMOS.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Técnicas de Dopagem:** WED (*Work Function-induced Electrostatic Doping*) e BED (*Bias-induced Electrostatic Doping*).
+*   **Métricas de Desempenho:** 
+    *   Ganho de corrente de pico ($\beta$) $> 1100$.
+
+
+### Corpus Card — `Erratum-regarding-missing-Declaration-of-Compet_2024_Memories---Materials--D.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Erratum-regarding-missing-Declaration-of-Compet_2024_Memories---_12d55f7b.md`
+
+### Síntese de Literatura: Erratum de Declaração de Conflito de Interesses
+
+**1. Tema & Tese**
+`[DADO]` O documento é uma errata formal publicada na revista *Memories - Materials, Devices, Circuits and Systems* (Elsevier, 2024). A tese central não é técnica-científica, mas administrativa: a correção de omissões em artigos previamente publicados, visando incluir as **Declarações de Conflito de Interesses** (ausentes nas versões originais) para garantir a integridade ética e a transparência acadêmica.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Métrica de Integridade:** Presença de *Competing Interest Statements* (Declarações de Interesses Conflitantes).
+*   **Escopo Temático (Artigos Corrigidos):**
+    *   Arquiteturas de memória (3G_DFM, 6T/8T Hybrid, MLC-PCM).
+
+
+### Corpus Card — `First-passage-times-of-charge-transpor_2024_Memories---Materials--Devices--C.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/First-passage-times-of-charge-transpor_2024_Memories---Materials_95c6a875.md`
+
+### Síntese de Literatura: Ryazanov (2024)
+
+**1. Tema & Tese**
+`[DADO]` O artigo investiga a relação entre o **Tempo de Primeiro Passagem (FPT)** de processos estocásticos e a **mudança de entropia** no sistema. A tese central é que o procedimento padrão de calcular o FPT médio (assumindo $\gamma = 0$, onde $\gamma$ é o parâmetro termodinâmico conjugado) ignora a produção de entropia inerente ao processo, o que distorce o valor real do FPT em sistemas reais, como o transporte de elétrons em *double dots* metálicos.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **FPT (First-Passage Time):** Tempo necessário para um processo $N(t)$ atingir um valor alvo.
+*   **$\gamma$ (Parâmetro Conjugado):** Parâmetro termodinâmico não-zero, proporcional à produção de entropia e fluxos, que atua como o parâmetro de transformada de Laplace da distribuição de FPT.
+*   **Distribuição de Probabilidade $P_N(t)$:** Probabilidade de o processo atingir o valor $N$ no tempo $t$.
+
+
+### Corpus Card — `Frequency-selective-asymmetric-coupled-fed--_2024_Memories---Materials--Devi.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Frequency-selective-asymmetric-coupled-fed--_2024_Memories---Mat_264ef274.md`
+
+### Síntese de Literatura: Antenas ACS via Manufatura Aditiva
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe o desenvolvimento de antenas de microfita com alimentação acoplada assimétrica (ACS) operando das bandas L a K. A tese central é que a utilização de **manufatura aditiva** (impressão por jato de aerossol com tinta de prata e impressão em tela com pasta de cobre) em substratos flexíveis (FR4) permite a criação de sensores biomédicos e dispositivos vestíveis de baixo custo, alta eficiência e biocompatibilidade, mantendo alta fidelidade entre simulação (HFSS) e fabricação real.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Técnicas de Deposição:** *Aerosol Jet Printing* (não-contato, alta resolução) e *Screen Printing* (contato, baixo custo).
+*   **Métricas de Desempenho:** Coeficiente de reflexão ($S_{11}$), Perda de retorno (*Return Loss*) $\leq -10\text{ dB}$, Ganho e Padrões de Radiação.
+*   **Materiais:** Substrato flexível FR4 ($0.1\text{ mm}$ de espessura), tinta de nanopartículas de prata e pasta de cobre.
+
+
+### Corpus Card — `Fully-active-and-highly-reliable-combined-r_2024_Memories---Materials--Devic.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Fully-active-and-highly-reliable-combined-r_2024_Memories---Mate_f5687b25.md`
+
+### Síntese de Literatura: CMOS Ring VCO (Rezaei et al., 2024)
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um oscilador de anel CMOS (VCO) altamente confiável e estável, utilizando um loop de oscilação combinado que integra dois tipos de estágios de atraso (delay stages) distintos. A tese central é que a combinação de um inversor rápido (sensível a variações de tensão/temperatura) com um inversor *current-starved* (lento, mas estável) permite que os efeitos de atraso se cancelem mutuamente, mitigando a sensibilidade a interferências externas e resolvendo o *tradeoff* entre velocidade e estabilidade.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Métrica de Desempenho:** Estabilidade da frequência de oscilação frente a variações de tensão de alimentação ($V_{dd}$) e temperatura ($T$).
+*   **Mecanismo de Compensação:** Uso de redes RC baseadas em MOSFETs para atuar como diferenciadores, acelerando a resposta transitória.
+*   **Configuração de Delay:** Combinação de inversores básicos (rápidos/instáveis) + inversores *current-starved* (lentos/estáveis) + técnica de *Negative Skewed Delay* (NSD).
+
+
+### Corpus Card — `Improving-signal-isolation-in-hybrid-RF-dup_2024_Memories---Materials--Devic.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Improving-signal-isolation-in-hybrid-RF-dup_2024_Memories---Mate_55ac2aeb.md`
+
+### Síntese de Literatura: Hybrid RF Duplexers & Signal Isolation
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe o design de um duplexer de RF passivo híbrido, integrado a um filtro passa-faixa (band-pass) e um filtro de banda de rejeição (notch), utilizando tecnologia microstrip. A tese central é que a melhoria no isolamento de sinal via filtragem avançada minimiza a interferência (crosstalk) e o ruído, aumentando a integridade de dados e a confiabilidade em sistemas de memória e computação *in-memory*.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Métricas de Desempenho:** Isolamento de sinal, parâmetros de espalhamento (S-parameters), coeficiente de impedância e atraso de tempo (time delay).
+*   **Componentes:** Ressonadores pareados complementares (para aumentar impedância/diminuir admitância), filtro passa-faixa e filtro notch.
+*   **Tecnologia:** Substrato monolayer via método de impedância escalonada (step impedance method) para ramificação de sinal.
+
+
+### Corpus Card — `Integrating-convolutional-neural-networks-for-impr_2024_Memories---Materials.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Integrating-convolutional-neural-networks-for-impr_2024_Memories_77c86b56.md`
+
+### Síntese de Literatura: CNNs para Dados Desbalanceados
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe um framework baseado em Redes Neurais Convolucionais (CNNs) para mitigar o problema de **dados desbalanceados** no contexto da Engenharia de Software (ex: detecção de bugs, qualidade de código). A tese central é que, ao focar na melhoria da representação de características (*feature representation*) diretamente no processamento de dados, em vez de apenas manipular a distribuição (oversampling/undersampling), as CNNs superam métodos tradicionais, especialmente na precisão de classes minoritárias.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Problema Central:** Desbalanceamento de classes (distribuição desigual que enviesa a classificação).
+*   **Métricas de Performance (Comparativo):**
+    *   **Acurácia:** O modelo proposto atingiu até 93.8% (comparado a 89.1% do Inception-v3).
+
+
+### Corpus Card — `Performance-assessment-of-InGaAs-SOI-FinFET-for_2024_Memories---Materials--D.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Performance-assessment-of-InGaAs-SOI-FinFET-for_2024_Memories---_3cdcd14a.md`
+
+### Síntese de Literatura: InGaAs–SOI–FinFET
+
+**1. Tema & Tese**
+`[DADO]` O estudo avalia o desempenho de um transistor **InGaAs–SOI–FinFET** (Indium Gallium Arsenide sobre Isolante) com gate de material **high-k** ($HfO_2$) em escala de 7 nm. A tese é que a substituição do silício pelo semicondutor III-V (InGaAs) e o uso de dielétricos de alta constante permitem aumentar significativamente a corrente de dreno ($I_{DS}$) e a capacidade de comutação (*switching*), reduzindo o consumo de energia e mitigando efeitos de canal curto (SCEs).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Materiais:** $In_{0.53}Ga_{0.47}As$ (canal), $HfO_2$ (gate dielectric, $\kappa \approx 25$), SOI (substrato).
+*   **Métricas de Desempenho:**
+    *   $I_{ON}$ (Corrente de On) e $I_{DS}$ (Corrente de dreno): Aumento de $\sim 75\%$ a $77\%$.
+
+
+### Corpus Card — `Programmable-delay-line-with-inherent-_2024_Memories---Materials--Devices--C.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Programmable-delay-line-with-inherent-_2024_Memories---Materials_77606712.md`
+
+### Síntese de Literatura: Delay Line com DCC Inerente
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta um novo design de **linha de atraso programável (delay line)** com correção de ciclo de trabalho (**DCC - Duty Cycle Correction**) inerente, integrada para sistemas de interface de memória de alta largura de banda (HBM2E). A tese central é que a implementação de DCC diretamente na linha de atraso do controlador de memória compensa distorções de ciclo de trabalho (DCD) causadas por redes de clock externas (DRAM), melhorando as margens de tempo (*timing margins*) sem o alto consumo de energia de arquiteturas de malha fechada.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura de Atraso:** Dividida em *Coarse Delay* (cascata de portas NAND/NOR para grandes passos) e *Fine Delay* (estágios de inversores empilhados para passos finos).
+*   **Mecanismo DCC:** Utiliza o empilhamento de transistores (NMOS/PMOS) para ajustar as taxas de subida/descida (*slew rates*), atuando como resistores programáveis para manter a linearidade.
+*   **Métricas de Desempenho:**
+
+
+### Corpus Card — `RRAM-based-processing-in-memory-for-efficien_2024_Memories---Materials--Devi.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/RRAM-based-processing-in-memory-for-efficien_2024_Memories---Mat_ea892fb6.md`
+
+### Síntese de Literatura: RRAM-based PIM para Visão Inteligente
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe uma metodologia de **Processing-in-Memory (PIM)** baseada em memristores de óxido metálico (RRAM) para o pré-processamento de dados visuais diretamente no sensor (*on-sensor*). A tese central é que a integração de hardware RRAM permite o aumento de contraste de imagens em baixa luminosidade (low-light) de forma eficiente, mimetizando o pipeline do sistema visual biológico para reduzir o custo de transmissão de dados e melhorar a precisão de redes neurais (ANN) em tarefas de reconhecimento de objetos na borda (*edge*).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Mecanismo:** Modulação de condutância em RRAMs não-filamentares para realizar transformações não-lineares de contraste.
+*   **Métricas de Qualidade de Imagem:** GLCM (matriz de coocorrência de níveis de cinza), RMS, PSNR e SSIM.
+*   **Desempenho de Redes (ANN):**
