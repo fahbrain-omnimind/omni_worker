@@ -221,3 +221,16 @@ def test_self_review_due_cooldown(monkeypatch):
     assert scheduler._self_review_due(200.0) is True
     assert scheduler._self_review_due(200.0) is False
     assert scheduler._self_review_due(10.0) is False
+
+
+def test_status_returns_locked_snapshot_while_cycle_lock_held(monkeypatch):
+    monkeypatch.setitem(scheduler._STATE, "cycles", 7)
+    monkeypatch.setitem(scheduler._STATE, "last_bundle", {"published_topics": ["a"]})
+    # status() must not deadlock even if _CYCLE_LOCK is held by another thread
+    assert scheduler._CYCLE_LOCK.acquire(blocking=False)
+    try:
+        st = scheduler.status()
+        assert st["cycles"] == 7
+        assert st["last_bundle_topics"] == ["a"]
+    finally:
+        scheduler._CYCLE_LOCK.release()

@@ -34,6 +34,7 @@ _STATE: dict[str, Any] = {"cycles": 0, "errors": 0, "last_bundle": None,
                         "last_ts": None, "last_duration_s": None}
 _HOMEOSTASIS: Any = None
 _CYCLE_LOCK = threading.Lock()
+_STATE_LOCK = threading.Lock()
 _LAST_ACT_TS: float | None = None
 _LAST_SELF_REVIEW_TS = 0.0
 _MIN_ACT_TS = 946684800.0  # 2000-01-01: timestamps anteriores são inválidos
@@ -343,18 +344,21 @@ def _run_cycle() -> dict[str, Any]:
         except Exception:
             logger.exception("ignition.cycle failed")
         bundle["published_topics"] = publish_feedback(bundle)
-        _STATE["last_bundle"] = bundle
+        with _STATE_LOCK:
+            _STATE["last_bundle"] = bundle
     except Exception as e:  # noqa: BLE001 -- ciclo ruim não derruba o daemon
-        _STATE["errors"] += 1
+        with _STATE_LOCK:
+            _STATE["errors"] += 1
         bundle = {"ts": t0, "error": f"{type(e).__name__}: cycle_error"}
         try:
             from ..agency import rca
             rca.register_failure("kernel.cycle", str(e), t0)
         except Exception:
             logger.exception("rca.register_failure failed")
-    _STATE["cycles"] += 1
-    _STATE["last_ts"] = t0
-    _STATE["last_duration_s"] = round(time.time() - t0, 3)
+    with _STATE_LOCK:
+        _STATE["cycles"] += 1
+        _STATE["last_ts"] = t0
+        _STATE["last_duration_s"] = round(time.time() - t0, 3)
     return bundle
 
 
@@ -389,10 +393,12 @@ class KernelDaemon:
 
 def status() -> dict[str, Any]:
     """Daemon status for /kernel/daemon."""
+    with _STATE_LOCK:
+        snap = dict(_STATE)
     return {
         "interval_s": INTERVAL_S,
-        **_STATE,
-        "last_bundle_topics": (_STATE["last_bundle"] or {}).get("published_topics"),
+        **snap,
+        "last_bundle_topics": (snap.get("last_bundle") or {}).get("published_topics"),
     }
 
 

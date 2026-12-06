@@ -169,8 +169,8 @@ def _query_vram_gb() -> tuple[float, float]:
             text=True,
             timeout=3,
         ).strip()
-        used_mb, _ = [float(x.strip()) for x in out.splitlines()[0].split(",")]
-        return round(used_mb / 1024.0, 2), round(used_mb / 1024.0, 2)
+        used_mb, total_mb = [float(x.strip()) for x in out.splitlines()[0].split(",")]
+        return round(used_mb / 1024.0, 2), round(total_mb / 1024.0, 2)
     except (subprocess.SubprocessError, OSError, ValueError):
         return 0.0, 0.0
 
