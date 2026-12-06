@@ -223,7 +223,24 @@ def main(argv: list[str] | None = None) -> int:
     p_missions = sub.add_parser("missions", help="Print teleology missions as JSON")
     p_missions.set_defaults(func=lambda a: missions())
 
-    args = parser.parse_args(argv)
+    p_hg = sub.add_parser(
+        "hypergraph",
+        help="Read-only typed queries over data/symbolic_hypergraph.json, bus & daemons",
+        add_help=False,
+    )
+    p_hg.set_defaults(func=None)
+
+    if argv is None:
+        import sys as _sys
+        raw_argv = _sys.argv[1:]
+    else:
+        raw_argv = list(argv)
+
+    if raw_argv and raw_argv[0] == "hypergraph":
+        from .store.hypergraph_query import run_hypergraph_cli
+        return run_hypergraph_cli(raw_argv[1:])
+
+    args = parser.parse_args(raw_argv)
     func = getattr(args, "func", None)
     if func is None:
         parser.print_help()

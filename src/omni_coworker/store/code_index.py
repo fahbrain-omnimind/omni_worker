@@ -645,25 +645,53 @@ def build_symbolic_hypergraph(
             if tid not in tables:
                 tables.append(tid)
 
-        for route_match in re.findall(r'@\w+\.(?:get|post|put|delete)\(\s*["\']([^"\']+)["\']', src):
-            rid = f"route:{route_match}"
-            nodes.setdefault(rid, {"id": rid, "kind": "endpoint", "path": route_match})
+        router_prefixes: dict[str, str] = {}
+        for var_name, pfx in re.findall(
+            r"([a-zA-Z_][a-zA-Z0-9_]*)\s*=\s*APIRouter\([^)]*prefix\s*=\s*[\"']([^\"']+)[\"']",
+            src,
+        ):
+            router_prefixes[var_name] = pfx.rstrip("/")
+
+        for var_name, route_match in re.findall(
+            r"@(\w+)\.(?:get|post|put|delete|patch|websocket)\(\s*[\"']([^\"']+)[\"']",
+            src,
+        ):
+            pfx = router_prefixes.get(var_name, "")
+            if pfx and not route_match.startswith(pfx):
+                full_route = f"{pfx}{route_match}" if route_match.startswith("/") else f"{pfx}/{route_match}"
+            else:
+                full_route = route_match
+            rid = f"route:{full_route}"
+            nodes.setdefault(rid, {"id": rid, "kind": "endpoint", "path": full_route, "module": rel})
             if rid not in routes:
                 routes.append(rid)
+
+        rel_parts = list(Path(rel).with_suffix("").parts)
+        pkg_parts = rel_parts[:-1] if rel_parts and rel_parts[-1] != "__init__" else rel_parts[:-1]
 
         for node in ast.walk(tree):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 kind = "class" if isinstance(node, ast.ClassDef) else "function"
                 did = f"{kind}:{rel}:{node.name}"
-                if len(defs) < 25:
+                if len(defs) < 40:
                     defs.append(did)
                     nodes.setdefault(did, {"id": did, "kind": kind, "name": node.name, "module": rel})
-            elif isinstance(node, ast.ImportFrom) and node.module and ("omni_coworker" in node.module or (node.level and node.level > 0)):
-                imp = f"import:{node.module}"
-                if imp not in imports:
-                    imports.append(imp)
+            elif isinstance(node, ast.ImportFrom):
+                resolved_mod: str | None = None
+                if node.level and node.level > 0:
+                    up = max(0, node.level - 1)
+                    base = pkg_parts[: len(pkg_parts) - up] if up <= len(pkg_parts) else []
+                    tail = [node.module] if node.module else []
+                    resolved_mod = ".".join(["omni_coworker", *base, *tail])
+                elif node.module and "omni_coworker" in node.module:
+                    resolved_mod = node.module
+                if resolved_mod:
+                    imp = f"import:{resolved_mod}"
+                    if imp not in imports and len(imports) < 20:
+                        imports.append(imp)
+                        nodes.setdefault(imp, {"id": imp, "kind": "import", "target": resolved_mod})
 
-        members = [mod_id, *defs[:12], *imports[:8], *tables, *routes, *concepts]
+        members = [mod_id, *defs, *imports, *tables, *routes, *concepts]
         if len(members) > 1:
             hyperedges.append(
                 {
@@ -671,6 +699,8 @@ def build_symbolic_hypergraph(
                     "subpackage": subpkg,
                     "module": rel,
                     "members": members,
+                    "defs": defs,
+                    "imports": [i.removeprefix("import:") for i in imports],
                     "concepts": [c.removeprefix("concept:") for c in concepts],
                     "tables": [t.removeprefix("table:") for t in tables],
                     "routes": [r.removeprefix("route:") for r in routes],
@@ -679,7 +709,7 @@ def build_symbolic_hypergraph(
             )
 
     graph = {
-        "version": "1.0",
+        "version": "1.1",
         "node_count": len(nodes),
         "hyperedge_count": len(hyperedges),
         "redactions_total": redactions_total,
@@ -692,6 +722,7 @@ def build_symbolic_hypergraph(
         "routes": sorted(
             [n["path"] for n in nodes.values() if n.get("kind") == "endpoint"]
         ),
+        "nodes": nodes,
         "hyperedges": hyperedges,
     }
     # Restrict permissions (0o600: read/write by owner only) to prevent
