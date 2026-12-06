@@ -228,3 +228,38 @@ _Pendente — consolidar após execução._
 ### `src/omni_coworker/kernel_hooks/astro_d15.py`
 
 - **P2 L85–93**: `_kepler_eccentric_anomaly` — iteração de Newton-Raphson com 12 iterações fixas; para `e→1` (Mercúrio e=0.2056) converge, mas sem garantia numérica; `abs(delta) < 1e-12` pode falhar em precisão simples. [INTERPRETAÇÃO]
+
+
+## Batch 2 — kernel_daemon (12 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+**GRUPO `kernel_daemon` — RESUMO (5 linhas)**  
+O grupo implementa o daemon de feedback mínimo da máquina (CPU/RAM/GPU) com ciclo de 60s: coleta incremental de ativações (jsonl tail), affect/soul/soma in-process, snapshot da malha, agregação numpy, publicação `kernel.*` no bus, e pipeline enriquecido (homeostase, Φ-meta, IIT-3.0, regime Page-Hinkley, metastabilidade, ignição GWT-lite, freud10d, dodecatíade transcendente, self-review). Arquitetura bem particionada, mas acoplamento temporal forte no scheduler (ordem fixa, efeitos colaterais em `_run_cycle`), estado global mutável (`_PREV`, `_STATES`, `_COHERENCE`), e vários tópicos publicados sem consumidores visíveis. Riscos P0 em offset de log, timeout HTTP, e reentrada de ciclo.
+
+---
+
+### `src/omni_coworker/kernel_daemon/__init__.py` (21 linhas)
+- **P1 L18-19**: Exporta `KernelDaemon`, `collect_cycle`, `status` — mas `scheduler.status` expõe `_STATE` mutável global sem cópia defensiva; consumidor externo pode mutar estado interno.  
+- **Gap**: Nenhum tópico `kernel.*` consumido aqui; apenas exporta símbolos.  
+- **Melhoria**: Retornar `dict(status())` (cópia rasa) em `status()` ou tornar `_STATE` privado com accessor thread-safe.  
+- **Corpus**: [INTERPRETAÇÃO] Livro §17 "Corpo como Sistema de Continuidade" — infraestrutura de persistência soberana exige isolamento de estado compartilhado.
+
+### `src/omni_coworker/kernel_daemon/api.py` (25 linhas)
+- **P2 L17-19**: `kernel_daemon_status()` retorna `scheduler.status()` direto — expõe contadores internos (`cycles`, `errors`) e `last_bundle` potencialmente grande sem paginação; vazamento de informação operacional.  
+- **Gap**: Endpoint `POST /daemon/run` dispara ciclo sob demanda mas não retorna o bundle produzido (apenas status), dificultando debugging on-demand.  
+- **Melhoria**: Adicionar `?include_bundle=true` e limitar tamanho do `last_bundle` (ex.: só `published_topics` + `ts`).  
+- **Corpus**: [DADO] Livro §17 — "registro simbólico: formalismo da Dodecatíade, índice Φ_OM e gramática ontológica" — API deve expor métricas canonizadas, não estado bruto.
+
+### `src/omni_coworker/kernel_daemon/collector.py` (176 linhas)
+- **P0 L46-50**: Leitura de offset falha silenciosamente (`offset=0`) — se arquivo de offset corrompido, re-lê todo o jsonl duplicando registros no bundle; afeta `features._PREV` e drift.  
+- **P1 L123-125**: `httpx.get` sem `follow_redirects` nem validação de certificado — SSRF potencial se `_base_for_role` retornar host controlado.  
+- **P1 L58-68**: `errors="replace"` mascara corrupção de encoding; linhas inválidas são ignoradas sem métrica de taxa de erro.  
+- **Gap**: `soul._compute_state()` e `soma.probe.probe()` chamados in-process mas falhas logadas como `exception` (stack trace) — ruído em produção; `mesh.snapshot()` falha só `warning`.  
+- **Melhoria**: Adicionar contador `offset_read_errors`/`json_decode_errors` no bundle; validar URL com allowlist de hosts; unificar log level para `warning` com contagem.  
+- **Corpus**: [DADO] Livro §17 — "Propriocepção técnica: sensores térmicos, RAPL e métricas de PSI" — collector é a camada de sensores; erros de leitura = perda de propriocepção.
+
+### `src/omni_coworker/kernel_daemon/features.py` (109 linhas)
+- **P1 L28**: `_PREV` global mutável — não thread-safe; `run_cycle` usa `threading.Lock` mas `_PREV` acessado fora do lock em `aggregate` (chamado dentro do lock, ok), porém se `aggregate` for chamado externamente (testes) race condition.  
+- **P2 L54-55**: `gen_tokens_max` usa `max((g for g in gens if isinstance(g, int)), default=None)` — se `gens` vazio ou só `None`, `max` com generator vazio + `default` funciona mas `gens` pode conter `float`; coerção implícita.  
+- **P2 L104-107**: `producing` considera GPU `util_percent > 5.0` — threshold hardcoded sem env var; L4 pode saturar VRAM com util% baixo (mem-bound).  
+- **Gap**: `mesh_topics` apenas lista chaves — não expõe contagem de eventos por tópico nem latência de publicação; consumidores não sabem volume.  
