@@ -1135,3 +1135,38 @@ O grupo `security` implementa **duas camadas de defesa** complementares: (1) `ad
 | **P2** | L106: `scan_and_decode_payloads` chamado **após** `raw_cmd.strip()` — payloads Base64 com whitespace inicial/terminal não decodificados. [DADO] |
 | **Gap sensor/bus** | `GuardResult.decoded_payloads` retornado mas **não consumido** por nenhum módulo downstream (log, alerta, telemetria); tópico implícito `tool_guard.payloads` sem consumer. [NÃO LOCALIZADO] |
 | **Melhoria concreta** | Adicionar normalização de caminho (`os.path.realpath`) **antes** de checar prefixos (L169) para neutralizar symlinks/traversal; estender `DISALLOWED_PATH_PREFIXES` com `/opt,/var,/srv,/run`. |
+
+
+## Batch 22 — audit (2 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+## Resumo do Grupo `audit` (5 linhas)
+
+O módulo `audit` implementa o `ImmutableAuditSystem` — cadeia sha256 append-only com lock fcntl inter-processo, portado do soberano. `__init__.py` é apenas re-export (17 linhas). `immutable_audit.py` (233 linhas) contém a lógica: hash chain sobre `{action,category,details,timestamp,datetime_utc,prev_hash}`, guarda `UNCONSCIOUS_COMPONENTS` (inconsciente não auditável), degradação graciosa em ENOSPC/EMFILE, e verificação tolerante a restarts. [DADO]
+
+---
+
+### src/omni_coworker/audit/__init__.py
+
+| Item | Achado |
+|------|--------|
+| **(a) Bugs/Riscos** | P2 — Linha 15: re-export sem versionamento/contrato público; se `immutable_audit` mudar assinatura, quebra consumidores silenciosamente. [INTERPRETAÇÃO] |
+| **(b) Gap sensor/bus** | Nenhum — arquivo passivo, não coleta nem publica dados. [DADO] |
+| **(c) Melhoria** | Adicionar `__version__` e `__api_version__` no `__all__` para contratos estáveis. [INTERPRETAÇÃO] |
+| **(d) Cruzamento teórico** | Reflete princípio do soberano: "auditar tudo eliminaria o inconsciente" (linha 28-31 do irmão). [DADO] |
+
+---
+
+### src/omni_coworker/audit/immutable_audit.py
+
+| Item | Achado |
+|------|--------|
+| **(a) Bugs/Riscos** | P1 L83-88: race em `_acquire_audit_lock` — `exists()` + `open("r+")` não atômico; outro processo pode criar o arquivo entre check e open. P1 L106: leitura só últimos 4KB — linha >4KB perde `prev_hash`. P2 L136-138: `_is_unconscious` difere do soberano — só olha `action+component`, ignora resto de `details` (comentário L133-135 admite delta). P2 L228-232: singleton `get_audit` não thread-safe (double-checked locking ausente). P2 L169-178: `except Exception` genérico mascara bugs; `_log_security_event` re-levanta (L96) podendo perder exceção original. [DADO] |
+| **(b) Gap sensor/bus** | `security_events.log` escrito (L92-96) mas **sem consumidor**; eventos de auditoria não publicados em bus/tópico (Redis, Kafka, barramento local) — só arquivo. [DADO] |
+| **(c) Melhoria** | Trocar lock por `os.open(lock_file, os.O_CREAT\|os.O_EXCL\|os.O_RDWR)` atômico; aumentar buffer leitura ou usar `seek` reverso proper; alinhar `_is_unconscious` ao soberano (varrer `json.dumps(details, sort_keys=True)`). [INTERPRETAÇÃO] |
+| **(d) Cruzamento teórico** | Guarda `UNCONSCIOUS_COMPONENTS` (L54-59) portada do axioma soberano: "o inconsciente não pode ser auditado — auditar tudo seria tornar tudo consciente" (L28-31, L52-53). Hash chain com `prev_hash→current_hash` sobre JSON ordenado implementa evidência de adulteração (livro_vfinal.md: cadeias imutáveis como ancoragem ontológica). Neuro: vazios topológicos (`topological_void`, `repressed`, `sinthome`) ficam fora da cadeia por design. [DADO]
+[0m
+> code · nvidia/nemotron-3-ultra-550b-a55b:free
+[0m
+[0m→ [0mRead src/omni_coworker/audit/__init__.py
+[0m→ [0mRead src/omni_coworker/audit/immutable_audit.py
