@@ -598,3 +598,153 @@ O artigo revisa a gênese da autoconsciência pré-reflexiva *in utero*. A tese 
 *   **PFC (Phase Field Crystal):** Método de mesoescala que mantém resolução atômica e permite escalas de tempo estendidas (superando limitações de Dinâmica Molecular).
 *   **Mecanismos de Evolução:** Migração de fronteiras de subgrãos (SGB migration), coalescência de subgrãos e rotação de rede (lattice rotation).
 *   **Estruturas Envolvidas:** Dislocation entanglements (emaranhados), subgrain boundaries (SGBs - baixo ângulo <15°) e high-angle grain boundaries (HAGBs - alto ângulo >15°).
+
+
+### Corpus Card — `1-s2.0-S2666818125001470-main.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/1-s2.0-S2666818125001470-main.pdf_650242de.md`
+
+### Síntese de Literatura: ETADM em Equações Não Lineares
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe o método **ETADM** (*Elzaki Transform Adomian Decomposition Method*), uma técnica híbrida analítico-numérica para resolver equações diferenciais parciais (PDEs) de ordem fracionária. A tese defende que a combinação do Transformada de Elzaki (ZT) com o Método de Decomposição de Adomian (ADM) permite obter soluções em série convergentes para equações não lineares complexas (como Klein–Gordon e Burgers) sem a necessidade de linearização ou perturbação.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **ETADM:** Método híbrido que integra ZT e ADM para reduzir o esforço computacional.
+*   **Transformada de Elzaki (ZT):** Definida como $E[f(t)] = T(s) = s \int_{0}^{\infty} f(\vartheta) e^{-\vartheta/s} d\vartheta$.
+*   **Representação em Série:** $f(t) = \sum_{n=0}^{\infty} a_n t^n$, onde a ZT de $f(t)$ é $T(\vartheta) = \sum_{n=0}^{\infty} \frac{a_n \vartheta^{n+2}}{n!}$.
+
+
+### Corpus Card — `1-s2.0-S2666818125001809-main.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/1-s2.0-S2666818125001809-main.pdf_7d6177ba.md`
+
+### Síntese de Literatura: LT-RPSM em NFPDEs
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta o método **Laplace Transform-Residual Power Series Method (LT-RPSM)** para resolver Equações Diferenciais Parciais Fracionárias Não Lineares (NFPDEs) sob a derivada de **Caputo**. A tese defende que a integração da Transformada de Laplace com o Método de Série de Potências Residual (RPSM) é uma técnica analítica altamente eficaz, fornecendo soluções exatas e aproximadas para problemas complexos de física e engenharia (como Fokker-Planck e Klein-Gordon) com baixo custo computacional.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Operador de Derivada Fracionária (FD):** Foco na derivada de **Caputo**, que modela dependências de longo prazo e processos de difusão anômala.
+*   **Método LT-RPSM:** Combina a facilidade de análise no domínio da transformada com a expansão em série de potências para lidar com a não linearidade.
+*   **NFPDEs Alvo:** Equações de Fokker-Planck, Dinâmica de Gases e Klein-Gordon.
+
+
+### Corpus Card — `1-s2.0-S2773064625000179-main.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/1-s2.0-S2773064625000179-main.pdf_b054eab7.md`
+
+### Síntese de Literatura: SOT-MTJ para LiM
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um design de **latch não-volátil (NV)** baseado em tecnologia **SOT-MTJ** (Spin-Orbit Torque Magnetic Tunnel Junction) assistida por **SHE** (Spin Hall Effect). A tese defende que a integração de memória e lógica (Logic-in-Memory - LiM) via SOT-MTJ supera as limitações de arquiteturas Von Neumann e memórias CMOS voláteis, reduzindo drasticamente o consumo de energia estática (leakage) e a latência de transferência de dados.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Mecanismos de Comutação:** STT (Spin-Transfer Torque) vs. SOT (Spin-Orbit Torque) + SHE.
+*   **Componentes:** MTJ (com camadas de Referência e Livre), MgO (barreira de óxido de magnésio) e CMOS.
+*   **Métricas de Desempenho (NV Latch):**
+
+
+### Corpus Card — `1-s2.0-S3118016726000030-main.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/1-s2.0-S3118016726000030-main.pdf_37bf8584.md`
+
+### Síntese de Literatura: Evolução Dinâmica em Cristais de Framework
+
+**1. Tema & Tese**
+`[DADO]` O artigo revisa a evolução dinâmica em cristais de framework funcionais (MOFs, COFs, zeólitas), argumentando que a funcionalidade desses materiais não é estática, mas emerge de estados transientes, metaestáveis ou continuamente evolutivos durante processos de síntese, adsorção ou catálise. A tese central é a necessidade de transicionar da caracterização de "estruturas estáticas" para a identificação de "estados dinâmicos" via métodos *in situ* e *operando*.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Sistemas:** MOFs (nós inorgânicos/linkers orgânicos), COFs (esqueletos covalentes), zeólitas e polímeros de coordenação.
+*   **Fenômenos Dinâmicos:** Deformação de rede, transições de fase, rearranjos de ligação, redistribuição de íons/gases, heterogeneidade espacial e defeitos estruturais.
+*   **Metodologias:** 
+
+
+### Corpus Card — `25_Model_free_adaptive_control.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/25_Model_free_adaptive_control.pdf_f9fc170d.md`
+
+### Síntese de Literatura: MFAC em Sistemas Multi-Agente
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um método de **Controle Adaptativo Livre de Modelo (MFAC)** baseado em **Backstepping** para resolver o problema de rastreamento de trajetória em **Sistemas Multi-Agente (MAS) não lineares de segunda ordem**. A tese central é que é possível manter a estabilidade e a eficiência do rastreamento mesmo sob **ataques de rede mistos** (como DoS e injeção de dados falsos), sem a necessidade de um modelo matemático preciso do sistema, utilizando apenas dados de entrada e saída.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **MFAC (Model-Free Adaptive Control):** Abordagem baseada em dados (data-driven) que dispensa o modelo matemático exato.
+* **Backstepping:** Técnica de design iterativo que decompõe o sistema de segunda ordem em dois subsistemas interconectados via variáveis de controle virtual.
+* **Ataques Mistos:** Perturbações externas que visam a integridade da comunicação/dados.
+
+
+### Corpus Card — `Acoplamentoefaticomodelo_Cunha_2021.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Acoplamentoefaticomodelo_Cunha_2021.pdf_3004457d.md`
+
+### Síntese de Literatura: Acoplamento Efático (Cunha, 2021)
+
+**1. Tema & Tese**
+`[DADO]` O trabalho investiga o **acoplamento efático**, fenômeno onde correntes iônicas transmembranas geram campos elétricos no espaço extracelular que afetam neurônios vizinhos. A tese defende que o modelo **Integra-e-Dispara Quadrático (QIF)**, quando adaptado para incluir o potencial efático, é capaz de mimetizar com sucesso a comunicação neuronal observada empiricamente, tanto em regimes sublimiares quanto supralimiares.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Modelo QIF Adaptado:** Utiliza uma equação diferencial discreta para o potencial de membrana $V_m$, integrando uma corrente efática $I_m$ derivada do potencial extracelular $V_e$.
+*   **Potencial Efático ($V_e$):** $V_e = I_{ext} \cdot C_2$, onde $C_2$ é uma constante de acoplamento baseada na resistividade do meio e geometria.
+*   **Regime Sublimiar:** Analisado via **Estatística Circular** (diferença de fase entre estímulo e resposta).
+
+
+### Corpus Card — `Calculation of Gamma-Ray Buildup Factors up to Depths of 100 mfp by the Method of Invariant Embedding, (III).pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Calculation_of_Gamma-Ray_Buildup_Factors_up_to_Depths_of_100_mfp_d085a7e6.md`
+
+### Síntese de Literatura: Cálculo de Fatores de Build-up (IE Method)
+
+**[DADO] Tema & Tese**
+O estudo apresenta a geração de um conjunto de dados aprimorado de fatores de *buildup* de raios gama para fontes isotrópicas em meios homogêneos infinitos. A tese central é que o **Método de Invariant Embedding (IE)** permite calcular com precisão e eficiência fatores de *buildup* em profundidades extremas (até 100 mfp), superando as limitações do padrão ANSI/ANS-6.4.3, especialmente no tratamento de *bremsstrahlung* e consistência de seções de choque.
+
+**[DADO] Conceitos/Equações/Métricas-chave**
+*   **Método de Invariant Embedding (IE):** Técnica de transporte de radiação usada para estender o cálculo de profundidade.
+*   **Profundidade de 100 mfp:** Extensão do alcance de cálculo (comparado aos 40 mfp do padrão anterior).
+*   **Bremsstrahlung:** Tratamento realista da distribuição de energia-ângulo de fótons secundários (via código EGS4/Hirayama).
+*   **Seção de Choque PHOTX:** Utilizada de forma consistente para todos os materiais (low-Z e high-Z).
+
+
+### Corpus Card — `Event-Triggered Adaptive Consensus Control for Nonlinear Multi-Agent Systems with Prescribed Performance and Full-State Constraints.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Event-Triggered_Adaptive_Consensus_Control_for_Nonlinear_Multi-A_36304baa.md`
+
+### Síntese de Literatura: Event-Triggered Adaptive Consensus
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe uma estratégia de controle de consenso para sistemas multiagentes não lineares que integra, simultaneamente, três requisitos críticos: **Prescribed Performance Control (PPC)** (garantia de erro de rastreamento dentro de um envelope temporal), **Barrier Lyapunov Functions (BLF)** (confinamento de estados dentro de limites físicos seguros) e **Dynamic Event-Triggered Control (DETC)** (redução de uso de comunicação/processamento). A tese é que é possível unificar o desempenho transiente, a segurança de estado e a eficiência de recursos em uma única arquitetura de controle recursivo.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **PPC (Prescribed Performance Control):** Uso de funções de erro para impor limites de overshoot e velocidade de convergência.
+*   **BLF (Barrier Lyapunov Functions):** Funções que divergem ao infinito conforme o estado se aproxima de um limite, garantindo que as variáveis nunca saiam da região admissível.
+*   **RBF (Radial Basis Function):** Aproximadores neurais para compensar não linearidades desconhecidas do sistema.
+
+
+### Corpus Card — `Cognitive-flexibility-training-for-impact-in_2024_Current-Opinion-in-Behavio.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Cognitive-flexibility-training-for-impact-in_2024_Current-Opinio_bdd1aa8a.md`
+
+### Síntese de Literatura: Treinamento de Flexibilidade Cognitiva (CF)
+
+**1. Tema & Tese**
+`[DADO]` A flexibilidade cognitiva (CF) é uma habilidade multifacetada essencial para a adaptação a ambientes dinâmicos, envolvendo alternância de atenção, atualização de estratégias e aprendizado de novas regras sob incerteza. A tese central propõe que, para que o treinamento de CF tenha impacto real (educacional/clínico), ele deve ser **personalizado, adaptativo e focado em processos de controle de ordem superior** (raciocínio abstrato), em vez de apenas estratégias específicas de tarefas.
+
+**2. Conceitos/Métricas-chave**
+`[DADO]`
+* **Dimensões de CF:** *Attentional shifting* (atenção), *Set-shifting* (reconfiguração de regras/pistas), *Reversal learning* (ajuste de associações recompensa-consequência) e *Task switching* (alternância de ações).
+* **Substratos Neurais:** Circuitos fronto-estriatais; DLPFC (reconfiguração de sets), OFC (reversal learning/feedback) e ACC/pre-SMA (controle executivo/demanda de múltiplas tarefas).
+* **Fatores de Eficácia:** Personalização baseada em performance, engajamento (curiosidade/inferência), considerações do nível do participante (neurodesenvolvimento/motivação) e contexto de entrega.
+
+
+### Corpus Card — `Developmental-exposure-to-cannabis-compromises-do_2024_Current-Opinion-in-Be.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Developmental-exposure-to-cannabis-compromises-do_2024_Current-O_1d6ae2ef.md`
+
+### Síntese de Literatura: Desenvolvimento e Cannabis
+
+**1. Tema & Tese**
+`[DADO]` A exposição ao THC (cannabis) durante janelas críticas do neurodesenvolvimento (gestação e adolescência) compromete a maturação do sistema dopaminérgico. A tese central é que essa interferência no sistema endocanabinoide desvia a trajetória de desenvolvimento de circuitos cerebrais, aumentando a vulnerabilidade a transtornos psiquiátricos (como esquizofrenia) e comportamentos mal-adaptativos na vida adulta.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Sistemas Interconectados:** Interação funcional entre o sistema dopaminérgico (mesolímbico) e o sistema endocanabinoide.
+* **Janelas de Susceptibilidade:** Períodos de alta plasticidade (adolescência/fetal) onde insultos ambientais causam danos persistentes.
+* **Variáveis de Risco:** Concentração de THC, potência da substância e exposição *in utero*.

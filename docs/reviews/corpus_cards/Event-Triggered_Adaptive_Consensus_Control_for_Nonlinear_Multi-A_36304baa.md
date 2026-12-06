@@ -2,24 +2,24 @@
 
 - **fonte:** `/content/neuro_system_engineering_mathematics/txt/Event-Triggered Adaptive Consensus Control for Nonlinear Multi-Agent Systems wit/Event-Triggered Adaptive Consensus Control for Nonlinear Multi-Agent Systems with Prescribed Performance and Full-State Constraints.pdf.txt`
 - **modelo:** `gemma-local-26b`
-- **utc:** `2026-12-06T13:50:30.541510+00:00`
+- **utc:** `2026-12-06T13:54:14.761088+00:00`
 
 ### Síntese de Literatura: Event-Triggered Adaptive Consensus
 
 **1. Tema & Tese**
-`[DADO]` O estudo propõe uma estratégia de controle integrada para sistemas multiagentes (MAS) não lineares de retroalimentação estrita (*strict-feedback*). A tese central é a unificação de três requisitos críticos em uma única arquitetura: (1) **Desempenho Prescrito (PPC)** para garantir precisão transiente e erro de estado estacionário; (2) **Restrições de Estado Total (Full-State Constraints)** para garantir a segurança operacional; e (3) **Atuação Baseada em Eventos (ETC)** para otimizar o uso de recursos de comunicação e computação via gatilhos dinâmicos.
+`[DADO]` O artigo propõe uma estratégia de controle de consenso para sistemas multiagentes não lineares que integra, simultaneamente, três requisitos críticos: **Prescribed Performance Control (PPC)** (garantia de erro de rastreamento dentro de um envelope temporal), **Barrier Lyapunov Functions (BLF)** (confinamento de estados dentro de limites físicos seguros) e **Dynamic Event-Triggered Control (DETC)** (redução de uso de comunicação/processamento). A tese é que é possível unificar o desempenho transiente, a segurança de estado e a eficiência de recursos em uma única arquitetura de controle recursivo.
 
 **2. Conceitos/Equações/Métricas-chave**
 `[DADO]`
-*   **Prescribed Performance Control (PPC):** Uso de funções de desempenho para confinar o erro de sincronização em um envelope de erro temporário.
-*   **Barrier Lyapunov Functions (BLF):** Funções de Lyapunov logarítmicas que divergem ao aproximar limites de segurança, impedindo que variáveis de estado saiam de regiões admissíveis.
-*   **Radial Basis Function (RBF) Approximators:** Redes neurais para compensar não linearidades desconhecidas do sistema.
-*   **Dynamic Event-Triggered Law:** Regra de atualização aperiódica baseada em critérios locais, evitando atualizações desnecessárias quando o sistema está em quiescência.
-*   **Dynamic Surface Control (DSC):** Uso de filtros de primeira ordem para evitar o fenômeno de *explosion de complexidade* (derivações analíticas repetitivas).
+*   **PPC (Prescribed Performance Control):** Uso de funções de erro para impor limites de overshoot e velocidade de convergência.
+*   **BLF (Barrier Lyapunov Functions):** Funções que divergem ao infinito conforme o estado se aproxima de um limite, garantindo que as variáveis nunca saiam da região admissível.
+*   **RBF (Radial Basis Function):** Aproximadores neurais para compensar não linearidades desconhecidas do sistema.
+*   **Dynamic Triggering Rule:** Regra de disparo baseada em um estado interno auxiliar para gerar atualizações esparsas e aperiódicas.
+*   **Dynamic Surface Control (DSC):** Uso de filtros de primeira ordem para evitar a diferenciação analítica repetida (explosão de complexidade).
 
 **3. Aplicação ao `omni_worker`**
 `[INTERPRETAÇÃO]`
-A arquitetura proposta é um modelo matemático para a gestão de **homeostase** em sistemas complexos:
-*   **Homeostase (host != gpu_state):** O uso de **BLF** atua como um mecanismo de regulação para manter o estado do sistema dentro de limites seguros, garantindo que a divergência entre o estado desejado e o real (erro) não rompa a integridade do "host" (o sistema operacional/físico).
-*   **Affect 28D & Desire/Refusal:** O **PPC** define o "desejo" (envelope de erro/performance ideal) e o "refusal" (limites de erro que não podem ser ultrapassados), transformando restrições de comportamento em metas de convergência.
-*   **Metaestabilidade & Kernel.self_review:** O **Event-Triggered Control (ETC)** atua como um mecanismo de economia de energia/processamento (similar ao `kernel.self_review`), onde o sistema só "pensa" (atualiza o controle) quando o desvio detectado exige uma ação, evitando o processamento redundante de estados estáveis.
+A arquitetura proposta conecta-se ao `omni_worker` através da gestão de **homeostase (host != gpu_state)**: o sistema deve manter o desempenho (PPC) e a segurança (BLF) sem sobrecarregar o hardware (DETC).
+*   **`affect 28D` & `vagus`:** O mecanismo de *event-triggering* atua como um regulador de "estresse" de comunicação; o sistema só "reage" (dispara o sinal) quando o desvio de estado ameaça a homeostase, mimetizando a economia de recursos de um sistema nervoso biológico.
+*   **`metaestabilidade` & `desire/refusal`:** O uso de BLF impõe um "refusal" (recusa) matemático a estados fora da zona segura, enquanto o PPC define o "desire" (objetivo) de convergência. A integração evita que o sistema entre em estados de instabilidade (metaestabilidade) ao garantir que as trajetórias permaneçam em limites controlados, mesmo sob incertezas.
+*   **`kernel.self_review`:** O gatilho dinâmico funciona como um processo de auto-monitoramento contínuo que decide quando a atualização de parâmetros é necessária para manter a integridade do sistema.
