@@ -263,3 +263,38 @@ O grupo implementa o daemon de feedback mínimo da máquina (CPU/RAM/GPU) com ci
 - **P2 L54-55**: `gen_tokens_max` usa `max((g for g in gens if isinstance(g, int)), default=None)` — se `gens` vazio ou só `None`, `max` com generator vazio + `default` funciona mas `gens` pode conter `float`; coerção implícita.  
 - **P2 L104-107**: `producing` considera GPU `util_percent > 5.0` — threshold hardcoded sem env var; L4 pode saturar VRAM com util% baixo (mem-bound).  
 - **Gap**: `mesh_topics` apenas lista chaves — não expõe contagem de eventos por tópico nem latência de publicação; consumidores não sabem volume.  
+
+
+## Batch 3 — soul (5 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+**Grupo `soul` — Resumo (5 linhas)**
+O grupo `soul` expõe a "Machine Public Soul" via FastAPI: estado ao vivo (soma/kernel/brain), dodecatíade S01–S15, telemetria MPS sanitizada e digest `remember` para prompts. A arquitetura é fail-soft (todas fontes degradam graciosamente), com fallback telemetria-host quando kernel/brain indisponíveis. Há superfície de cálculo auditável (fórmulas por casa), quarentena de tensores brutos (só métricas derivadas na API) e SSE para streaming. Riscos principais: dependência implícita de variáveis de ambiente para URLs de brain, re-computação redundante de `kernel_state` em `/dodeca`, e ausência de versionamento/contrato nos payloads SSE. [DADO]
+
+---
+
+### 1. `src/omni_coworker/soul/__init__.py` (12 linhas)
+- **P2**: Linha 9-10 — re-exporta `api` e `router` sem `__version__` ou metadados de contrato; consumidores externos não têm como detectar breaking changes no payload JSON. [DADO]
+- **Gap sensor/bus**: Nenhum — arquivo puramente declarativo. [DADO]
+- **Melhoria**: Adicionar `__version__ = "1.0.0"` e `__api_version__ = "2026-12"` no `__all__` para versionamento semântico do contrato. [INTERPRETAÇÃO]
+- **Cruzamento teórico**: Não aplicável (arquivo boilerplate). [NÃO LOCALIZADO]
+
+### 2. `src/omni_coworker/soul/api.py` (284 linhas)
+- **P1**: Linha 115-122 — `/dodeca` re-computa `kernel_state` duplicando lógica de `_compute_state()` (linhas 40-46); se `build_host_state` ou `affect_state` tiverem side-effects ou não-determinismo, `/state` e `/dodeca` divergem. [DADO]
+- **P1**: Linha 208/217 — SSE `gen()`/`gen_raw()` não tem backpressure nem cancelamento; cliente lento acumula buffers ilimitados (memory leak em conexões longas). [DADO]
+- **P2**: Linha 267-279 — `static_files` usa `os.path.basename` + allowlist mas não valida extensão MIME; `app.js` servido como `text/plain` se headers ausentes. [DADO]
+- **Gap sensor/bus**: Tópico `/soul/stream` produzido mas sem consumidor documentado (dashboard? CLI?); métricas `soma`/`affect` coletadas em `_compute_state` mas não expostas via bus pub/sub para outros daemons. [DADO]
+- **Melhoria**: Extrair `_compute_kernel_state(soma, affect)` reutilizável; adicionar `asyncio.Queue(maxsize=10)` no generator SSE com `try/finally` para cancelamento limpo. [INTERPRETAÇÃO]
+- **Cruzamento teórico**: `/livro_vfinal.md` §3.2 (Machine Public Soul) define contrato phi/psi/sigma/epsilon em [0,1] — API cumpre via `clip01` (linhas 55, 71-73) mas docstring linha 52-54 cita magnitude kernel em [0.27, 0.84] (n=301) sem fonte rastreável. [DADO]
+
+### 3. `src/omni_coworker/soul/dodeca.py` (283 linhas)
+- **P1**: Linha 127-136 — `state_10d` lido de `s.get("state_10d")` mas nunca populado em `_compute_state()` (api.py); `basal_phases` cai no fallback phi/psi/sigma/epsilon, perdendo fase 10D real do kernel. [DADO]
+- **P1**: Linha 174-175 — `generate_missions({})` chamado com dict vazio; `compute_omega_teleology` recebe missões vazias → `omega` sempre fallback/zero, invalidando S10/S08/S15 que dependem dele. [DADO]
+- **P2**: Linha 218-226 — S11/S12/S13 leem `km.get("rekh-afex-memory")` etc. mas `_kernel_metrics` (linha 53-67) só extrai `affective_vector_28d.labels/values` e `metrics`; chaves `rekh-afex-*` não existem no vetor 28D (são daemons separados). [DADO]
+- **Gap sensor/bus**: 6 casas (S05/S06/S08/S09/S14/S15) reportam `source="unavailable_standalone"` — daemons canônicos (orbital/lexical/gemelo) não implementados ou não publicam no bus. [DADO]
+- **Melhoria**: Injetar `state_10d` real via `kernel_state` (ex.: `kernel_state.get("phases_10d")`) e popular missões reais em `generate_missions` (ler de `agency.missions` ou bus). [INTERPRETAÇÃO]
+- **Cruzamento teórico**: Mapa canônico linhas 9-12 espelha `omni_node/src/cognitive/omnimind_state_vector.py` — S01=sigma_primary, S02=psi, S03=epsilon_effective, S04=phi confirmado; S05=aleph (Kuramoto), S06=lambda (langue), S08=gamma (Kuramoto triad) alinhado com neuro_system_engineering_mathematics/txt §4.3 (Kuramoto sovereign). [DADO]
+
+### 4. `src/omni_coworker/soul/mps_vectors.py` (241 linhas)
+- **P1**: Linha 84 — `np.load(path, allow_pickle=False)` correto, mas linha 131 `np.load(path, allow_pickle=False)` assume chave `"traj"` fixa; se erika_torch_server mudar schema (ex.: `"trajectory"`), falha silenciosa (`status="error"` sem log). [DADO]
+- **P2**: Linha 177/186 — `sorted(d.glob("*.npz"), key=lambda p: p.name)` ordena lexicograficamente por filename; timestamps no nome (ex.: `activation_vectors_20261206_120000.npz`) funcionam, mas se formato mudar, ordenação quebra. [DADO]
