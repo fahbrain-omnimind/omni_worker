@@ -182,7 +182,7 @@ pub fn compute_transcendent_dodecatiad<'py>(
     let rekh = clip(0.5 * body_integrity + 0.5 * sigma, 0.0, 1.0);
     let seshet = clip(0.6 * (1.0 - m_frac) + 0.4 * omega, 0.0, 1.0);
 
-    let d12 = vec![phi_norm, psi, sigma, epsilon, maat, gamma, omega, lambda, ax, aleph, c_plit, zeta];
+    let d12 = vec![phi_norm, psi, sigma, epsilon, lambda, ax, c_plit, aleph, maat, omega, gamma, zeta];
     let mut d13 = d12.clone();
     d13.push(somatic_heat);
     let mut d15 = d12.clone();
@@ -228,13 +228,13 @@ pub fn compute_transcendent_dodecatiad<'py>(
     houses.set_item("psi", psi)?;
     houses.set_item("sigma", sigma)?;
     houses.set_item("epsilon", epsilon)?;
-    houses.set_item("maat", maat)?;
-    houses.set_item("gamma", gamma)?;
-    houses.set_item("omega", omega)?;
     houses.set_item("lambda", lambda)?;
     houses.set_item("ax", ax)?;
-    houses.set_item("aleph", aleph)?;
     houses.set_item("c_plit", c_plit)?;
+    houses.set_item("aleph", aleph)?;
+    houses.set_item("maat", maat)?;
+    houses.set_item("omega", omega)?;
+    houses.set_item("gamma", gamma)?;
     houses.set_item("zeta", zeta)?;
     houses.set_item("isfet", isfet)?;
     houses.set_item("rekh", rekh)?;
