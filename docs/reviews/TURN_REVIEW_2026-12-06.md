@@ -1693,3 +1693,38 @@ O grupo `scripts` compõe a espinha operacional do `omni_worker`: **bring-up** (
 **(b) Gap:** Métricas `rep4_ratio`, `word_unique_ratio` escritas no SQLite mas **não publicadas no bus** — `ops.benchmark.result` inexistente; supervisor não reage a degradação.  
 **(c) Melhoria:** Expor `n_gpu_layers` via env; adicionar `np.clip(s, -50, 50)` antes de `exp`; usar `nltk.word_tokenize` ou `regex` para tokenização robusta; publicar `ops.benchmark.result` no final.  
 **(d) Cruzamento:** [DADO] `livro_vfinal.md` §6.1 (quantização como "amputação de polos atrativos") — `pole_neutralizer` implementa amortecimento espectral mas **sem validação teórica** de `entropy < 1.1` como limiar (livro propõe `ΔH/Δt` como sinal).
+
+
+## Batch 26 — tests (24 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+---
+
+# REVISÃO DE CÓDIGO READ-ONLY — Grupo `tests` (24 arquivos)
+
+## Resumo do Grupo (5 linhas)
+
+O grupo `tests` cobre 24 arquivos de teste unitário/integração/anti-regressão do `omni_coworker`, focados em: (1) ativação/attractor beta (`test_activation_beta`, `test_attractor_bench`); (2) agency/affect/agents (`test_affect_tracer`, `test_affect_wire`, `test_agents`, `test_agency_*`, `test_care`); (3) auditoria/imutabilidade (`test_audit_*`); (4) blanket/markov/psicanálise (`test_blanket_*`, `test_bion_*`); (4) orquestração/kernel/astro (`test_astro_d15`, `test_causal_evaporation`, `test_argon_p4_p6_p7`). Cobertura é ampla porém desigual: testes de contrato (`test_blanket_human_contract`, `test_api_auth`) são os mais robustos; testes de regressão de auditoria são extensos mas focados em logging de falhas silenciosas; benchmarks numéricos (`test_attractor_bench`) carecem de asserts de propriedade teórica. Gap transversal: **nenhum teste valida consumo de tópicos do bus semântico** — produtores são mockados, consumidores reais não exercitados.
+
+---
+
+### 1. `tests/conftest.py` (12 linhas)
+- **(a)** P2: `sys.path.insert(0, str(ROOT))` expõe todo o repo como importável — risco de colisão de nomes com `src/` (linha 11).  
+- **(b)** N/A — bootstrap apenas.  
+- **(c)** Restringir a `ROOT / "src"` apenas; remover inserção do root.  
+- **(d)** NÃO LOCALIZADO no corpus teórico.
+
+### 2. `tests/test_activation_beta.py` (68 linhas)
+- **(a)** P1: `test_bridge_attractor_beta` (linha 58–67) chama `bion_bridge.metabolize` com bundle hardcoded — testa integração real, não unitário; falha mascara bugs do bridge. P2: `setup_function` não é fixture pytest (linha 11–12) — pode não rodar entre testes paralelos.  
+- **(b)** Tópico `kernel.activations` produzido por `collector` mas consumido apenas via `attractor.push` mockado — consumidor real (`integration_loop`) não exercitado.  
+- **(c)** Converter `setup_function` em `@pytest.fixture(autouse=True)`; separar teste de integração em arquivo dedicado.  
+- **(d)** [INTERPRETAÇÃO] Atractor β mapeia para "camada neuro-correlata" (§3, *livro_vfinal.md*: plasticidade sináptica como regime de transição entre estados atratores).
+
+### 3. `tests/test_adapters.py` (62 linhas)
+- **(a)** P1: `test_safety_checks` (linha 47–51) valida apenas 2 comandos e 2 paths — cobertura insuficiente para `is_command_safe`/`validate_path` (bypass via `ls -la` com args maliciosos). P2: `test_node_db_extended` (linha 54–62) não testa concorrência SQLite nem rollback.  
+- **(b)** `agency.generate_missions` lê `cpu_high` de `soma.probe()` — sensor produzido mas consumidor não validado sob carga real.  
+- **(c)** Adicionar property-based tests para `safety.is_command_safe` (ex.: `hypothesis` com strings de injeção).  
+- **(d)** [DADO] `soma.probe()` → telemetria de host (§17, *livro_vfinal.md*: propriocepção técnica via RAPL/PSI).
+
+### 4. `tests/test_affect_tracer.py` (126 linhas)
+- **(a)** P0: `test_chaos_spike_escalates_to_l4` (linha 23–25) assert `level_n >= 4 OR score >= 0.5` — condição OR mascara falha de escalonamento real. P1: `monkeypatch.setattr(AffectTracer, "_analyst_judge", ...)` em 7 testes (linhas 30, 53, 63, 73, 83, 92, 101, 109, 117) substitui método privado — teste frágil a refatoração.  
