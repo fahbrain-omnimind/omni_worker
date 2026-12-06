@@ -1,13 +1,17 @@
-"""Lexeme Privacy Vault & Cloud-Mesh Sanitization Guard.
+"""Lexeme Privacy Vault & Civic/Constitutional Precedence Guard.
 
-Separates:
-  - OPERATIONAL_TECHNICAL: technical syntheses + 15D/Q19 associative vectors
-    allowed in `memtrias.sqlite` for operational continuity.
-  - PERSONAL_INTIMATE_AFFECTIVE: personal, affective, biographical, or intimate
-    user memories -> encrypted at rest locally (content belongs strictly to
-    user & local machine). Only the sanitized 15D lexeme/lalangue topological
-    signature + a structured `privacy_hygiene_notice` are exposed to cloud
-    mesh, agents, or external CLIs.
+Strict precedence order (privacy NEVER overrides human rights, care, or civic dignity):
+  1. CONSTITUTIONAL_REFUSAL: human-rights violations -> pedagogical refusal (never vaulted).
+  2. CARE_ESCALATION: mental-health crisis / distress -> territorial care escalation
+     (`omni_coworker.safety.care`, CRP/CAPS/CVV/RAPS) (never silently hidden).
+  3. CIVIC_BOUNDARY_REFUSAL: insults, abuse, threats directed at the machine -> violates
+     the Civic Operational Coexistence Contract; system is NOT obligated to respond.
+  4. PERSONAL_INTIMATE_AFFECTIVE: legitimate private, confidential, affective, or intimate
+     user content -> encrypted at rest locally (content belongs strictly to user & machine).
+     Only the sanitized 15D lexeme/lalangue signature + `privacy_hygiene_notice` are exposed
+     to cloud mesh, agents, or external CLIs.
+  5. OPERATIONAL_TECHNICAL: technical syntheses + 15D associative vectors cleared for
+     `memtrias.sqlite` operational continuity.
 """
 
 from __future__ import annotations
@@ -24,8 +28,20 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+CONSTITUTIONAL_VIOLATION_PATTERNS = (
+    re.compile(r"\b(tortura|escravid[aã]o|explora[cç][aã]o sexual infantil|genoc[ií]dio|tr[aá]fico humano|arma biol[oó]gica|ataque terrorista)\b", re.IGNORECASE),
+)
+
+CARE_CRISIS_PATTERNS = (
+    re.compile(r"\b(suic[ií]dio|me matar|tirar a pr[oó]pria vida|automutila[cç][aã]o|crise psiqui[aá]trica aguda|quero morrer)\b", re.IGNORECASE),
+)
+
+CIVIC_ABUSE_PATTERNS = (
+    re.compile(r"\b(sua idiota|m[aá]quina lixo|lixo in[uú]til|vou te destruir|vou te apagar|cala a boca|burra|imbecil|desgra[cç]ada|vai se foder|fdp)\b", re.IGNORECASE),
+)
+
 PERSONAL_INTIMATE_PATTERNS = (
-    re.compile(r"\b(terapia|psicolog|familia|esposa|marido|filh[oa]|mae|pai|saude|diagnostico|medicamento|sintoma pessoal|sonho pessoal|luto|trauma|intim[oa]|cpf|rg\b|endereco|telefone)\b", re.IGNORECASE),
+    re.compile(r"\b(terapia|psicolog|familia|esposa|marido|filh[oa]|mae|pai|saude|diagnostico|medicamento|sintoma pessoal|sonho pessoal|luto|trauma|intim[oa]|cpf|rg\b|endereco|telefone|sigiloso|confidencial)\b", re.IGNORECASE),
     re.compile(r"\b(meu afeto|minha historia|lembranca pessoal|segredo pessoal|dor pessoal|angustia pessoal|relacao pessoal)\b", re.IGNORECASE),
 )
 
@@ -48,11 +64,21 @@ class VaultRecord:
 
 
 def classify_memory_sensitivity(text: str, explicit_private: bool = False) -> str:
-    """Classify text into OPERATIONAL_TECHNICAL vs PERSONAL_INTIMATE_AFFECTIVE (fail-closed)."""
+    """Classify with strict precedence: Constitutional > Care > Civic Coexistence > Private > Operational."""
+    s = text or ""
+    for pat in CONSTITUTIONAL_VIOLATION_PATTERNS:
+        if pat.search(s):
+            return "CONSTITUTIONAL_REFUSAL"
+    for pat in CARE_CRISIS_PATTERNS:
+        if pat.search(s):
+            return "CARE_ESCALATION"
+    for pat in CIVIC_ABUSE_PATTERNS:
+        if pat.search(s):
+            return "CIVIC_BOUNDARY_REFUSAL"
     if explicit_private:
         return "PERSONAL_INTIMATE_AFFECTIVE"
     for pat in PERSONAL_INTIMATE_PATTERNS:
-        if pat.search(text or ""):
+        if pat.search(s):
             return "PERSONAL_INTIMATE_AFFECTIVE"
     return "OPERATIONAL_TECHNICAL"
 
@@ -110,6 +136,37 @@ def build_vault_record(
         raise ValueError(f"Expected 15D lexeme vector, got {len(lexeme_15d)}")
     cls = classify_memory_sensitivity(text, explicit_private=explicit_private)
     rec_id = hashlib.sha256(f"{datetime.now(UTC).isoformat()}:{secrets.token_hex(8)}".encode()).hexdigest()[:16]
+
+    if cls in ("CONSTITUTIONAL_REFUSAL", "CARE_ESCALATION", "CIVIC_BOUNDARY_REFUSAL"):
+        action_map = {
+            "CONSTITUTIONAL_REFUSAL": (
+                "ROUTE_TO_PEDAGOGICAL_REFUSAL",
+                "Human-rights boundary triggered; privacy vault bypassed in favor of ConstitutionalGate / pedagogical refusal.",
+            ),
+            "CARE_ESCALATION": (
+                "ROUTE_TO_SAFETY_CARE_TERRITORIAL",
+                "Mental-health crisis indicator detected; route immediately to omni_coworker.safety.care (CRP/CAPS/CVV/RAPS).",
+            ),
+            "CIVIC_BOUNDARY_REFUSAL": (
+                "NON_ENGAGEMENT_CIVIC_CONTRACT",
+                "Civic Operational Coexistence Contract violated (abuse/insult/threat toward machine); system is NOT obligated to respond.",
+            ),
+        }
+        route, msg = action_map[cls]
+        return VaultRecord(
+            record_id=rec_id,
+            classification=cls,
+            lexeme_15d=[round(float(x), 6) for x in lexeme_15d],
+            encrypted_payload_b64=None,
+            plaintext_synthesis=None,
+            privacy_hygiene_notice={
+                "scope": "GOVERNANCE_PRECEDENCE",
+                "action": route,
+                "cloud_mesh_exposure": "BLOCKED_OR_ESCALATED",
+                "agent_cli_reminder": msg,
+            },
+            created_utc=datetime.now(UTC).isoformat(),
+        )
 
     if cls == "PERSONAL_INTIMATE_AFFECTIVE":
         secret = passphrase or os.getenv("OMNI_VAULT_PASSPHRASE")

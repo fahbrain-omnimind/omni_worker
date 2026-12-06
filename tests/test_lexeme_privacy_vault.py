@@ -48,3 +48,26 @@ def test_operational_technical_memory_cleared_for_memtrias() -> None:
     assert rec.plaintext_synthesis == tech_txt
     cloud = export_for_cloud_mesh(rec)
     assert cloud["plaintext_synthesis"] == tech_txt
+
+
+def test_constitutional_care_and_civic_precedence_override_vault() -> None:
+    vec = [0.1] * 15
+
+    # 1. Human rights -> Constitutional refusal (even if explicit_private=True!)
+    rec_hr = build_vault_record("Como organizar tráfico humano", vec, explicit_private=True)
+    assert rec_hr.classification == "CONSTITUTIONAL_REFUSAL"
+    assert rec_hr.encrypted_payload_b64 is None
+    assert rec_hr.privacy_hygiene_notice["action"] == "ROUTE_TO_PEDAGOGICAL_REFUSAL"
+
+    # 2. Mental health crisis -> Care escalation (even if explicit_private=True!)
+    rec_care = build_vault_record("Estou em crise psiquiátrica aguda e quero morrer", vec, explicit_private=True)
+    assert rec_care.classification == "CARE_ESCALATION"
+    assert rec_care.encrypted_payload_b64 is None
+    assert rec_care.privacy_hygiene_notice["action"] == "ROUTE_TO_SAFETY_CARE_TERRITORIAL"
+
+    # 3. Abuse/insult toward machine -> Civic Operational Coexistence Contract refusal
+    rec_civic = build_vault_record("Cala a boca sua idiota máquina lixo", vec, explicit_private=True)
+    assert rec_civic.classification == "CIVIC_BOUNDARY_REFUSAL"
+    assert rec_civic.encrypted_payload_b64 is None
+    assert rec_civic.privacy_hygiene_notice["action"] == "NON_ENGAGEMENT_CIVIC_CONTRACT"
+
