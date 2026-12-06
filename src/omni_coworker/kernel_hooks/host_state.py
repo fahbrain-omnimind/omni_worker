@@ -246,6 +246,118 @@ def _trust_ok_count(cutoff_iso: str) -> int:
         return 0
 
 
+def _vagus_sedative(cutoff: float) -> float:
+    """Fração de avaliações homeostáticas em ação sedativa (1h).
+
+    kernel.homeostasis publica action=reduce_load|emergency_throttle
+    quando o chassi entra em estresse crítico — é o equivalente real
+    do 'vagus sedative' do affect.rs:88/490 (reduz stress em até 60%).
+    [INTERPRETAÇÃO] mapeamento: sedativo_ativo = ações_parassimpáticas /
+    total de avaliações na janela.
+    """
+    try:
+        con = sqlite3.connect(
+            f"file:{_omni_data_dir() / 'shared_workspace.sqlite'}?mode=ro",
+            uri=True)
+        try:
+            rows = con.execute(
+                "SELECT json_extract(payload_json,'$.action'), COUNT(*) "
+                "FROM events WHERE topic='kernel.homeostasis' AND ts > ? "
+                "GROUP BY 1", (cutoff,)).fetchall()
+        finally:
+            con.close()
+        sed = total = 0
+        for action, n in rows:
+            n = int(n)
+            total += n
+            if action in ("reduce_load", "emergency_throttle"):
+                sed += n
+        return sed / total if total else 0.0
+    except Exception:  # noqa: BLE001
+        return 0.0
+
+
+def _desire_refusal_rate(now: float, cutoff: float) -> float:
+    """Duty-cycle de recusa do sistema na última hora [0,1].
+
+    safety/refusal_state.json registra episódios de recusa dos gates
+    (matrix/gate) com entered_at/exited_at — o sistema 'votando contra
+    a execução' (ex.: repair activities vetadas). Taxa = fração da hora
+    em estado de recusa. [INTERPRETAÇÃO] mapeamento semântico.
+    """
+    try:
+        import json as _j
+        raw = _j.loads(
+            (_omni_data_dir() / "refusal_state.json").read_text(
+                encoding="utf-8"))
+        total = 0.0
+        for ep in raw.get("episodes") or []:
+            try:
+                start = float(ep.get("entered_at") or 0.0)
+                end = float(ep.get("exited_at") or now)
+            except (TypeError, ValueError):
+                continue
+            total += max(0.0, min(end, now) - max(start, cutoff))
+        return min(1.0, total / _ECOSYSTEM_WINDOW_S)
+    except Exception:  # noqa: BLE001
+        return 0.0
+
+
+_SOLAR_CACHE_JSON = "solar_f107_cv.json"
+_SOLAR_CACHE_PARQUET = "space_weather_indices.parquet"
+_SOLAR_REFRESH_S = 20 * 3600.0  # dataset é diário; refresh a cada ~20h
+_SOLAR_WINDOW_DAYS = 30
+
+
+def _solar_cv() -> float:
+    """Coeficiente de variação do F10.7 solar (últimos 30 dias).
+
+    Fonte real: dataset público HF `juliensimon/space-weather-indices`
+    (NOAA SWPC via CelesTrak — Kp/Ap/F10.7/sunspot desde 1957).
+    Parquet cacheado em OMNI_STATE_DIR; falha de rede → último valor
+    bom (<7d) ou 0.0. [INTERPRETAÇÃO] cv = std/mean de f107_obs.
+    """
+    import json as _j
+    data = _omni_data_dir()
+    cache_json = data / _SOLAR_CACHE_JSON
+    cache_pq = data / _SOLAR_CACHE_PARQUET
+    try:
+        fresh = (cache_pq.exists()
+                 and time.time() - cache_pq.stat().st_mtime
+                 < _SOLAR_REFRESH_S)
+        if not fresh:
+            import urllib.request
+            api = ("https://huggingface.co/api/datasets/"
+                   "juliensimon/space-weather-indices/parquet")
+            with urllib.request.urlopen(api, timeout=15) as r:
+                pq_url = _j.loads(r.read())["default"]["train"][0]
+            with urllib.request.urlopen(pq_url, timeout=30) as r:
+                blob = r.read()
+            cache_pq.write_bytes(blob)
+        import pandas as pd
+        df = pd.read_parquet(cache_pq)
+        col = "f107_obs" if "f107_obs" in df.columns else None
+        if col is None:
+            return 0.0
+        vals = (df.sort_values("date")[col].dropna()
+                .tail(_SOLAR_WINDOW_DAYS))
+        if len(vals) < 5 or float(vals.mean()) == 0.0:
+            return 0.0
+        cv = float(vals.std() / vals.mean())
+        cache_json.write_text(_j.dumps(
+            {"cv": cv, "computed_at": time.time(),
+             "last_date": str(vals.index[-1])}), encoding="utf-8")
+        return cv
+    except Exception:  # noqa: BLE001
+        try:
+            prev = _j.loads(cache_json.read_text(encoding="utf-8"))
+            if time.time() - float(prev.get("computed_at", 0)) < 7 * 86400:
+                return float(prev.get("cv", 0.0))
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("solar_cv fallback read failed: %s", exc)
+        return 0.0
+
+
 def _kaggle_completion_rate() -> float:
     """battery_runs smoke pass ratio — real refactor-battery history."""
     try:
@@ -298,6 +410,12 @@ def _ecosystem_extras(bundle: dict[str, Any]) -> dict[str, Any]:
             "somatic_probes.sqlite", "probes", "ts", cutoff_iso),
         # gratification/episodes (affect.rs:112)
         "kaggle_completion_rate": _kaggle_completion_rate(),
+        # vagus sedative channel (affect.rs:78,490) — homeostatic sedation
+        "vagus_sedative_modulator": _vagus_sedative(cutoff),
+        # refusal duty-cycle (affect.rs:90,234 episode_novelty_rate)
+        "desire_refusal_rate": _desire_refusal_rate(now, cutoff),
+        # solar activity CV (affect.rs:82,156,304) — HF NOAA SWPC dataset
+        "solar_cv": _solar_cv(),
     }
     if j["panic"]:
         out["kernel_panic_flag"] = True  # presence-only semantics (affect.rs:107)
