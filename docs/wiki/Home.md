@@ -16,4 +16,5 @@
 - [[Acoplamento-e-GPU-Wear]] — 3º eixo físico (Arrhenius + Rainflow ASTM E1049-85) separado da capacidade estática de VRAM
 - [[Replicacao-Pos-Correcoes-20261206]] — Cosmo `batch_20` `500/500` (`90,0%`, resgate `98,57%`), `basal_vs_modulated` `272/272` e campanha `N=10.000`
 - [[Epistemologia-28D-e-Dodecatiade]] — Operadores não-antropomórficos do Vetor Afetivo 28D, `σ` VM (`vctr_recalque`) vs `σ_support` (`i5`), e camada Landauer `Φ`-bit
+- [[Historia-do-Ecossistema-e-Hipergrafo]] — História dos últimos 200 commits, 10 issues fechadas, Hipergrafo Simbólico `v1.1` (`omni-coworker hypergraph`) e estudo Dodecatíade estratificado
 - [[Guia-de-Auditoria-e-Contribuicao]] — Como reproduzir, auditar e contribuir (pedidos abertos + fronteira `i5` vs L4)

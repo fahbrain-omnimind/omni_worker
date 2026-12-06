@@ -152,54 +152,102 @@ def extract_agy_pairs() -> tuple[list[tuple[str, str]], list[tuple[str, str]], d
     return human_pairs, subagent_pairs, meta
 
 
-def extract_kilo_pairs(max_pairs: int = 250) -> list[tuple[str, str]]:
-    """Extract (user, assistant) text pairs from ~/.local/share/kilo/kilo.db."""
-    db = Path("/root/.local/share/kilo/kilo.db")
-    if not db.is_file():
-        return []
-    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
-    # Aggregate text parts per message_id
-    parts_by_msg: dict[str, list[str]] = {}
-    for mid, pdata in con.execute("SELECT message_id, data FROM part ORDER BY time_created ASC"):
-        try:
-            pj = json.loads(pdata)
-        except Exception:
-            continue
-        if isinstance(pj, dict) and pj.get("type") == "text":
-            txt = str(pj.get("text") or "").strip()
-            if txt:
-                parts_by_msg.setdefault(mid, []).append(txt)
-
-    by_sess: dict[str, list[tuple[str, str]]] = {}
-    for mid, sid, mdata in con.execute("SELECT id, session_id, data FROM message ORDER BY session_id, time_created ASC"):
-        try:
-            mj = json.loads(mdata)
-        except Exception:
-            continue
-        role = str(mj.get("role") or "")
-        txt = "\n".join(parts_by_msg.get(mid, [])).strip()
-        if role in ("user", "assistant") and len(txt) >= 15:
-            by_sess.setdefault(sid, []).append((role, txt))
-    con.close()
-
+def _pairs_from_kilo_export(doc: dict[str, Any]) -> list[tuple[str, str]]:
+    """Extract (user, assistant) text pairs from native `kilo export <id> --sanitize` JSON."""
+    msgs = doc.get("messages") or []
     pairs: list[tuple[str, str]] = []
-    for sid, msgs in by_sess.items():
-        cur_u: str | None = None
-        cur_a: list[str] = []
-        for role, txt in msgs:
-            if role == "user":
-                if cur_u and cur_a:
-                    pairs.append((cur_u[:1200], "\n".join(cur_a)[:1200]))
-                cur_u = txt
-                cur_a = []
-            elif role == "assistant" and cur_u is not None:
-                cur_a.append(txt)
-        if cur_u and cur_a:
-            pairs.append((cur_u[:1200], "\n".join(cur_a)[:1200]))
-    if len(pairs) > max_pairs:
-        idx = np.linspace(0, len(pairs) - 1, max_pairs, dtype=int)
-        pairs = [pairs[i] for i in idx]
+    cur_u: str | None = None
+    cur_a: list[str] = []
+    for m in msgs:
+        if not isinstance(m, dict):
+            continue
+        role = str((m.get("info") or {}).get("role") or "")
+        parts = m.get("parts") or []
+        txts = [
+            str(p.get("text") or "").strip()
+            for p in parts
+            if isinstance(p, dict) and p.get("type") == "text" and str(p.get("text") or "").strip()
+        ]
+        txt = "\n".join(txts).strip()
+        if len(txt) < 12:
+            continue
+        if role == "user":
+            if cur_u and cur_a:
+                pairs.append((cur_u[:1200], "\n".join(cur_a)[:1200]))
+            cur_u = txt
+            cur_a = []
+        elif role == "assistant" and cur_u is not None:
+            cur_a.append(txt)
+    if cur_u and cur_a:
+        pairs.append((cur_u[:1200], "\n".join(cur_a)[:1200]))
     return pairs
+
+
+def extract_kilo_pairs_native(max_m2m_sessions: int = 35) -> tuple[list[tuple[str, str]], list[tuple[str, str]], dict[str, int]]:
+    """Use native `kilo session list --all --format json` + `kilo export <id> --sanitize`.
+
+    Separates named interactive human sessions (title does not start with 'New session -')
+    from automated M2M `kilo run` sessions.
+    """
+    human_pairs: list[tuple[str, str]] = []
+    m2m_pairs: list[tuple[str, str]] = []
+    meta = {"human_sessions": 0, "m2m_sessions_total": 0, "m2m_sessions_exported": 0}
+    try:
+        raw = subprocess.check_output(
+            ["kilo", "session", "list", "--all", "--format", "json"],
+            text=True,
+            stderr=subprocess.DEVNULL,
+            timeout=20,
+        )
+        sessions = json.loads(raw)
+    except Exception:
+        return human_pairs, m2m_pairs, meta
+
+    named = [s for s in sessions if not str(s.get("title") or "").startswith("New session -")]
+    auto = [s for s in sessions if str(s.get("title") or "").startswith("New session -")]
+    meta["m2m_sessions_total"] = len(auto)
+
+    for s in named:
+        sid = s.get("id")
+        if not sid:
+            continue
+        try:
+            exp = json.loads(
+                subprocess.check_output(
+                    ["kilo", "export", sid, "--sanitize"],
+                    text=True,
+                    stderr=subprocess.DEVNULL,
+                    timeout=20,
+                )
+            )
+            ps = _pairs_from_kilo_export(exp)
+            if ps:
+                meta["human_sessions"] += 1
+                human_pairs.extend(ps)
+        except Exception:
+            continue
+
+    for s in auto[:max_m2m_sessions]:
+        sid = s.get("id")
+        if not sid:
+            continue
+        try:
+            exp = json.loads(
+                subprocess.check_output(
+                    ["kilo", "export", sid, "--sanitize"],
+                    text=True,
+                    stderr=subprocess.DEVNULL,
+                    timeout=20,
+                )
+            )
+            ps = _pairs_from_kilo_export(exp)
+            if ps:
+                meta["m2m_sessions_exported"] += 1
+                m2m_pairs.extend(ps)
+        except Exception:
+            continue
+
+    return human_pairs, m2m_pairs, meta
 
 
 def extract_devin_pairs() -> list[tuple[str, str]]:
@@ -378,16 +426,20 @@ def main() -> None:
 
     corpora_pairs: dict[str, list[tuple[str, str]]] = {}
     agy_human, agy_subagents, agy_meta = extract_agy_pairs()
-    kilo_m2m = extract_kilo_pairs(max_pairs=250)
+    kilo_human, kilo_m2m, kilo_meta = extract_kilo_pairs_native(max_m2m_sessions=35)
     devin_m2m = extract_devin_pairs()
     print(
-        f"[study] Extracted turns: Human-AGY={len(agy_human)} ({agy_meta['human_sessions']} sessions), "
-        f"M2M-Subagents={len(agy_subagents)} ({agy_meta['subagent_sessions']} sessions), "
-        f"M2M-Kilo={len(kilo_m2m)}, M2M-Devin={len(devin_m2m)}",
+        f"[study] Extracted turns (native CLI exports): "
+        f"Human-AGY={len(agy_human)} ({agy_meta['human_sessions']} sess), "
+        f"Human-Kilo={len(kilo_human)} ({kilo_meta['human_sessions']} sess via kilo export --sanitize), "
+        f"M2M-Kilo={len(kilo_m2m)} ({kilo_meta['m2m_sessions_exported']}/{kilo_meta['m2m_sessions_total']} sess via kilo export --sanitize), "
+        f"M2M-Subagents={len(agy_subagents)}, M2M-Devin={len(devin_m2m)}",
         flush=True,
     )
     if agy_human:
         corpora_pairs["human_agy_interactive"] = agy_human
+    if kilo_human:
+        corpora_pairs["human_kilo_interactive"] = kilo_human
     if kilo_m2m:
         corpora_pairs["m2m_kilo_delegated"] = kilo_m2m
     if devin_m2m:
@@ -403,6 +455,8 @@ def main() -> None:
     metrics_keys = ("op_model_cosine", "symmetric_discordance_js", "bilateral_desert", "co_evolution_signal")
     strata: dict[str, dict[str, list[float]]] = {
         "human_agy": {k: [] for k in metrics_keys},
+        "human_kilo": {k: [] for k in metrics_keys},
+        "human_all_cli": {k: [] for k in metrics_keys},
         "m2m_kilo": {k: [] for k in metrics_keys},
         "normal_oasst2": {k: [] for k in metrics_keys},
     }
@@ -413,13 +467,16 @@ def main() -> None:
         s, m = evaluate_corpus(name, pairs, embedder, anchor_embs, chassis["d27_vec"], n_perm=500)
         summaries[name] = s
         if name == "human_agy_interactive":
-            target = strata["human_agy"]
+            targets = (strata["human_agy"], strata["human_all_cli"])
+        elif name == "human_kilo_interactive":
+            targets = (strata["human_kilo"], strata["human_all_cli"])
         elif name.startswith("m2m_"):
-            target = strata["m2m_kilo"]
+            targets = (strata["m2m_kilo"],)
         else:
-            target = strata["normal_oasst2"]
+            targets = (strata["normal_oasst2"],)
         for mk, mv in m.items():
-            target[mk].extend(mv)
+            for tgt in targets:
+                tgt[mk].extend(mv)
         print(f"  {name}: n={s['n_turns']} co_evol={s['mean_co_evolution_signal']} js={s['mean_symmetric_discordance_js']} desert={s['mean_bilateral_desert']} p_perm={s['p_perm_temporal_coupling']}", flush=True)
 
     def _compare_pair(name_a: str, name_b: str) -> dict[str, Any]:
@@ -440,8 +497,10 @@ def main() -> None:
         return res
 
     comparisons = {
-        "human_agy_vs_normal_oasst2": _compare_pair("human_agy", "normal_oasst2"),
-        "human_agy_vs_m2m_kilo": _compare_pair("human_agy", "m2m_kilo"),
+        "human_all_cli_vs_normal_oasst2": _compare_pair("human_all_cli", "normal_oasst2"),
+        "human_all_cli_vs_m2m_kilo": _compare_pair("human_all_cli", "m2m_kilo"),
+        "human_agy_vs_human_kilo": _compare_pair("human_agy", "human_kilo"),
+        "human_kilo_vs_m2m_kilo": _compare_pair("human_kilo", "m2m_kilo"),
         "m2m_kilo_vs_normal_oasst2": _compare_pair("m2m_kilo", "normal_oasst2"),
     }
 
@@ -450,8 +509,9 @@ def main() -> None:
         "embedder": EMBED_MODEL,
         "rust_module": "omnimind_kernel_compute.symmetric_operator_model_reading (post-7dac9a3 D12 canonical)",
         "n_perm": 500,
-        "stratification_note": "Strictly separates interactive human-operator sessions (AGY >=5 USER_EXPLICIT turns) from automated machine-to-machine delegation (Kilo/subagents/Devin) and ordinary human-LLM conversations (OASST2 4 scenarios).",
+        "extraction_method": "Native CLI exports: AGY transcript.jsonl (USER_EXPLICIT>=5) + Kilo `kilo session list --all --format json` & `kilo export <id> --sanitize` (named interactive sessions vs automated M2M `New session -` runs) + OASST2 4 normal scenarios.",
         "agy_session_counts": agy_meta,
+        "kilo_session_counts": kilo_meta,
         "live_vm_chassis": {k: v for k, v in chassis.items() if k != "d27_vec"},
         "corpora": summaries,
         "pairwise_mwu": comparisons,
