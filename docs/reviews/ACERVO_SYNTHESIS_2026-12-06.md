@@ -1498,3 +1498,18 @@ O estudo investiga a cinética de "recristalização lenta" (*sluggish recrystal
 *   **Níveis de Teoria:** GFN2-xTB (conformações de menor energia) e DFT (otimização geométrica e termoquímica).
 *   **Métricas Termodinâmicas:** $\Delta G$ (Energia Livre de Gibbs) e $\Delta H$ (Entalpia) para avaliar a estabilidade da ligação.
 *   **Análise Eletrônica:** QTAIM (*Quantum Theory of Atoms in Molecules*) e ELF (*Electron Localization Function*) para mapear a densidade eletrônica.
+
+
+### Corpus Card — `Computational-evaluation-of-geometries--functionals--and-sol_2026_Computatio.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Computational-evaluation-of-geometries--functionals--and-sol_202_3da4577a.md`
+
+### Síntese de Literatura: Avaliação Computacional de Fotólise UV
+
+**1. Tema & Tese**
+`[DADO]` O estudo compara métodos de química quântica (geometrias, funcionais e modelos de solvatação) para prever a fotólise de micropollutants (ex: diclofenaco, 6PPD) via TD-DFT. A tese central é que a escolha do parâmetro de entrada (funcional e modelo de solvente) altera drasticamente a precisão da descrição dos estados excitados e orbitais moleculares, sendo necessário um equilíbrio entre velocidade de cálculo e detalhamento estrutural.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Métodos:** TD-DFT (Time-Dependent Density Functional Theory) para estados excitados.
+*   **Funcionais/Basis Sets:** CAM-B3LYP/6–31++G(d,p) (rápido/espectros) vs. $\omega$B97X-D/def2-TZVPPD (detalhado/orbitais).
+*   **Modelos de Solvatação:** IEFPCM e SMD (Charge density-based).

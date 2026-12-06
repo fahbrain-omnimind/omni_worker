@@ -1938,3 +1938,38 @@ O acervo documental de 24 arquivos de auditoria/estudos no `omni_worker` é **co
 **(b) Gap sensor/bus**: `event_locked_snapshots` (L4) schema existe mas 0 linhas — callback nunca conectado; `somatic_probes` 3 linhas vs milhares de ciclos — store subutilizado.  
 **(c) Melhoria**: corrigir `erika_torch_server.py` para decodificar com `skip_special_tokens=False` na extração de canais; trocar padding por zeros/projeção linear em `_bucket`; inverter precedência de detecção de plataforma.  
 **(d) Cruzamento**: livro_vfinal.md §Dodecatíade (casa D12 material: systemd/units) exige telemetria somática fiel — bug do `motor_thinking_chars` quebra D12. [DADO]/[DERIVADO]/[INTERPRETAÇÃO]
+
+
+## Batch 33 — docs (24 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+# REVISÃO DE CÓDIGO READ-ONLY — Grupo `docs` (24 arquivos)
+
+## Resumo do Grupo
+O corpus `docs/design/` documenta a arquitetura psico-neuro-computacional do `omni_worker`: Dodecatiad (4 versões, 15 faces), camada dendrítica (Giseli de Sousa, grafo 10D), malha psicanalítica (464D, grupo V4 "Klein-4", Bion α/β, Lacan/Nasio/Klein ausentes como teoria), steering 15D (`erika_gguf_server`), MPS/Φ* (Rust `phi_star.rs` puro, `phi_engine` multiplicativo explosivo), homeostase de disco (μ), e governança borromeana (3a-R propõe, 3a-O veta — ainda não existe). **Padrão transversal**: ~22 exports Rust, só 4 com consumidor vivo; `freud10d` e `dendritic_morphology` órfãos; `host_state` aninhado vs. schema flat → vetor 28d ~zeros; `cognitive_gate` 100% admite após escalonamento (falha aberta). O acervo teórico (`/content/omnimind-kilombo-sovereign`, `neuro_system_engineering_mathematics`, `livro_vfinal.md`) sustenta operadores (MPS, Dirichlet TPM, projeção Stiefel, Procrustes) mas **não** valida constantes nem antropomorfizações (Klein/Nasio/Lacan sem operador). [DADO]/[DERIVADO]/[INTERPRETAÇÃO]/[LIMITE] usados consistentemente.
+
+---
+
+### 1. `docs/datasets/HF_PUBLIC_DATASETS_20261206.md`
+- **(a)** P1: L9–68 — 61 datasets listados; 33 marcados "candidato: dados estatísticos p/ módulos runtime [mapear]" — **sem mapeamento real**; risco de ingestão cega. P2: L37 — `omnimind-dodecatiad-topological-superindex` sem tags de versão; L57 — `omnimind-neuro-tacs-fiene-2026` `license:unknown`.
+- **(b)** Sensor: datasets coletados (HF) mas **nenhum consumidor runtime** identificado no doc; tópico `neuropsico-bio` declarado mas não verificado como barramento ativo.
+- **(c)** Adicionar coluna `consumer_module` + `status: mapped|pending|excluded` na tabela; vincular cada dataset a módulo alvo (`psychoanalysis/`, `activation_beta/`, `kernel_daemon/`).
+- **(d)** Cruzamento: `ACERVO_NEURO_MATH_CROSS_STUDY_20261205.md` §1.1 confirma 3 acervos disjuntos (FAISS 2.4M, parquets 557k, neuro 30k chunks) — este inventário HF **não** indexa nenhum dos três; `/content/livro_vfinal.md` não citado. [DADO]/[LIMITE]
+
+### 2. `docs/design/ACERVO_NEURO_MATH_CROSS_STUDY_20261205.md`
+- **(a)** P0: L73 — `OMNI_ACERVO_DIR` **não está no ambiente** → `acervo_search` retorna `[]` (silencioso). P1: L28 — inconsistência `sum(n_chunks)`=2.353.922 vs rows 2.402.192 (Δ 48.270); L29 — hipergrafo `chunk`=578k (24% das rows). P2: L74 — `acervo_search` usa `faiss.read_index` **sem mmap** → carrega ~3.7 GB RAM/chamada.
+- **(b)** Sensor: 3 acervos (FAISS, parquets, neuro) todos 384D → **mesclável sem re-embedding** (L50), mas **nenhum join chassi/runtime** implementado (L57: `nearest_chassis_cosine` = `NaN` estrutural). Tópico `kernel.cycle` tem dados; `acervo_search` não consome.
+- **(c)** Implementar `acervo_search` com `IO_FLAG_MMAP` + cache quente; adicionar `join_chassi(run_id)` obrigatório antes de query.
+- **(d)** Cruzamento: `livro_vfinal.md` l.5554 (Aizenbud et al. 2026, PNAS) âncora FCI/Allen morfológico; `graph_math/INDEX_matematica.md` fornece unidades Kaplan/Kreyszig para telemetria. [DADO]/[DERIVADO]/[LIMITE]
+
+### 3. `docs/design/DENDRITIC_DODECATIAD_MESH_ADDENDUM_I5_PYPI_20261205.md`
+- **(a)** P0: L63 — rotas `/erika/steer/*` commitadas (594d968) mas servidores 8098/8099 subiram **antes** → retornam **404**; exige restart (não feito: modo read-only). P1: L70 — `grep -c steer` = **0** em todos `logs/erika_gguf_*.log` ⇒ **nenhum ensaio histórico** registrado. P2: L100 — duas "SEÇÃO VIII" no Manual (L1963, L2065); contagens dessincronizadas: 102 vs 100 units, 274 vs 281 timers.
+- **(b)** Sensor: `dodecatiad_live.json` **ausente no snapshot worker** (L69); SQLite canônico não verificado. Canal `cb_eval`/MPS ativo (bins mtime corrente) mas **steer ocioso** (sem bin) → qualquer `/erika/steer/load` sem canário é **no-op silencioso** (L90).
+- **(c)** Exigir canário obrigatório antes de registrar T vs C; versionar `sector_map_version` + `assignment_basis` no atlas (L81–82).
+- **(d)** Cruzamento: PyPI `omnimind-psychoanalytic-mesh` 2.1.1 expõe `KleinPositionNet`, `NasioPainNet`, `LacanGraphNet` (L37) — **ausentes no worker**; `livro_vfinal.md` não citado; `DENDRITIC_DODECATIAD_MESH_MAP...` §1.2 confirma 4 versões D12/D13/D15/D27. [DADO]/[DERIVADO]/[LIMITE]
+
+### 4. `docs/design/DENDRITIC_DODECATIAD_MESH_MAP_CATALOG_INTERVENE_20261205.md`
+- **(a)** P0: L395 — **mapa hidden_dim/layer → setor NÃO LOCALIZADO**; intervenção seletiva por setor é **coordenada 15D**, não circuito neural. P1: L115 — `_extract_dodecatiad_vectors` define `d15` **sem seshet** (bug/contrato inconsistente). P2: L167 — `SUBMODULES` lista `contracts_suite` **não definido** no arquivo.
+- **(b)** Sensor: `dendritic_morphology` (grafo 10D) **não lê ativações do Gemma** (L47); `Mesh464` usa grupo V4 (Klein-4 abstrato), **não Melanie Klein** (L165). Tópico `kernel.dendritic` e `kernel.freud10d` **não existiam** no snapshot (OW-STU-020 §2.3 os adicionou).
+- **(c)** Congelar `sector_map_versions` com ordem canônica S01..S15; rodar Estágio 1 (somente leitura) publicando **mapa de resíduo 15D por camada** antes de intervir.
+- **(d)** Cruzamento: `livro_vfinal.md` l.2101 (projeção Stiefel $P:ℝ^{368}→ℝ^{47}$), l.1848 (Procrustes/SVD) sustentam formalismo núcleo/fibra; `graph_math/math_units_papers.json` 620 unidades matemáticas. [DADO]/[DERIVADO]/[LIMITE]
