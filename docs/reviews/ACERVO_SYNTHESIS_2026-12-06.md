@@ -2998,3 +2998,48 @@ O estudo investiga o desequilíbrio entre a oferta de conquistas científicas e 
 *   **Mecanismo de Detecção:**
     1.  **Estimativa de ERSSI:** Uso de modelos físicos/ambientais (clima e terreno) via *Ray-tracing* para prever o RSSI esperado.
     2.  **Detecção de Outliers:** Uso de *Isolation Forest* (não supervisionado) para identificar anomalias locais.
+
+
+### Corpus Card — `Android-app-repackaging-detection--A-comprehen_2026_Cyber-Security-and-Appli.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Android-app-repackaging-detection--A-comprehen_2026_Cyber-Securi_a2d5e8f7.md`
+
+### Síntese de Literatura: Detecção de Repackaging Android
+
+**1. Tema & Tese**
+`[DADO]` O artigo é uma revisão sistemática (survey) sobre técnicas de detecção de aplicativos Android que sofreram *repackaging* (reempacotamento). A tese central é que a arquitetura aberta do Android facilita a descompilação e modificação de código (via Smali/APK), permitindo que agentes maliciosos injetem payloads ou alterem funcionalidades para roubo de IP e fraudes, exigindo métodos de detecção cada vez mais robustos que integrem análise estática e dinâmica.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Análise Estática:** Exame de código, recursos e bibliotecas sem execução (ex: *code fingerprinting*, comparação de similaridade de recursos, análise de bytecode via AndroGuard).
+*   **Análise Dinâmica:** Monitoramento de comportamento em tempo de execução (ex: sequências de chamadas de API, interações de UI, operações de arquivo e permissões).
+*   **Desafios de Evasão:** Ofuscação de código, técnicas de *packing* e ofuscação de interface de usuário (UI).
+
+
+### Corpus Card — `Defending-federated-learning-against-adversarial-att_2026_Cyber-Security-and.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Defending-federated-learning-against-adversarial-att_2026_Cyber-_0555b6b4.md`
+
+### Síntese de Literatura: Defesa de FL contra Ataques Adversários
+
+**1. Tema & Tese**
+`[DADO]` O artigo é uma revisão sistemática da literatura (SLR) sobre o panorama de ameaças adversárias no Aprendizado Federado (FL) entre 2023 e 2025. A tese central é que a natureza descentralizada do FL, embora proteja a privacidade dos dados brutos, introduz vulnerabilidades críticas de integridade, robustez e utilidade devido à dependência de atualizações de clientes não verificados. O estudo propõe um novo framework de classificação quadridimensional para conectar objetivos de ataque, camadas alvo e mecanismos de defesa.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Tipos de Ataques:** *Model poisoning* (envenenamento do modelo), *backdoor injections* (portas dos fundos), *inference-based threats* (ameaças de inferência) e ataques de *Byzantine* (clientes maliciosos/desonestos).
+*   **Estratégias de Defesa:** Agregação robusta (*robust aggregation*), privacidade diferencial (*differential privacy*), detecção de anomalias e treinamento adversarial.
+*   **Desafios de Performance:** Dados não-IID (não independentes e identicamente distribuídos), escalabilidade e o *trade-off* entre utilidade, privacidade e eficiência.
+
+
+### Corpus Card — `GAN-based-single-stage-defense-for-traffic-sign-clas_2026_Cyber-Security-and.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/GAN-based-single-stage-defense-for-traffic-sign-clas_2026_Cyber-_d41b9f12.md`
+
+### Síntese de Literatura: Defesa GAN para Classificação de Sinais
+
+**1. Tema & Tese**
+`[DADO]` O estudo aborda a vulnerabilidade de módulos de percepção de Veículos Autônomos (AVs) a ataques de **Adversarial Patch Attack (APA)** — adesivos físicos projetados para induzir erros de classificação. A tese propõe uma estratégia de **defesa de estágio único baseada em GAN** que reconstrói a imagem do sinal de trânsito removendo o patch adversário, sem necessidade de detecção ou mascaramento explícito do ataque, garantindo eficiência para aplicações em tempo real.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura:** GAN (Generative Adversarial Network) para reconstrução de imagem *patch-free*.
+*   **Função de Perda (Loss):** Combinação ponderada de:
+    1.  *Reconstruction Loss* (fidelidade estrutural).

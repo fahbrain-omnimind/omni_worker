@@ -2113,3 +2113,38 @@ All 24 files reviewed; numbers cross-checked against `data/cosmo_queue_10k/batch
 ---
 Total: 24 arquivos revisados, 5 linhas de resumo do grupo + até 8 linhas por arquivo = estrutura completa para relatório markdown sem modificar arquivos.
 [0m
+
+
+## Batch 38 — docs (11 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+All files are small. Reading them all now, plus locating the theoretical corpus.
+
+All 11 files read. Now spot-checking referenced artifacts and cross-doc consistency.
+
+One verification on the OW-STU-018 external claim before writing the report.
+
+# Revisão `docs/` — grupo estudos+wiki (11 arquivos, read-only)
+
+**Resumo do grupo:** corpus de estudos empíricos do omni_worker (diagnósticos Gemma-4, acoplamento kernel, IIT, sessão autônoma, forense basal, polos de camada) + 2 páginas wiki. Higiene epistêmica global alta: nulls honestos, correção pós-auditoria declarada (OW-STU-023), gaps de evidência assumidos (OW-STU-006/007). Problemas dominantes: referências cruzadas quebradas/defasadas entre docs, inconsistência de contagem de camadas (49/62/65) e de probes, métrica CMC potencialmente tautológica, e staleness de status ("em execução", "só 1 linha"). Nenhum P0; 2 P1 (citações OW-STU-022 inexistentes; artefato de denominador no CMC). Todas as referências a scripts/testes/docs internas verificadas como existentes [DADO].
+
+---
+
+## docs/studies/ERROR_PATTERNS_SELF_CHECK.md (OW-STU-007)
+
+- **P2** L131: "`somatic_probes.sqlite` tem só 1 linha" — hoje a tabela `probes` tem **8.678 linhas** [DADO, verificado]; OW-STU-022 reporta 3.957 probes. Claim datado (2026-11-02) mas sem marcador "as of" — reconciliar com série temporal.
+- **Gap sensor/bus:** §P9 recomenda checar frescor/variância das sondas, mas o self-check descrito em §4 (`check_worker.py`) só compila `.py` e conta linhas de ledger — o consumo do sinal flatline não está implementado no gate.
+- **Melhoria:** adicionar ao `check_worker.py` uma asserção de frescor/variância de `somatic_probes` (último ts + variância de scores).
+- **Cruzamento:** `livro_vfinal.md` — regra `PhiMeasurement.absent()`/"nunca 0.0" para campos ausentes é a mesma violação epistêmica de uma sonda morta retornando `angst_score=0.0` (P9).
+
+## docs/studies/GEMMA4_BATTERY_INVENTORY.md (OW-STU-004)
+
+- **P2** L44: `coding_battery` marcada "em execução" — status defasado; OW-STU-007 já cataloga 10 linhas completas no ledger.
+- **P2** L54: cita "`/erika/activations` (65 camadas)" — terceira variante de contagem de camadas do 12B (49 em OW-STU-019/023, 62 em OW-STU-006); reconciliar o que `hidden_states` realmente retorna.
+- **Gap sensor/bus:** propõe re-rodar braços HF no 12B, mas o caminho de captura de ativações é o que OOMa (OW-STU-006 §5); doc não carrega estratégia de `max_tokens`/unload.
+- **Melhoria:** registrar `vram_free_gb` + `peer_state` por run nos ledgers de bateria para alimentar o `swap_scheduler` (item P7 em aberto).
+- **Cruzamento:** a separação corretude×adesão-ao-contrato (lição do `degenerate_flag`) espelha a disciplina de envelopes tipados do livro (§contratos de telemetria Φ, v2.4.0).
+
+## docs/studies/GEMMA4_DIAG_REPLICATION.md (OW-STU-006)
+
+- **P2** L91/L107: "62 camadas no 12B" contradiz "49 camadas" de OW-STU-019 §4 e OW-STU-023 [DADO — inconsistência inter-doc]; provável mistura de `hidden_states` (embedding+camadas+norm) com camadas de decode.
