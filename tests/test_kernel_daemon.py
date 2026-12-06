@@ -133,3 +133,37 @@ def test_self_review_no_brain(monkeypatch):
     sr = dream.self_review(idle_seconds=300.0, bundle={})
     assert sr["source"] == "unavailable"
     assert sr["coupling_score"] is None
+
+
+def test_cli_mesh_register_and_supervise(tmp_path, monkeypatch):
+    monkeypatch.setenv("OMNI_STATE_DIR", str(tmp_path))
+    from omni_coworker.agency import cli_mesh
+
+    cli_mesh.register_activity("devin", 4242, "code review", {"pr": 7})
+    active = cli_mesh.active_clis(window_s=300.0)
+    assert any(r["cli"] == "devin" and r["pid"] == 4242 for r in active)
+
+    monkeypatch.setattr(
+        "omni_coworker.agents._llm.brain_chat",
+        lambda *a, **k: '{"verdict": "pass", "integrity_score": 0.9, "epistemic_flags": [], "bibliography_refs": ["acervo:42"], "notes": "ok"}',
+    )
+    v = cli_mesh.supervise("devin", 4242, "code review", {"pr": 7})
+    assert v["source"] == "brain:analyst"
+    assert v["verdict"] == "pass"
+    assert v["bibliography_refs"] == ["acervo:42"]
+
+
+def test_cli_supervision_in_tick(tmp_path, monkeypatch):
+    monkeypatch.setenv("OMNI_STATE_DIR", str(tmp_path))
+    monkeypatch.setenv("OMNI_CLI_SUPERVISION", "1")
+    from omni_coworker.agency import cli_mesh
+
+    cli_mesh.register_activity("agy", 999, "documentation review")
+    monkeypatch.setattr(
+        "omni_coworker.agents._llm.brain_chat",
+        lambda *a, **k: '{"verdict": "warn", "integrity_score": 0.5, "epistemic_flags": ["undeclared LIMITE"], "bibliography_refs": [], "notes": "check"}',
+    )
+    bundle = scheduler.run_cycle()
+    sv = bundle.get("cli_supervision")
+    assert sv, "cli_supervision ausente no tick"
+    assert sv[0]["cli"] == "agy" and sv[0]["verdict"] == "warn"

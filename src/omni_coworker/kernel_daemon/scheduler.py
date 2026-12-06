@@ -266,6 +266,17 @@ def run_cycle() -> dict[str, Any]:
                     _publish("kernel.self_review", _sr)
         except Exception:
             logger.exception("self_review failed")
+        # cli_supervision: identifica CLIs ativos na malha PID e aciona o Gemma para supervisionar (federação)
+        try:
+            if os.getenv("OMNI_CLI_SUPERVISION", "0") == "1":
+                from ..agency.cli_mesh import supervise_active as _supervise_active
+
+                _sv = _supervise_active(300.0, bundle)
+                if _sv:
+                    bundle["cli_supervision"] = _sv
+                    _publish("kernel.cli_supervision", _sv)
+        except Exception:
+            logger.exception("cli_supervision failed")
         # ignition: GWT-lite broadcast diversity + synergy proxy (OW-STU-016)
         try:
             from . import ignition

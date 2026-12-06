@@ -510,3 +510,31 @@ A VM **não** é o i5 bare-metal; é um **servidor de nuvem** com **uma institui
 ### Pendente — requer port do `sovereign_daemon` (binário tokio/rusqlite) `[LIMITE]`
 - **Item 1** — inverter daemon shadow→primário (Rust calcula, Python consome).
 - **Item 4** — D27 canônico = 27 qubits solares (port usa envelope somático; falta modelo de qubits solares).
+
+---
+
+## 10. Federação de CLIs + Supervisor Gemma (PID mesh) (2026-12-06, VM)
+
+A VM é um servidor de nuvem com **múltiplos CLIs/agentes** (kilo, devin, agy-gemini, deepseek swe) sob **uma instituição/operador responsável**. Cada CLI é **identificado por PID na malha** e, ao ter atividade, o **Gemma local (analista)** o **supervisiona** contra as regras da federação.
+
+### Componentes `[DADO]`
+- `agency/cli_mesh.py`:
+  - `register_activity(cli_id, pid, activity, meta)` → grava `data/mesh/cli_activity.jsonl` + publica `mesh.cli.<id>` no barramento.
+  - `active_clis(window_s)` → CLIs com atividade na janela.
+  - `supervise(cli_id, pid, activity, context)` → pede ao Gemma analista veredito JSON: `verdict` (pass/warn/block), `integrity_score`, `epistemic_flags`, `bibliography_refs`, `notes`; persiste memória `cli_supervision`.
+  - `supervise_active(window_s, context)` → supervisiona todos os ativos.
+  - Entrypoint: `python -m omni_coworker.agency.cli_mesh --cli <id> --pid <pid> --activity "..." [--supervise]`.
+- `scheduler.run_cycle()`: gated por `OMNI_CLI_SUPERVISION=1`, chama `supervise_active` e publica `kernel.cli_supervision` (aciona o cérebro quando há CLI ativo).
+
+### Regras de supervisão (federação)
+1. **Integridade** — proibido fabricar dados; declarar `[DADO]/[DERIVADO]/[LIMITE]`; origem verificável.
+2. **Epistemologia** — `NÃO SEI` / `NÃO LOCALIZADO` preferíveis a inferência não verificada.
+3. **Leitura/associação do estado da máquina** — a atividade deve ancorar-se no estado vivo (Dodecatíade + chassis), não em contexto vazio.
+4. **Cruzamento bibliográfico** — referenciar o acervo interno (`/content/acervo_vetorizado`) quando aplicável.
+
+### Verificação `[DADO]`
+- Testes `test_cli_mesh_register_and_supervise` + `test_cli_supervision_in_tick` (9/9 passam).
+- Execução real: CLI `devin` (pid 4242, "code review + db audit") → `verdict=warn`, `integrity_score=0.7`, flag `machine_state_null_association` (estado vazio), `source=brain:analyst`.
+
+### Atividades elegíveis por CLI
+Revisão de código (devin/kilo), auditoria de banco (kilo/deepseek), revisão de documentação (agy-gemini), com o Gemma medindo/avaliando o motor do servidor em cada situação.
