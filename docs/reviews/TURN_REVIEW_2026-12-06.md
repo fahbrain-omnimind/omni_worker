@@ -610,3 +610,38 @@ O grupo implementa dois servidores de inferência (GGUF/llama.cpp e Torch/transf
 | **P1** L703 | Stream: `_capture_matrices_and_emit()` chamado **após** esgotar o generator (`yield from resp`), mas `prev_mtime` capturado **antes** do request (L682). Janela de *race*: geração rápida pode sobrescrever `.bin` antes da leitura → ativação perdida. |
 | **P2** L240–313 | `_compute_mps_from_vecs()` replica lógica de `erika_torch_server._compute_motor_and_mps_telemetry()` (SVD, chi_eff, PR_traj, contract_drift) — divergência numérica entre backends (ex.: `d1` fatoração vs. `math.isqrt`). |
 | **Sensor/Bus** | Tópico `music_feedback` emitido em `act` (L400) mas **sem consumidor** — `ContinuousFrequencyInjector.update_from_activation()` roda *in-process* apenas; não há barramento que propague para daemon de homeostase ou scheduler de swap. |
+
+
+## Batch 7 — store (6 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+## Resumo do Grupo `store`
+
+O grupo `store` implementa a camada de persistência e indexação do worker: SQLite WAL (`node_db`), auditoria dual (`audit_adapter`), índice vetorial dual 384D/768D (`code_index`), decaimento por não-uso (`evaporation`) e snapshots com verificação de integridade (`state_guard`). A arquitetura segue fail-closed e defesa em profundidade (canonical + witness fallback). [DADO]
+
+---
+
+### `src/omni_coworker/store/__init__.py`
+- **P1 L10**: Re-exporta `node_db` módulo e `NodeDB` classe — acoplamento desnecessário; consumidores devem importar direto.
+- **Gap**: Nenhum sensor/bus exposto; `__init__` não registra health-check ou métricas de inicialização do store.
+- **Melhoria**: Remover `from . import node_db` do `__all__`; manter apenas `NodeDB`.
+- **Teoria**: [INTERPRETAÇÃO] Princípio de separação de interface/implementação (livro_vfinal.md §2.3).
+
+### `src/omni_coworker/store/audit_adapter.py`
+- **P1 L27, L35**: `except Exception` amplo engole erros de importação (`get_audit`, `witness_event`) — mascara misconfiguração de `OMNI_STATE_DIR`.
+- **P2 L47-48**: `audit_verify` suprime exceção do canonical silenciosamente (`pass`); falha de verificação vira fallback sem log.
+- **Gap**: Nenhum tópico de bus para `audit.chain_broken` ou `audit.fallback_activated` — observabilidade cega.
+- **Melhoria**: Adicionar `logging.warning` com `exc_info=True` nos catches; emitir evento witness `audit.adapter_fallback` com `canonical_error`.
+- **Teoria**: [DADO] Witness chain como "memória imutável" (livro_vfinal.md §4.1); fallback deve ser auditável.
+
+### `src/omni_coworker/store/code_index.py`
+- **P0 L138**: `_collect_files` usa `part.startswith(".")` — pula diretórios ocultos mas **não** pula `.env.local`, `.env.production` etc. que podem vazar segredos.
+- **P1 L316-320**: `_embed` tenta `prompt_name="document"` no modelo de precisão; se falhar, cai no `encode` sem prompt — muda semântica do embedding silenciosamente.
+- **P2 L534**: RRF usa constante `60` hardcoded (k=60) — não configurável; `k` do caller ignorado na fusão.
+- **Gap**: `build_symbolic_hypergraph` extrai `concepts`, `tables`, `routes` mas **não há consumidor** — `search_hypergraph` só faz busca textual simples, não usa estrutura hipergráfo.
+- **Melhoria**: Tornar `RRF_K` env-configurável; validar `prompt_name` suportado pelo modelo antes de chamar.
+- **Teoria**: [DADO] Dual embedding 384D/768D + RRF documentado no AGENTS.md; hypergraph alinha a "navegação topológica do corpo simbólico" (livro_vfinal.md §3.2).
+
+### `src/omni_coworker/store/evaporation.py`
+- **P1 L58-59**: `half_life <= 0` defaulta 7 dias — **magic number** sem constante nomeada; não documentado por que 7 dias.
+- **P2 L62**: `retention = 1.0 / (1.0 + use_count)` — use_count=0 resulta em 1.0 (retenção máxima), contradiz "uso repetido retém"; chunk nunca usado tem retenção 1.0.
