@@ -2,23 +2,22 @@
 
 - **fonte:** `/content/neuro_system_engineering_mathematics/txt/ScienceDirect_articles_15Nov2026_10-29-32.744/Glucocorticoid-hormone-as-regulator-and-read_2024_Current-Opinion-in-Behavio.pdf.txt`
 - **modelo:** `gemma-local-26b`
-- **utc:** `2026-12-06T13:51:35.295062+00:00`
+- **utc:** `2026-12-06T13:55:22.075209+00:00`
 
 ### Síntese de Literatura: Regulação por Glicocorticoides
 
 **1. Tema & Tese**
-`[DADO]` O estudo aborda o papel dos hormônios glicocorticoides (CORT: cortisol/corticosterona) como reguladores mestres e indicadores (*readouts*) da resiliência. A tese central é que a resiliência não é um estado estático, mas um processo dinâmico de adaptação mediado pelo equilíbrio entre os receptores mineralocorticoides (MR) e os receptores de glicocorticoides (GR), que operam através de mecanismos genômicos (lentos) e não genômicos (rápidos).
+`[DADO]` O artigo discute o papel pleiotrópico dos hormônios glicocorticoides (CORT: cortisol/corticosterona) como reguladores mestres da resiliência. A tese central é que o equilíbrio entre os receptores mineralocorticoides (MR) e os receptores de glicocorticoides (GR) atua como um "interruptor" (switch) que modula a seleção de estilos de enfrentamento (*coping*), a adaptação ao estresse e o desfecho da resiliência através de mecanismos genômicos e não genômicos.
 
 **2. Conceitos/Equações/Métricas-chave**
 `[DADO]`
-*   **Hipótese do Equilíbrio MR:GR:** O MR possui afinidade 10x maior que o GR.
-    *   **MR (Alta afinidade):** Ativado continuamente; regula o tônus basal e a resposta rápida (vigilância, medo, seleção de *coping*).
-    *   **GR (Baixa afinidade):** Ativado durante picos de estresse/circadianos; regula a adaptação, gasto energético, memória e o feedback negativo (evitar *overshoot* inflamatório).
-*   **Métricas de Resiliência:** Padrões de reatividade e secreção de CORT (ritmos circadianos e ultradianos) servem como indicadores do sucesso da adaptação.
-*   **Mecanismos:** Ação genômica (transcrição) vs. Ação não genômica (via membrana/neurotransmissão rápida).
+*   **MR (Mineralocorticoid Receptor):** Alta afinidade; mantém o controle tônico/circadiano; media reações rápidas (vigilância, medo, agressão) e seleção de *coping* via mecanismos não genômicos.
+*   **GR (Glucocorticoid Receptor):** Baixa afinidade; ativado em picos de estresse/circadianos; media a adaptação, gasto energético, regulação imune e armazenamento de memória (mecanismos genômicos).
+*   **Hipótese do Equilíbrio MR:GR:** A relação de afinidade (10x maior para MR) determina que o MR atua continuamente, enquanto o GR é recrutado durante o estresse para promover a homeostase e o feedback negativo.
+*   **Padrões de Secreção:** A ritmicidade (circadiana/ultradiana) de CORT é um *readout* (indicador) do sucesso da resiliência.
 
 **3. Aplicação ao `omni_worker`**
 `[INTERPRETAÇÃO]`
-*   **Homeostase (host != gpu_state):** O CORT atua como o controlador de malha fechada que tenta reconciliar o estado interno (*host*) com as demandas externas, evitando que o estresse sistêmico desregule o sistema (evitando o *overshoot*).
-*   **Metaestabilidade & `affect 28D`:** A transição entre os modos de ação MR (vigilância/alerta) e GR (adaptação/recuperação) define a estabilidade do sistema frente a perturbações. Falhas nessa transição levam a estados de desregulação emocional/cognitiva.
-*   **`kernel.self_review` & `desire/refusal`:** O processo de *coping* (seleção de estratégias via MR e avaliação de resultados via GR) é análogo ao `self_review`: o sistema avalia a eficácia de uma ação para decidir entre a continuidade do esforço (*desire/drive*) ou a interrupção/ajuste para preservar recursos.
+*   **Homeostase (host != gpu_state):** O sistema MR/GR exemplifica a regulação de um *setpoint* biológico. O MR mantém o estado basal (estabilidade do host), enquanto o GR gerencia picos de carga (estresse/processamento intenso), garantindo que o sistema retorne ao equilíbrio sem "overshoot" (excesso de resposta).
+*   **Metaestabilidade & `affect 28D`:** A transição entre o estado de vigilância (MR) e o estado de adaptação/recuperação (GR) sugere um sistema que opera em múltiplos estados de equilíbrio. Falhas nessa transição (ex: ritmos de CORT achatados) levam à desregulação emocional e cognitiva.
+*   **`kernel.self_review` & `desire/refusal`:** O processo de *reappraisal* (reavaliação) e a escolha do estilo de *coping* (baseado em memória e decisão) funcionam como um mecanismo de auditoria interna para decidir entre a execução de hábitos ou a criatividade/adaptação diante de novos inputs de estresse.

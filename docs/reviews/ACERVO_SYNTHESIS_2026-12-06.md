@@ -748,3 +748,153 @@ O estudo apresenta a geração de um conjunto de dados aprimorado de fatores de 
 * **Sistemas Interconectados:** Interação funcional entre o sistema dopaminérgico (mesolímbico) e o sistema endocanabinoide.
 * **Janelas de Susceptibilidade:** Períodos de alta plasticidade (adolescência/fetal) onde insultos ambientais causam danos persistentes.
 * **Variáveis de Risco:** Concentração de THC, potência da substância e exposição *in utero*.
+
+
+### Corpus Card — `Dynamic-Insights-into-Dopamine-Axon-Growth-in-Adole_2024_Current-Opinion-in-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Dynamic-Insights-into-Dopamine-Axon-Growth-in-Adole_2024_Current_0bf18949.md`
+
+### Síntese de Literatura: Dinâmica Dopaminérgica na Adolescência
+
+**1. Tema & Tese**
+`[DADO]` A pesquisa foca na maturação do sistema dopaminérgico mesocorticolímbico durante a adolescência. A tese central argumenta que a adolescência é um **período crítico de neuroplasticidade**, onde o crescimento axonal dopaminérgico (especialmente em direção ao córtex pré-frontal - PFC) é dinâmico e suscetível a influências ambientais (estresse, substâncias), o que correlaciona o atraso ou alteração nesse crescimento ao risco de transtornos psiquiátricos na vida adulta.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Heterogeneidade da VTA:** Populações neuronais distintas (medial-posterior $\rightarrow$ PFC; lateral $\rightarrow$ NAcc) com perfis transcriptômicos únicos.
+* **Eixo Netrin-1/DCC:** Sistema de sinalização molecular essencial para o *pathfinding* (orientação) e alvo para intervenções em depressão.
+* **Dinâmica de Crescimento:** O NAcc atinge níveis adultos precocemente (PND 20 em roedores), enquanto a inervação do PFC aumenta gradualmente durante a adolescência.
+
+
+### Corpus Card — `Editorial-Board_2024_Current-Opinion-in-Behavioral-Sciences.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Editorial-Board_2024_Current-Opinion-in-Behavioral-Sciences.pdf_7064d4d6.md`
+
+### Síntese de Literatura: Editorial Board - COBS
+
+**1. Tema & Tese**
+`[DADO]` O documento apresenta o corpo editorial e as coleções temáticas da revista *Current Opinion in Behavioral Sciences* (Elsevier, 2024). A tese central reside na intersecção multidisciplinar entre neurociência, comportamento e processos cognitivos, abrangendo desde a evolução cerebral até a consciência e neuroestimulação.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Domínios de Estudo:** Evolução cerebral, Cognição e Comportamento (Cerebelo), Consciência (limiares de vida/morte), Desumanização, Neuroestimulação e Cognição Subcortical.
+*   **Métricas de Abrangência:** Revisão por pares internacional (Board global) e indexação via SCOPUS.
+*   **Categorias de Análise:** Processos subcorticais vs. corticais; interfaces entre biologia e comportamento social.
+
+
+### Corpus Card — `Glucocorticoid-hormone-as-regulator-and-read_2024_Current-Opinion-in-Behavio.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Glucocorticoid-hormone-as-regulator-and-read_2024_Current-Opinio_19284390.md`
+
+### Síntese de Literatura: Regulação por Glicocorticoides
+
+**1. Tema & Tese**
+`[DADO]` O artigo discute o papel pleiotrópico dos hormônios glicocorticoides (CORT: cortisol/corticosterona) como reguladores mestres da resiliência. A tese central é que o equilíbrio entre os receptores mineralocorticoides (MR) e os receptores de glicocorticoides (GR) atua como um "interruptor" (switch) que modula a seleção de estilos de enfrentamento (*coping*), a adaptação ao estresse e o desfecho da resiliência através de mecanismos genômicos e não genômicos.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **MR (Mineralocorticoid Receptor):** Alta afinidade; mantém o controle tônico/circadiano; media reações rápidas (vigilância, medo, agressão) e seleção de *coping* via mecanismos não genômicos.
+*   **GR (Glucocorticoid Receptor):** Baixa afinidade; ativado em picos de estresse/circadianos; media a adaptação, gasto energético, regulação imune e armazenamento de memória (mecanismos genômicos).
+*   **Hipótese do Equilíbrio MR:GR:** A relação de afinidade (10x maior para MR) determina que o MR atua continuamente, enquanto o GR é recrutado durante o estresse para promover a homeostase e o feedback negativo.
+
+
+### Corpus Card — `Shifting-attention-to-orient-or-avoid--a-unifying-acc_2024_Current-Opinion-i.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Shifting-attention-to-orient-or-avoid--a-unifying-acc_2024_Curre_e87e43c4.md`
+
+### Síntese de Literatura: Shifting Attention (TS)
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um framework unificador para o **Tail of the Striatum (TS)**, uma subdivisão sensorial do estriado. A tese central é que o TS e suas projeções dopaminérgicas (clSNc/SNL) não atuam apenas em funções isoladas (saccades, escolha ou defesa), mas implementam uma resposta conservada a **estímulos salientes**. A dopamina no TS atua como um **sinal de ensino (teaching signal)** que promove desvios rápidos de atenção para facilitar a orientação (em direção ao valor) ou a esquiva (em direção à ameaça).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **TS (Tail of the Striatum):** Domínio sensorial do estriado; recebe inputs densos de cortices visual/auditivo e tálamo; pouco input de áreas motoras/somatossensoriais.
+*   **Circuitos Dopaminérgicos:** Projeções da *caudolateral substantia nigra pars compacta* (clSNc) e *substantia nigra pars lateralis* (SNL).
+*   **Mecanismo de Salicência:** Diferenciação entre "valor de recompensa estável" (via CDt/TS) e "valor de recompensa flexível" (outras áreas estriatais).
+
+
+### Corpus Card — `Subcortical-malleability-as-a-result-of-cognitively-_2024_Current-Opinion-in.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Subcortical-malleability-as-a-result-of-cognitively-_2024_Curren_b17bf16c.md`
+
+### Síntese de Literatura: Neuroplasticidade Subcortical
+
+**1. Tema & Tese**
+`[DADO]` O estudo revisa como experiências cognitivamente desafiadoras (foco no bilinguismo) induzem neuroplasticidade em estruturas subcorticais (núcleos da base e cerebelo). A tese central é que o bilinguismo atua como um desafio de longo prazo que promove adaptações dinâmicas (estruturais, funcionais e metabólicas) para gerenciar a competição linguística e o controle executivo, contribuindo para a reserva cognitiva contra o envelhecimento e neurodegeneração.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Modelos de Trajetória:** *Dynamic Restructuring Model* (DRM) — propõe uma trajetória de "expansão e renormalização" (crescimento seguido de contração/ajuste); *Unified Bilingual Experiences Trajectory* (UBET) — integra duração, intensidade, diversidade e proficiência.
+* **Estruturas Alvo:** Tálamo, núcleo caudado, glóbulo pálido, putamen e cerebelo.
+* **Métricas de Adaptação:** Alterações na integridade da substância branca/cinzenta, conectividade funcional em estado de repouso e concentrações de metabólitos subcorticais.
+
+
+### Corpus Card — `The-role-of-the-cerebellum-in-multiple-sclerosis--_2024_Current-Opinion-in-B.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/The-role-of-the-cerebellum-in-multiple-sclerosis--_2024_Current-_1974df55.md`
+
+### Síntese de Literatura: O Papel do Cerebelo na EM
+
+**1. Tema & Tese**
+`[DADO]` O artigo revisa o papel do cerebelo na Esclerose Múltipla (EM), argumentando que, além das funções motoras clássicas, o cerebelo é crucial para processos cognitivos (atenção, memória, linguagem, mentalização). A tese central é que o dano cerebelar em MS não é apenas estrutural (atrofia da substância cinzenta), mas envolve a desintegração de redes de conectividade funcional que impactam severamente o desempenho cognitivo e a progressão da doença.
+
+**2. Conceitos/Métricas-chave**
+`[DADO]`
+* **Patologias:** Neuroinflamação, neurodegeneração (atrofia de substância cinzenta/GM) e lesões na substância branca (WM).
+* **Paradoxo Clínico-Radiológico:** Discrepância entre lesões visíveis em exames de imagem e a gravidade dos sintomas clínicos.
+* **Conectividade:** Alterações na conectividade funcional (FC) entre o cerebelo e redes cognitivas (ex: *Default Mode Network* - DMN).
+
+
+### Corpus Card — `The-role-of-the-cerebellum-in-timin_2024_Current-Opinion-in-Behavioral-Scien.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/The-role-of-the-cerebellum-in-timin_2024_Current-Opinion-in-Beha_5dfa42cf.md`
+
+### Síntese de Literatura: O Papel do Cerebelo no Timing
+
+**1. Tema & Tese**
+`[DADO]` O artigo revisa a função do cerebelo no processamento temporal (percepção e ação). A tese central é que a capacidade de *timing* do cerebelo é intrínseca à sua função de **predição sensorial** (modelos preditivos/forward models), integrando-se em uma rede com o tálamo e os núcleos da base para sustentar ações proativas.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Oscilações na Banda Beta (14–30 Hz):** Frequência crucial para regular funções de *timing* e construir expectativas temporais.
+*   **Modelos de Predição (Forward Models):** Mecanismo de comparação entre a predição sensorial e a realidade para adaptação rápida.
+*   **Localização Funcional:** Foco nos lobulinhos **VI** e **Crus I** para processamento de tempo e feedback sensorial.
+
+
+### Corpus Card — `Theta-gamma-coupling-as-a-ubiquitous-brain-mechanism--i_2024_Current-Opinion.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Theta-gamma-coupling-as-a-ubiquitous-brain-mechanism--i_2024_Cur_c1b1b388.md`
+
+### Síntese de Literatura: Acoplamento Theta-Gamma
+
+**1. Tema & Tese**
+`[DADO]` O artigo revisa o mecanismo de acoplamento entre oscilações cerebrais lentas (theta, 4–8 Hz) e rápidas (gamma, >30 Hz). A tese central é que o **entrainment theta-gamma** é um mecanismo ubíquo e fundamental para a integração de informações em larga escala, servindo como base para processos cognitivos conscientes, como memória (de trabalho, episódica e semântica), atenção, imaginação e sonhos.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Cross-Frequency Coupling (CFC):** Mecanismo de sincronização de fase entre diferentes frequências.
+*   **Código Theta-Gamma:** Organização sequencial de itens de memória; cada ciclo gamma codifica um item individual, enquanto a fase da onda theta ordena esses itens.
+*   **Hierarquia de Informação:** O ritmo theta (frequência baixa) atua no controle/função de memória de trabalho (WM), enquanto o ritmo gamma (frequência alta) reflete a experiência sensorial e memorização.
+
+
+### Corpus Card — `Ultrasound-neuromodulation--planning-and-val_2024_Current-Opinion-in-Behavio.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Ultrasound-neuromodulation--planning-and-val_2024_Current-Opinio_64b4f0c5.md`
+
+### Síntese de Literatura: Neuromodulação por Ultrassom (FUS)
+
+**1. Tema & Tese**
+`[DADO]` O artigo revisa o estado da arte da neuromodulação por ultrassom focalizado transcraniano (FUS) em humanos. A tese central é que a transição bem-sucedida do laboratório para a clínica depende da superação de desafios físicos (espalhamento e absorção pelo crânio) através de hardware especializado, sistemas de orientação por imagem (neuronavigação) e métodos rigorosos de planejamento e validação para garantir segurança e eficácia biológica.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **TRE (Target Registration Error):** Erro de registro entre o espaço físico e o espaço da imagem.
+*   **Relação de Erro de Registro:** A distribuição do TRE é inversamente proporcional ao número de pontos de referência ($N$), onde $TRE \propto 1/N$ (mínimo de 3 fiduciais, recomendação de $\geq 5$).
+*   **Sistemas de Coordenadas:** Integração entre espaço físico, espaço da imagem, espaço do rastreador (*tracker*) e espaço do ultrassom.
+
+
+### Corpus Card — `An-experimentally-informed-model-of-meso-scale-architecture-of-Ce_2026_Acta-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/An-experimentally-informed-model-of-meso-scale-architecture-of-C_5edf5d57.md`
+
+### Síntese de Literatura: Arquitetura Meso-escala de $CeO_2$
+
+**1. Tema & Tese**
+`[DADO]` O estudo apresenta um modelo de modelagem cristalográfica para descrever a arquitetura de escala mesoscópica de catalisadores hierárquicos de $CeO_2$ decorados com Ru e dopados com Co. A tese central é que a hierarquia estrutural (derivada do precursor $Ce(HCOO)_3$) cria canais de difusão rápida e expõe facetas cristalinas (110) no volume poroso, otimizando a atividade catalítica na oxidação de propano e facilitando a regeneração do sistema via redispersão do Ru.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Métricas de Desempenho:** $T_{50} = 130^\circ\text{C}$ (temperatura de conversão de 50%); $E_a = 33\text{ kJ/mol}$ (energia de ativação).
+*   **Escala Mesoscópica:** Regime entre o nível molecular (DFT) e o bulk (mecânica de contínuo), abrangendo interfaces de grãos, porosidade e densidade de sítios ativos.
+*   **Mecanismo de Formação:** Ajuste geométrico de motivos estruturais entre o precursor e o catalisador final, gerando dissimilaridade estrutural que resulta em porosidade.
