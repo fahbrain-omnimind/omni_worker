@@ -4708,3 +4708,53 @@ Base `B = /content/neuro_system_engineering_mathematics/txt/ScienceDirect_articl
 *   **Filtros Digitais Avaliados:** Butterworth (High-pass), Chebyshev (Tipo I e II) e Moving Average.
 *   **Algoritmos de Classificação:** K-Nearest Neighbors (KNN), Regressão Logística, Árvores de Decisão e Modelos de Ensemble.
 *   **Métricas de Desempenho:** Acurácia, Precisão, Recall, F1-score e AUC-ROC.
+
+
+### Corpus Card — `TECS--A-Trust-Aware-Modular-Framework-to-Elevate-Edge-Se_2026_Procedia-Compu.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/TECS--A-Trust-Aware-Modular-Framework-to-Elevate-Edge-Se_2026_Pr_70027299.md`
+
+### Síntese de Literatura: Framework TECS
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe o **TECS (Trust-Aware Edge Compliance Stack)**, um framework modular projetado para elevar o nível de segurança e conformidade de ambientes de *Edge Computing* (IoT, saúde, manufatura) aos padrões de centros de dados (GDPR, HIPAA, ISO 27001). A tese central é que a descentralização e a heterogeneidade do *edge* criam lacunas de confiança que podem ser mitigadas através de uma arquitetura de governança distribuída, mas leve.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Componentes do TECS:** Módulos de atestação de hardware (TPM), Aprendizado Federado (*Federated Learning*) para detecção de ameaças, *Policy-as-Code* (enforcement via agentes leves) e Auditoria via *Blockchain*.
+*   **Métricas de Avaliação:** 
+    *   Acurácia na detecção de anomalias.
+
+
+## Batch 45 — corpus (80 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+I'll start by locating the audit.csv and understanding the corpus structure, then rank files by relevance.
+Let me inspect the audit.csv structure and understand its columns.
+The audit maps paths relative to `txt/`. Let me build the batch file list and score each file by keyword frequency.
+Now let me score each file by keyword frequency and verify all paths exist.
+All 80 files verified. Now scoring by keyword frequency.
+All 80 files scored. Note: `monte/aleatory/dodeca` = 0 hits across the entire batch (only 3 stray `monte` matches). Now reading abstract+conclusion of the 8 most runtime-relevant files.
+Now reading files 4-8 (abstract + conclusion region).
+I have the 8 abstracts. Now grounding the runtime crossing in actual code paths.
+All material gathered. Producing the report.
+
+---
+
+# REVISÃO DE LOTE — 80 .pdf.txt (READ-ONLY) — 2026-12-06
+
+Método: `audit.csv` (773 linhas, path relativo a `txt/`) + `grep -ioE` por keyword. Escore = soma de ocorrências de `affect|emotion|stress|homeostat|oxytocin|psycho|monte|aleatory|dodeca`. 80/80 arquivos verificados; lidos abstract+conclusão dos 8 mais relevantes ao runtime.
+
+## Mapa temático do lote (n=80)
+| Grupo | n | Diretório |
+|---|---|---|
+| Dor / nocicepção / afeto (Neurobiology of Pain) | 24 | `17-38-00.731` |
+| Neurociência clínica + neuroinformática (EEG/MEG/fMRI/PET, ML, topic-modeling) | 34 | `17-31-16.565`(15)+`17-34-14.226`(16)+`17-34-25.463`(7, inclui 4 editoriais) |
+| Ciência da computação — IA/segurança/IoT/CV/agro (Procedia) | 18 | `16-43-01.117` |
+| Editorial / front-matter (não-pesquisa) | 4 | `Contents/Editorial 2024/2025` |
+
+Top-8 lidos (escore): Hypertension-pain(68), Depression-HTP(65), IMPETUS(51), Smart-web-mental-health(37), Eukaryotic-IF3d(35, estresse celular), Aberrant-aINS(33), Brain-metabolites-pain(32), Central-neurometabolic(20).
+
+## 10 achados (caminho + cruzamento runtime)
+1. [DADO] Framework "estado-based" BP–dor em 4 estados (risco familiar / normotenso / hipertensão / dor crônica); baroreflexo, opioide, autonômico, renina-angiotensina. `…/Hypertension-and-pain…Neurobiology-.pdf.txt`. → **vagus/baroreflexo** ≈ canal `vagus` em `kernel_hooks/host_state.py`.
+2. [DADO] FC aINS–sensorimotor modula empatia pela dor em dismenorreia; FC aINS-esq–pós-central correlaciona intensidade+empatia. `…/Aberrant-anterior-insula…Neurobiolog.pdf.txt`. → **affect 28D** (`kernel_hooks/compute.py:27`), ínsula=salience/afeto.
+3. [DADO] CNN classifica depressão em desenhos HTP (1.020 desenhos, 3 classes). `…/Feature-analysis-of-depression…Neuroscience-.pdf.txt`. → **desire/refusal** (`psychology/desire_engine.py`), afeto.
