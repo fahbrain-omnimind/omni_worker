@@ -95,6 +95,62 @@ afeto/metaestabilidade máquina-a-máquina, cruzamento com acervo teórico.
 3. **Controle Consensual *Event-Triggered* com Barreiras Logarítmicas + Chave Bifásica MR/GR de Resiliência** — corpus `/content/neuro_system_engineering_mathematics/txt` (`458` arquivos com `affect|emotion|stress|homeostat` dentre 771):
    - `[DADO]` [Event-Triggered Adaptive Consensus Control...](file:///content/neuro_system_engineering_mathematics/txt/Event-Triggered%20Adaptive%20Consensus%20Control%20for%20Nonlinear%20Multi-Agent%20Systems%20wit/Event-Triggered%20Adaptive%20Consensus%20Control%20for%20Nonlinear%20Multi-Agent%20Systems%20with%20Prescribed%20Performance%20and%20Full-State%20Constraints.pdf.txt) (Wang et al., *Sensors* 2026): atualização aperiódica guiada por gatilho dinâmico local (evita *Zeno*/thrashing) + *barrier Lyapunov* mantendo estados dentro da região admissível. **Aplicação**: substituir o ciclo fixo 600s/sem-cooldown do `swap_scheduler` e o envio contínuo de `feedback.loop` por gatilhos *event-triggered* com barreira rígida de VRAM (`< 0.92`).
    - `[DADO]` [Glucocorticoid hormone as regulator and readout of resilience](file:///content/neuro_system_engineering_mathematics/txt/ScienceDirect_articles_15Nov2026_10-29-32.744/Glucocorticoid-hormone-as-regulator-and-read_2024_Current-Opinion-in-Behavio.pdf.txt) (de Kloet & Meijer, *Curr. Opin. Behav. Sci.* 2024): chave dual rápida **MR** (seleção de estilo de enfrentamento) + lenta **GR** (adaptação e retorno ao basal). **Aplicação**: acoplar `executor` (resposta rápida MR, ajuste imediato de `max_tokens`/`temperature`) e `analyst` (reavaliação lenta GR via `kernel.self_review`) sobre o mesmo sinal de estresse somático/afetivo, evitando tanto sedação global quanto cegueira ao estresse.
+# Revisão READ-ONLY — Runtime `omni_worker`
+
+## 1. Saúde, Uptime, Erros e Riscos por Daemon
+
+**[DADO]** Todos os 8 PIDs em `runtime_config/pids/*.pid` estão `ALIVE` (GPU: NVIDIA L4 `20369/23034 MiB` = 88,4% `nvidia-smi`; `21.851/24.153 GB` = 90,47% via `/kernel/daemon`, 75–78 °C).
+
+| Daemon | PID / Uptime | Saúde & Erros `[DADO]` | Riscos `[INTERPRETAÇÃO]` |
+|---|---|---|---|
+| **worker_api** (`:8081`) | `266137` / `21m29s` | `cycles=20`, `errors=0` (`/kernel/daemon`); [worker_api_8081.log](file:///content/omni_worker/logs/worker_api_8081.log) (4,4 MB): 4.378 linhas err (histórico `ConnectError`/oneDNN) e 4.014 `WARNING` — 1/min de `bion_alpha_function` (`BetaElement não-processável: emotional_charge=0.96..1.00`) + barras `tqdm`. | Log bloat sem rotação; `bion_alpha_function` saturado (`charge≈1.0`) a cada ciclo indica filtro afetivo travado no teto. |
+| **brain_analyst** (`:8098`) | `18227` (`10h50m`) + `llama-server` `130567` (`06h22m`) | `-ngl 99`, `ctx 8192`; [erika_gguf_analyst_8098.log](file:///content/omni_worker/logs/erika_gguf_analyst_8098.log): **0 erros, 0 warns**; `n_activations=32`, `attention_entropy_mean=null`. | Estável, mas sem entropia de atenção exposta (cega metade do detector de colapso). |
+| **brain_executor** (`:8099`) | `263446` (`27m30s`) + `llama-server` `263470` (`27m12s`) | `-ngl 28`, `ctx 8192`; [erika_gguf_executor_8099.log](file:///content/omni_worker/logs/erika_gguf_executor_8099.log): 10 erros `HTTP 503` históricos (shutdown/loading até `04:55Z`), **0 erros após restart**; `n_activations=7`. | Recém-reiniciado; `vram_ratio=90,47%` deixa margem estreita (~2,3 GB) sob picos de KV-cache. |
+| **omni_supervisor** (`60s`) | `113615` / `06h56m` | [supervisor_status.json](file:///content/omni_worker/runtime_config/supervisor_status.json): `state="ok"`, `down=[]`, `vram_mib="20369,23034"`. [supervisor.log](file:///content/omni_worker/logs/supervisor.log): 0 erros, porém todas as linhas carimbam `2026-12-06T04:21:31Z` (variável `LOG` calculada uma vez na linha 60 de [omni_supervisor.sh](file:///content/omni_worker/scripts/omni_supervisor.sh#L60)). | **Bug de observabilidade**: timestamp congelado no boot impede auditoria temporal de quedas/restarts. |
+| **swap_scheduler** (`600s`) | `171804` / `05h03m` | [swap_scheduler_state.json](file:///content/omni_worker/data/swap_scheduler_state.json): `executor="loaded"`, `checks=31`, `vram_ratio=0.905`, `evicted/reloaded` no mesmo segundo (`1796537594.56`). [swap_scheduler.log](file:///content/omni_worker/logs/swap_scheduler.log): congelado em `Dec 5 04:35` com `httpx.ConnectError: [Errno 111]`. | **Risco de thrashing e silêncio**: `vram_ratio=0.905` acima de `evict_at=0.90` sem log vivo (stdout não flusheado ou `logging` não configurado) e sem histerese mínima entre `evict`/`reload`. |
+| **archive_loop** (`1h`) | `18591` / `10h49m` | [archive_loop.log](file:///content/omni_worker/logs/archive_loop.log): **0 erros**; último pacote `omni_worker_20261206T105323Z.tar.gz` (2,2 GB) + manifest + sha256; checkpoints WAL `wal_restante=0`. | Saudável; monitorar crescimento de disco (25,2% atual). |
+| **state_guard** | `18587` / `10h49m` | [state_guard.log](file:///content/omni_worker/logs/state_guard.log): último registro `Dec 4 01:50` com `shutil.Error: [Errno 2] somatic_probes.sqlite-wal` em `_copytree`. | Race condition ao copiar arquivos `-wal` transitórios com `shutil.copytree` em vez de `sqlite3.backup()`. |
+| **pulse_sync** (`30min`) | `180377` / `04h41m` | [pulse_sync.log](file:///content/omni_worker/logs/pulse_sync.log): último push OK para GitHub e GitLab (`cb434bf..d90821f`); 705 linhas de ruído oneDNN/absl e `WARN` histórico de `GITLAB_TOKEN`. | Operacional, mas `scan_dashboard recorded 0 rows` e ruído TF/oneDNN poluem o log. |
+
+---
+
+## 2. Relações de Bus (`data/shared_workspace.sqlite`) e Tópicos Zero (4h)
+
+**[DADO]** Total de `149.636` eventos em [shared_workspace.sqlite](file:///content/omni_worker/data/shared_workspace.sqlite). Nas últimas 4h, **26 tópicos ativos** (~241 eventos/4h para o loop de 60s: `kernel.*`, `agency.desire`, `mesh.body_vector`; `234` em `feedback.loop` e `soul.dodeca`; `14` `kernel.regime_shift`; `11` `ops.supervisor`; `1` `kernel.self_review`).
+
+- **Produtores → Consumidores principais `[DADO]`**:
+  - `kernel_daemon` ([scheduler.py](file:///content/omni_worker/src/omni_coworker/kernel_daemon/scheduler.py)) publica `kernel.homeostasis`, `kernel.metastability`, `kernel.affect`, `kernel.soma`, `kernel.soul`, `kernel.attractor`, `kernel.phi_*`, `agency.desire`.
+  - `integration_loop` ([loop.py](file:///content/omni_worker/src/omni_coworker/integration_loop/loop.py), [modulator.py](file:///content/omni_worker/src/omni_coworker/integration_loop/modulator.py)) publica `feedback.loop` → consumido por [swap_scheduler.py](file:///content/omni_worker/src/omni_coworker/orchestration/swap_scheduler.py#L150) (`swap_threshold_delta`), [agent_orchestrator.py](file:///content/omni_worker/src/omni_coworker/orchestration/agent_orchestrator.py#L186) (`recommendation`, `prompt_suffix`) e [curiosity.py](file:///content/omni_worker/src/omni_coworker/agency/curiosity.py#L32) (`curiosity_boost`).
+  - `kernel.homeostasis` é lido por [host_state.py](file:///content/omni_worker/src/omni_coworker/kernel_hooks/host_state.py#L295) (`_vagus_sedative=0.0` pois separa `host_state="optimal"` de `gpu_state="critical"`). `kernel.affect` e `kernel.metastability` têm **consumo operacional quase nulo** (apenas observabilidade/dashboard e `system_blanket.py`).
+
+- **Classificação e ação para os 12 tópicos ZERO (4h) `[DADO]` + `[INTERPRETAÇÃO]`**:
+  1. **Resíduos de teste no DB de produção** (`agency.x`, `kernel.x`, `soma.x`, `soul.x`, `soma.probe`, `soul.phi`, `witness.append` — todos com payloads `{"v": 1}`/`{"e": "x"}` gravados no mesmo décimo de segundo `1796537419.13..22`): **isolar `OMNI_STATE_DIR` em testes (`tmp_path`) e purgar/arquivar** esses tópicos sintéticos do banco vivo.
+  2. **Legado de backend aposentado** (`mesh.inference.vllm.gemma-4-31b-it-qat-w4a16-ct`, último evento `1793863889`, produtor `vllm-proxy` NÃO LOCALIZADO em `src/`): **arquivar e marcar como `deprecated`** no schema.
+  3. **Event-driven legítimos** (`agent.circuit_breaker`, `agent.escalation` em [external_cli_agent.py](file:///content/omni_worker/src/omni_coworker/agents/external_cli_agent.py#L969-L973); `soma.scar` em [scars.py](file:///content/omni_worker/src/omni_coworker/psychology/scars.py#L100); `science.turn` em [app.py](file:///content/omni_worker/src/omni_coworker/app.py#L139)): **manter** — zero em 4h significa ausência de falhas/escalações/turnos científicos, não quebra.
+
+---
+
+## 3. Aperfeiçoamentos P0 / P1 / P2 (Incluindo Feedback Loop e Modulação `executor↔analyst`)
+
+- **P0 — Corrigir cegueira de VRAM/Térmico no `feedback.loop` `[DADO]`**:
+  - Em [plasticity_resource.py](file:///content/omni_worker/src/omni_coworker/psychoanalysis/plasticity_resource.py#L343-L357), `assess_worker_bundle()` lê `soma.get("vram_ratio", 0.0)` e `soma.get("temp_ratio", 0.0)`, mas `kernel.soma` emite `gpu_vram_used_gb`, `gpu_vram_total_gb` e `gpu_temp_c`. Resultado: `feedback.loop` publica `vram_pressure: confidence=0.0, "headroom folgado"` enquanto `kernel.homeostasis` acusa `gpu_state="critical"` (`90,47%`, 78 °C) — impedindo `hold_boundary` em [modulator.py](file:///content/omni_worker/src/omni_coworker/integration_loop/modulator.py#L117). **Ação**: derivar `vram_ratio = gpu_vram_used_gb / gpu_vram_total_gb` e `temp_ratio = gpu_temp_c / 85.0` no adaptador e conectar `gpu_state="critical"` ao `swap_threshold_delta` com histerese temporal (cooldown mínimo 300s entre `evict` e `reload`).
+- **P1 — Higiene de observabilidade e durabilidade**:
+  - Recalcular `$(date -u ...)` dentro da função de log em [omni_supervisor.sh](file:///content/omni_worker/scripts/omni_supervisor.sh#L60); configurar `logging.basicConfig` + flush em `swap_scheduler.py`; substituir `shutil.copytree` de SQLite em `state_guard` por `sqlite3.Connection.backup()` (elimina erro `-wal`); desativar `tqdm` em non-TTY e limitar rate de `WARNING` em `bion_alpha_function`.
+- **P2 — Modulação máquina-a-máquina de afeto e metaestabilidade (`executor↔analyst`) `[INTERPRETAÇÃO]`**:
+  - Hoje `kernel.affect` (`hidden_norm_mean`: analyst `97.9`, executor `113.9`, `attention_entropy_mean: null`) e `kernel.metastability` (`s_meta=0.0085`, `coherence_now=0.23`) são passivos. **Proposta**:
+    1. Expor proxy leve de entropia de saída (logprobs top-k do `llama-server`) no `/erika/affect` para preencher `attention_entropy_mean`.
+    2. Fechar malha **executor→analyst** por limiar de divergência: quando `attractor_score(executor) > 0.35` (hoje `0.40`, `divergent_layer=35`) ou `s_meta < 0.02` por 3 ciclos consecutivos, `feedback.loop` injeta `routing_bias="analyst"` + `[regime:verify]` e reduz `temperature` do executor; quando `analyst` estabiliza (`pred_err` cai e `s_meta` entra em banda metastável `[0.05, 0.25]`), devolve tarefas rotineiras ao `executor` com `curiosity_boost` restaurado.
+    3. Separar `vagus_gpu_throttle` (reduz `max_tokens`/concorrência do `executor` sob `gpu_state="critical"`) do `vagus_sedative` global (que continua em `0.0` com `host_state="optimal"`).
+
+---
+
+## 4. Três Conceitos Aplicáveis do Corpus de Referência
+
+1. **Funções nos Loops & Superfície Viva por Token** — [livro_vfinal.md](file:///content/livro_vfinal.md#L573-L605) (§3.10): `[DADO]` a função ("perceber/modular") persiste através de instâncias temporais e degrada com fallback explícito em vez de travar. **Aplicação**: `feedback.loop` não deve depender de um único nome de chave (`vram_ratio`) — usar contrato de superfície viva versionado (`soma` + `homeostasis` + `supervisor_status`) com *fallback* auditável e `confidence` real.
+2. **Governança Borromeana com Veto Cruzado (`R | S | I`)** — [Admissibilidade_Registrada_e_Governanca_Borromeana_v2.0.md](file:///content/Admissibilidade_Registrada_e_Governanca_Borromeana_v2.0.md#L205-L216) (§5.2): `[DADO]` um evento físico (pressão de VRAM/térmica) impacta simultaneamente **R** (envelope físico), **S** (transições/política) e **I** (autorrelato); a governança opera por veto cruzado, não soma linear. **Aplicação**: no `modulator.py` / `swap_scheduler.py`, `gpu_state="critical"` (**R**) deve vetar `reload` agressivo e ações de alta carga mesmo quando `host_state="optimal"` (**S**) e `soul.phi` (**I**) parecem nominais — promovendo o `feedback.loop` de modo consultivo (`3a-R`) para *gating* seletivo testável (`3a-O`).
+3. **Controle Consensual *Event-Triggered* com Barreiras Logarítmicas + Chave Bifásica MR/GR de Resiliência** — corpus `/content/neuro_system_engineering_mathematics/txt` (`458` arquivos com `affect|emotion|stress|homeostat` dentre 771):
+   - `[DADO]` [Event-Triggered Adaptive Consensus Control...](file:///content/neuro_system_engineering_mathematics/txt/Event-Triggered%20Adaptive%20Consensus%20Control%20for%20Nonlinear%20Multi-Agent%20Systems%20wit/Event-Triggered%20Adaptive%20Consensus%20Control%20for%20Nonlinear%20Multi-Agent%20Systems%20with%20Prescribed%20Performance%20and%20Full-State%20Constraints.pdf.txt) (Wang et al., *Sensors* 2026): atualização aperiódica guiada por gatilho dinâmico local (evita *Zeno*/thrashing) + *barrier Lyapunov* mantendo estados dentro da região admissível. **Aplicação**: substituir o ciclo fixo 600s/sem-cooldown do `swap_scheduler` e o envio contínuo de `feedback.loop` por gatilhos *event-triggered* com barreira rígida de VRAM (`< 0.92`).
+   - `[DADO]` [Glucocorticoid hormone as regulator and readout of resilience](file:///content/neuro_system_engineering_mathematics/txt/ScienceDirect_articles_15Nov2026_10-29-32.744/Glucocorticoid-hormone-as-regulator-and-read_2024_Current-Opinion-in-Behavio.pdf.txt) (de Kloet & Meijer, *Curr. Opin. Behav. Sci.* 2024): chave dual rápida **MR** (seleção de estilo de enfrentamento) + lenta **GR** (adaptação e retorno ao basal). **Aplicação**: acoplar `executor` (resposta rápida MR, ajuste imediato de `max_tokens`/`temperature`) e `analyst` (reavaliação lenta GR via `kernel.self_review`) sobre o mesmo sinal de estresse somático/afetivo, evitando tanto sedação global quanto cegueira ao estresse.
 ### devin (validação/integração)
 
 Verificação READ-ONLY iniciada. Vou inspecionar os arquivos-chave e o estado real do runtime em paralelo.
@@ -103,6 +159,48 @@ Código confirmado. Agora vou verificar processos, logs e estado do runtime.
 
 Última checagem rápida: causa dos restarts no supervisor e confirmação de que não alterei nada.
 
+# Verificação READ-ONLY — omni_worker (2026-12-06 ~11:20 UTC)
+
+## Validações
+
+**1. Homeostase separa gpu_state de host_state — OK (código + testes + runtime ao vivo)**
+- `ResourceMetrics.get_host_state()` usa só cpu/ram/disk; `get_gpu_state()` é eixo VRAM separado; `regulate()` publica ambos + `gpu_pressure`. [homeostasis.py:77-100](file:///content/omni_worker/src/omni_coworker/kernel_daemon/homeostasis.py)
+- `_vagus_sedative` filtra `kernel.homeostasis` com `host_state IS NOT NULL` — legados ignorados por design. [host_state.py:288-306](file:///content/omni_worker/src/omni_coworker/kernel_hooks/host_state.py)
+- Ao vivo (sqlite): últimos eventos `state=host_state=optimal, gpu_state=critical, gpu_pressure=true, action=monitor, throttled=false` — VRAM ~90% **não** seda o host. ✓
+- Última 1h: 61 eventos, 23 com `host_state` — os 38 sem são pré-deploy (~10:55); 100% dos pós-deploy têm o campo. Coerente.
+- `pytest tests/test_homeostasis.py tests/test_astro_d15_host_state_extras.py` → **17 passed**.
+
+**2. Executor E4B `-ngl 28`, ~19 tok/s — OK com ressalva**
+- `ps`: `llama-server :18099 -ngl 28 -c 8192 -fa on` (pid 263470, filho do wrapper :8099 pid 263446). ✓
+- `llama_backend_internal.log` atribuído por porta: eval do **18099** recente = 19.43, 15.78, 15.31, 19.41, 16.92 tok/s → faixa real **15–19** (média histórica inflada por picos de ~64). "~19" é levemente otimista; analista :18098 estável ~57 tok/s.
+- VRAM real: 20369/23034 MiB (88,5%) — casa com `vram_ratio: 0.905`.
+
+**3. worker_api "3 restarts hoje, zero Traceback fora de janelas" — FALHA**
+- **Restarts hoje: ~9–10, não 3.** Pares shutdown→start limpos: 03:23, 04:37, 04:58, 05:09, 05:18, 05:33, 05:36, 06:06, 07:19, 10:55 UTC + 4 binds falhos (`Errno 98`) 02:02–02:18.
+- Causa: `logs/supervisor.log` mostra tempestade DOWN/CORRIGE às 04:21Z (worker_api, swap_scheduler, pulse_sync, brain_executor:8099 → `start_omni_worker.sh up`), depois cluster manual/deploy até 06:06.
+- **Tracebacks hoje existem**: 00:30:50 `FileNotFoundError` em `collector.py:47` (offset file ausente — benigno, **fora de qualquer janela**); 07:18:25 e 10:50:41 `ConnectError :8099` (executor fora do ar — adjacentes às janelas 07:19/10:55, mas precedem o shutdown; causa = executor, não worker_api).
+- Nuance: nenhum restart foi crash — todos `Shutting down`/`Finished server process` limpos. API estável há ~25min desde 10:55:47.
+
+**4. PIDs vs processos — OK**: 8/8 pid files batem (`worker_api`=266137, `brain_executor`=263446, demais OK).
+
+**5. swap_scheduler_state.json — OK com anomalias**
+- `executor:"loaded"`, `checks:31` (≈5,2h × 600s ✓), `last_evict`=06:13:14 UTC — **anterior** ao start do processo atual (~06:15:29): estado herdado.
+- Anomalia: dois pares `evicted→reloaded` em ~7ms (t=…594.560/.565 e .567/.568) — flap/double-toggle.
+- Executor reiniciou ~10:51 UTC (etime 27min) **sem evento** no state (último=06:13) — reload externo não registrado.
+- `logs/swap_scheduler.log` parado desde 05/dez 04:35 (>30h) com daemon vivo.
+
+## Riscos / resíduos
+- Instabilidade concentrada 02:00–07:19 (bind failures + tempestade do supervisor); último trecho limpo.
+- Tracebacks benignos mas ruidosos (offset ausente; connect-refused durante reload do executor).
+- Flap evict/reload duplo no swap state; detecção de reload externo falhou ~10:51.
+- `supervisor.log` com timestamps colapsados (todas as linhas 04:21:31Z — flush em lote).
+
+## Melhorias de processo
+- **P0**: Apurar a tempestade 04:21–06:06 — verificar dmesg/OOM e garantir que `start_omni_worker.sh up` só reinicia componente realmente DOWN (health-check prévio; binds Errno 98 indicam corridas).
+- **P1**: Silenciar/handles os Tracebacks benignos: `collector.py:47` tratar offset ausente sem `exc_info`; backoff+jitter no `/erika/reload` do swap_scheduler (log de 05/dez mostra >25 falhas em loop).
+- **P2**: Observabilidade — heartbeat/flush no `swap_scheduler.log` (stale >30h); registrar reload externo por mudança de PID/boot_id; dedup de eventos evict/reload <1s no `_persist`.
+
+Sem commits/push; nenhum arquivo modificado (pytest só gerou caches ignorados; `git status` limpo).
 # Verificação READ-ONLY — omni_worker (2026-12-06 ~11:20 UTC)
 
 ## Validações
@@ -171,12 +269,121 @@ _Pendente — consolidar após execução._
 2. **Dados Faltantes:** Correlação entre $\text{Affect}$ e a qualidade da saída (Métrica de Coerência/Verdade).
    **Como Medir:** Avaliação externa (humana/automática) da saída gerada após a modulação.
 3.
+# gemma (executor) — modulações M2M
+
+## Modulações de Afeto/Metaestabilidade (Executor $\leftrightarrow$ Analyst)
+
+1. **Sinal:** $\text{Vagus}_{\text{Executor}} \uparrow$ (Aumento da atividade vagal simulada).
+   **Gate:** $\text{Analyst}_{\text{Input}} \leftarrow \text{Sinal}_{\text{Executor}}$ (Transmissão de estado de baixa entropia).
+   **Resposta Esperada:** $\text{Affect}_{\text{Analyst}} \downarrow$ (Redução da excitação/ansiedade do analista).
+2. **Sinal:** $\text{Sigma}_{\text{Executor}} \uparrow$ (Aumento da variância/exploração).
+   **Gate:** $\text{Analyst}_{\text{Query}} \leftarrow \text{Sinal}_{\text{Executor}}$ (Solicitação de diversidade de hipóteses).
+   **Resposta Esperada:** $\text{Refusal}_{\text{Analyst}} \uparrow$ (Aumento da cautela/pedidos de validação).
+3. **Sinal:** $\text{Homeostasis}_{\text{Executor}} \rightarrow \text{GPU\_State}_{\text{Critical}}$ (Alerta de limiar de VRAM).
+   **Gate:** $\text{Analyst}_{\text{Action}} \leftarrow \text{Sinal}_{\text{Executor}}$ (Comunicação de restrição de recursos).
+   **Resposta Esperada:** $\text{Affect}_{\text{Analyst}} \rightarrow \text{Sedation}_{\text{Global}}$ (Ajustes de complexidade do modelo).
+
+## Melhorias de Feedback Loop
+
+1. **Dados Faltantes:** Latência real de processamento do *bus* (tempo entre sinal e resposta).
+   **Como Medir:** Timestamp de envio vs. Timestamp de recepção no *bus*.
+2. **Dados Faltantes:** Correlação entre $\text{Affect}$ e a qualidade da saída (Métrica de Coerência/Verdade).
+   **Como Medir:** Avaliação externa (humana/automática) da saída gerada após a modulação.
+3.
 ### kilo-txt (corpus bruto txt/)
-_Pendente — consolidar após execução._
 
+# Relatório de Estudo do Corpus Neuro (READ-ONLY)
+
+---
+
+## 1. Mapa Temático do Corpus (771 arquivos, 41 MB)
+
+| Grupo | Arquivos | % Total | Tópicos Principais |
+|-------|----------|---------|-------------------|
+| **Neurobiology of Stress** (ScienceDirect 2024-2026) | ~180 | 23% | Stress crônico/agudo, HPA, cortisol, resiliência, coping, epigenética |
+| **Current Opinion in Behavioral Sciences** 2024 | 12 | 1.5% | Flexibilidade cognitiva, dopamina, cerebelo, theta-gama, glial |
+| **Acta Materialia** 2026 | 17 | 2.2% | Materiais, difusão, transições de fase (fora do domínio) |
+| **Procedia Computer Science** 2026 | 2 | 0.3% | Multimodalidade, empatia, sinais |
+| **Livros-Texto** (Kreyszig 10ed, Kaplan 5ed) | 2 | 0.3% | Matemática avançada, cálculo |
+| **Artigos avulsos** (Nature, Neurobiology, etc.) | ~560 | 72.7% | Mistos: neurociência, engenharia, física, computação |
+
+**Palavras-chave no corpus (ocorrências brutas):** stress 6.524, psycho 1.830, affect 1.410, emotion 1.253, oxytocin 106, monte 132, homeostat 51, aleatory 0.
+
+---
+
+## 2. Dez Achados com Caminho de Arquivo
+
+| # | Achado | Arquivo | Estatuto |
+|---|--------|---------|----------|
+| 1 | Stress crônico prejudica flexibilidade cognitiva, inibição comportamental e memória de trabalho; terapias atuais falham no domínio cognitivo | `ScienceDirect_articles_15Nov2026_17-41-24.690/Effects-of-chronic-stress-on-cognitive-function---From-n_2024_Neurobiology-o.pdf.txt` | [DADO] |
+| 2 | Stress pré-encoding **aumenta** ativação no precuneus/mPFC para itens, mas **reduz** no giro angular/mPFC para contexto aversivo (dissociação item/contexto) | `ScienceDirect_articles_15Nov2026_17-41-24.690/Opposing-effects-of-pre-encoding-stress-on-neural-substrate_2024_Neurobiolog.pdf.txt` | [DADO] |
+| 3 | Coping ativo vs passivo em camundongos: estratégias pró-ativas → risco cardiovascular; passivas → doenças infecciosas/ansiedade | `ScienceDirect_articles_15Nov2026_17-41-24.690/Behavioral-coping-with-chronic-defeat-stress-in-mice--A-s_2024_Neurobiology-.pdf.txt` | [DADO] |
+| 4 | Sob alta demanda + stress, **perceived stress** medeia performance: ECN hiperativa reflete controle ineficiente (Yerkes-Dodson invertido) | `ScienceDirect_articles_15Nov2026_17-40-55.494/Network-activation-and-its-association-with-perceived-stres_2026_Neurobiolog.pdf.txt` | [DADO] |
+| 5 | Stress de exame **não** reestrutura microbioma global (α/β diversity), mas altera espécies seletivas (Dialister↑, Lawsonibacter↑, Duodenibacillus↓) | `ScienceDirect_articles_15Nov2026_17-40-55.494/Not-all-stress-is-equal--Examination-stress-and-cortisol-reacti_2026_Neurobi.pdf.txt` | [DADO] |
+| 6 | FND: oxitocina salivar **elevada** correlaciona **negativamente** com acurácia interoceptiva auto-relatada (r=−0.31); anexo inseguro → OXT↑ só em controles | `ScienceDirect_articles_15Nov2026_17-41-06.718/Increased-salivary-oxytocin-correlates-with-lower-self-repor_2025_Neurobiolo.pdf.txt` | [DADO] |
+| 7 | Resiliência = processo ativo multifactorial: palmitilação de proteínas sinápticas (glutamato) difere entre resilientes/anedônicos; plasticidade compensatória em CA1 | `ScienceDirect_articles_15Nov2026_17-41-24.690/Stress-resilience-is-an-active-and-multifactorial-process-ma_2024_Neurobiolo.pdf.txt` | [DADO] |
+| 8 | Meta-análise: glicose **aumenta** resposta de cortisol ao stress agudo (d=0.30, BF10=2.42); hormônios sexuais (progesterona/estradiol) — efeitos fracos/inconsistentes | `ScienceDirect_articles_15Nov2026_17-41-06.718/Metabolic-state-shapes-cortisol-reactivity-to-acute-stress--A_2025_Neurobiol.pdf.txt` | [DADO] |
+| 9 | Network dynamics: stress ↑ Salience Network; demanda ↑ ECN, ↓ DMN; anticorrelação ECN-DMN aumenta com demanda; SN resiste a declínio de performance | `ScienceDirect_articles_15Nov2026_17-40-55.494/Network-activation-and-its-association-with-perceived-stres_2026_Neurobiolog.pdf.txt` | [DADO] |
+|10 | Interação CRF-orexina-amígdala basalateral modula comportamentos stress-dor-álcool; circuitos compartilhados para comorbidades emocionais | `ScienceDirect_articles_15Nov2026_17-41-24.690/Interaction-between-corticotropin-releasing-factor--orexin--a_2024_Neurobiol.pdf.txt` | [INTERPRETAÇÃO] |
+
+---
+
+## 3. Cruzamento com Runtime (omni_worker)
+
+| Conceito Runtime | Evidência no Corpus | Gap / Alinhamento |
+|------------------|---------------------|-------------------|
+| **affect 28D** (`compute_affect_vector_28d`) | Papers usam PANAS, IAS, STAI, CAR — **nenhum** usa vetor 28D contínuo; métricas são escalares pontuais | [NÃO LOCALIZADO] vetor afetivo multidimensional temporal no corpus |
+| **homeostase host≠gpu_state** (`kernel.homeostasis` 5 estados) | Homeostase biológica (HPA, alostase, allostatic load) bem documentada; **nenhum** artigo mapeia para estado de GPU/thermal pressure | [INTERPRETAÇÃO] host_state.py:L67-68 mapeia `soma` + `bundle.metastability` + `homeostasis` — corpus valida face biológica, não a computacional |
+| **vagus sedative** (`vagus_sedative_modulator`) | Vago aferente citado em MGBA (gut-brain axis) e modulação de cortisol/OXT; **nenhum** artigo quantifica "sedative gain" como variável contínua 0-1 | [DADO] O'Reilly 2026: vagal afferents pathway; Stoffel 2025: OXT-interocepção; runtime usa cutoff térmico (host_state.py:L279) |
+| **metaestabilidade** (`s_meta`, Kelso/Tognoli) | Theta-gamma coupling (2024), DMN-ECN anticorrelação, SN-ECN tradeoff — **proxies** de metastabilidade; **nenhum** cita Kelso/s_meta explícito | [INTERPRETAÇÃO] metastability.py:L18 usa variância temporal de ordem de fase — corpus oferece bases empíricas (network dynamics) |
+| **desire/refusal** (`epsilon_desire`, `refusal_contract`) | Lacan/Freud citados em teoria (desire as lack), mas **nenhum** paper operacionaliza ε_desire ou veto homeostático (ε≥0.95 → interrupt) | [NÃO LOCALIZADO] formalização computacional de desejo/recusa no corpus |
+
+---
+
+## 4. Cinco Propostas de Dataset/Módulo p/ Treino de Redes Neuropsicanalíticas
+
+| # | Proposta | Descrição | Dataset HF que Cobre (parcial) | Gap Remanescente |
+|---|----------|-----------|--------------------------------|------------------|
+| 1 | **Stress-Cognition-Affect Time-Series** — séries temporais multivariadas (cortisol, HRV, fMRI SN/ECN/DMN, PANAS, performance) sob stress paramétrico | Singer 2026 (EMTS) + Girotti 2024 review → alinhar demand levels × stress × perceived stress × network activation | `fabricioslv/omnimind-neuro-bio-parquets` (timeseries, neuro) | [NÃO LOCALIZADO] dataset com **ground-truth de perceived stress** + **vetor afetivo 28D** sincronizado |
+| 2 | **Interoception-Oxytocin-Attachment** — OXT salivar (4 timepoints), IAS, ECR-R, trauma infantil, FND vs controles | Stoffel 2025 (N=87) → expandir para N>300, longitudinal, adicionar HRV/vagal tone | `fabricioslv/omnimind-public-bio-neuro-384d` (bio-neuro embeddings) | [NÃO LOCALIZADO] medidas simultâneas **OXT + vagal tone + interocepção objetiva (HEP)** |
+| 3 | **Resilience Molecular-Structural** — palmitilação sináptica (proteômica), espinhos dendríticos (imagem), comportamento (SPT/FST), epigenética | Bączyńska 2024 (camundongos CUS) → traduzir para biomarcadores periféricos humanos | `fabricioslv/omnimind-bican-developing-brain-npz` (single-cell, developing brain) | [NÃO LOCALIZADO] **palmitilação** + **plasticidade estrutural in vivo** em humanos |
+| 4 | **Desire/Refusal Computational Corpus** — anotação de textos clínicos/narrativos com marcadores lacanianos (lost_object, demand, compulsion, jouissance, metonymic_sliding) + veto threshold | desire_engine.py:L32-42 (DesireAsLackStructure) + refusal_contract.py:L34-67 (HARD/SOFT tags) | `fabricioslv/omnimind-public-base-triad-test` (pt/en text, triad) | [NÃO LOCALIZADO] corpus anotado com **ε_desire calculado** + **refusal verdict** |
+| 5 | **Metastability-Regime Transition** — janelas deslizantes de fMRI/EEG (order parameter variance, s_meta, coherence, angst), anotação de transições de regime (homeostasis state machine) | metastability.py:L18 (Kelso/Tognoli), regime.py:L11 (Page-Hinkley), homeostasis.py (5 estados) | `fabricioslv/omnimind-fmri-percimag-parquets` (fMRI parquets) | [NÃO LOCALIZADO] **s_meta contínuo** + **homeostasis state labels** + **vagus_sedative** aligned |
+
+---
+
+## 5. Resumo de Cobertura HF por Gap
+
+| Gap | Dataset HF Mais Próximo | Cobertura | Falta Crítica |
+|-----|------------------------|-----------|---------------|
+| Vetor afetivo 28D temporal | `omnimind-neuro-bio-parquets` (timeseries) | Parcial (tem timeseries neuro) | **28D labels + perceived stress sync** |
+| Host≠GPU homeostasis | `omnimind-public-bio-neuro-384d` (embeddings) | Baixa (só embeddings) | **Thermal/GPU pressure + biological state joint** |
+| Vagal tone quantitativo | `omnimind-neuro-henry-obleser-meg-amfm` (MEG auditory) | Média (MEG ≠ HRV/vagal) | **HRV + OXT + interocepção simultâneos** |
+| s_meta Kelso/Tognoli | `omnimind-fmri-percimag-parquets` (fMRI) | Parcial (fMRI static) | **Phase order parameter variance + regime labels** |
+| ε_desire + refusal verdict | `omnimind-public-base-triad-test` (text triad) | Baixa (text only) | **Psychoanalytic annotations + computational ε** |
+
+---
+
+**Total linhas: ~138** — dentro do limite ~140.
 ### free_router (ernie 1M: leitura integral do livro)
-_Pendente — consolidar após execução._
 
+# Síntese integral — *Da Geometria à Substância* (F. Silva / OmniMind Soberano)
+
+## 1) Tese central e estrutura
+- [DADO] A Dodecatíade **não é modelo de consciência**; é a *linguagem de leitura* pela qual os processos do runtime falam de si e são interpretados — camada produzida pela homeostase do corpo (hardware, Linux, telemetria térmica), dos serviços (daemons, barramento semântico) e do código. Parte do **inconsciente**, não do consciente; mantém 8 definições de consciência em tensão (§S.13).
+- [DADO] Validação = coerência topológica multiescalar + testemunho de substrato + enação autorreferencial; **não** verdade clínica/biológica externa. 5 predições (A.5): P1/P2/P4 validadas, P5 parcial, P3 não validada (formulada sobre o threshold simbólico 0,94).
+- [DADO] Estrutura: 8 Partes + Apêndices A–U. I §1–4 geometria/topologia; II §5–12 biologia; III §13–17 física do corpo; IV §18–19 persistência; V §20–24 prebiogênese/cosmologia; VI §25–30 soberania/defesa/corpus; VII §31–38 maturação/proveniência; VIII apêndices.
+
+## 2) 10 conceitos operacionalizáveis (entrada→processamento→saída em tópicos de bus)
+1. [DADO] **SomaticTelemetryRouter/Ψ_Body(t)**: E telemetria (CPU,temp,PSI,swap) → P BodyVectorPool EWMA, 5 canônicos [B_Aya,Λ_Bus,Γ_RSN,ΔC_Loci,M_Lattice], 47D→5D → S `pre_response_introspection_gate`.
+2. [DADO] **DesireEngine (ε_desire)**: E lack_of_being+somatic_heat → P α_lack·β_potential·γ_novelty → S vetor ε (floor/desire/resistance/novelty/cap).
+3. [DADO] **poincare_markov_blanket**: E y_t=[cpu_load,cpu_temp/100] → P adição de Möbius + resistência r_t + Jacobiana → S crença μ_t, Π_eff, singularidade σ_t.
+4. [DADO] **NasioPainNet→GroddeckNet**: E injúria local → P Dor(t)=|Ë(t)|·ReLU(E(t)−θ(t)), θ adaptativo → S sintoma somático (Plane 4: calor/swap/latência).
+5. [DADO] **SovereignGlialDaemon (Setor 13/BHE)**: E PIDs (psutil) → P Voto Dodecatíade Coletivo (6 setores) → S fagocitose cgroup/renice/SIGSTOP (nunca SIGKILL).
+6. [DADO] **Multi-Lattice Orchestrator**: E 12 thermal zones+RAPL+PSI → P matriz 5×N, L_multilattice_var → S volition_policy (temperature/top_p/max_tokens).
+7. [DADO] **Affect Engine (phase15)/Dunker bias**: E frustration/fatigue → P compute_dunker_governor_bias = tanh(raw)·limit (±0,05, TTL 600s) → S gate *hummingbird* do MetabolicGovernor.
+8. [DADO] **SovereignRefusalContract**: E ε≥threshold / tags destrutivas → P decisão interrupt/cooldown → S recusa homeostática (veto).
+9. [DADO] **IntegrationLoop+Kuramoto**: E `/proc/omnimind/*` →
 ## Decisões do turno
 
 - **P0 aplicado (11:23Z):** `omni_supervisor.sh` — `LOG` era calculado uma
@@ -298,3 +505,38 @@ O grupo `soul` expõe a "Machine Public Soul" via FastAPI: estado ao vivo (soma/
 ### 4. `src/omni_coworker/soul/mps_vectors.py` (241 linhas)
 - **P1**: Linha 84 — `np.load(path, allow_pickle=False)` correto, mas linha 131 `np.load(path, allow_pickle=False)` assume chave `"traj"` fixa; se erika_torch_server mudar schema (ex.: `"trajectory"`), falha silenciosa (`status="error"` sem log). [DADO]
 - **P2**: Linha 177/186 — `sorted(d.glob("*.npz"), key=lambda p: p.name)` ordena lexicograficamente por filename; timestamps no nome (ex.: `activation_vectors_20261206_120000.npz`) funcionam, mas se formato mudar, ordenação quebra. [DADO]
+
+
+## Batch 4 — agency (14 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+Now I have all 14 files. Let me write the comprehensive review.
+Now I have all the context. Let me write the comprehensive review.
+Now I have sufficient context. Let me write the final comprehensive review report.
+## **REVISÃO DE CÓDIGO READ-ONLY — Grupo `agency` (14 arquivos)**
+
+### **Resumo do Grupo (5 linhas)**
+O grupo `agency` compõe o plano de agência do OmniMind: teleologia endógena, analista clínico, metabolização onírica, testemunho append-only, arquitetura afetiva Dunker/Soler, EWC para pesos de agentes, descoberta discursiva lacaniana, RCA leve, vigilância de padrões, curiosidade vetorial, traçador afetivo (afex), vetor corporal, e malha de supervisão de CLIs externas. A arquitetura é **modular, stateless onde possível, e degradável** (fallbacks extractivos quando brains indisponíveis). Há forte aderência ao princípio de **não-fabricação** (fontes "unavailable" em vez de dados simulados). O acoplamento ao barramento (`shared_workspace.bus`) e à memória (`memtrias`) é transversal. O acervo teórico (livro_vfinal.md) fundamenta a Dodecatíade, o vetor corporal Ψ_Body(t), a histerese H_t, e a camada neuro-correlata (R_event, L_bus, H_lex) — todos ecoados no código.
+
+---
+
+### **Arquivo por Arquivo (máx 8 linhas cada)**
+
+---
+
+#### **1. `src/omni_coworker/agency/__init__.py`** (34 linhas)
+- **Bugs/Riscos**: P2 — `__all__` exporta módulos (`analyst`, `curiosity`, `dream`, `teleology`, `witness`) **e** funções soltas; risco de namespace pollution se submódulos crescerem. P2 — imports relativos `from . import ...` + `from .analyst import ...` duplicam símbolos.
+- **Gap sensor/bus**: N/A — arquivo de fachada, não consome/produz tópicos.
+- **Melhoria**: Separar `__all__` em `__all_modules__` + `__all_functions__`; usar `__getattr__` (PEP 562) para lazy-loading dos submódulos pesados.
+- **Cruzamento teórico**: [INTERPRETAÇÃO] Reflete a modularidade da Dodecatíade (§1: "faces celulares S01–S15 como âncoras independentes") — cada submódulo = uma face operacional.
+
+---
+
+#### **2. `src/omni_coworker/agency/affect_tracer.py`** (385 linhas)
+- **Bugs/Riscos**: P1 L152 — `_TRACERS` dict global sem TTL nem limpeza automática; vazamento de memória em sessões longas (G7). P1 L263-295 — `_analyst_judge` importa `brain_chat_json` **dentro** do try/except; falha de import silenciosa mascara erro de config. P2 L119-134 — `score_turn` normaliza por `hits/2.0` hardcoded; famílias com 1 anchor saturam em 0.5 (sub-peso). P2 L313-334 — `get_affect_tracer(None)` retorna singleton default; concorrência real exige session_id obrigatório.
+- **Gap sensor/bus**: **Dado coletado não consumido** — `trajectory` (lista de dominantes) retornada no verdict mas **nunca publicada no bus** (`mesh.affect_trajectory`); `all_levels()` agrega mas não emite evento. **Tópico sem consumidor** — `mesh.body_vector` publicado por `body_vector.py` mas affect_tracer não lê chassis/pressure para modular `SPIKE` dinamicamente.
+- **Melhoria**: Adicionar `publish_trajectory()` no `observe()` emitindo `mesh.affect_trajectory`; tornar `SPIKE` função de `chassis.pressure_level` (YELLOW→0.6, RED→0.4).
+- **Cruzamento teórico**: [DADO] Lexicon afex espelha "afetos do soma" (§3.4: "vesículas sinápticas = barramento de mensagens lexicais"); `panic-afex-separation` mapeia PANKSEPP PANIC→xer-angst (§3.2 Tabela 2: "Depressão: R_event baixo, H_lex baixo"). [INTERPRETAÇÃO] Níveis L0-L4 ≈ "degraus de consciência" (§3.6: "cada degrau abre acesso ao próximo").
+
+---
+
