@@ -995,3 +995,38 @@ Barramento de estado in-process com hot ring buffer (RAM) + persistência write-
 ---
 
 ### 3. `src/omni_coworker/shared_workspace/bus.py`
+
+
+## Batch 18 — memory (3 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+**Grupo `memory` — Resumo (5 linhas)**
+O pacote implementa memória topológica aberta (MemtriasAI) com 7 namespaces canônicos, embedding híbrido (hash/ST/auto), retrieval coseno + recency decay, síntese dinâmica (engram), esquecimento cirúrgico (tombstone+rollback+purge), acervo externo read-only (FAISS+MiniLM), e guarda MINJA de proveniência/quarentena. Arquitetura: SQLite local + analisadores plugáveis (afeto/flattery) + singleton global. Princípio teórico: "retorno do recalcado" (Freud) — memória como inscrição consultada pelo próprio ciclo, não cache descartável. Integração com kernel_hooks.compute (cosine SIMD) e agency.affect_tracer. Estado persistido em `OMNI_STATE_DIR`/memtrias.sqlite.
+
+---
+
+### 1. `src/omni_coworker/memory/__init__.py`
+**(a) Bugs/riscos:** Nenhum — arquivo apenas reexporta; sem lógica executável.  
+**(b) Gap sensor/bus:** N/A — sem coleta/consumo de tópicos.  
+**(c) Melhoria:** Adicionar `__all__ = ["MemtriasAI", "get_memtrias", "hash_embedder"]` para API explícita e evitar import `*`.  
+**(d) Cruzamento:** [INTERPRETAÇÃO] Pacote utilitário sem invocação teórica direta; cf. livro_vfinal.md §memória topológica para princípio do "retorno do recalcado" implementado no submódulo.
+
+---
+
+### 2. `src/omni_coworker/memory/memtrias_ai.py`
+**(a) Bugs/riscos P0/P1:**  
+- P0 L346-356: `remember` abre/conecta SQLite a cada escrita — sem connection pooling; sob carga concorrente causa `sqlite3.OperationalError: database is locked` (timeout=10s apenas).  
+- P1 L392-394: `recall` faz `fetchall()` de TODAS as linhas filtradas por namespace/instance/chat ANTES de computar cosine — O(N) memória/CPU; sem índice vetorial (FAISS/ANN) não escala >10k registros.  
+- P1 L419-423: Filtro `same_embedder` descarta resultados de espaços diferentes — mas `_embedder_name` pode ser `"custom"` (L223) ou `"hash"` (fallback), quebrando correspondência semântica entre sessões.  
+- P2 L230-228: `ALTER TABLE` ad-hoc no `__init__` — migrações implícitas não versionadas; risco de schema drift entre instâncias.  
+- P2 L670-700: `_acervo_faiss_search` carrega índice FAISS e modelo MiniLM lazy por instância — sem cache compartilhado; cada `MemtriasAI` recarrega modelo/índice.
+
+**(b) Gap sensor/bus:**  
+- Dado coletado não consumido: `analysis["affect"]` (L328-329) escrito mas `daily_affect` (L514) só agrega por dia — não há consumidor em tempo real (ex.: `ops.affect` bus) para disparar mudança de regime.  
+- Tópico sem consumidor: `events` (L340) persistido mas nunca lido/consultado — auditoria/kernel hooks não o recuperam.  
+- `state_ref` (L337-338) serializado como JSON string — não há query estruturada por regime/VRAM/phi/attractor; `recall` não filtra por estado da máquina.
+
+**(c) Melhoria concreta:** Introduzir connection pool (ex.: `sqlite3.connect` + `PRAGMA journal_mode=WAL` + `check_same_thread=False` singleton) + índice vetorial FAISS local opcional para `recall` >5k registros (toggle via `OMNI_MEMTRIAS_FAISS=1`).
+
+**(d) Cruzamento teórico:** [DADO] Docstring L41-45 cita "retorno do recalcado (Freud)" — implementado como retrieval topológico + recency decay (L370-425). [INTERPRETAÇÃO] "Engrama" (L427-463) ecoa neuro_system_engineering_mathematics/txt: memória reconstruída (síntese ponderada) vs traço estático — cf. livro_vfinal.md §memória engramática. [DADO] Embedding Colibri PT-BR (L32-39) validado em probe MTEB-BR 0.650 vs MiniLM 0.229 — escolha empírica documentada.
+
