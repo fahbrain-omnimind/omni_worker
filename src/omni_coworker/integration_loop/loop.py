@@ -21,6 +21,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import threading
 import time
 from typing import Any
 
@@ -34,6 +35,7 @@ logger = logging.getLogger(__name__)
 
 INTERVAL_S = float(os.getenv("OMNI_LOOP_INTERVAL_S", "60"))
 CYCLE_TIMEOUT_S = float(os.getenv("OMNI_LOOP_TIMEOUT_S", "25"))
+_STATE_LOCK = threading.Lock()
 _STATE: dict[str, Any] = {"cycles": 0, "errors": 0, "last_cycle": None,
                         "last_modulation": None, "last_ts": None}
 
@@ -274,8 +276,10 @@ def run_once(bundle: dict[str, Any] | None = None) -> dict[str, Any]:
                 # bion β→α: metabolize raw cycle state
                 arousal = float(
                     (stage_states["qualia"].metadata or {}).get("arousal") or 0.0)
+                with _STATE_LOCK:
+                    cycle_num = _STATE["cycles"]
                 r.metadata["bion"] = bion_bridge.metabolize(
-                    ctx, arousal, _STATE["cycles"])
+                    ctx, arousal, cycle_num)
         else:
             skipped.append("meaning_maker:no_narrative")
             stage_states["meaning_maker"] = ModuleState(
@@ -340,10 +344,11 @@ def run_once(bundle: dict[str, Any] | None = None) -> dict[str, Any]:
     write_modulation(mod.to_dict())
     if _publish_modulation(mod, resource_postures):
         payload["published"] = True
-    _STATE.update({"cycles": _STATE["cycles"] + 1,
-                   "errors": _STATE["errors"] + (status == "error"),
-                   "last_cycle": payload, "last_modulation": mod.to_dict(),
-                   "last_ts": t0})
+    with _STATE_LOCK:
+        _STATE.update({"cycles": _STATE["cycles"] + 1,
+                       "errors": _STATE["errors"] + (status == "error"),
+                       "last_cycle": payload, "last_modulation": mod.to_dict(),
+                       "last_ts": t0})
     return payload
 
 
@@ -377,5 +382,7 @@ class IntegrationLoop:
 
 
 def status() -> dict[str, Any]:
+    with _STATE_LOCK:
+        snap = dict(_STATE)
     return {"interval_s": INTERVAL_S, "cycle_timeout_s": CYCLE_TIMEOUT_S,
-            **_STATE}
+            **snap}
