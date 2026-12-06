@@ -4758,3 +4758,138 @@ Top-8 lidos (escore): Hypertension-pain(68), Depression-HTP(65), IMPETUS(51), Sm
 1. [DADO] Framework "estado-based" BP–dor em 4 estados (risco familiar / normotenso / hipertensão / dor crônica); baroreflexo, opioide, autonômico, renina-angiotensina. `…/Hypertension-and-pain…Neurobiology-.pdf.txt`. → **vagus/baroreflexo** ≈ canal `vagus` em `kernel_hooks/host_state.py`.
 2. [DADO] FC aINS–sensorimotor modula empatia pela dor em dismenorreia; FC aINS-esq–pós-central correlaciona intensidade+empatia. `…/Aberrant-anterior-insula…Neurobiolog.pdf.txt`. → **affect 28D** (`kernel_hooks/compute.py:27`), ínsula=salience/afeto.
 3. [DADO] CNN classifica depressão em desenhos HTP (1.020 desenhos, 3 classes). `…/Feature-analysis-of-depression…Neuroscience-.pdf.txt`. → **desire/refusal** (`psychology/desire_engine.py`), afeto.
+
+
+### Corpus Card — `Tender-Coconut-Maturity-Stage-Detection-Using-YOLOv8-v10--C_2026_Procedia-Co.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Tender-Coconut-Maturity-Stage-Detection-Using-YOLOv8-v10--C_2026_985f8e84.md`
+
+### Síntese de Literatura: Detecção de Maturação de Coco
+
+**1. Tema & Tese**
+`[DADO]` O estudo realiza uma análise comparativa de detectores de objetos (YOLOv8, YOLOv9, YOLOv10) para classificar o estágio de maturação de cocos (Jovem, Intermediário, Seco) em condições reais de campo (iluminação variável e oclusões). A tese defende que o **YOLOv10** oferece o melhor equilíbrio entre precisão e desempenho em tempo real para aplicações de agricultura de precisão, superando modelos como DETR, EfficientDet e Vision Transformers em eficiência de implantação em dispositivos de borda (*edge*).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Métricas de Performance:** Mean Average Precision (mAP@0.5 e mAP@0.5:0.95), Precisão, Recall, F1-Score e Tempo de Inferência.
+*   **Arquiteturas Comparadas:** YOLO (v8, v9, v10), DETR (Transformers end-to-end), EfficientDet (BiFPN/Compound Scaling) e Vision Transformers.
+*   **Resultados de mAP@0.5:** YOLOv10 (82%) > YOLOv8 (81%) > YOLOv9 (79%).
+
+
+### Corpus Card — `Transcriptomic-analysis-and-high-throughput-functional-charac_2026_Neurobiol.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Transcriptomic-analysis-and-high-throughput-functional-charac_20_53a9d700.md`
+
+### Síntese de Literatura: Transcriptomic Analysis of hiPSC-derived Sensory Neurons
+
+**1. Tema & Tese**
+`[DADO]` O estudo apresenta uma nova metodologia de diferenciação acelerada de neurônios sensoriais a partir de células-tronco pluripotentes induzidas humanas (hiPSCs). A tese central é que este método de diferenciação direcionada via ectoderma primal produz neurônios (hiSNs) que mimetizam com maior fidelidade a assinatura transcricional e a funcionalidade de neurônios do gânglio da raiz dorsal (DRG) humano primário, superando modelos de roedores e protocolos de hiPSC tradicionais.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Métricas de Fidelidade:** Análise de RNA-seq de núcleo único (snRNA-seq) para validar a heterogeneidade celular (subconjuntos de nociceptores e mecanorreceptores).
+*   **Assinatura Transcricional:** Comparação via PCA (Análise de Componentes Principais) entre hiSNs e tecido humano primário.
+*   **Parâmetros Funcionais:** Eletrofisiologia de *patch-clamp* automatizado para canais dependentes de voltagem:
+
+
+### Corpus Card — `Wavelength-dependence-of-acute--light-evoked-recruitment-of-_2026_Neurobiolo.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Wavelength-dependence-of-acute--light-evoked-recruitment-of-_202_e65708ad.md`
+
+### Síntese de Literatura: Neurobiologia da Modulação da Dor
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga a dependência de comprimento de onda na modulação da dor pelo tronco encefálico em ratas. A tese central é que estímulos luminosos de comprimentos de onda específicos (azul e verde) recrutam sistemas de modulação da dor na RVM (*rostral ventromedial medulla*), desencadeando hiperalgesia térmica, enquanto a luz vermelha não apresenta esse efeito pronociceptivo.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Células ON/OFF da RVM:** Neurônios que respondem à luz; células OFF (antinociceptivas/inibitórias) e células ON (pronociceptivas/facilitadoras).
+*   **Mecanismo de Recrutamento:** A luz de curto/médio comprimento de onda suprime a atividade de células OFF e ativa células ON.
+*   **Hiperalgesia Térmica:** Resposta comportamental de aumento da sensibilidade à dor induzida por luz azul/verde.
+
+
+### Corpus Card — `White-matter-differences-in-motor-and-affective-motivational_2026_Neurobiolo.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/White-matter-differences-in-motor-and-affective-motivational_202_adc01e82.md`
+
+### Síntese de Literatura: Neurobiologia da Mutação R221W
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga as diferenças na substância branca de portadores heterozigotos da mutação R221W (gene do fator de crescimento nervoso), que causa insensibilidade congênita à dor (CIP). A tese central é que a indiferença à dor nesses indivíduos não decorre apenas da insensibilidade sensorial periférica, mas de uma **sub-reatividade motora** e isolamento estrutural de redes afetivo-motivacionais no cérebro.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Fixel-based analysis (FBA):** Utilizado para avaliar integridade da substância branca (densidade de fibras e área de secção transversal).
+*   **Teoria dos Grafos:** Métricas de conectividade de rede aplicadas a regiões de interesse (ROI).
+    *   *Node degree* (grau do nó) e *Betweenness centrality* (centralidade de intermediação).
+
+
+### Corpus Card — `A-day-sleep-promoting-role-of-phototransducti_2026_Neurobiology-of-Sleep-and.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-day-sleep-promoting-role-of-phototransducti_2026_Neurobiology-_ccc8a6f4.md`
+
+### Síntese de Literatura: Fototransdução e Sono em *Drosophila*
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga o papel da fototransdução visual na promoção do sono diurno em *Drosophila melanogaster*. A tese central é que a entrada visual (luz) não apenas sincroniza o relógio circadiano, mas atua diretamente como um promotor do sono diurno; mutações nos componentes da fototransdução resultam em fragmentação do sono durante o dia.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Mecanismos Reguladores:** Interação entre o **Relógio Circadiano** (ritmo 24h) e a **Homeostase do Sono** (necessidade acumulada).
+*   **Via de Fototransdução:** Ativação de canais catiônicos via GPCRs (Rodopsinas Rh1-6) nos fotorreceptores, resultando em despolarização neuronal.
+*   **Neurotransmissores:** Liberação de histamina ou acetilcolina para comunicação com neurônios do relógio.
+
+
+### Corpus Card — `Alzheimer-s-disease-as-a-systems-level-timing-disorder-_2026_Neurobiology-of.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Alzheimer-s-disease-as-a-systems-level-timing-disorder-_2026_Neu_f1fb6c91.md`
+
+### Síntese de Literatura: Alzheimer como Desordem de Timing
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe que a Doença de Alzheimer (AD) deve ser refilmada como uma **desordem de timing em nível de sistema**, e não apenas como um acúmulo proteico (amiloide/tau). A tese central é que a perda da **coerência temporal** (desregulação dos ritmos circadianos) descoordena o metabolismo imune glial, a limpeza glinfática e a homeostase proteica, criando um ciclo vicioso de neurodegeneração e falha na depuração de resíduos.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Desregulação Circadiana:** Fragmentação do sono e instabilidade nos ritmos de atividade-repouso.
+* **Falha de Limpeza (Clearance):** Disfunção na polaridade da Aquaporina-4 (AQP4) e no sistema glinfático-linfático.
+* **Imunometabolismo Glial:** Perda do "gating" (controle temporal) que regula a resposta inflamatória de microglia e astrócitos.
+
+
+### Corpus Card — `Analytical-amplitude-phase-markers-for-neuro_2026_Neurobiology-of-Sleep-and-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Analytical-amplitude-phase-markers-for-neuro_2026_Neurobiology-o_d340382f.md`
+
+### Síntese de Literatura: Marcadores de Amplitude/Fase em Apneia
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga a detecção de eventos de apneia do sono (especialmente a Apneia Central do Sono - CSA) através de marcadores eletroencefalográficos (EEG). A tese central é que a combinação da análise da **amplitude** (componente dominante na banda theta) e da **fase** do sinal permite a identificação precisa e a classificação de sistemas de ventilação instáveis, superando limitações de métodos tradicionais.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Métrica de Dominância:** Fórmula da Onda de Amplitude $AW(t)$ para representar a dominância do componente de amplitude em ondas de apneia.
+*   **Processamento de Sinal:** Uso de filtragem passa-banda não-linear e Transformada de Hilbert Discreta.
+*   **Desempenho:** Sensibilidade de 82,14% para eventos de CSA; Especificidade/Precisão de 71,43%; Coeficiente de ajuste $R^2 = 75\%$.
+
+
+### Corpus Card — `Cortical-excitability-is-affected-by-light-exposur_2026_Neurobiology-of-Slee.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Cortical-excitability-is-affected-by-light-exposur_2026_Neurobio_f2918d3b.md`
+
+### Síntese de Literatura: Excitabilidade Cortical e Luz
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga como a exposição à luz azul (comprimento de onda curto) afeta a excitabilidade cortical através de mecanismos não-imagem (NIF). A tese central é que a sensibilidade aos efeitos NIF da luz varia conforme o desenvolvimento, apresentando respostas distintas entre adolescentes e adultos jovens.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Mecanismo:** Ativação de células ganglionares da retina intrinsecamente fotossensíveis (**ipRGCs**) via melanopsina (~480 nm).
+* **Métrica de Iluminância:** *Melanopic Equivalent Daylight Illuminance* (**mel EDI**).
+* **Método de Medição:** Estimulação Magnética Transcraniana acoplada a EEG de alta densidade (**TMS–EEG**).
+
+
+### Corpus Card — `Neuroimaging-findings-in-sleep-disorders-_2026_Neurobiology-of-Sleep-and-Cir.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Neuroimaging-findings-in-sleep-disorders-_2026_Neurobiology-of-S_1119598b.md`
+
+### Síntese de Literatura: Neuroimaging em Distúrbios do Sono
+
+**1. Tema & Tese**
+`[DADO]` O artigo revisa evidências de neuroimagem (MRI, EEG, PET, CT) em quatro distúrbios principais: Insônia, Apneia Obstrutiva do Sono (OSA), Narcolepsia e Parasomnias (RBD). A tese central é que cada distúrbio apresenta padrões neurais distintos (estruturais e funcionais) que permitem o diagnóstico de precisão e a transição para a medicina personalizada.
+
+**2. Conceitos/Métricas-chave**
+`[DADO]`
+* **Insônia:** Modelo de hiperativação; redução de volume na massa cinzenta (córtex pré-frontal/hipocampo); aumento de atividade beta (EEG); redução do metabolismo frontal.
+* **OSA:** Atrofia hipocampal; afinamento cortical; desrupção da conectividade da *Default Mode Network* (DMN); índice de Apneia-Hipopneia (AHI) $\ge$ 5.
+* **Narcolepsia:** Atrofia hipotalâmica; deficiência de orexina; disrupção talamocortical; períodos de sono REM na latência (SOREM).
