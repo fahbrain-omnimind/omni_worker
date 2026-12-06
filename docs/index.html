@@ -616,7 +616,10 @@
                 <div id="affectVectorStrip" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
                     <span class="text-[11px] font-mono text-slate-500">carregando vetor afetivo…</span>
                 </div>
-                <p class="text-[10px] text-slate-500 font-mono">ε exibe apenas o <em>máximo</em> (token dominante); aqui está o conjunto inteiro ordenado por score.</p>
+                <div id="affectVectorParams" class="flex flex-wrap gap-x-3 gap-y-0.5 pt-1 border-t border-slate-800/60">
+                    <span class="text-[10px] font-mono text-slate-600">params: —</span>
+                </div>
+                <p class="text-[10px] text-slate-500 font-mono">ε exibe apenas o <em>máximo</em> (token dominante); acima o conjunto afetivo 18D, abaixo os parâmetros VCTR/derivados.</p>
             </div>
 
             <!-- Row 2: Telemetry Time-Series Chart & Dodecatiad S01-S15 Radar + Inspector -->
@@ -1968,16 +1971,20 @@
             const values = av && Array.isArray(av.values) ? av.values : null;
             if (!labels || !values || labels.length === 0) {
                 el.innerHTML = '<span class="text-[11px] font-mono text-slate-500">vetor afetivo indisponível (kernel offline ou snapshot antigo)</span>';
+                const pel0 = document.getElementById('affectVectorParams');
+                if (pel0) pel0.innerHTML = '<span class="text-[10px] font-mono text-slate-600">params: —</span>';
                 return;
             }
             const pairs = labels.map((lab, i) => ({
                 label: lab,
                 short: String(lab).includes('-afex-') ? String(lab).split('-').pop()
                      : String(lab).replace(/_/g, '.'),
-                value: typeof values[i] === 'number' ? values[i] : null
-            })).filter(p => p.value !== null)
-              .sort((a, b) => b.value - a.value);
-            el.innerHTML = pairs.map(p => {
+                value: typeof values[i] === 'number' ? values[i] : null,
+                isAffect: String(lab).includes('-afex-')
+            })).filter(p => p.value !== null);
+            const affects = pairs.filter(p => p.isAffect).sort((a, b) => b.value - a.value);
+            const params = pairs.filter(p => !p.isAffect).sort((a, b) => b.value - a.value);
+            el.innerHTML = affects.map(p => {
                 const pct = Math.max(2, Math.min(100, p.value * 100));
                 const hot = p.value >= appState.soul.epsilon - 1e-9;
                 return `<div class="flex items-center gap-1.5 px-2 py-1 rounded bg-slate-900/80 border ${hot ? 'border-cyan-500/50' : 'border-slate-800'}">
@@ -1986,6 +1993,12 @@
                     <span class="text-[10px] font-mono ${hot ? 'text-cyan-200' : 'text-slate-500'}">${p.value.toFixed(3)}</span>
                 </div>`;
             }).join('');
+            const pel = document.getElementById('affectVectorParams');
+            if (pel) {
+                pel.innerHTML = params.length
+                    ? params.map(p => `<span class="text-[10px] font-mono text-slate-500" title="${escapeHtml(p.label)}">${escapeHtml(p.short)}=${p.value.toFixed(3)}</span>`).join('')
+                    : '<span class="text-[10px] font-mono text-slate-600">params: —</span>';
+            }
         }
 
         function renderMeshTopics() {
