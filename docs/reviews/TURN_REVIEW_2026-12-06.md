@@ -1623,3 +1623,38 @@ O núcleo `omni_coworker` expõe uma fábrica ASGI (`app.py`) que monta 7+ route
 | **Cruzamento teórico** | [DADO] `neuro_system_engineering_mathematics/txt` §4.1: *free-energy minimization* requer loop de erro de predição observável — `IntegrationLoop` roda mas não expõe `pred_err` para barramento; `dunker` L271-275 tenta ler `bundle["loop"]["pred_err"]` mas falha silenciosamente se ausente. |
 
 ---
+
+
+## Batch 24 — scripts (24 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+**GRUPO `scripts` — RESUMO (5 LINHAS)**  
+24 scripts de orquestração, auditoria, benchmark e telemetria. Padrão comum: *hardcoded paths/ports*, *try/except amplos silenciando falhas*, *ausência de validação de entrada*, *telemetria coletada sem consumidor definido*. Muitos scripts gravam JSONL/Parquet local sem tópico de bus para downstream; `dashboard_export.py` e `phi_star_analysis.py` são exceções que consomem `shared_workspace.sqlite`. Cruzamento com acervo teórico ocorre apenas em `build_dodecatiad_superindex.py` (contrato dodecatiad) e `blanket_human_analysis.py` (rótulo `[EXP]` alinhado a OW-MATH-001).  
+
+---
+
+### 1. `scripts/audit_acervo_coherence.py`  
+- **P1 L20–26**: `glob.glob` sem ordenação determinística por mtime → reprodutibilidade frágil.  
+- **P2 L44**: `faiss.read_index(..., faiss.IO_FLAG_MMAP)` pode falhar silenciosamente em index corrompido; sem `try/except`.  
+- **Gap**: Contagens retornadas não publicadas em tópico (`acervo.audit`) para consumo por `dashboard_export.py`.  
+- **Melhoria**: Adicionar `--output-json` e emitir evento `acervo.audit` no bus SQLite.  
+- **Acervo**: [NÃO LOCALIZADO] menção direta a livro_vfinal.md ou neuro_math.  
+
+### 2. `scripts/autonomous_dual_brain_study.py`  
+- **P0 L30–32**: `sys.path.insert(0, "/usr/local/lib/python3.13/dist-packages")` hardcoded → quebra em Python ≠ 3.13.  
+- **P1 L228–230**: `capture_activations` e `capture_model_telemetry` sem timeout configurável; travam o loop de 2h.  
+- **P2 L260–268**: Construção de `omega` e `edges` assume `len(omega) ≥ 3`; sem guarda para <3 camadas.  
+- **Gap**: Métricas `chi_eff`, `ipr`, `pr_traj`, `contract_drift`, `r_pair`, `r_triad`, `big_phi_iit3` gravadas em SQLite local (`study_telemetry.sqlite`) mas **sem tópico de bus** para `dashboard_export.py` consumir.  
+- **Melhoria**: Parametrizar `kernel_site` via env; publicar métricas por ciclo no `shared_workspace.sqlite` (tópico `autonomous_study.cycle`).  
+- **Acervo**: [INTERPRETAÇÃO] Fase P2 referencia `/content/neuro_system_engineering_mathematics/graph_math/INDEX_matematica.md` e `manuscripts/livro_vfinal.md` como alvos de cruzamento — **não há validação de existência** antes do uso (L107–110).  
+
+### 3. `scripts/backup_complete_memory_and_research.py`  
+- **P0 L82–87**: `tar` com `-C /root/.gemini/antigravity-cli brain` — caminho hardcoded; falha se diretório ausente.  
+- **P1 L104–108**: `-C /content omnimind-kernel` assume repo sincronizado; sem verificação de `git status`.  
+- **P2 L125–140**: Lista `quantum_members` hardcoded; novos arquivos não entram no backup.  
+- **Gap**: Sidecars `.manifest.json` e `.sha256` gerados mas **não indexados** em catálogo consultável (ex.: `data/backup_catalog.sqlite`).  
+- **Melhoria**: Usar `git ls-files` + `git status --porcelain` para listar artefatos dinamicamente; gravar manifesto único em `data/backup_manifest.json`.  
+- **Acervo**: [NÃO LOCALIZADO] referência direta.  
+
+### 4. `scripts/blanket_human_analysis.py`  
+- **P1 L64–82**: `_aligned_meta_indices` assume `series[node_order[0]]` existe; `KeyError` se node faltar.  
