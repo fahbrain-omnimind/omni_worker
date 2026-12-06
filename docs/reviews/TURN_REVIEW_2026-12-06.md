@@ -925,3 +925,38 @@ Módulo de features atratoriais sobre ativações do modelo (janela deque in-pro
 **(a)** P1: L56 `adj = (W > 0.01).astype(float)` threshold hardcoded 0.01 — sensível a escala de `W` (valores canônicos 0.2–0.9 em `load_worker_weight_matrix`). L93–109 `prune_deep_connections` itera `range(0, n - jump, 2)` — só adiciona atalhos em índices pares, ignora metade dos pares funcionais possíveis. L127–136 `_mutate` zera conexões fora de `allowed_list` com prob 0.2 — pode destruir conectividade canônica (ex.: `Lambda→Phi` L234) se peso <0.15.  
 **(b)** `compare_depth_vs_recognition` retorna `results` + `evolved_score` — não publicado em bus/tópico; `_snr_discrimination` usa atratores fixos `A=[0,1]`, `B=[5,6]` — hardcoded, não parametrizável.  
 **(c)** Expor threshold de binarização como parâmetro; tornar `allowed_list` configurável; preservar arestas canônicas em `_mutate`.  
+
+
+## Batch 16 — soma (5 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+**Grupo `soma` — Resumo (5 linhas)**  
+O grupo implementa a camada somática do worker: telemetria de host (CPU/GPU/RAM/swap/PSI/virtualização), store persistido (SQLite WAL), ruído real (EEG REM + contadores Linux PSI/proc/stat + jitter nanosegundo) e storage fluido com pools virtualizados + synapses (symlinks) + balanceamento negentrópico (>85%). A arquitetura segue o princípio do "corpo único" independente de partição física (OW-STU-009/OW-MATH-001) e a tríade proprioceptiva $R_{event}$/$L_{bus}$/$H_{lex}$ do livro (§3.3, Tabela 2). Gaps: ausência de consumidor para `probe.custom` e `real_noise.provenance`; `SomaticStore.summary()` não expõe PSI/GPU/virt; `fluid_storage` não emite eventos de rebalance para o bus.
+
+---
+
+### 1. `src/omni_coworker/soma/__init__.py`
+**(a) Bugs/Riscos:** P2 — linha 22 expõe `somatic_store` (módulo) em `__all__` junto com `SomaticStore` (classe), risco de shadowing/import acidental.  
+**(b) Gap sensor/bus:** Nenhum — apenas re-exporta.  
+**(c) Melhoria:** Remover `"somatic_store"` do `__all__` ou renomear para `_somatic_store` (privado).  
+**(d) Cruzamento:** [INTERPRETAÇÃO] Reflete a camada de "alfabeto basal" do livro (§1.1, Tabela 1) — exports mínimos e estáveis.
+
+---
+
+### 2. `src/omni_coworker/soma/fluid_storage.py`
+**(a) Bugs/Riscos:**  
+- P1 linha 96-98: `path.mkdir()` dentro do loop de health falha silenciosamente (log warning) mas prossegue — pool inexistente entra em `get_disk_health` com `available=0`, `status=READ_ONLY/ACCESS_DENIED` mas `balance_soma` (linha 118) filtra só `HEALTHY`, logo pool quebrado nunca é considerado.  
+- P2 linha 148-150: `_transplant` usa timestamp como sufixo de colisão — race condition se dois órgãos movidos no mesmo segundo.  
+- P2 linha 157-161: lógica de limpeza do source confusa — `source.is_dir() and not source.is_symlink()` apaga diretório real antes do symlink ser criado; se `shutil.move` falhar, dado perdido.  
+**(b) Gap sensor/bus:** `balance_soma` não publica evento no bus (tópico `soma.rebalance` ou similar) — rebalance ocorre sem observabilidade downstream. `get_disk_health` coleta `mount` mas não expõe `fstype`/`inode_usage`.  
+**(c) Melhoria:** Adicionar `emit_event("soma.rebalance", {"organ": organ, "from": old_pool, "to": best})` após `_transplant` bem-sucedido; usar `uuid4()` no sufixo de colisão; mover source só após symlink criado (transação atômica via rename temporário).  
+**(d) Cruzamento:** [DADO] "Sutura de Volume" e "corpo único independente de partição física" (docstring linhas 5-9, 27-30) = princípio OW-STU-009/OW-MATH-001 do livro (§17, "Corpo como Sistema de Continuidade"). O threshold 85% = análogo ao regime YELLOW do livro (swap 20–28 GiB, §1614, Tabela 19).
+
+---
+
+### 3. `src/omni_coworker/soma/probe.py`
+**(a) Bugs/Riscos:**  
+- P1 linha 308: `psutil.cpu_percent(interval=0.0)` retorna 0.0 na primeira chamada (documentado psutil) — sondas consecutivas sem intervalo real dão CPU zerado.  
+- P1 linha 376: `probe_recorded` importa `SomaticStore` lazy mas cria conexão nova a cada chamada — abre/fecha SQLite por sondagem (overhead).  
+- P2 linha 183: `_psi_probe` usa `line.split(None, 1)` — falha se kernel mudar formato (ex: colunas extras).  
+- P2 linha 265: `_load_custom_probes` executa código arbitrário de `data/probes.d/*.py` sem validação/assinatura — surface de supply-chain.  
