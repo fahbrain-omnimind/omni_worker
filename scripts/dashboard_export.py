@@ -796,6 +796,15 @@ def export(root: Path = ROOT) -> dict:
         "last_ts": _scalar(data / "integration_loop.sqlite", "SELECT MAX(ts) FROM cycles"),
     }
 
+    try:
+        from omni_coworker.kernel_hooks.host_state import _vagus_gpu_throttle
+        soma = dict(soma or {})
+        soma["vagus_gpu_throttle"] = round(
+            float(_vagus_gpu_throttle(datetime.now(UTC).timestamp() - 3600)), 4
+        )
+    except Exception:  # noqa: BLE001
+        pass
+
     out = {
         "exported_at": datetime.now(UTC).isoformat(),
         "source": "omni_worker real state",

@@ -130,14 +130,36 @@
             </div>
         </div>
 
+        <!-- Regime DETC, Vagus GPU Throttle & per_model_mps -->
+        <div class="glass rounded-2xl border border-slate-800 p-5 space-y-3">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xs font-mono font-bold uppercase tracking-wider text-amber-300">Regime DETC, Vagus GPU Throttle &amp; per_model_mps</h2>
+                <span id="detcBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">—</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-[11px] font-mono">
+                <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
+                    <span class="text-slate-500 block">Modulação DETC (`feedback.loop`)</span>
+                    <span id="detcRegime" class="text-cyan-300 font-semibold">—</span>
+                </div>
+                <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
+                    <span class="text-slate-500 block">vagus_gpu_throttle (1h)</span>
+                    <span id="vagusGpuVal" class="text-amber-300 font-semibold">—</span>
+                </div>
+                <div class="p-2.5 rounded-lg bg-slate-900/80 border border-slate-800">
+                    <span class="text-slate-500 block">per_model_mps (`body_vector`)</span>
+                    <span id="perModelMpsVal" class="text-emerald-300 font-semibold">—</span>
+                </div>
+            </div>
+        </div>
+
         <footer class="text-[10px] font-mono text-slate-600 pt-2">
-            omni_worker · docs/dashboard.html — página leve de status · dados: docs/data/dashboard/latest.json (espelho local data/dashboard/latest.json)
+            omni_worker · docs/dashboard.html — página de telemetria · dados: docs/data/dashboard/latest.json (espelho local data/dashboard/latest.json)
         </footer>
     </div>
 
 <script>
     let lastSnap = null;
-    const STALE_MIN = 40;
+    const STALE_MIN = 45;
     function render() {
         const snap = lastSnap;
         let ageMin = null;
@@ -241,6 +263,27 @@
                     <span class="text-[10px] font-mono"><span class="${scoreColor} font-bold">${d.avg_score}%</span> (n=${d.n}, ${d.avg_lat}s)</span>
                 </div>`;
             }).join('');
+        }
+
+        // DETC, vagus_gpu_throttle & per_model_mps render
+        const meshArr = Array.isArray(snap.mesh) ? snap.mesh : [];
+        const findTopic = (t) => (meshArr.find(m => m && m.topic === t) || {}).payload || null;
+        const fb = findTopic('feedback.loop');
+        const bv = findTopic('mesh.body_vector');
+        const meta = findTopic('kernel.metastability');
+        if (fb) {
+            const sMetaStr = meta && meta.s_meta != null ? ` · s_meta=${(+meta.s_meta).toFixed(4)}` : '';
+            document.getElementById('detcRegime').textContent = `${fb.recommendation || '—'} ${fb.prompt_suffix || ''}${sMetaStr}`;
+            document.getElementById('detcBadge').textContent = `delta=${fb.swap_threshold_delta != null ? fb.swap_threshold_delta : '—'} [DADO]`;
+        }
+        const vg = snap.soma ? snap.soma.vagus_gpu_throttle : null;
+        document.getElementById('vagusGpuVal').textContent = vg != null ? `${(vg * 100).toFixed(1)}% (host_state=${snap.soma.host_state || 'optimal'})` : '—';
+        if (bv && bv.per_model_mps) {
+            const entries = Object.entries(bv.per_model_mps).map(([m, v]) => {
+                const tag = m.split('/').pop().replace('-it-qat-q4_0-gguf', '');
+                return `${tag}: χ=${v.chi_eff_mean != null ? (+v.chi_eff_mean).toFixed(1) : '—'} PR=${v.pr_traj != null ? (+v.pr_traj).toFixed(2) : '—'}`;
+            });
+            document.getElementById('perModelMpsVal').textContent = entries.join(' | ') || '—';
         }
     }
     async function load() {
