@@ -93,7 +93,6 @@ export OMNI_SOMA_INJECT="${OMNI_SOMA_INJECT:-1}"
 export OMNI_RESTORE_CO_RESIDENT="${OMNI_RESTORE_CO_RESIDENT:-1}"
 export PYTORCH_CUDA_ALLOC_CONF="${PYTORCH_CUDA_ALLOC_CONF:-expandable_segments:False}"
 DRIVE_BACKUP_DIR="${DRIVE_BACKUP_DIR:-/content/drive/MyDrive/omni_worker_backups}"
-SOVEREIGN_TAR="${SOVEREIGN_TAR:-/content/drive/MyDrive/omnimind_backup/omnimind-kilombo-sovereign.tar.gz}"
 
 # --- 0. Perfil de hardware — detecta o chassi e acomoda roster/budgets ----
 # xl (>=60GB: A100/H100): 3 brains residentes + swap_chars ampliado;
@@ -335,12 +334,10 @@ ensure_reference_assets() {
   if [ -n "${HF_TOKEN:-}" ] || "$VENV_PYTHON" -c "import sys; from huggingface_hub import get_token; sys.exit(0 if get_token() else 1)" 2>/dev/null; then
     HF_AUTH=1
   fi
-  if [ ! -d "/content/omnimind-kilombo-sovereign" ] && [ -f "$SOVEREIGN_TAR" ]; then
-    echo -e "${BLUE}>> [bootstrap] descompactando /content/omnimind-kilombo-sovereign...${NC}"
-    tar -xzf "$SOVEREIGN_TAR" -C /content || true
-  fi
-  # omni_node NÃO é mais clonado nem colocado no PYTHONPATH: o que o
-  # worker precisa está vendored (vendor/kernel + omni_coworker.vendor).
+  # Independência soberana: omni_worker NÃO restaura nem depende de
+  # /content/omnimind-kilombo-sovereign (repo privado separado) nem de
+  # omni_node — o que o worker precisa está vendored
+  # (vendor/kernel + omni_coworker.vendor).
 
   if [ ! -f "$OMNI_ACERVO_DIR/acervo_manifest.sqlite" ]; then
     if [ "$HF_AUTH" = "1" ]; then

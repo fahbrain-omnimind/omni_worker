@@ -49,12 +49,12 @@ def _load_canonical_dunker():
 
     English: Prefers the vendored copy in omni_coworker.vendor — the
     module is pure stdlib, while `src.cognitive.__init__` pulls
-    python-chess transitively. Falls back to a legacy file load
-    (OMNI_NODE_ROOT), then package import and PYTHONPATH scan.
+    python-chess transitively. Fallback to a legacy file load only
+    via explicit OMNI_NODE_ROOT or PYTHONPATH scan (opt-in).
     pt-BR: Prefere a cópia vendored em omni_coworker.vendor — o módulo é
     stdlib puro, enquanto `src.cognitive.__init__` puxa python-chess
-    transitivamente. Fallback para arquivo legado (OMNI_NODE_ROOT),
-    depois import de pacote e scan PYTHONPATH.
+    transitivamente. Fallback para arquivo legado apenas via
+    OMNI_NODE_ROOT explícito ou scan PYTHONPATH (opt-in).
     """
     import importlib.util
     import os
@@ -74,7 +74,6 @@ def _load_canonical_dunker():
     env_root = os.getenv("OMNI_NODE_ROOT")
     if env_root:
         candidates.append(os.path.join(env_root, "src", "cognitive", "dunker_architecture.py"))
-    candidates.append("/content/omni_node/src/cognitive/dunker_architecture.py")
     for p in sys.path:
         if not p:
             continue
@@ -94,12 +93,7 @@ def _load_canonical_dunker():
                 return mod.compute_dunker_architecture, f"file:{path}"
         except Exception:  # noqa: BLE001, S112
             continue
-    try:
-        from src.cognitive.dunker_architecture import compute_dunker_architecture
-
-        return compute_dunker_architecture, "package:src.cognitive.dunker_architecture"
-    except Exception:  # noqa: BLE001
-        return None, None
+    return None, None
 
 
 def dunker_architecture(kernel_state: dict | None = None,
