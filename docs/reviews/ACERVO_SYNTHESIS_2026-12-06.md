@@ -898,3 +898,153 @@ O estudo apresenta a geração de um conjunto de dados aprimorado de fatores de 
 *   **Métricas de Desempenho:** $T_{50} = 130^\circ\text{C}$ (temperatura de conversão de 50%); $E_a = 33\text{ kJ/mol}$ (energia de ativação).
 *   **Escala Mesoscópica:** Regime entre o nível molecular (DFT) e o bulk (mecânica de contínuo), abrangendo interfaces de grãos, porosidade e densidade de sítios ativos.
 *   **Mecanismo de Formação:** Ajuste geométrico de motivos estruturais entre o precursor e o catalisador final, gerando dissimilaridade estrutural que resulta em porosidade.
+
+
+### Corpus Card — `Atmosphere-dependence-and-mechanistic-origin-of-preparation-indu_2026_Acta-M.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Atmosphere-dependence-and-mechanistic-origin-of-preparation-indu_93bd15ae.md`
+
+### Síntese de Literatura: Acta Materialia (2026)
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga a dependência da atmosfera (Nitrogênio vs. Argônio) na constituição de fases do aço inoxidável 17-4 PH produzido por *Laser Powder Bed Fusion* (LPBF). A tese central é que as discrepâncias observadas na literatura (onde o Argônio parece gerar mais martensita) não decorrem necessariamente de uma mudança química direta na fase *as-built*, mas sim da maior suscetibilidade do material à **Transformação Martensítica Induzida por Preparação (PIMT)** devido a variações na geometria do *melt pool*, história térmica e heterogeneidade de tensões residuais.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **PIMT (Preparation-Induced Martensite Transformation):** Mecanismo de transição de fase induzido por tensões/preparação.
+* **Fases:** Austenita (estável/metastável) vs. Martensita (BCC/BCT).
+* **Parâmetros de Processo:** Densidade de Energia Volumétrica ($VED = P / (v \cdot \pi \cdot \omega^2)$), onde $P$ é potência, $v$ velocidade e $\omega$ raio focal.
+
+
+### Corpus Card — `1-s2.0-S1359645426007858-main.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/1-s2.0-S1359645426007858-main.pdf_cf7edb62.md`
+
+### Síntese de Literatura: Modelagem PFC de Coarsening de Subgrãos
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga o fenômeno de **coarsening (engrossamento) de subgrãos** em metais deformados plasticamente através de modelagem *Phase Field Crystal* (PFC). A tese central é que o engrossamento ocorre via dissolução/rearranjo de sub-fronteiras e migração de fronteiras de subgrãos (SGBs), podendo incluir a **coalescência de subgrãos**, e que a presença de fronteiras de grãos de alto ângulo (HAGBs) **não é um pré-requisito** para esse processo, sendo o engrossamento mais eficiente na ausência delas.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **PFC (Phase Field Crystal):** Método de mesoescala que mantém resolução atômica e permite escalas de tempo estendidas (superando limitações de Dinâmica Molecular).
+*   **Mecanismos de Evolução:** Migração de fronteira de subgrão (SGB migration), dissolução de sub-fronteiras e coalescência de subgrãos.
+*   **Estruturas Microestruturais:** Dislocation entanglements (emaranhados), subgrains (subgrãos), LAGBs (fronteiras de baixo ângulo <15°) e HAGBs (fronteiras de alto ângulo >15°).
+
+
+### Corpus Card — `1-s2.0-S2666818125001470-main.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/1-s2.0-S2666818125001470-main.pdf_650242de.md`
+
+### Síntese de Literatura: ETADM em Equações Não Lineares
+
+**1. Tema & Tese**
+`[DADO]` O estudo apresenta o método **ETADM** (*Elzaki Transform Adomian Decomposition Method*), uma técnica híbrida analítico-numérica para resolver Equações Diferenciais Parciais Fracionárias (FPDEs) não lineares. A tese defende que a combinação do Transformada de Elzaki com o Método de Decomposição de Adomian (ADM) permite obter soluções em séries convergentes para equações complexas (como Klein–Gordon e Burgers) sem a necessidade de linearização ou perturbação.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **ETADM:** Método híbrido que integra a Transformada de Elzaki (ZT) com o ADM.
+*   **Transformada de Elzaki (ZT):** Definida como $E[f(t)] = T(s) = s \int_{0}^{\infty} f(\vartheta) e^{-\frac{\vartheta}{s}} d\vartheta$.
+*   **Equações Alvo:** Equação de Klein–Gordon (KGE) e Equação de Burgers (modelos de fluxo espacial e física não linear).
+
+
+### Corpus Card — `1-s2.0-S2666818125001809-main.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/1-s2.0-S2666818125001809-main.pdf_7d6177ba.md`
+
+### Síntese de Literatura: LT-RPSM para NFPDEs
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta o método **Laplace Transform-Residual Power Series Method (LT-RPSM)** para obter soluções aproximadas e exatas de Equações Diferenciais Parciais Fracionárias Não Lineares (NFPDEs) sob a derivada de **Caputo**. A tese defende que a integração da Transformada de Laplace com o Método de Série de Potências Residual (RPSM) é uma técnica altamente eficaz e computacionalmente modesta para modelar fenômenos físicos complexos (como dinâmica de gases e Fokker-Planck) que apresentam dependências de longo prazo e comportamentos não lineares.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Operador de Derivada:** Derivada Fracionária (FD) no sentido de **Caputo**.
+*   **Método Proposto:** LT-RPSM (combinação de Transformada de Laplace + RPSM).
+*   **Problemas Resolvidos:** Equações de Fokker-Planck não lineares, dinâmica de gases não lineares e equação de Klein-Gordon.
+
+
+### Corpus Card — `1-s2.0-S2773064625000179-main.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/1-s2.0-S2773064625000179-main.pdf_b054eab7.md`
+
+### Síntese de Literatura: SOT-MTJ para LiM
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um design de **latch não-volátil (NV)** baseado em tecnologia **SOT-MTJ** (Spin-Orbit Torque Magnetic Tunnel Junction) assistida por **SHE** (Spin Hall Effect). A tese central é que a integração de SOT com STT (Spin-Transfer Torque) supera as limitações de latência, consumo de energia e confiabilidade dos dispositivos STT-MTJ convencionais, permitindo arquiteturas de **Logic-in-Memory (LiM)** mais eficientes e compactas.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Mecanismos de Comutação:** SOT (via Spin Hall Effect) + STT (via corrente de escrita $I_W$).
+*   **Componentes:** MTJ (com camadas de Referência e Livre + barreira de MgO) + CMOS.
+*   **Métricas de Desempenho (NV Latch):** 
+
+
+### Corpus Card — `1-s2.0-S3118016726000030-main.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/1-s2.0-S3118016726000030-main.pdf_37bf8584.md`
+
+### Síntese de Literatura: Dinâmica em Cristais de Framework Funcionais
+
+**1. Tema & Tese**
+`[DADO]` O artigo aborda a evolução dinâmica em cristais de framework funcionais (MOFs, COFs, zeólitas). A tese central é que as propriedades funcionais não são estáticas, mas emergem de **estados dinâmicos transientes** (deformação de rede, transições de fase, rearranjos de ligação) que ocorrem durante processos de síntese, adsorção ou catálise, exigindo caracterização *in situ* e *operando* para compreender a relação estrutura-função.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Estados Dinâmicos:** Incluem transições de fase, redistribuição de íons/gases, heterogeneidade espacial e desordem local.
+*   **Caracterização *In Situ* vs. *Operando*:** *In situ* monitora a estrutura durante o processo; *operando* monitora simultaneamente a estrutura e a **saída funcional** (ex: rendimento catalítico, condutividade, fluxo iônico).
+*   **Métodos de Prova:** Difração/espalhamento de raios-X, espectroscopia de absorção de raios-X (XAS), NMR de estado sólido, microscopia e técnicas de resolução temporal/espacial.
+
+
+### Corpus Card — `25_Model_free_adaptive_control.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/25_Model_free_adaptive_control.pdf_f9fc170d.md`
+
+### Síntese de Literatura: MFAC em Sistemas Multi-Agente
+
+**1. Tema & Tese**
+`[DADO]` O estudo aborda o controle de rastreamento de trajetória em sistemas multi-agente (MAS) não lineares de segunda ordem sob ataques de rede mistos (como DoS e injeção de dados falsos). A tese defende que a combinação de **Model-Free Adaptive Control (MFAC)** com o método de **Backstepping** permite o controle robusto e eficiente sem a necessidade de um modelo matemático preciso do sistema, utilizando apenas dados de entrada e saída.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **MFAC (Model-Free Adaptive Control):** Abordagem baseada em dados (data-driven) que dispensa o modelo dinâmico exato.
+* **Backstepping:** Técnica de decomposição de sistemas de segunda ordem em dois subsistemas interconectados via variáveis de controle virtual.
+* **Mixed Attacks:** Perturbações externas (ataques de rede) que visam desestabilizar a comunicação e o controle.
+
+
+### Corpus Card — `Acoplamentoefaticomodelo_Cunha_2021.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Acoplamentoefaticomodelo_Cunha_2021.pdf_3004457d.md`
+
+### Síntese de Literatura: Acoplamento Efático (Cunha, 2021)
+
+**1. Tema & Tese**
+`[DADO]` O trabalho investiga a **comunicação efática**, fenômeno onde correntes iônicas transmembranas geram campos elétricos no espaço extracelular que afetam neurônios vizinhos. A tese defende que o modelo **Integra-e-Dispara Quadrático (QIF)**, quando adaptado para incluir o acoplamento efático, é capaz de mimetizar com sucesso o comportamento neuronal observado empiricamente, tanto em regimes sublimiares quanto supraliares.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Modelo QIF Adaptado:** Utiliza uma equação diferencial discreta para o potencial de membrana $V_m$, onde o termo de corrente efática $I_m$ é derivado do potencial extracelular $V_e$.
+*   **Potencial Efático ($V_e$):** $V_e = I_{ext} \cdot C_2$, onde $C_2$ é uma constante baseada na resistividade do meio e geometria.
+*   **Regime Sublimiar:** Analisado via **Estatística Circular** (diferença de fase entre estímulo e resposta).
+
+
+### Corpus Card — `Calculation of Gamma-Ray Buildup Factors up to Depths of 100 mfp by the Method of Invariant Embedding, (III).pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Calculation_of_Gamma-Ray_Buildup_Factors_up_to_Depths_of_100_mfp_d085a7e6.md`
+
+### Síntese de Literatura: Cálculo de Fatores de Build-up (IE Method)
+
+**[DADO] Tema & Tese**
+O estudo apresenta a geração de um conjunto de dados aprimorado de fatores de *buildup* de raios gama para fontes isotrópicas em meios homogêneos infinitos. A tese central é que o **Método de Invariant Embedding (IE)** permite calcular com precisão e eficiência o fator de *buildup* em profundidades extremas (até 100 mfp), superando as limitações do padrão ANSI/ANS-6.4.3 (limitado a 40 mfp) e corrigindo imprecisões no tratamento de *bremsstrahlung* e seções de choque.
+
+**[DADO] Conceitos/Equações/Métricas-chave**
+*   **Método de Invariant Embedding (IE):** Técnica de transporte de radiação para calcular o *buildup* em profundidades de até 100 mfp (mean free paths).
+*   **Bremsstrahlung:** Tratamento realista da distribuição de energia-ângulo de fótons secundários (baseado no código EGS4/Hirayama).
+*   **Seção de Choque PHOTX:** Utilizada de forma consistente para todos os materiais (substituindo a inconsistência NBS29/PHOTX do padrão ANS).
+*   **Métricas de Comparação:** Fatores de exposição, absorção de energia e dose efetiva; avaliação quantitativa de erro de transporte.
+
+
+### Corpus Card — `Event-Triggered Adaptive Consensus Control for Nonlinear Multi-Agent Systems with Prescribed Performance and Full-State Constraints.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Event-Triggered_Adaptive_Consensus_Control_for_Nonlinear_Multi-A_36304baa.md`
+
+### Síntese de Literatura: Event-Triggered Adaptive Consensus
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe uma estratégia de controle unificada para sistemas multiagentes (MAS) não lineares de retroalimentação estrita (*strict-feedback*). A tese central é a integração simultânea de três requisitos críticos: **desempenho prescrito** (limites de erro de transiente e regime permanente), **restrições de estado total** (garantia de que variáveis não excedam limites físicos/segurança) e **atuação baseada em eventos** (redução de carga computacional e de comunicação via disparos aperiódicos).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Prescribed Performance Control (PPC):** Uso de funções de desempenho para confinar o erro de sincronização em um envelope de erro de usuário.
+*   **Barrier Lyapunov Functions (BLF):** Funções de Lyapunov logarítmicas que divergem ao aproximar limites, garantindo que o estado nunca saia da região admissível.
+*   **Dynamic Event-Triggered Control (DETC):** Regra de disparo local baseada em uma variável de estado auxiliar para otimizar a frequência de atualização.
