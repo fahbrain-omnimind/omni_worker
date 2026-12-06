@@ -5078,3 +5078,48 @@ Como o arquivo fornecido contém apenas o **Front-Matter** (título, autor e afi
 *   **Inferência Ativa (Active Inference):** O cérebro como um mecanismo que minimiza a energia livre/surpresa através da ação.
 *   **Limites de Eventos (Event Boundaries):** Segmentação da experiência contínua em unidades discretas de memória/percepção.
 *   **Cognição Situada/Incorporada:** A mente não está "dentro" do crânio, mas estendida no acoplamento sensorimotor.
+
+
+### Corpus Card — `advanced-engineering-mathematics_by-erwin-kreyszig-__10th_edition-1.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/advanced-engineering-mathematics_by-erwin-kreyszig-__10th_editio_95cdee37.md`
+
+### Síntese de Literatura: Advanced Engineering Mathematics (Kreyszig)
+
+**1. Tema & Tese**
+`[DADO]` O texto apresenta uma compilação abrangente de fundamentos matemáticos aplicados à engenharia, cobrindo desde sistemas de unidades e cálculo diferencial/integral até análise complexa, equações diferenciais (ODEs/PDEs), análise numérica e probabilidade. A tese central é a provisão de ferramentas matemáticas rigorosas para a resolução de problemas práticos em física e computação.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Cálculo Diferencial/Integral:** Regras de derivação (Chain Rule, Produto, Quociente) e integrais fundamentais (Partes, Substituição, Trigonométricas).
+*   **Vetores e Campos:** Produto escalar ($\mathbf{a} \cdot \mathbf{b}$), produto vetorial ($\mathbf{a} \times \mathbf{b}$), Gradiente ($\nabla f$), Divergência ($\nabla \cdot \mathbf{v}$) e Rotacional ($\nabla \times \mathbf{v}$).
+*   **Sistemas de Coordenadas:** Polares ($x = r \cos \theta, y = r \sin \theta$) e conversões de unidades (SI, cgs, Engineering).
+
+
+### Corpus Card — `bhaf222.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/bhaf222.pdf_e4b707d0.md`
+
+### Síntese de Literatura: Mapeamento das Comissuras Talâmicas
+
+**1. Tema & Tese**
+`[DADO]` O estudo realiza o mapeamento sistemático das comissuras talâmicas (TCs) em roedores via *Allen Mouse Brain Connectivity Atlas*. A tese central é que as TCs não são apenas fibras esparsas, mas um sistema robusto de conectividade interhemisférica que conecta o córtex cerebral ao tálamo contralateral, atuando como um hub para modulação funcional entre os hemisférios.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Comissuras Talâmicas (TCs):** Feixes de substância branca antiparalelos que atravessam a linha média.
+* **Projeção Cortico-Talâmica:** Conexão de camadas específicas (L5, L6a, L6b) para núcleos talâmicos.
+* **Assimetria de Projeção:** As projeções via TCs são numerosas, mas menos robustas que as ipsilaterais.
+
+
+### Corpus Card — `s41586-025-09644-1.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/s41586-025-09644-1.pdf_acbe5dae.md`
+
+### Síntese de Literatura: Diversificação Celular no Córtex Visual
+
+**[DADO] Tema & Tese**
+O estudo apresenta um atlas transcriptômico e epigenômico de alta resolução do córtex visual de camundongos (do estágio embrionário E11.5 ao pós-natal P56). A tese central é que a diversificação dos tipos celulares ocorre de forma **contínua e estagiada**, com a emergência de tipos cada vez mais refinados durante o desenvolvimento pós-natal, especialmente durante a abertura dos olhos e o início do período crítico.
+
+**[DADO] Conceitos/Equações/Métricas-chave**
+*   **Escala de Dados:** 568.654 transcriptomas de célula única (scRNA-seq) e 200.061 núcleos (Multiome).
+*   **Hierarquia de Tipos:** Organização de ~100 tipos transcriptômicos (T-types) em classes e subclasses.
+*   **Classificação GABAérgica:** 8 subclasses baseadas em origens de desenvolvimento (ex: *Lamp5, Vip, Pvalb, Sst*).
+*   **Classificação Glutamatérgica:** 9 subclasses baseadas em especificidade de camada (L) e projeções (ex: *IT, ET, CT*).
