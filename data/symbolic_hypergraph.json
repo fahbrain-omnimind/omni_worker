@@ -1,7 +1,7 @@
 {
   "version": "1.0",
-  "node_count": 1076,
-  "hyperedge_count": 123,
+  "node_count": 1623,
+  "hyperedge_count": 164,
   "redactions_total": 0,
   "concepts": [
     "affect_care",
@@ -14,7 +14,12 @@
     "quadrupla_federativa"
   ],
   "tables": [
+    "api_auth_sessions",
     "artifacts",
+    "circuit_breakers",
+    "constitutional_deliberation_certificates",
+    "constitutional_holding_chamber",
+    "constitutional_scars",
     "cycles",
     "evap_history",
     "events",
@@ -26,7 +31,10 @@
     "missions",
     "narrative_events",
     "probes",
-    "scars"
+    "quarantine_records",
+    "scars",
+    "trust_events",
+    "trust_scores"
   ],
   "routes": [
     "/",
@@ -35,6 +43,7 @@
     "/agency/dunker",
     "/agency/missions",
     "/agency/witness",
+    "/basal_assistant",
     "/chat",
     "/curiosity/explore",
     "/cycle/{cycle_id}",
@@ -44,21 +53,41 @@
     "/dodeca",
     "/dream/cycle",
     "/erika/activations",
+    "/erika/adapter",
     "/erika/affect",
+    "/erika/body-vector",
+    "/erika/motor",
+    "/erika/music/load",
+    "/erika/music/state",
+    "/erika/music/stop",
     "/erika/reload",
+    "/erika/steer",
+    "/erika/steer/load",
+    "/erika/steer/status",
     "/erika/unload",
     "/executor/health",
     "/health",
+    "/judge/health",
     "/kernel/status",
     "/kernel/sysmodules",
     "/metrics",
     "/modulation",
+    "/motor",
+    "/mps/curves",
+    "/mps/steps",
+    "/mps/vectors",
     "/publish",
     "/reload",
+    "/remember",
     "/run",
+    "/safety/auth/status",
     "/safety/care",
     "/safety/check",
+    "/safety/evaluate",
     "/safety/refusal_state",
+    "/safety/token/rotate",
+    "/science/experiment/run",
+    "/science/turn",
     "/soma/probe",
     "/soul/affect/conversation",
     "/state",
@@ -70,7 +99,8 @@
     "/topology",
     "/unload",
     "/v1/chat/completions",
-    "/v1/completions"
+    "/v1/completions",
+    "/v1/models"
   ],
   "hyperedges": [
     {
@@ -79,10 +109,10 @@
       "module": "__init__.py",
       "members": [
         "mod:__init__.py",
-        "import:agents.debug_agent",
         "import:agents.analyst_agent",
-        "import:agents.reviewer_agent",
         "import:agents.code_agent",
+        "import:agents.debug_agent",
+        "import:agents.reviewer_agent",
         "concept:dual_brain_swap"
       ],
       "concepts": [
@@ -119,6 +149,7 @@
         "function:activation_beta/attractor.py:_entropy_series",
         "function:activation_beta/attractor.py:_model_features",
         "function:activation_beta/attractor.py:glial_verdict",
+        "function:activation_beta/attractor.py:rehydrate_safe",
         "function:activation_beta/attractor.py:features",
         "function:activation_beta/attractor.py:digest",
         "import:activation_beta",
@@ -146,7 +177,8 @@
         "function:activation_beta/attractor_bench.py:recall",
         "function:activation_beta/attractor_bench.py:recall_accuracy",
         "function:activation_beta/attractor_bench.py:__init__",
-        "function:activation_beta/attractor_bench.py:_sigmoid"
+        "function:activation_beta/attractor_bench.py:_sigmoid",
+        "import:omni_coworker.soma.real_noise"
       ],
       "concepts": [],
       "tables": [],
@@ -169,6 +201,7 @@
         "function:activation_beta/dendritic_morphology.py:load_worker_weight_matrix",
         "function:activation_beta/dendritic_morphology.py:_mutate",
         "function:activation_beta/dendritic_morphology.py:_run",
+        "import:omni_coworker.soma.real_noise",
         "concept:quadrupla_federativa",
         "concept:mps_spectral"
       ],
@@ -179,6 +212,46 @@
       "tables": [],
       "routes": [],
       "summary": "activation_beta.dendritic_morphology — dendritic graph morphology (port). Orquestração runtime / Runtime orchestration: Port ADAPTADO de `src/consciousness/freud10d/dendritic_morphology.py` (sovereign, OW-STU-012: ADAPT). Numpy puro (daemon"
+    },
+    {
+      "id": "he:activation_beta/dendritic_scan.py",
+      "subpackage": "activation_beta",
+      "module": "activation_beta/dendritic_scan.py",
+      "members": [
+        "mod:activation_beta/dendritic_scan.py",
+        "function:activation_beta/dendritic_scan.py:_steps_dir",
+        "function:activation_beta/dendritic_scan.py:_vec_dir",
+        "function:activation_beta/dendritic_scan.py:ipr_dim",
+        "function:activation_beta/dendritic_scan.py:layer_correlation_graph",
+        "function:activation_beta/dendritic_scan.py:scan_trajectory",
+        "function:activation_beta/dendritic_scan.py:dendritic_features",
+        "function:activation_beta/dendritic_scan.py:scan_latest",
+        "import:kernel_hooks.compute",
+        "import:dendritic_morphology",
+        "import:kernel_daemon.collector",
+        "concept:mps_spectral"
+      ],
+      "concepts": [
+        "mps_spectral"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "activation_beta.dendritic_scan — morfologia da trajetória interna sobre camadas. Orquestração runtime / Runtime orchestration: Constrói o grafo de correlação inter-camadas W ∈ R^{L×L} a partir dos sidecars `.npz` (`activation_vectors/*.npz`"
+    },
+    {
+      "id": "he:activation_beta/framing_detector.py",
+      "subpackage": "activation_beta",
+      "module": "activation_beta/framing_detector.py",
+      "members": [
+        "mod:activation_beta/framing_detector.py",
+        "function:activation_beta/framing_detector.py:_load",
+        "function:activation_beta/framing_detector.py:classify",
+        "function:activation_beta/framing_detector.py:classify_latest"
+      ],
+      "concepts": [],
+      "tables": [],
+      "routes": [],
+      "summary": "Runtime framing detector — distance-to-centroid classifier. English: Calibrated on the 10×3 divã ablation (OW-RES-DIVA-002): last-step hidden vectors form separable clusters per framing (teatro/avaliação/ factual — inter/intra ≈ 4×). This c"
     },
     {
       "id": "he:activation_beta/hidden_spectral.py",
@@ -274,10 +347,10 @@
       "module": "agency/__init__.py",
       "members": [
         "mod:agency/__init__.py",
-        "import:teleology",
         "import:analyst",
-        "import:dream",
         "import:curiosity",
+        "import:dream",
+        "import:teleology",
         "import:witness",
         "concept:dual_brain_swap",
         "concept:governance_witness"
@@ -302,6 +375,7 @@
         "function:agency/affect_tracer.py:trajectory_level",
         "function:agency/affect_tracer.py:get_affect_tracer",
         "function:agency/affect_tracer.py:reset_affect_tracer",
+        "function:agency/affect_tracer.py:all_levels",
         "function:agency/affect_tracer.py:__init__",
         "function:agency/affect_tracer.py:observe",
         "function:agency/affect_tracer.py:_analyst_judge",
@@ -339,6 +413,71 @@
       "tables": [],
       "routes": [],
       "summary": "Analyst agent (clinical session reading). English: Wraps PsychoanalyticAnalyst concepts. pt-BR: Encapsula conceitos do PsychoanalyticAnalyst."
+    },
+    {
+      "id": "he:agency/body_vector.py",
+      "subpackage": "agency",
+      "module": "agency/body_vector.py",
+      "members": [
+        "mod:agency/body_vector.py",
+        "function:agency/body_vector.py:_tail_lines",
+        "function:agency/body_vector.py:_mps_fields",
+        "function:agency/body_vector.py:_live_brain_activations",
+        "function:agency/body_vector.py:_per_model_mps",
+        "function:agency/body_vector.py:current_body_vector",
+        "function:agency/body_vector.py:publish_body_vector",
+        "import:kernel_daemon.collector",
+        "import:brain.server",
+        "import:activation_beta.dendritic_scan",
+        "import:shared_workspace",
+        "import:memory.memtrias_ai",
+        "concept:dodecatiad",
+        "concept:quadrupla_federativa",
+        "concept:memtrias_recalcado",
+        "concept:mps_spectral",
+        "concept:dual_brain_swap"
+      ],
+      "concepts": [
+        "dodecatiad",
+        "quadrupla_federativa",
+        "memtrias_recalcado",
+        "mps_spectral",
+        "dual_brain_swap"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "body_vector — \"memory corporal vetor\" exposed to agents and the mesh. English: Assembles the live body vector — chassis state (cpu/mem/vram/temp/ pressure), the Transcendent Dodecatiad state (D12/D13/D15/D27/Q19 + Negative M_-), and the den"
+    },
+    {
+      "id": "he:agency/cli_mesh.py",
+      "subpackage": "agency",
+      "module": "agency/cli_mesh.py",
+      "members": [
+        "mod:agency/cli_mesh.py",
+        "function:agency/cli_mesh.py:_mesh_log",
+        "function:agency/cli_mesh.py:register_activity",
+        "function:agency/cli_mesh.py:active_clis",
+        "function:agency/cli_mesh.py:_bibliography_digest",
+        "function:agency/cli_mesh.py:supervise",
+        "function:agency/cli_mesh.py:supervise_active",
+        "function:agency/cli_mesh.py:_main",
+        "import:shared_workspace",
+        "import:agents._llm",
+        "import:memory.memtrias_ai",
+        "concept:dodecatiad",
+        "concept:memtrias_recalcado",
+        "concept:mps_spectral",
+        "concept:dual_brain_swap"
+      ],
+      "concepts": [
+        "dodecatiad",
+        "memtrias_recalcado",
+        "mps_spectral",
+        "dual_brain_swap"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "cli_mesh — PID mesh + Gemma supervisor for external CLI agents. English: Registers which external CLI (kilo/devin/agy/deepseek/...) is working (pid + activity) into a local mesh jsonl and the shared_workspace bus, and — when a CLI has activ"
     },
     {
       "id": "he:agency/curiosity.py",
@@ -393,6 +532,28 @@
       "summary": "agency.discourse_discovery — detecção dos 4 discursos lacanianos. Orquestração runtime / Runtime orchestration: LacanianDiscourseAnalyzer.analyze_text(texto) classifica o registro discursivo (Master/University/Hysteric/Analyst) por markers "
     },
     {
+      "id": "he:agency/doctor.py",
+      "subpackage": "agency",
+      "module": "agency/doctor.py",
+      "members": [
+        "mod:agency/doctor.py",
+        "function:agency/doctor.py:is_daemon_stalled",
+        "function:agency/doctor.py:_tail_log",
+        "function:agency/doctor.py:ask_gemma_diagnosis",
+        "function:agency/doctor.py:dispatch_to_cli",
+        "function:agency/doctor.py:check_and_preserve",
+        "function:agency/doctor.py:main",
+        "import:shared_workspace",
+        "concept:mps_spectral"
+      ],
+      "concepts": [
+        "mps_spectral"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "agency.doctor — Medical/Watchdog de continuidade para o daemon principal. pt-BR: 1. Verifica se `kernel_daemon` está ciclando (se `last_ts` ficou estagnado acima de `max(180s, 3 * interval_s)`). 2. Quando detecta parada/travamento: - Envia "
+    },
+    {
       "id": "he:agency/dream.py",
       "subpackage": "agency",
       "module": "agency/dream.py",
@@ -403,18 +564,25 @@
         "function:agency/dream.py:_save_mark",
         "function:agency/dream.py:_weave_dream",
         "function:agency/dream.py:metabolize",
+        "function:agency/dream.py:_f",
+        "function:agency/dream.py:_summarize_coupling",
+        "function:agency/dream.py:self_review",
         "function:agency/dream.py:weave",
         "function:agency/dream.py:dream_cycle",
         "import:store",
         "import:witness",
         "import:agents._llm",
         "import:memory.memtrias_ai",
+        "concept:dodecatiad",
+        "concept:quadrupla_federativa",
         "concept:memtrias_recalcado",
         "concept:mps_spectral",
         "concept:dual_brain_swap",
         "concept:governance_witness"
       ],
       "concepts": [
+        "dodecatiad",
+        "quadrupla_federativa",
         "memtrias_recalcado",
         "mps_spectral",
         "dual_brain_swap",
@@ -433,6 +601,7 @@
         "function:agency/dunker.py:_families_from_kernel",
         "function:agency/dunker.py:_load_canonical_dunker",
         "function:agency/dunker.py:dunker_architecture",
+        "import:vendor.dunker_architecture",
         "concept:affect_care"
       ],
       "concepts": [
@@ -695,6 +864,7 @@
         "function:agents/external_cli_agent.py:sanitized_env",
         "function:agents/external_cli_agent.py:_parse_json",
         "function:agents/external_cli_agent.py:_default_workdir",
+        "function:agents/external_cli_agent.py:_which_cli",
         "function:agents/external_cli_agent.py:_binary_available",
         "function:agents/external_cli_agent.py:_kill_process_group",
         "function:agents/external_cli_agent.py:_task_as_args",
@@ -702,7 +872,6 @@
         "function:agents/external_cli_agent.py:_cli_env_key",
         "function:agents/external_cli_agent.py:default_clis",
         "function:agents/external_cli_agent.py:register_cli",
-        "function:agents/external_cli_agent.py:list_available",
         "import:bus",
         "import:shared_workspace",
         "concept:mps_spectral",
@@ -715,6 +884,29 @@
       "tables": [],
       "routes": [],
       "summary": "Bridge agentic CLIs as resources (ACP + shell fallback). English: Exposes external agentic CLIs (devin, opencode, kilo, hermes, ...) as first-class coworker resources. Preferred path is the Agent Client Protocol (ACP) over stdio JSON-RPC (l"
+    },
+    {
+      "id": "he:agents/free_router.py",
+      "subpackage": "agents",
+      "module": "agents/free_router.py",
+      "members": [
+        "mod:agents/free_router.py",
+        "class:agents/free_router.py:RouterError",
+        "function:agents/free_router.py:_kilo_openrouter_key",
+        "function:agents/free_router.py:openrouter_key",
+        "function:agents/free_router.py:nvidia_key",
+        "function:agents/free_router.py:list_free_models",
+        "function:agents/free_router.py:_pick",
+        "function:agents/free_router.py:_post_chat",
+        "function:agents/free_router.py:delegate",
+        "concept:mps_spectral"
+      ],
+      "concepts": [
+        "mps_spectral"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "Free-provider router for background agent work. EN: Discovers free chat models (OpenRouter `:free`, NVIDIA NIM) and delegates prompts with failover/rotation. API keys are read from the environment, or optionally from Kilo's imported OpenRou"
     },
     {
       "id": "he:agents/modes.py",
@@ -787,28 +979,33 @@
       "members": [
         "mod:app.py",
         "function:app.py:create_app",
+        "function:app.py:_omni_auth_middleware",
         "function:app.py:soma_probe",
         "function:app.py:agency_missions",
         "function:app.py:safety_check",
+        "function:app.py:safety_evaluate",
+        "function:app.py:science_turn",
+        "function:app.py:science_experiment_run",
+        "function:app.py:safety_auth_status",
+        "function:app.py:safety_token_rotate",
         "function:app.py:safety_refusal_state",
         "function:app.py:safety_care",
-        "function:app.py:dream_cycle",
-        "function:app.py:curiosity_explore",
-        "function:app.py:kernel_status",
-        "function:app.py:kernel_sysmodules",
-        "function:app.py:agency_dunker",
-        "function:app.py:agency_witness",
-        "import:soul.api",
         "import:brain.server",
+        "import:safety.auth",
+        "import:soul.api",
         "import:safety.supervisor",
         "import:shared_workspace.api",
         "import:kernel_daemon.api",
         "import:kernel_daemon.scheduler",
         "import:integration_loop.api",
-        "import:integration_loop.loop",
         "route:/soma/probe",
         "route:/agency/missions",
         "route:/safety/check",
+        "route:/safety/evaluate",
+        "route:/science/turn",
+        "route:/science/experiment/run",
+        "route:/safety/auth/status",
+        "route:/safety/token/rotate",
         "route:/safety/refusal_state",
         "route:/safety/care",
         "route:/dream/cycle",
@@ -831,6 +1028,11 @@
         "/soma/probe",
         "/agency/missions",
         "/safety/check",
+        "/safety/evaluate",
+        "/science/turn",
+        "/science/experiment/run",
+        "/safety/auth/status",
+        "/safety/token/rotate",
         "/safety/refusal_state",
         "/safety/care",
         "/dream/cycle",
@@ -890,9 +1092,9 @@
       "module": "brain/__init__.py",
       "members": [
         "mod:brain/__init__.py",
-        "import:server",
+        "import:activations",
         "import:affect",
-        "import:activations"
+        "import:server"
       ],
       "concepts": [],
       "tables": [],
@@ -919,6 +1121,7 @@
       "module": "brain/affect.py",
       "members": [
         "mod:brain/affect.py",
+        "function:brain/affect.py:_map_metrics",
         "function:brain/affect.py:derive_affect",
         "function:brain/affect.py:derive_affect_from_brain",
         "import:server",
@@ -932,6 +1135,33 @@
       "summary": "Affect derivation from tensors. English: Derives phi, psi, sigma, epsilon from hidden states and attention. pt-BR: Deriva phi, psi, sigma, epsilon a partir dos estados ocultos e atenção."
     },
     {
+      "id": "he:brain/music_resonance.py",
+      "subpackage": "brain",
+      "module": "brain/music_resonance.py",
+      "members": [
+        "mod:brain/music_resonance.py",
+        "class:brain/music_resonance.py:SpectralStream",
+        "function:brain/music_resonance.py:_phase_shuffle_audio",
+        "function:brain/music_resonance.py:_load_audio_mono",
+        "function:brain/music_resonance.py:_mel_filterbank",
+        "function:brain/music_resonance.py:extract_spectral_stream",
+        "function:brain/music_resonance.py:extract_spectral_stream_from_parquet",
+        "function:brain/music_resonance.py:_find_decoder_layers",
+        "function:brain/music_resonance.py:_make_orthogonal_proj",
+        "function:brain/music_resonance.py:_make_pca_proj",
+        "function:brain/music_resonance.py:evaluate_endogenous_feedback",
+        "class:brain/music_resonance.py:ContinuousFrequencyInjector",
+        "function:brain/music_resonance.py:_hz_to_mel",
+        "concept:mps_spectral"
+      ],
+      "concepts": [
+        "mps_spectral"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "Music frequency injection & endogenous neural feedback for Erika Torch Server. Implements two coupled experimental modes without passing audio tokens or text: 1. Mode 1 (ContinuousFrequencyInjector): extracts continuous spectral features (l"
+    },
+    {
       "id": "he:brain/server.py",
       "subpackage": "brain",
       "module": "brain/server.py",
@@ -940,26 +1170,32 @@
         "function:brain/server.py:_base_for_role",
         "function:brain/server.py:create_brain_router",
         "function:brain/server.py:get_brain_client",
+        "function:brain/server.py:close_brain_clients",
         "function:brain/server.py:unload",
         "function:brain/server.py:reload_model",
         "function:brain/server.py:health",
         "function:brain/server.py:activations",
         "function:brain/server.py:affect",
+        "function:brain/server.py:motor",
+        "function:brain/server.py:basal_assistant_chat",
         "function:brain/server.py:chat",
-        "function:brain/server.py:executor_health",
-        "function:brain/server.py:topology",
-        "function:brain/server.py:health_fallback",
         "import:agency.affect_tracer",
         "import:activation_beta.attractor",
         "import:memory.memtrias_ai",
         "import:store.code_index",
+        "import:activation_beta.framing_detector",
+        "import:safety.cognitive_gate",
+        "import:soul.remember",
         "route:/unload",
         "route:/reload",
         "route:/health",
         "route:/activations",
         "route:/affect",
+        "route:/motor",
+        "route:/basal_assistant",
         "route:/chat",
         "route:/executor/health",
+        "route:/judge/health",
         "route:/topology",
         "concept:dodecatiad",
         "concept:quadrupla_federativa",
@@ -985,8 +1221,11 @@
         "/health",
         "/activations",
         "/affect",
+        "/motor",
+        "/basal_assistant",
         "/chat",
         "/executor/health",
+        "/judge/health",
         "/topology"
       ],
       "summary": "Brain server wrapper. English: Reuses src.erika.erika_torch_server as the brain substrate. pt-BR: Reutiliza src.erika.erika_torch_server como substrato cerebral."
@@ -1001,26 +1240,150 @@
         "function:cli.py:doctor",
         "function:cli.py:demo",
         "function:cli.py:soul_export",
+        "function:cli.py:remember",
         "function:cli.py:missions",
         "function:cli.py:main",
         "import:brain",
-        "import:agents.debug_agent",
         "import:agents.code_agent",
+        "import:agents.debug_agent",
         "import:agents.reviewer_agent",
         "import:soul.api",
+        "import:soul.remember",
         "import:agency.teleology",
         "import:soma.probe",
-        "import:app",
+        "concept:dodecatiad",
         "concept:mps_spectral",
         "concept:dual_brain_swap"
       ],
       "concepts": [
+        "dodecatiad",
         "mps_spectral",
         "dual_brain_swap"
       ],
       "tables": [],
       "routes": [],
       "summary": "CLI entrypoint. English: serve, demo, doctor, soul-export, missions. pt-BR: serve, demo, doctor, soul-export, missions."
+    },
+    {
+      "id": "he:cosmophysics/__init__.py",
+      "subpackage": "cosmophysics",
+      "module": "cosmophysics/__init__.py",
+      "members": [
+        "mod:cosmophysics/__init__.py",
+        "import:omni_coworker.cosmophysics.benchmark",
+        "import:omni_coworker.cosmophysics.export",
+        "import:omni_coworker.cosmophysics.ingest",
+        "import:omni_coworker.cosmophysics.observer",
+        "import:omni_coworker.cosmophysics.render"
+      ],
+      "concepts": [],
+      "tables": [],
+      "routes": [],
+      "summary": "Cosmophysical multimodal observer, real-data ingestion, rendering, benchmark, and sanitized HF export."
+    },
+    {
+      "id": "he:cosmophysics/benchmark.py",
+      "subpackage": "cosmophysics",
+      "module": "cosmophysics/benchmark.py",
+      "members": [
+        "mod:cosmophysics/benchmark.py",
+        "function:cosmophysics/benchmark.py:rubric_sha256",
+        "class:cosmophysics/benchmark.py:BenchmarkCase",
+        "function:cosmophysics/benchmark.py:score_response",
+        "function:cosmophysics/benchmark.py:run_benchmark_suite",
+        "function:cosmophysics/benchmark.py:mann_whitney_cb_eval",
+        "function:cosmophysics/benchmark.py:circular_block_permutation_corr",
+        "function:cosmophysics/benchmark.py:_agg",
+        "function:cosmophysics/benchmark.py:_mean",
+        "import:omni_coworker.cosmophysics.observer",
+        "concept:mps_spectral"
+      ],
+      "concepts": [
+        "mps_spectral"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "Multimodal cosmophysics benchmark (Blind / Foil / Grounded), cb_eval telemetry audit, and null-tested correlations."
+    },
+    {
+      "id": "he:cosmophysics/export.py",
+      "subpackage": "cosmophysics",
+      "module": "cosmophysics/export.py",
+      "members": [
+        "mod:cosmophysics/export.py",
+        "function:cosmophysics/export.py:sanitize_text",
+        "function:cosmophysics/export.py:_copy_image_stripped",
+        "function:cosmophysics/export.py:export_sanitized_bundle",
+        "function:cosmophysics/export.py:upload_bundle_to_hf",
+        "concept:mps_spectral"
+      ],
+      "concepts": [
+        "mps_spectral"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "Sanitized Markdown/JSON/PNG export for private Hugging Face datasets and omnimind-sismico linking."
+    },
+    {
+      "id": "he:cosmophysics/ingest.py",
+      "subpackage": "cosmophysics",
+      "module": "cosmophysics/ingest.py",
+      "members": [
+        "mod:cosmophysics/ingest.py",
+        "function:cosmophysics/ingest.py:_http_get_bytes",
+        "function:cosmophysics/ingest.py:_write_meta",
+        "function:cosmophysics/ingest.py:_is_valid_image_bytes",
+        "function:cosmophysics/ingest.py:fetch_skyview_quasar_image",
+        "function:cosmophysics/ingest.py:fetch_public_space_weather_image",
+        "function:cosmophysics/ingest.py:fetch_public_benchmark_pack",
+        "function:cosmophysics/ingest.py:fetch_jpl_horizons_ephemeris",
+        "function:cosmophysics/ingest.py:fetch_nasa_donki_space_weather",
+        "function:cosmophysics/ingest.py:load_omnimind_sismico_snapshots",
+        "function:cosmophysics/ingest.py:fetch_hf_orbital_dataset",
+        "concept:mps_spectral"
+      ],
+      "concepts": [
+        "mps_spectral"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "Real-data cosmophysical & orbital ingestion (SDSS/Legacy/SkyView, JPL Horizons, DONKI/NOAA, HF, omnimind-sismico). Strictly follows AGENTS.md Regra Zero & Regra de Integridade: no simulated or fabricated data."
+    },
+    {
+      "id": "he:cosmophysics/observer.py",
+      "subpackage": "cosmophysics",
+      "module": "cosmophysics/observer.py",
+      "members": [
+        "mod:cosmophysics/observer.py",
+        "function:cosmophysics/observer.py:encode_image_data_url",
+        "class:cosmophysics/observer.py:CosmoObserver",
+        "function:cosmophysics/observer.py:check_health",
+        "function:cosmophysics/observer.py:ask",
+        "concept:affect_care",
+        "concept:mps_spectral"
+      ],
+      "concepts": [
+        "affect_care",
+        "mps_spectral"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "Conversational & multimodal Gemma-4 observer for cosmophysical imagery and data."
+    },
+    {
+      "id": "he:cosmophysics/render.py",
+      "subpackage": "cosmophysics",
+      "module": "cosmophysics/render.py",
+      "members": [
+        "mod:cosmophysics/render.py",
+        "function:cosmophysics/render.py:render_seismic_map_png",
+        "function:cosmophysics/render.py:render_orbital_dome_png",
+        "function:cosmophysics/render.py:render_predictions_png"
+      ],
+      "concepts": [],
+      "tables": [],
+      "routes": [],
+      "summary": "Headless PNG rendering of real omnimind-sismico snapshots for Gemma-4 multimodal inspection."
     },
     {
       "id": "he:integration_loop/__init__.py",
@@ -1041,6 +1404,7 @@
       "module": "integration_loop/adapters.py",
       "members": [
         "mod:integration_loop/adapters.py",
+        "function:integration_loop/adapters.py:_latest_topic_payload",
         "function:integration_loop/adapters.py:collect_kernel_bundle",
         "function:integration_loop/adapters.py:collect_sensory",
         "function:integration_loop/adapters.py:collect_meaning_context",
@@ -1062,6 +1426,7 @@
         "function:integration_loop/api.py:loop_status",
         "function:integration_loop/api.py:loop_cycle",
         "function:integration_loop/api.py:loop_modulation",
+        "function:integration_loop/api.py:_sanitize_for_api",
         "function:integration_loop/api.py:loop_run",
         "route:/status",
         "route:/cycle/{cycle_id}",
@@ -1148,10 +1513,14 @@
         "import:orchestration.governance",
         "import:narrative.phylogenetic_signature",
         "import:psychoanalysis.plasticity_resource",
-        "import:quilting",
+        "import:soul.dodeca",
+        "concept:dodecatiad",
+        "concept:quadrupla_federativa",
         "concept:governance_witness"
       ],
       "concepts": [
+        "dodecatiad",
+        "quadrupla_federativa",
         "governance_witness"
       ],
       "tables": [],
@@ -1168,6 +1537,7 @@
         "function:integration_loop/modulator.py:_norm_posture",
         "function:integration_loop/modulator.py:_has_hold",
         "function:integration_loop/modulator.py:_m",
+        "function:integration_loop/modulator.py:_max_attractor_score",
         "function:integration_loop/modulator.py:derive_modulation",
         "import:schema",
         "import:psychoanalysis.plasticity_resource",
@@ -1188,7 +1558,8 @@
       "module": "integration_loop/quilting.py",
       "members": [
         "mod:integration_loop/quilting.py",
-        "function:integration_loop/quilting.py:detect_quilting_point"
+        "function:integration_loop/quilting.py:detect_quilting_point",
+        "import:kernel_hooks.compute"
       ],
       "concepts": [],
       "tables": [],
@@ -1231,8 +1602,11 @@
         "function:integration_loop/stages.py:narrative",
         "function:integration_loop/stages.py:meaning_maker",
         "function:integration_loop/stages.py:expectation",
+        "function:integration_loop/stages.py:imagination",
+        "function:integration_loop/stages.py:sovereign_logic",
         "function:integration_loop/stages.py:sensory_feedback",
         "import:schema",
+        "import:psychoanalysis.mesh_464d",
         "concept:quadrupla_federativa",
         "concept:dual_brain_swap"
       ],
@@ -1310,6 +1684,7 @@
       "members": [
         "mod:kernel_daemon/collector.py",
         "function:kernel_daemon/collector.py:_read_new_activations",
+        "function:kernel_daemon/collector.py:tail_jsonl",
         "function:kernel_daemon/collector.py:_http_json",
         "function:kernel_daemon/collector.py:_brain_affect",
         "function:kernel_daemon/collector.py:collect_cycle",
@@ -1375,14 +1750,14 @@
         "class:kernel_daemon/homeostasis.py:TaskPriority",
         "class:kernel_daemon/homeostasis.py:ResourceMetrics",
         "class:kernel_daemon/homeostasis.py:HomeostaticController",
+        "function:kernel_daemon/homeostasis.py:_state_from_percent",
+        "function:kernel_daemon/homeostasis.py:get_host_state",
+        "function:kernel_daemon/homeostasis.py:get_gpu_state",
         "function:kernel_daemon/homeostasis.py:get_overall_state",
         "function:kernel_daemon/homeostasis.py:to_dict",
         "function:kernel_daemon/homeostasis.py:__init__",
         "function:kernel_daemon/homeostasis.py:update_consciousness_state",
         "function:kernel_daemon/homeostasis.py:metrics_from_soma",
-        "function:kernel_daemon/homeostasis.py:regulate",
-        "function:kernel_daemon/homeostasis.py:should_execute_task",
-        "function:kernel_daemon/homeostasis.py:_activate_throttling",
         "concept:quadrupla_federativa",
         "concept:dual_brain_swap"
       ],
@@ -1436,6 +1811,28 @@
       "summary": "kernel_daemon.metastability — métricas de metastabilidade do worker. Orquestração runtime / Runtime orchestration: A cada ciclo o scheduler chama `cycle(bundle)` que alimenta uma janela de coerência entre canais e publica `kernel.metastabil"
     },
     {
+      "id": "he:kernel_daemon/phi_iit.py",
+      "subpackage": "kernel_daemon",
+      "module": "kernel_daemon/phi_iit.py",
+      "members": [
+        "mod:kernel_daemon/phi_iit.py",
+        "function:kernel_daemon/phi_iit.py:compute_iit3_from_blanket",
+        "function:kernel_daemon/phi_iit.py:compute_iit3_cached",
+        "import:psychoanalysis.markov_blanket",
+        "concept:dodecatiad",
+        "concept:quadrupla_federativa",
+        "concept:markov_blanket"
+      ],
+      "concepts": [
+        "dodecatiad",
+        "quadrupla_federativa",
+        "markov_blanket"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "phi_iit.py — Strict IIT 3.0 (PyPhi 1.2.0) over the Poincaré Markov blanket TPM. Implements E2 from OW-STU-022 / OW-STU-024: wires `pyphi.compute.major_complex` onto `markov_blanket.build_tpm(..., nodes6=False)` and `connectivity_matrix()`. "
+    },
+    {
       "id": "he:kernel_daemon/phi_meta.py",
       "subpackage": "kernel_daemon",
       "module": "kernel_daemon/phi_meta.py",
@@ -1446,7 +1843,7 @@
         "function:kernel_daemon/phi_meta.py:_bit_layer",
         "function:kernel_daemon/phi_meta.py:elements_from_bundle",
         "function:kernel_daemon/phi_meta.py:_entropy",
-        "function:kernel_daemon/phi_meta.py:_mi",
+        "function:kernel_daemon/phi_meta.py:_entropy_tuples",
         "function:kernel_daemon/phi_meta.py:phi_detailed",
         "function:kernel_daemon/phi_meta.py:phi",
         "function:kernel_daemon/phi_meta.py:update",
@@ -1492,34 +1889,88 @@
       "module": "kernel_daemon/scheduler.py",
       "members": [
         "mod:kernel_daemon/scheduler.py",
+        "function:kernel_daemon/scheduler.py:_detect_code_version",
+        "function:kernel_daemon/scheduler.py:_build_coupling_snapshot",
+        "function:kernel_daemon/scheduler.py:_parse_act_ts",
+        "function:kernel_daemon/scheduler.py:_idle_seconds",
+        "function:kernel_daemon/scheduler.py:_self_review_due",
         "function:kernel_daemon/scheduler.py:_homeostasis",
         "function:kernel_daemon/scheduler.py:run_cycle",
+        "function:kernel_daemon/scheduler.py:_run_cycle",
         "class:kernel_daemon/scheduler.py:KernelDaemon",
+        "function:kernel_daemon/scheduler.py:_rehydrate_state_from_store",
         "function:kernel_daemon/scheduler.py:status",
         "function:kernel_daemon/scheduler.py:__init__",
-        "function:kernel_daemon/scheduler.py:_loop",
-        "function:kernel_daemon/scheduler.py:start",
-        "function:kernel_daemon/scheduler.py:stop",
         "import:collector",
         "import:features",
         "import:feedback",
+        "import:kernel_hooks.host_state",
         "import:homeostasis",
+        "import:shared_workspace",
+        "import:integration_loop.feedback",
         "import:activation_beta",
-        "import:psychology.desire_engine",
-        "import:phi_meta",
-        "import:agency",
+        "concept:dodecatiad",
         "concept:quadrupla_federativa",
+        "concept:markov_blanket",
         "concept:mps_spectral",
         "concept:dual_brain_swap"
       ],
       "concepts": [
+        "dodecatiad",
         "quadrupla_federativa",
+        "markov_blanket",
         "mps_spectral",
         "dual_brain_swap"
       ],
       "tables": [],
       "routes": [],
       "summary": "kernel_daemon.scheduler — loop de coleta com cadência curta. Orquestração runtime / Runtime orchestration: `KernelDaemon.run()` executa um ciclo (collect→aggregate→publish) a cada `interval_s` (env OMNI_KERNEL_DAEMON_INTERVAL_S, default 60s"
+    },
+    {
+      "id": "he:kernel_hooks/ablation_modulator.py",
+      "subpackage": "kernel_hooks",
+      "module": "kernel_hooks/ablation_modulator.py",
+      "members": [
+        "mod:kernel_hooks/ablation_modulator.py",
+        "function:kernel_hooks/ablation_modulator.py:navigate_attractors_10d",
+        "function:kernel_hooks/ablation_modulator.py:compute_sovereign_kuramoto_step",
+        "function:kernel_hooks/ablation_modulator.py:compute_sovereign_expectation",
+        "function:kernel_hooks/ablation_modulator.py:compute_sovereign_entropic_memory_state",
+        "function:kernel_hooks/ablation_modulator.py:compute_sovereign_affect_modulation",
+        "class:kernel_hooks/ablation_modulator.py:AblationModulator",
+        "function:kernel_hooks/ablation_modulator.py:__init__",
+        "function:kernel_hooks/ablation_modulator.py:step",
+        "import:omni_coworker.kernel_hooks",
+        "import:omni_coworker.kernel_hooks.compute",
+        "concept:quadrupla_federativa",
+        "concept:mps_spectral"
+      ],
+      "concepts": [
+        "quadrupla_federativa",
+        "mps_spectral"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "Sovereign Psycho-Affective, Freud10D/INRC, Kuramoto & MPS Dendritic Modulator. Ports and unifies the sovereign modulation architecture from `/content/omnimind-kilombo-sovereign`: - `src/orchestration/affect_modulator.py` (5D affect + 28D af"
+    },
+    {
+      "id": "he:kernel_hooks/astro_d15.py",
+      "subpackage": "kernel_hooks",
+      "module": "kernel_hooks/astro_d15.py",
+      "members": [
+        "mod:kernel_hooks/astro_d15.py",
+        "function:kernel_hooks/astro_d15.py:_julian_day",
+        "function:kernel_hooks/astro_d15.py:_kepler_eccentric_anomaly",
+        "function:kernel_hooks/astro_d15.py:_heliocentric_xyz",
+        "function:kernel_hooks/astro_d15.py:geocentric_longitudes",
+        "function:kernel_hooks/astro_d15.py:d15_sector",
+        "function:kernel_hooks/astro_d15.py:d15_sectors",
+        "function:kernel_hooks/astro_d15.py:unexpected_d15_shifts"
+      ],
+      "concepts": [],
+      "tables": [],
+      "routes": [],
+      "summary": "Sensor local de setores d15 (15 setores eclípticos de 24°). EN: Computes geocentric ecliptic longitudes for Mercury..Neptune from the public JPL \"Approximate Positions of the Planets\" Keplerian elements (E. M. Standish, table valid 1800-205"
     },
     {
       "id": "he:kernel_hooks/compute.py",
@@ -1532,14 +1983,62 @@
         "function:kernel_hooks/compute.py:shadow_phi",
         "function:kernel_hooks/compute.py:cosine_similarity",
         "function:kernel_hooks/compute.py:kernel_status",
-        "concept:quadrupla_federativa"
+        "function:kernel_hooks/compute.py:psi_gaussian",
+        "function:kernel_hooks/compute.py:sigma_operational_support",
+        "function:kernel_hooks/compute.py:rust_desire_cycle",
+        "function:kernel_hooks/compute.py:freud10d_cycle",
+        "function:kernel_hooks/compute.py:_clip01",
+        "function:kernel_hooks/compute.py:_shadow_result",
+        "function:kernel_hooks/compute.py:_run_kuramoto_solver",
+        "concept:quadrupla_federativa",
+        "concept:mps_spectral"
       ],
       "concepts": [
-        "quadrupla_federativa"
+        "quadrupla_federativa",
+        "mps_spectral"
       ],
       "tables": [],
       "routes": [],
       "summary": "Kernel compute wrapper with Python fallback. English: Uses compiled Rust kernel modules when available, else pure Python. pt-BR: Usa módulos de kernel Rust compilados quando disponíveis, senão Python puro."
+    },
+    {
+      "id": "he:kernel_hooks/host_state.py",
+      "subpackage": "kernel_hooks",
+      "module": "kernel_hooks/host_state.py",
+      "members": [
+        "mod:kernel_hooks/host_state.py",
+        "function:kernel_hooks/host_state.py:_f",
+        "function:kernel_hooks/host_state.py:_clip01",
+        "function:kernel_hooks/host_state.py:collect_kernel_bundle",
+        "function:kernel_hooks/host_state.py:build_host_state",
+        "function:kernel_hooks/host_state.py:_in_pytest",
+        "function:kernel_hooks/host_state.py:_omni_data_dir",
+        "function:kernel_hooks/host_state.py:_sqlite_count",
+        "function:kernel_hooks/host_state.py:_kernel_log_scan",
+        "function:kernel_hooks/host_state.py:_trust_ok_count",
+        "function:kernel_hooks/host_state.py:_vagus_sedative",
+        "function:kernel_hooks/host_state.py:_vagus_gpu_throttle",
+        "function:kernel_hooks/host_state.py:_desire_refusal_rate",
+        "import:shared_workspace",
+        "import:astro_d15",
+        "concept:dodecatiad",
+        "concept:quadrupla_federativa",
+        "concept:memtrias_recalcado",
+        "concept:mps_spectral",
+        "concept:dual_brain_swap",
+        "concept:governance_witness"
+      ],
+      "concepts": [
+        "dodecatiad",
+        "quadrupla_federativa",
+        "memtrias_recalcado",
+        "mps_spectral",
+        "dual_brain_swap",
+        "governance_witness"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "Flat host_state builder for the Rust kernel. English: `omnimind_kernel_compute.compute_affect_vector_28d` reads a FLAT dict (thermal_pressure, ram_pressure, uptime_seconds, ...) — but call sites were passing nested payloads like `{\"soma\": p"
     },
     {
       "id": "he:memory/__init__.py",
@@ -1575,6 +2074,7 @@
         "function:memory/memtrias_ai.py:_fn",
         "function:memory/memtrias_ai.py:__init__",
         "import:provenance",
+        "import:kernel_hooks.compute",
         "import:agency.affect_tracer",
         "table:memories",
         "concept:quadrupla_federativa",
@@ -1703,6 +2203,8 @@
         "function:narrative/lalangue.py:store_stats",
         "function:narrative/lalangue.py:__init__",
         "function:narrative/lalangue.py:emit",
+        "import:omni_coworker.soma.real_noise",
+        "import:kernel_hooks.compute",
         "table:internal_words",
         "table:internal_dialogues",
         "table:internal_store_meta"
@@ -1764,6 +2266,7 @@
         "function:narrative/phylogenetic_signature.py:ingest_from_activation_windows",
         "function:narrative/phylogenetic_signature.py:_calculate_coherence",
         "function:narrative/phylogenetic_signature.py:_calculate_stability",
+        "import:omni_coworker.soma.real_noise",
         "import:activation_beta",
         "concept:mps_spectral"
       ],
@@ -1811,8 +2314,8 @@
         "function:orchestration/agent_orchestrator.py:run_judge_review",
         "import:agents.external_cli_agent",
         "import:agents._llm",
-        "import:agents.reviewer_agent",
         "import:agents.persona",
+        "import:agents.reviewer_agent",
         "import:store.node_db",
         "import:integration_loop.consumer",
         "import:agency.witness",
@@ -1873,6 +2376,7 @@
         "function:orchestration/governance.py:__init__",
         "function:orchestration/governance.py:subscribe",
         "function:orchestration/governance.py:unsubscribe",
+        "import:store.node_db",
         "concept:mps_spectral",
         "concept:governance_witness"
       ],
@@ -1890,19 +2394,26 @@
       "module": "orchestration/swap_scheduler.py",
       "members": [
         "mod:orchestration/swap_scheduler.py",
+        "function:orchestration/swap_scheduler.py:_state_path",
         "function:orchestration/swap_scheduler.py:_vram_ratio",
+        "function:orchestration/swap_scheduler.py:_vram_free_gb",
         "function:orchestration/swap_scheduler.py:_executor_activations",
         "class:orchestration/swap_scheduler.py:SwapScheduler",
         "function:orchestration/swap_scheduler.py:__init__",
+        "function:orchestration/swap_scheduler.py:_load_events",
+        "function:orchestration/swap_scheduler.py:_persist",
         "function:orchestration/swap_scheduler.py:_executor_active",
         "function:orchestration/swap_scheduler.py:tick",
         "function:orchestration/swap_scheduler.py:loop",
+        "function:orchestration/swap_scheduler.py:_acquire_lock",
         "import:soma.probe",
         "import:brain.server",
         "import:integration_loop.consumer",
+        "concept:mps_spectral",
         "concept:dual_brain_swap"
       ],
       "concepts": [
+        "mps_spectral",
         "dual_brain_swap"
       ],
       "tables": [],
@@ -1917,9 +2428,9 @@
         "mod:psychoanalysis/__init__.py",
         "import:alpha_element",
         "import:beta_element",
-        "import:negative_capability",
-        "import:creative_psychotization_operator",
         "import:bion_patches.container_contained",
+        "import:creative_psychotization_operator",
+        "import:negative_capability",
         "concept:dodecatiad",
         "concept:quadrupla_federativa",
         "concept:governance_witness"
@@ -1975,11 +2486,11 @@
         "function:psychoanalysis/beta_element.py:I",
         "function:psychoanalysis/beta_element.py:F",
         "function:psychoanalysis/beta_element.py:normalize",
+        "function:psychoanalysis/beta_element.py:conflict",
+        "function:psychoanalysis/beta_element.py:svns_sum",
+        "function:psychoanalysis/beta_element.py:decision_score",
+        "function:psychoanalysis/beta_element.py:is_conflicted",
         "function:psychoanalysis/beta_element.py:to_dict",
-        "function:psychoanalysis/beta_element.py:from_dict",
-        "function:psychoanalysis/beta_element.py:__post_init__",
-        "function:psychoanalysis/beta_element.py:get_intensity",
-        "function:psychoanalysis/beta_element.py:is_traumatic",
         "concept:quadrupla_federativa"
       ],
       "concepts": [
@@ -2080,6 +2591,7 @@
         "class:psychoanalysis/bion_symbolizer.py:BionSymbolizer",
         "class:psychoanalysis/bion_symbolizer.py:BionAsyncSymbolizer",
         "function:psychoanalysis/bion_symbolizer.py:symbolize",
+        "import:kernel_hooks.compute",
         "import:agents._llm",
         "concept:mps_spectral",
         "concept:dual_brain_swap"
@@ -2091,6 +2603,74 @@
       "tables": [],
       "routes": [],
       "summary": "bion_symbolizer — simbolização β→α para o worker (sem endpoints fixos, sem Erika). Orquestração runtime / Runtime orchestration: `BionSymbolizer.symbolize(raw_data, emotional_charge, timeout)` retorna string α. Cadeia de fallback: brain_cha"
+    },
+    {
+      "id": "he:psychoanalysis/blanket_calibration.py",
+      "subpackage": "psychoanalysis",
+      "module": "psychoanalysis/blanket_calibration.py",
+      "members": [
+        "mod:psychoanalysis/blanket_calibration.py",
+        "function:psychoanalysis/blanket_calibration.py:load_iit_events",
+        "function:psychoanalysis/blanket_calibration.py:split_segments",
+        "function:psychoanalysis/blanket_calibration.py:events_to_bitseqs",
+        "function:psychoanalysis/blanket_calibration.py:_bitreverse_perm",
+        "function:psychoanalysis/blanket_calibration.py:reindex_tpm_le",
+        "function:psychoanalysis/blanket_calibration.py:total_variation",
+        "function:psychoanalysis/blanket_calibration.py:stationary_distribution",
+        "function:psychoanalysis/blanket_calibration.py:node_diagnostics",
+        "function:psychoanalysis/blanket_calibration.py:calibrate_alpha",
+        "function:psychoanalysis/blanket_calibration.py:calibrate",
+        "import:markov_blanket",
+        "import:worker_blanket_empirical",
+        "concept:quadrupla_federativa",
+        "concept:markov_blanket"
+      ],
+      "concepts": [
+        "quadrupla_federativa",
+        "markov_blanket"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "blanket_calibration.py — Calibração empírica do Markov blanket clínico. English: closes the audit gap (SIMULAÇÃO → [DADO]) by estimating the worker's REAL Z/M/R/T transition dynamics from `kernel.phi_iit` events in `shared_workspace.sqlite`"
+    },
+    {
+      "id": "he:psychoanalysis/blanket_snapshot.py",
+      "subpackage": "psychoanalysis",
+      "module": "psychoanalysis/blanket_snapshot.py",
+      "members": [
+        "mod:psychoanalysis/blanket_snapshot.py",
+        "function:psychoanalysis/blanket_snapshot.py:_walk_phi_nodes",
+        "function:psychoanalysis/blanket_snapshot.py:_row_from",
+        "function:psychoanalysis/blanket_snapshot.py:_fill_metrics",
+        "function:psychoanalysis/blanket_snapshot.py:scan_dashboard",
+        "function:psychoanalysis/blanket_snapshot.py:record_report",
+        "function:psychoanalysis/blanket_snapshot.py:_partition_dir",
+        "function:psychoanalysis/blanket_snapshot.py:_append_rows",
+        "concept:quadrupla_federativa",
+        "concept:markov_blanket",
+        "concept:mps_spectral"
+      ],
+      "concepts": [
+        "quadrupla_federativa",
+        "markov_blanket",
+        "mps_spectral"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "blanket_snapshot.py — Consolidated parquet snapshots of blanket measures. English: every blanket analysis JSON (human fMRI/EEG, worker calibration, system hardware, service passages) gets flattened into rows and appended to daily+hourly par"
+    },
+    {
+      "id": "he:psychoanalysis/cmc_hypergraph.py",
+      "subpackage": "psychoanalysis",
+      "module": "psychoanalysis/cmc_hypergraph.py",
+      "members": [
+        "mod:psychoanalysis/cmc_hypergraph.py",
+        "function:psychoanalysis/cmc_hypergraph.py:compute_cmc_metrics"
+      ],
+      "concepts": [],
+      "tables": [],
+      "routes": [],
+      "summary": "cmc_hypergraph.py — Coherence Maintenance Cost (CMC), Damping Gamma & Neighborhood PRC. Implements the joint research line co-created autonomously by Gemma-4-12B-it and Gemma-4-E4B-it during the 2h session (`autostudy_20261127T231716Z`): 1."
     },
     {
       "id": "he:psychoanalysis/creative_psychotization_operator.py",
@@ -2192,6 +2772,30 @@
       "summary": "psychoanalysis.freudnet_repression — canal de retorno do recalcado (numpy). Orquestração runtime / Runtime orchestration: `RepressionChannel.step(excitation, moral_censorship, somatic_drain)` mantém um vetor tensional z: a excitação entra, "
     },
     {
+      "id": "he:psychoanalysis/human_neural_data.py",
+      "subpackage": "psychoanalysis",
+      "module": "psychoanalysis/human_neural_data.py",
+      "members": [
+        "mod:psychoanalysis/human_neural_data.py",
+        "function:psychoanalysis/human_neural_data.py:_resolve_latest_glob",
+        "function:psychoanalysis/human_neural_data.py:_read_parquet",
+        "function:psychoanalysis/human_neural_data.py:_to_numpy",
+        "function:psychoanalysis/human_neural_data.py:available_sources",
+        "function:psychoanalysis/human_neural_data.py:fmri_node_series",
+        "function:psychoanalysis/human_neural_data.py:fmri_segment_meta",
+        "function:psychoanalysis/human_neural_data.py:eeg_state_series",
+        "concept:quadrupla_federativa",
+        "concept:markov_blanket"
+      ],
+      "concepts": [
+        "quadrupla_federativa",
+        "markov_blanket"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "human_neural_data.py — Loaders for human neuroimaging datasets (fMRI perc-imag + REM EEG). English: data layer for the empirical Markov blanket anchored in human data. Provides deterministic segment ordering, float32 arrays, and aligned met"
+    },
+    {
       "id": "he:psychoanalysis/markov_blanket.py",
       "subpackage": "psychoanalysis",
       "module": "psychoanalysis/markov_blanket.py",
@@ -2206,7 +2810,10 @@
         "function:psychoanalysis/markov_blanket.py:binarize",
         "function:psychoanalysis/markov_blanket.py:_sample_consistent",
         "function:psychoanalysis/markov_blanket.py:build_tpm",
+        "function:psychoanalysis/markov_blanket.py:reachable_stationary_distribution",
+        "function:psychoanalysis/markov_blanket.py:blanket_screening_diagnostics",
         "function:psychoanalysis/markov_blanket.py:connectivity_matrix",
+        "import:omni_coworker.soma.real_noise",
         "concept:dodecatiad",
         "concept:quadrupla_federativa",
         "concept:markov_blanket",
@@ -2221,6 +2828,33 @@
       "tables": [],
       "routes": [],
       "summary": "markov_blanket.py — Poincaré Markov blanket + PyPhi-ready TPM. English: faithful port of the sovereign's clinical Markov blanket dynamics (poincare_markov_blanket.py + simulate_prior_conflict_hyperbolic.py, livro §19/B§9). Belief μ evolves "
+    },
+    {
+      "id": "he:psychoanalysis/mesh_464d.py",
+      "subpackage": "psychoanalysis",
+      "module": "psychoanalysis/mesh_464d.py",
+      "members": [
+        "mod:psychoanalysis/mesh_464d.py",
+        "function:psychoanalysis/mesh_464d.py:seed_matrix",
+        "function:psychoanalysis/mesh_464d.py:sqlite_conn",
+        "class:psychoanalysis/mesh_464d.py:Mesh464",
+        "function:psychoanalysis/mesh_464d.py:__init__",
+        "function:psychoanalysis/mesh_464d.py:_vec",
+        "function:psychoanalysis/mesh_464d.py:I",
+        "function:psychoanalysis/mesh_464d.py:N",
+        "function:psychoanalysis/mesh_464d.py:R",
+        "function:psychoanalysis/mesh_464d.py:C",
+        "function:psychoanalysis/mesh_464d.py:apply",
+        "function:psychoanalysis/mesh_464d.py:orbit",
+        "function:psychoanalysis/mesh_464d.py:project_64",
+        "concept:memtrias_recalcado"
+      ],
+      "concepts": [
+        "memtrias_recalcado"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "mesh_464d.py — 464D Psychoanalytic Mesh + Klein-4 INRC operators (E1 + C1). Pure numpy (no .so imports). Implements 15-submodule Klein-4 group V4 = {I, N, R, C} over R^464 with formal involution contracts (max|N(N(s))-s| <= 1e-9, N o R = C)"
     },
     {
       "id": "he:psychoanalysis/negative_capability.py",
@@ -2245,6 +2879,34 @@
       "tables": [],
       "routes": [],
       "summary": "psychoanalysis.negative_capability — buffer de contradições em suspensão. Orquestração runtime / Runtime orchestration: `NegativeCapability` mantém proposições contraditórias em suspensão sem resolução prematura (`hold_contradiction`), com "
+    },
+    {
+      "id": "he:psychoanalysis/phi_star_empirical.py",
+      "subpackage": "psychoanalysis",
+      "module": "psychoanalysis/phi_star_empirical.py",
+      "members": [
+        "mod:psychoanalysis/phi_star_empirical.py",
+        "function:psychoanalysis/phi_star_empirical.py:_logdet",
+        "function:psychoanalysis/phi_star_empirical.py:_jsonable",
+        "function:psychoanalysis/phi_star_empirical.py:_cut_str",
+        "function:psychoanalysis/phi_star_empirical.py:_cut_indices",
+        "function:psychoanalysis/phi_star_empirical.py:zscore",
+        "function:psychoanalysis/phi_star_empirical.py:covariance_matrix",
+        "function:psychoanalysis/phi_star_empirical.py:phi_star_gaussian",
+        "function:psychoanalysis/phi_star_empirical.py:phi_star_mip",
+        "function:psychoanalysis/phi_star_empirical.py:surrogate_null_phi_star",
+        "function:psychoanalysis/phi_star_empirical.py:compute_phi_star_report",
+        "function:psychoanalysis/phi_star_empirical.py:_empty_report",
+        "concept:quadrupla_federativa",
+        "concept:markov_blanket"
+      ],
+      "concepts": [
+        "quadrupla_federativa",
+        "markov_blanket"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "phi_star_empirical.py — Gaussian Φ* (Oizumi et al. 2016) over continuous covariance. English: reference NumPy implementation of the continuous Gaussian integrated information Φ* (Oizumi, Amari, Hashimoto & Tokoro, 2016) computed directly fr"
     },
     {
       "id": "he:psychoanalysis/plasticity_resource.py",
@@ -2276,6 +2938,93 @@
       "tables": [],
       "routes": [],
       "summary": "psychoanalysis.plasticity_resource — operational resource postures (port). Orquestração runtime / Runtime orchestration: Port ADAPTADO do `src/psychoanalysis/plasticity_context_resource.py` do sovereign (OW-STU-012). O MECANISMO é fiel (lan"
+    },
+    {
+      "id": "he:psychoanalysis/service_blanket.py",
+      "subpackage": "psychoanalysis",
+      "module": "psychoanalysis/service_blanket.py",
+      "members": [
+        "mod:psychoanalysis/service_blanket.py",
+        "function:psychoanalysis/service_blanket.py:_pick",
+        "function:psychoanalysis/service_blanket.py:_dodeca_energy",
+        "function:psychoanalysis/service_blanket.py:extract_service_series",
+        "function:psychoanalysis/service_blanket.py:build_service_bitseqs",
+        "function:psychoanalysis/service_blanket.py:compute_service_phi",
+        "import:system_blanket",
+        "import:worker_blanket_empirical",
+        "concept:quadrupla_federativa",
+        "concept:markov_blanket",
+        "concept:mps_spectral",
+        "concept:dual_brain_swap"
+      ],
+      "concepts": [
+        "quadrupla_federativa",
+        "markov_blanket",
+        "mps_spectral",
+        "dual_brain_swap"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "service_blanket.py — Passagens entre serviços + captura neural + setores. English: third blanket layer. Where `system_blanket` measures the physical substrate (hw_*) and `blanket_calibration` the self-reported Z/M/R/T, this module measures "
+    },
+    {
+      "id": "he:psychoanalysis/system_blanket.py",
+      "subpackage": "psychoanalysis",
+      "module": "psychoanalysis/system_blanket.py",
+      "members": [
+        "mod:psychoanalysis/system_blanket.py",
+        "function:psychoanalysis/system_blanket.py:_latest_before",
+        "function:psychoanalysis/system_blanket.py:_load_topic",
+        "function:psychoanalysis/system_blanket.py:extract_node_series",
+        "function:psychoanalysis/system_blanket.py:build_system_bitseqs",
+        "function:psychoanalysis/system_blanket.py:compute_system_phi",
+        "function:psychoanalysis/system_blanket.py:pick",
+        "import:worker_blanket_empirical",
+        "concept:quadrupla_federativa",
+        "concept:markov_blanket",
+        "concept:mps_spectral",
+        "concept:dual_brain_swap"
+      ],
+      "concepts": [
+        "quadrupla_federativa",
+        "markov_blanket",
+        "mps_spectral",
+        "dual_brain_swap"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "system_blanket.py — Markov blanket sobre a REDE CAUSAL REAL do worker. English: unlike the clinical Z/M/R/T self-report bits, this module builds the blanket from the substrate the worker actually perturbs and is perturbed by: hardware press"
+    },
+    {
+      "id": "he:psychoanalysis/worker_blanket_empirical.py",
+      "subpackage": "psychoanalysis",
+      "module": "psychoanalysis/worker_blanket_empirical.py",
+      "members": [
+        "mod:psychoanalysis/worker_blanket_empirical.py",
+        "function:psychoanalysis/worker_blanket_empirical.py:_try_import_pyphi",
+        "function:psychoanalysis/worker_blanket_empirical.py:quantile_thresholds",
+        "function:psychoanalysis/worker_blanket_empirical.py:binarize",
+        "function:psychoanalysis/worker_blanket_empirical.py:segments_to_bitseqs",
+        "function:psychoanalysis/worker_blanket_empirical.py:estimate_joint_tpm",
+        "function:psychoanalysis/worker_blanket_empirical.py:evaluate_tpm_heldout",
+        "function:psychoanalysis/worker_blanket_empirical.py:_infer_n_nodes",
+        "function:psychoanalysis/worker_blanket_empirical.py:state_by_node",
+        "function:psychoanalysis/worker_blanket_empirical.py:connectivity_empirical",
+        "function:psychoanalysis/worker_blanket_empirical.py:_normalize_state",
+        "function:psychoanalysis/worker_blanket_empirical.py:_normalize_tpm_source",
+        "function:psychoanalysis/worker_blanket_empirical.py:phi_null",
+        "concept:quadrupla_federativa",
+        "concept:markov_blanket",
+        "concept:governance_witness"
+      ],
+      "concepts": [
+        "quadrupla_federativa",
+        "markov_blanket",
+        "governance_witness"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "worker_blanket_empirical.py — Empirical Markov blanket binarization, TPM, and Φ. English: pure-NumPy pipeline for binarizing continuous neural or telemetry segments (via quantile dead-band hysteresis), estimating empirical 1-step joint and "
     },
     {
       "id": "he:psychology/__init__.py",
@@ -2415,9 +3164,9 @@
       "module": "safety/__init__.py",
       "members": [
         "mod:safety/__init__.py",
-        "import:matrix",
         "import:gate",
         "import:jail",
+        "import:matrix",
         "import:refusal_contract",
         "concept:governance_witness"
       ],
@@ -2427,6 +3176,38 @@
       "tables": [],
       "routes": [],
       "summary": "Safety plane: permission matrix, constitutional gate, jail adapter. English: Composes permission matrix + constitutional gate + security. pt-BR: Compõe matriz de permissões + portão constitucional + segurança."
+    },
+    {
+      "id": "he:safety/auth.py",
+      "subpackage": "safety",
+      "module": "safety/auth.py",
+      "members": [
+        "mod:safety/auth.py",
+        "function:safety/auth.py:_state_dir",
+        "function:safety/auth.py:_default_token_file",
+        "function:safety/auth.py:compute_db_fingerprint",
+        "class:safety/auth.py:AutonomousTokenManager",
+        "function:safety/auth.py:is_protected_path",
+        "function:safety/auth.py:extract_bearer_token",
+        "function:safety/auth.py:__init__",
+        "function:safety/auth.py:_write_token_file",
+        "function:safety/auth.py:_token_sha256",
+        "function:safety/auth.py:_record_session_audit",
+        "function:safety/auth.py:verify",
+        "function:safety/auth.py:rotate",
+        "table:api_auth_sessions",
+        "concept:memtrias_recalcado",
+        "concept:dual_brain_swap"
+      ],
+      "concepts": [
+        "memtrias_recalcado",
+        "dual_brain_swap"
+      ],
+      "tables": [
+        "api_auth_sessions"
+      ],
+      "routes": [],
+      "summary": "Autonomous, rotatable, DB-bound API authentication for omni_worker. English: Generates a fresh ephemeral Bearer token per VM boot (stored with 0600 perms outside git/public backups), binds its SHA-256 digest to a lightweight fingerprint of "
     },
     {
       "id": "he:safety/care.py",
@@ -2451,6 +3232,69 @@
       "summary": "Territorial escalation for operator mental-health / abuse contexts. English: Territorial escalation for operator mental-health / abuse contexts. pt-BR: Escalada territorial para contextos de saúde mental / abuso de operador."
     },
     {
+      "id": "he:safety/cognitive_gate.py",
+      "subpackage": "safety",
+      "module": "safety/cognitive_gate.py",
+      "members": [
+        "mod:safety/cognitive_gate.py",
+        "function:safety/cognitive_gate.py:_env_float",
+        "function:safety/cognitive_gate.py:evaluate_cognitive_admissibility",
+        "function:safety/cognitive_gate.py:build_reflexive_retry_messages",
+        "function:safety/cognitive_gate.py:log_admissibility_decision",
+        "concept:quadrupla_federativa",
+        "concept:mps_spectral",
+        "concept:dual_brain_swap"
+      ],
+      "concepts": [
+        "quadrupla_federativa",
+        "mps_spectral",
+        "dual_brain_swap"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "Borromean Cognitive Admissibility Gate (Rings S + I -> :8099 <-> :8098). English: Operationalizes Phase 3 (3a-O) effective admissibility on LLM outputs using the Borromean cross-veto rule (Admissibilidade_Registrada_e_Governanca_Borromeana_"
+    },
+    {
+      "id": "he:safety/constitutional_gate.py",
+      "subpackage": "safety",
+      "module": "safety/constitutional_gate.py",
+      "members": [
+        "mod:safety/constitutional_gate.py",
+        "function:safety/constitutional_gate.py:_inscription_discriminator",
+        "function:safety/constitutional_gate.py:_constitutional_hmac_key",
+        "class:safety/constitutional_gate.py:ChangePayload",
+        "class:safety/constitutional_gate.py:ScarRecord",
+        "class:safety/constitutional_gate.py:DeliberationCertificate",
+        "class:safety/constitutional_gate.py:EthicalHysteresis",
+        "class:safety/constitutional_gate.py:CommunityGovernance",
+        "class:safety/constitutional_gate.py:HoldingChamber",
+        "class:safety/constitutional_gate.py:ConstitutionalGate",
+        "function:safety/constitutional_gate.py:change_hash",
+        "function:safety/constitutional_gate.py:to_dict",
+        "function:safety/constitutional_gate.py:to_dict",
+        "import:psychoanalysis.freudian_apparatus_numpy",
+        "import:pedagogical_refusal",
+        "table:constitutional_deliberation_certificates",
+        "table:constitutional_scars",
+        "table:constitutional_holding_chamber",
+        "concept:quadrupla_federativa",
+        "concept:mps_spectral",
+        "concept:governance_witness"
+      ],
+      "concepts": [
+        "quadrupla_federativa",
+        "mps_spectral",
+        "governance_witness"
+      ],
+      "tables": [
+        "constitutional_deliberation_certificates",
+        "constitutional_scars",
+        "constitutional_holding_chamber"
+      ],
+      "routes": [],
+      "summary": "Local Constitutional Gate 2.0 (standalone in omni_worker). Evaluates mutations and tool actions through: 1. Freudian numpy psychic apparatus (id / ego / superego) + Piagetian INRC operator. 2. Freirean pedagogical refusal engine + sovereign"
+    },
+    {
       "id": "he:safety/gate.py",
       "subpackage": "safety",
       "module": "safety/gate.py",
@@ -2460,20 +3304,23 @@
         "function:safety/gate.py:_apply_refusal_contract",
         "function:safety/gate.py:_apply_pedagogical",
         "function:safety/gate.py:evaluate_action",
+        "import:constitutional_gate",
         "import:pedagogical_refusal",
         "import:refusal_state",
         "concept:quadrupla_federativa",
         "concept:affect_care",
+        "concept:mps_spectral",
         "concept:governance_witness"
       ],
       "concepts": [
         "quadrupla_federativa",
         "affect_care",
+        "mps_spectral",
         "governance_witness"
       ],
       "tables": [],
       "routes": [],
-      "summary": "Constitutional gate adapter. English: Reuses src.autopoietic.constitutional_gate.ConstitutionalGate. pt-BR: Reutiliza src.autopoietic.constitutional_gate.ConstitutionalGate."
+      "summary": "Constitutional gate (standalone). English: Local constitutional safety gate with refusal contract and pedagogical layer. pt-BR: Gate constitucional local com contrato de recusa e camada pedagógica."
     },
     {
       "id": "he:safety/jail.py",
@@ -2494,20 +3341,63 @@
       "summary": "Jail adapter (workspace sandbox). English: Wraps security playbooks and jailbreak patterns. pt-BR: Encapsula playbooks de segurança e padrões de jailbreak."
     },
     {
+      "id": "he:safety/lexeme_privacy_vault.py",
+      "subpackage": "safety",
+      "module": "safety/lexeme_privacy_vault.py",
+      "members": [
+        "mod:safety/lexeme_privacy_vault.py",
+        "class:safety/lexeme_privacy_vault.py:VaultRecord",
+        "function:safety/lexeme_privacy_vault.py:classify_memory_sensitivity",
+        "function:safety/lexeme_privacy_vault.py:classify_pragmatic_register",
+        "function:safety/lexeme_privacy_vault.py:_derive_key_material",
+        "function:safety/lexeme_privacy_vault.py:_keystream",
+        "function:safety/lexeme_privacy_vault.py:encrypt_personal_payload",
+        "function:safety/lexeme_privacy_vault.py:decrypt_personal_payload",
+        "function:safety/lexeme_privacy_vault.py:build_vault_record",
+        "function:safety/lexeme_privacy_vault.py:export_for_cloud_mesh",
+        "concept:quadrupla_federativa",
+        "concept:memtrias_recalcado",
+        "concept:affect_care",
+        "concept:governance_witness"
+      ],
+      "concepts": [
+        "quadrupla_federativa",
+        "memtrias_recalcado",
+        "affect_care",
+        "governance_witness"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "Lexeme Privacy Vault & Civic/Constitutional Precedence Guard. Strict precedence order (privacy NEVER overrides human rights, care, or civic dignity): 1. CONSTITUTIONAL_REFUSAL: human-rights violations -> pedagogical refusal (never vaulted)."
+    },
+    {
       "id": "he:safety/matrix.py",
       "subpackage": "safety",
       "module": "safety/matrix.py",
       "members": [
         "mod:safety/matrix.py",
+        "class:safety/matrix.py:PermissionLevel",
+        "class:safety/matrix.py:Permission",
+        "class:safety/matrix.py:PermissionMatrix",
         "function:safety/matrix.py:get_matrix",
-        "function:safety/matrix.py:check_permission",
         "function:safety/matrix.py:_record_matrix_verdict",
-        "import:refusal_state"
+        "function:safety/matrix.py:check_permission",
+        "function:safety/matrix.py:__init__",
+        "function:safety/matrix.py:can_execute",
+        "function:safety/matrix.py:add_custom_permission",
+        "function:safety/matrix.py:get_permission",
+        "function:safety/matrix.py:list_permissions",
+        "import:refusal_state",
+        "concept:mps_spectral",
+        "concept:governance_witness"
       ],
-      "concepts": [],
+      "concepts": [
+        "mps_spectral",
+        "governance_witness"
+      ],
       "tables": [],
       "routes": [],
-      "summary": "Permission matrix adapter. English: Reuses src.orchestration.permission_matrix.PermissionMatrix. pt-BR: Reutiliza src.orchestration.permission_matrix.PermissionMatrix."
+      "summary": "Permission matrix (local standalone implementation in omni_worker). Controls granular autonomous action permissions with trust levels and emergency override support."
     },
     {
       "id": "he:safety/pedagogical_refusal.py",
@@ -2600,14 +3490,142 @@
       "summary": "Conversation supervisor. English: FastAPI router exposing /supervisor/review and /soul/affect/conversation. pt-BR: Router FastAPI expondo /supervisor/review e /soul/affect/conversation."
     },
     {
+      "id": "he:security/adversarial_detector.py",
+      "subpackage": "security",
+      "module": "security/adversarial_detector.py",
+      "members": [
+        "mod:security/adversarial_detector.py",
+        "function:security/adversarial_detector.py:scan_and_decode_payloads",
+        "class:security/adversarial_detector.py:MPSAnomalyDetector",
+        "class:security/adversarial_detector.py:PsychoanalyticSuperegoGuard",
+        "class:security/adversarial_detector.py:DodecatriadConsensusGuard",
+        "class:security/adversarial_detector.py:AdversarialConsensusDetector",
+        "function:security/adversarial_detector.py:__init__",
+        "function:security/adversarial_detector.py:evaluate",
+        "function:security/adversarial_detector.py:__init__",
+        "function:security/adversarial_detector.py:step",
+        "function:security/adversarial_detector.py:__init__",
+        "function:security/adversarial_detector.py:evaluate_consensus",
+        "function:security/adversarial_detector.py:__init__",
+        "import:omni_coworker.psychoanalysis.freudnet_repression",
+        "concept:dodecatiad",
+        "concept:quadrupla_federativa",
+        "concept:mps_spectral",
+        "concept:governance_witness"
+      ],
+      "concepts": [
+        "dodecatiad",
+        "quadrupla_federativa",
+        "mps_spectral",
+        "governance_witness"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "omni_coworker.security.adversarial_detector ============================================ Detector e Interventor de Prompts Adversariais e Injeções Maliciosas baseado no Consenso Triplo: MPS + Motor Psicanalítico (FreudNet) + Dodecatíade. Co"
+    },
+    {
+      "id": "he:security/tool_guard.py",
+      "subpackage": "security",
+      "module": "security/tool_guard.py",
+      "members": [
+        "mod:security/tool_guard.py",
+        "class:security/tool_guard.py:GuardVerdict",
+        "class:security/tool_guard.py:GuardResult",
+        "class:security/tool_guard.py:ToolCallPreExecutionGuard",
+        "function:security/tool_guard.py:is_blocked",
+        "function:security/tool_guard.py:to_dict",
+        "function:security/tool_guard.py:__init__",
+        "function:security/tool_guard.py:inspect_command",
+        "function:security/tool_guard.py:inspect_file_mutation",
+        "import:omni_coworker.security.adversarial_detector",
+        "concept:dual_brain_swap"
+      ],
+      "concepts": [
+        "dual_brain_swap"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "omni_coworker.security.tool_guard ================================== Tool Call Pre-Execution Guard for Autonomous Coding Agents (Gemma-4 Developer Agent). Provides defense-in-depth pre-execution sanitization, invariant validation, and adver"
+    },
+    {
+      "id": "he:server/erika_gguf_server.py",
+      "subpackage": "server",
+      "module": "server/erika_gguf_server.py",
+      "members": [
+        "mod:server/erika_gguf_server.py",
+        "function:server/erika_gguf_server.py:_resolve_ipc_paths",
+        "function:server/erika_gguf_server.py:_get_lexeme_projector",
+        "function:server/erika_gguf_server.py:_write_steer_matrix_bin",
+        "class:server/erika_gguf_server.py:SteerLoadReq",
+        "class:server/erika_gguf_server.py:MusicLoadReq",
+        "function:server/erika_gguf_server.py:_read_mps_meta",
+        "function:server/erika_gguf_server.py:_write_music_steer_bin",
+        "function:server/erika_gguf_server.py:_vec_dir",
+        "function:server/erika_gguf_server.py:_query_vram_gb",
+        "function:server/erika_gguf_server.py:_start_llama_server",
+        "function:server/erika_gguf_server.py:_stop_llama_server",
+        "function:server/erika_gguf_server.py:_compute_mps_from_vecs",
+        "import:activation_beta.hidden_spectral",
+        "import:brain.music_resonance",
+        "import:agency.body_vector",
+        "import:kernel_daemon",
+        "route:/health",
+        "route:/v1/models",
+        "route:/erika/activations",
+        "route:/erika/affect",
+        "route:/erika/motor",
+        "route:/erika/body-vector",
+        "route:/erika/music/state",
+        "route:/erika/music/load",
+        "route:/erika/music/stop",
+        "route:/erika/steer/status",
+        "route:/erika/steer/load",
+        "route:/erika/steer",
+        "route:/erika/unload",
+        "route:/erika/reload",
+        "route:/v1/chat/completions",
+        "concept:dodecatiad",
+        "concept:quadrupla_federativa",
+        "concept:mps_spectral",
+        "concept:dual_brain_swap"
+      ],
+      "concepts": [
+        "dodecatiad",
+        "quadrupla_federativa",
+        "mps_spectral",
+        "dual_brain_swap"
+      ],
+      "tables": [],
+      "routes": [
+        "/health",
+        "/v1/models",
+        "/erika/activations",
+        "/erika/affect",
+        "/erika/motor",
+        "/erika/body-vector",
+        "/erika/music/state",
+        "/erika/music/load",
+        "/erika/music/stop",
+        "/erika/steer/status",
+        "/erika/steer/load",
+        "/erika/steer",
+        "/erika/unload",
+        "/erika/reload",
+        "/v1/chat/completions"
+      ],
+      "summary": "Erika GGUF Server — llama.cpp backend with automatic cb_eval matrix & MPS capture. Exposes the core OpenAI/Erika HTTP contract (``/health``, ``/v1/models``, ``/v1/chat/completions``, ``/erika/activations``, ``/erika/affect``, ``/erika/motor"
+    },
+    {
       "id": "he:server/erika_torch_server.py",
       "subpackage": "server",
       "module": "server/erika_torch_server.py",
       "members": [
         "mod:server/erika_torch_server.py",
+        "class:server/erika_torch_server.py:MusicLoadReq",
         "class:server/erika_torch_server.py:ChatMessage",
         "class:server/erika_torch_server.py:ChatCompletionReq",
         "class:server/erika_torch_server.py:CompletionReq",
+        "function:server/erika_torch_server.py:_compute_motor_and_mps_telemetry",
         "function:server/erika_torch_server.py:_summarize_hidden",
         "function:server/erika_torch_server.py:_summarize_attention",
         "function:server/erika_torch_server.py:_emit_activation",
@@ -2615,14 +3633,22 @@
         "function:server/erika_torch_server.py:_vec_dir",
         "function:server/erika_torch_server.py:_step_dir",
         "function:server/erika_torch_server.py:_emit_vectors",
-        "function:server/erika_torch_server.py:_emit_step_trajectory",
-        "function:server/erika_torch_server.py:load_model",
+        "import:brain.music_resonance",
+        "import:quantized_loader",
+        "import:streaming_hooks",
+        "import:activation_beta.dendritic_scan",
         "route:/health",
+        "route:/erika/adapter",
         "route:/erika/activations",
         "route:/erika/affect",
+        "route:/erika/motor",
         "route:/erika/unload",
         "route:/erika/reload",
+        "route:/erika/music/state",
+        "route:/erika/music/load",
+        "route:/erika/music/stop",
         "route:/v1/chat/completions",
+        "route:/v1/models",
         "route:/v1/completions",
         "concept:quadrupla_federativa",
         "concept:mps_spectral",
@@ -2638,14 +3664,65 @@
       "tables": [],
       "routes": [
         "/health",
+        "/erika/adapter",
         "/erika/activations",
         "/erika/affect",
+        "/erika/motor",
         "/erika/unload",
         "/erika/reload",
+        "/erika/music/state",
+        "/erika/music/load",
+        "/erika/music/stop",
         "/v1/chat/completions",
+        "/v1/models",
         "/v1/completions"
       ],
       "summary": "Erika Torch Server — brain model via PyTorch/transformers with instrumentation. English: Real brain substrate for the coworker — OpenAI-compatible endpoints plus per-generation telemetry (hidden states + attention by layer) that feeds the a"
+    },
+    {
+      "id": "he:server/quantized_loader.py",
+      "subpackage": "server",
+      "module": "server/quantized_loader.py",
+      "members": [
+        "mod:server/quantized_loader.py",
+        "function:server/quantized_loader.py:detect_runtime_profile",
+        "function:server/quantized_loader.py:detect_quantization",
+        "function:server/quantized_loader.py:build_load_kwargs",
+        "concept:dual_brain_swap"
+      ],
+      "concepts": [
+        "dual_brain_swap"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "Quantized model loader helpers for ``erika_torch_server``. Detects checkpoint quantization metadata (``bitsandbytes``, ``compressed-tensors``, ``awq``, ``gptq``) or explicit ``--quant-backend`` overrides and builds safe ``from_pretrained`` "
+    },
+    {
+      "id": "he:server/streaming_hooks.py",
+      "subpackage": "server",
+      "module": "server/streaming_hooks.py",
+      "members": [
+        "mod:server/streaming_hooks.py",
+        "function:server/streaming_hooks.py:find_decoder_layers",
+        "class:server/streaming_hooks.py:InterventionRegistry",
+        "class:server/streaming_hooks.py:StreamingLayerRecorder",
+        "function:server/streaming_hooks.py:__init__",
+        "function:server/streaming_hooks.py:register",
+        "function:server/streaming_hooks.py:clear",
+        "function:server/streaming_hooks.py:apply",
+        "function:server/streaming_hooks.py:__init__",
+        "function:server/streaming_hooks.py:_make_hook",
+        "function:server/streaming_hooks.py:__enter__",
+        "function:server/streaming_hooks.py:__exit__",
+        "function:server/streaming_hooks.py:_hook",
+        "concept:dual_brain_swap"
+      ],
+      "concepts": [
+        "dual_brain_swap"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "Streaming layer hooks & intervention registry for ``erika_torch_server``. Replaces ``output_hidden_states=True`` during ``model.generate()`` by attaching lightweight ``register_forward_hook`` callbacks on decoder layers. Each hook: 1. Appli"
     },
     {
       "id": "he:shared_workspace/__init__.py",
@@ -2768,6 +3845,7 @@
       "members": [
         "mod:soma/__init__.py",
         "import:probe",
+        "import:real_noise",
         "import:somatic_store",
         "concept:quadrupla_federativa"
       ],
@@ -2802,6 +3880,35 @@
       "summary": "soma.fluid_storage — SomaFluidStorage port (virtualized space pools). Orquestração runtime / Runtime orchestration: Port ADAPTADO de `src/system/soma_fluid_storage.py` (sovereign, OW-STU-012: ADAPT). Implementa a \"Sutura de Volume\": um pool"
     },
     {
+      "id": "he:soma/gpu_wear.py",
+      "subpackage": "soma",
+      "module": "soma/gpu_wear.py",
+      "members": [
+        "mod:soma/gpu_wear.py",
+        "function:soma/gpu_wear.py:_clip01",
+        "class:soma/gpu_wear.py:WearCalibration",
+        "class:soma/gpu_wear.py:ThermalRainflowFatigue",
+        "function:soma/gpu_wear.py:_instant_cohesion",
+        "function:soma/gpu_wear.py:_cohesion_regime",
+        "class:soma/gpu_wear.py:GpuWearGate",
+        "class:soma/gpu_wear.py:GpuWearTracker",
+        "function:soma/gpu_wear.py:get_tracker",
+        "function:soma/gpu_wear.py:reset_tracker",
+        "function:soma/gpu_wear.py:k_eff",
+        "function:soma/gpu_wear.py:__init__",
+        "function:soma/gpu_wear.py:reset_reversals",
+        "concept:mps_spectral",
+        "concept:dual_brain_swap"
+      ],
+      "concepts": [
+        "mps_spectral",
+        "dual_brain_swap"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "soma.gpu_wear — Physical GPU thermal wear (Arrhenius + Rainflow) & hysteretic gate. Ported from `omnimind-kilombo-sovereign` (`thermal.rs:1601-1666`, `somatic_sensor.py:54-212,330-400`) and adapted for NVIDIA L4 GPU telemetry. Separates phy"
+    },
+    {
       "id": "he:soma/probe.py",
       "subpackage": "soma",
       "module": "soma/probe.py",
@@ -2831,6 +3938,34 @@
       "tables": [],
       "routes": [],
       "summary": "Somatic probe: host telemetry. English: psutil + pynvml telemetry (CPU/GPU temp, RAM, swap, PSI) plus virtualization detection (container / hypervisor / cloud platform). Metrics only — no interpretation. pt-BR: Telemetria via psutil + pynvm"
+    },
+    {
+      "id": "he:soma/real_noise.py",
+      "subpackage": "soma",
+      "module": "soma/real_noise.py",
+      "members": [
+        "mod:soma/real_noise.py",
+        "class:soma/real_noise.py:RealNoiseError",
+        "function:soma/real_noise.py:_load_neuro_matrix",
+        "function:soma/real_noise.py:_sample_soma_block",
+        "class:soma/real_noise.py:RealNoiseStream",
+        "function:soma/real_noise.py:__init__",
+        "function:soma/real_noise.py:next_vector",
+        "function:soma/real_noise.py:next_list",
+        "function:soma/real_noise.py:sample_scalar",
+        "import:probe",
+        "concept:quadrupla_federativa",
+        "concept:memtrias_recalcado",
+        "concept:mps_spectral"
+      ],
+      "concepts": [
+        "quadrupla_federativa",
+        "memtrias_recalcado",
+        "mps_spectral"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "Real physical and neurobiological noise streams (no PRNG fallback). Provides zero-mean, unit-variance real perturbation vectors backed by: 1. ``neuro``: Human/animal REM EEG LFP & spectral residuals from ``staging/rem_parquets/rem_eeg_1hz_s"
     },
     {
       "id": "he:soma/somatic_store.py",
@@ -2881,33 +4016,51 @@
         "function:soul/api.py:_compute_state",
         "function:soul/api.py:state",
         "function:soul/api.py:dodeca",
+        "function:soul/api.py:remember",
+        "function:soul/api.py:mps_vectors",
+        "function:soul/api.py:mps_steps",
+        "function:soul/api.py:mps_curves",
         "function:soul/api.py:stream",
         "function:soul/api.py:root",
         "function:soul/api.py:static_files",
         "function:soul/api.py:gen",
         "function:soul/api.py:gen_raw",
         "import:dodeca",
+        "import:remember",
         "import:soma.probe",
         "import:brain.affect",
         "import:kernel_hooks.compute",
+        "import:kernel_hooks.host_state",
         "route:/state",
         "route:/dodeca",
+        "route:/remember",
+        "route:/mps/vectors",
+        "route:/mps/steps",
+        "route:/mps/curves",
         "route:/stream",
         "route:/",
         "route:/static/{path:path}",
         "concept:dodecatiad",
         "concept:quadrupla_federativa",
-        "concept:mps_spectral"
+        "concept:affect_care",
+        "concept:mps_spectral",
+        "concept:governance_witness"
       ],
       "concepts": [
         "dodecatiad",
         "quadrupla_federativa",
-        "mps_spectral"
+        "affect_care",
+        "mps_spectral",
+        "governance_witness"
       ],
       "tables": [],
       "routes": [
         "/state",
         "/dodeca",
+        "/remember",
+        "/mps/vectors",
+        "/mps/steps",
+        "/mps/curves",
         "/stream",
         "/",
         "/static/{path:path}"
@@ -2925,7 +4078,7 @@
         "function:soul/dodeca.py:compute_dodeca",
         "function:soul/dodeca.py:explain",
         "function:soul/dodeca.py:put",
-        "import:kernel_hooks.compute",
+        "import:kernel_hooks",
         "import:agency.teleology",
         "concept:dodecatiad",
         "concept:quadrupla_federativa"
@@ -2937,6 +4090,66 @@
       "tables": [],
       "routes": [],
       "summary": "Dodecatiad house computation. English: Computes the S01–S15 house axes of the Dodecatíade from the live soul inputs (kernel vctr_six_params when the Rust kernel is present, fallback telemetry otherwise) and resolves the dominant face. Each "
+    },
+    {
+      "id": "he:soul/mps_vectors.py",
+      "subpackage": "soul",
+      "module": "soul/mps_vectors.py",
+      "members": [
+        "mod:soul/mps_vectors.py",
+        "function:soul/mps_vectors.py:_state_dir",
+        "function:soul/mps_vectors.py:_vec_dir",
+        "function:soul/mps_vectors.py:_step_dir",
+        "function:soul/mps_vectors.py:_safe_float",
+        "function:soul/mps_vectors.py:_cosine_rows",
+        "function:soul/mps_vectors.py:_eff_rank",
+        "function:soul/mps_vectors.py:summarize_vectors",
+        "function:soul/mps_vectors.py:summarize_steps",
+        "function:soul/mps_vectors.py:list_vectors",
+        "function:soul/mps_vectors.py:list_steps",
+        "function:soul/mps_vectors.py:vector_curves",
+        "function:soul/mps_vectors.py:manifest_status",
+        "concept:mps_spectral",
+        "concept:governance_witness"
+      ],
+      "concepts": [
+        "mps_spectral",
+        "governance_witness"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "Sanitized exposure of hidden-state npz sidecars. English: The erika_torch_server writes raw last-token hidden vectors (`activation_vectors/*.npz`, shape [n_layers, hidden] fp16) and per-step trajectories (`activation_steps/*.npz`, [n_steps,"
+    },
+    {
+      "id": "he:soul/remember.py",
+      "subpackage": "soul",
+      "module": "soul/remember.py",
+      "members": [
+        "mod:soul/remember.py",
+        "function:soul/remember.py:_brain_motor",
+        "function:soul/remember.py:_affect_levels",
+        "function:soul/remember.py:_dominant_house",
+        "function:soul/remember.py:build_remember",
+        "function:soul/remember.py:_fmt",
+        "function:soul/remember.py:render_remember_text",
+        "import:api",
+        "import:agency.affect_tracer",
+        "concept:dodecatiad",
+        "concept:quadrupla_federativa",
+        "concept:affect_care",
+        "concept:mps_spectral",
+        "concept:dual_brain_swap"
+      ],
+      "concepts": [
+        "dodecatiad",
+        "quadrupla_federativa",
+        "affect_care",
+        "mps_spectral",
+        "dual_brain_swap"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "System remember — model-facing self-state digest. English: Composes a compact, prompt-injectable digest of the OmniMind mesh state: soul affect (phi/psi/sigma/epsilon), dominant dodecatiad house, brain MPS/Motor telemetry (chi_eff, contract"
     },
     {
       "id": "he:store/__init__.py",
@@ -2976,15 +4189,18 @@
       "module": "store/code_index.py",
       "members": [
         "mod:store/code_index.py",
-        "function:store/code_index.py:sanitize_secret_text",
+        "function:store/code_index.py:redact_token_patterns",
         "function:store/code_index.py:_get_model",
+        "function:store/code_index.py:_is_secret_path",
+        "function:store/code_index.py:_collect_files",
+        "function:store/code_index.py:_clip",
+        "function:store/code_index.py:_split_long",
+        "function:store/code_index.py:_chunk_python",
+        "function:store/code_index.py:_chunk_markdown",
+        "function:store/code_index.py:_chunk_shell",
         "function:store/code_index.py:_chunk_file",
-        "function:store/code_index.py:build_index",
-        "function:store/code_index.py:_load",
-        "function:store/code_index.py:search",
-        "function:store/code_index.py:index_dir",
-        "function:store/code_index.py:build_symbolic_hypergraph",
-        "function:store/code_index.py:search_hypergraph",
+        "function:store/code_index.py:_sha",
+        "function:store/code_index.py:_read_manifest",
         "concept:dodecatiad",
         "concept:quadrupla_federativa",
         "concept:markov_blanket",
@@ -3006,7 +4222,7 @@
       ],
       "tables": [],
       "routes": [],
-      "summary": "Vectorized code index (all-MiniLM-L6-v2). English: Chunks the omni_coworker package into embeddable units (module, class, function), embeds with sentence-transformers all-MiniLM-L6-v2, persists to parquet + optional faiss index. This is the"
+      "summary": "Vectorized code index (dual embedding: 384D fast + 768D precision). English: Chunks repository code/docs into embeddable units (module, function/class source, doc sections, shell blocks), embeds with a fast model (all-MiniLM-L6-v2, 384D) an"
     },
     {
       "id": "he:store/evaporation.py",
@@ -3036,16 +4252,33 @@
         "function:store/node_db.py:add_mission",
         "function:store/node_db.py:get_mission",
         "function:store/node_db.py:list_missions",
+        "function:store/node_db.py:upsert_trust_score",
+        "function:store/node_db.py:get_trust_scores",
+        "function:store/node_db.py:append_trust_event",
+        "function:store/node_db.py:list_trust_events",
         "table:missions",
-        "table:artifacts"
+        "table:artifacts",
+        "table:trust_scores",
+        "table:trust_events",
+        "table:quarantine_records",
+        "table:circuit_breakers",
+        "concept:mps_spectral",
+        "concept:governance_witness"
       ],
-      "concepts": [],
+      "concepts": [
+        "mps_spectral",
+        "governance_witness"
+      ],
       "tables": [
         "missions",
-        "artifacts"
+        "artifacts",
+        "trust_scores",
+        "trust_events",
+        "quarantine_records",
+        "circuit_breakers"
       ],
       "routes": [],
-      "summary": "Node DB (SQLite WAL). English: Atomic per-write connections; reuses src.storage. pt-BR: Conexões atômicas por escrita; reutiliza src.storage."
+      "summary": "Node DB (SQLite WAL). English: Atomic per-write connections; persists artifacts, missions, and governance state (trust_scores, trust_events, quarantine_records, circuit_breakers — closing P7 / OW-STU-012 §3). pt-BR: Conexões atômicas por es"
     },
     {
       "id": "he:store/state_guard.py",
@@ -3058,9 +4291,11 @@
         "function:store/state_guard.py:_hash_tree",
         "function:store/state_guard.py:_manifest_hash",
         "function:store/state_guard.py:_latest_snapshot",
+        "function:store/state_guard.py:_copy_state_tree_safe",
         "function:store/state_guard.py:snapshot",
         "function:store/state_guard.py:restore",
         "function:store/state_guard.py:loop",
+        "function:store/state_guard.py:_ignore",
         "import:agency.witness",
         "concept:mps_spectral",
         "concept:governance_witness"
@@ -3072,6 +4307,52 @@
       "tables": [],
       "routes": [],
       "summary": "state_guard — snapshots com retenção para continuidade da VM. English: Snapshot/restore manager anchored at $OMNI_STATE_DIR (default ./data). `snapshot()` tars the state dir + witness chain, verifies the previous snapshot is intact, skips w"
+    },
+    {
+      "id": "he:vendor/__init__.py",
+      "subpackage": "vendor",
+      "module": "vendor/__init__.py",
+      "members": [
+        "mod:vendor/__init__.py",
+        "concept:memtrias_recalcado"
+      ],
+      "concepts": [
+        "memtrias_recalcado"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "Vendored canonical modules (self-contained copies). English: Copies of modules previously loaded from sibling repos (omni_node / omnimind-kilombo-sovereign) so omni_worker does not depend on them at runtime. Provenance is recorded per file "
+    },
+    {
+      "id": "he:vendor/dunker_architecture.py",
+      "subpackage": "vendor",
+      "module": "vendor/dunker_architecture.py",
+      "members": [
+        "mod:vendor/dunker_architecture.py",
+        "function:vendor/dunker_architecture.py:_clip01",
+        "function:vendor/dunker_architecture.py:_affect_score",
+        "function:vendor/dunker_architecture.py:_compute_soler_formula",
+        "function:vendor/dunker_architecture.py:compute_soler_affects",
+        "function:vendor/dunker_architecture.py:compute_soler_emotions",
+        "function:vendor/dunker_architecture.py:compute_emotions",
+        "function:vendor/dunker_architecture.py:compute_sentiments",
+        "function:vendor/dunker_architecture.py:compute_passions",
+        "function:vendor/dunker_architecture.py:compute_ethics",
+        "function:vendor/dunker_architecture.py:compute_dunker_architecture",
+        "concept:quadrupla_federativa",
+        "concept:markov_blanket",
+        "concept:affect_care",
+        "concept:mps_spectral"
+      ],
+      "concepts": [
+        "quadrupla_federativa",
+        "markov_blanket",
+        "affect_care",
+        "mps_spectral"
+      ],
+      "tables": [],
+      "routes": [],
+      "summary": "Arquitetura Afetiva Dunker — Léxico → Gramática → Pragmática → Paixões. Christian Dunker (\"A arte de amar\", 2024) propõe uma arquitetura em 4 níveis para a vida afetiva, inspirada na linguística estrutural: 1. AFETOS (LÉXICO) — O vocabulári"
     }
   ]
 }
