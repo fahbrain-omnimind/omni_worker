@@ -112,7 +112,14 @@ def extract_spectral_stream(
     seed: int = 42,
     allowed_root: str | Path | None = None,
 ) -> SpectralStream:
-    """Load real audio and extract continuous normalized spectral & Kuramoto features."""
+    """Load real audio (WAV/MP3 or acoustic timeseries Parquet/hf://) and extract continuous normalized spectral & Kuramoto features."""
+    if str(audio_path).lower().endswith(".parquet"):
+        return extract_spectral_stream_from_parquet(
+            audio_path,
+            n_mels=n_mels,
+            phase_shuffle=phase_shuffle,
+            seed=seed,
+        )
     import os
 
     from scipy.signal import hilbert, stft
@@ -188,6 +195,114 @@ def extract_spectral_stream(
         flux=flux,
         kuramoto_r=kuramoto_r,
         duration_sec=round(float(len(y) / actual_sr), 3),
+        beta_1f=beta_1f,
+    )
+
+
+def extract_spectral_stream_from_parquet(
+    parquet_source: str | Path,
+    *,
+    n_mels: int = 64,
+    max_frames: int = 4096,
+    phase_shuffle: bool = False,
+    seed: int = 42,
+) -> SpectralStream:
+    """Build a continuous SpectralStream directly from an acoustic timeseries Parquet (local or hf://).
+
+    Maps real physical acoustic columns (rms, centroid, bandwidth, rolloff, band_low/mid/high,
+    spectral_entropy, zcr, crest) into a (T, n_mels) oscillatory wave tensor with Hilbert
+    inter-band Kuramoto R, temporal flux, 1/f beta exponent, and phase-shuffled sham support,
+    allowing `llama-server` (`cb_eval` steer binary) to physically vibrate with the dataset wave.
+    """
+    import pandas as pd
+    from scipy.signal import hilbert
+
+    src_str = str(parquet_source)
+    if src_str.startswith("hf://"):
+        from huggingface_hub import HfFileSystem
+        import pyarrow.parquet as pq
+
+        fs = HfFileSystem()
+        hf_path = src_str[len("hf://") :]
+        with fs.open(hf_path, "rb") as fh:
+            pf = pq.ParquetFile(fh)
+            tbl = next(pf.iter_batches(batch_size=min(max_frames, max(1, pf.metadata.num_rows))))
+            df = tbl.to_pandas()
+        track_name = Path(hf_path).name
+    else:
+        p = Path(parquet_source)
+        if not p.is_file():
+            raise ValueError(f"Parquet file not found: {p}")
+        df = pd.read_parquet(p).iloc[:max_frames]
+        track_name = p.name
+
+    num_df = df.select_dtypes(include=[np.number]).fillna(0.0)
+    if num_df.shape[0] < 4 or num_df.shape[1] < 1:
+        raise ValueError(f"Insufficient numeric timeseries in {src_str}")
+
+    raw = num_df.to_numpy(dtype=np.float32)  # (T, D)
+    # Standardize per channel robustly
+    med = np.median(raw, axis=0, keepdims=True)
+    std = np.std(raw, axis=0, keepdims=True) + 1e-6
+    z = np.clip((raw - med) / std, -8.0, 8.0)
+
+    if phase_shuffle:
+        rng = np.random.default_rng(seed)
+        spec = np.fft.rfft(z, axis=0)
+        mag = np.abs(spec)
+        phases = rng.uniform(-np.pi, np.pi, size=spec.shape)
+        phases[0, :] = 0.0
+        if z.shape[0] % 2 == 0:
+            phases[-1, :] = 0.0
+        z = np.fft.irfft(mag * np.exp(1j * phases), n=z.shape[0], axis=0).astype(np.float32)
+
+    # Interpolate D physical channels smoothly onto n_mels oscillatory bands
+    t_len, d_in = z.shape
+    x_old = np.linspace(0.0, 1.0, d_in)
+    x_new = np.linspace(0.0, 1.0, n_mels)
+    if d_in == 1:
+        features = np.repeat(z, n_mels, axis=1).astype(np.float32)
+    else:
+        features = np.vstack([np.interp(x_new, x_old, row) for row in z]).astype(np.float32)
+    features = features - features.mean(axis=1, keepdims=True)
+    norms = np.maximum(np.linalg.norm(features, axis=1, keepdims=True), 1e-6)
+    features = (features / norms).astype(np.float32)
+
+    # Physical scalar envelopes
+    rms_col = next((c for c in num_df.columns if "rms" in c.lower()), None)
+    cent_col = next((c for c in num_df.columns if "centroid" in c.lower()), None)
+    rms = np.abs(num_df[rms_col].to_numpy(dtype=np.float32)) if rms_col else np.sqrt(np.mean(z * z, axis=1)).astype(np.float32)
+    centroid = np.abs(num_df[cent_col].to_numpy(dtype=np.float32)) if cent_col else (np.abs(z[:, 0]) * 1000.0).astype(np.float32)
+
+    flux = np.zeros(t_len, dtype=np.float32)
+    if t_len > 1:
+        flux[1:] = np.linalg.norm(np.diff(features, axis=0), axis=1).astype(np.float32)
+
+    band_signals = features.reshape(t_len, 8, n_mels // 8).mean(axis=2)
+    phases_h = np.angle(hilbert(band_signals, axis=0))
+    kuramoto_r = np.abs(np.exp(1j * phases_h).mean(axis=1)).astype(np.float32)
+
+    beta_1f = 0.0
+    if t_len >= 16:
+        sig = rms - rms.mean()
+        freqs = np.fft.rfftfreq(len(sig), d=1.0)
+        psd = (np.abs(np.fft.rfft(sig)) ** 2) + 1e-12
+        mask = freqs > 0
+        if int(mask.sum()) >= 5:
+            slope, _ = np.polyfit(np.log10(freqs[mask]), np.log10(psd[mask]), 1)
+            beta_1f = round(float(max(0.0, min(3.0, -slope))), 4)
+
+    return SpectralStream(
+        track_name=track_name,
+        sr=1,
+        hop_length=1,
+        n_mels=int(n_mels),
+        features=features,
+        centroid_hz=centroid,
+        rms=rms,
+        flux=flux,
+        kuramoto_r=kuramoto_r,
+        duration_sec=float(t_len),
         beta_1f=beta_1f,
     )
 
