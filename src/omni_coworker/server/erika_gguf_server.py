@@ -192,6 +192,8 @@ def _start_llama_server() -> None:
             "--cache-type-k", "q8_0",
             "--cache-type-v", "q8_0",
         ]
+        if int(_CFG.get("parallel") or 0) > 0:
+            cmd.extend(["-np", str(int(_CFG["parallel"]))])
         if _CFG.get("mmproj"):
             cmd.extend(["-mm", str(_CFG["mmproj"])])
         env = {
@@ -810,6 +812,7 @@ def main() -> None:
     ap.add_argument("--llama-port", type=int, default=18098)
     ap.add_argument("--n-gpu-layers", type=int, default=99)
     ap.add_argument("--ctx-size", type=int, default=8192)
+    ap.add_argument("--parallel", type=int, default=0)
     ap.add_argument("--mmproj", default="")
     args = ap.parse_args()
 
@@ -823,6 +826,7 @@ def main() -> None:
         "llama_url": f"http://127.0.0.1:{args.llama_port}",
         "n_gpu_layers": args.n_gpu_layers,
         "ctx_size": args.ctx_size,
+        "parallel": args.parallel,
         "mmproj": args.mmproj,
         "quant_method": Path(args.model_path).stem.split("-")[-1] if args.model_path else "gguf",
     })
