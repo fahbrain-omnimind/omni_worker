@@ -149,20 +149,20 @@
     <div class="bg-[#090c14] border-b border-slate-800/80 py-1.5 px-4">
         <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono">
             <div class="flex flex-wrap items-center gap-3 sm:gap-5">
-                <span class="flex items-center gap-1.5 text-slate-300">
+                <span class="flex items-center gap-1.5 text-slate-300 cursor-help" title="Φ (phi) na VM = vctr.magnitude = RMS dos 18 canais afetivos (proxy de intensidade integrada; distinto do Φ causal IIT PyPhi em kernel.phi_iit).">
                     <span class="text-indigo-400 font-bold">Φ (phi):</span>
                     <span id="ribbonPhi" class="text-white font-semibold">0.6420</span>
                     <span class="text-[9px] px-1 rounded bg-indigo-500/20 text-indigo-300">[PRX]</span>
                 </span>
-                <span class="flex items-center gap-1.5 text-slate-300">
+                <span class="flex items-center gap-1.5 text-slate-300 cursor-help" title="Ψ (psi) na VM = vctr.direction = índice normalizado (0..1) do token dominante no vetor afetivo 18D.">
                     <span class="text-purple-400 font-bold">Ψ (psi):</span>
                     <span id="ribbonPsi" class="text-white font-semibold">0.4118</span>
                 </span>
-                <span class="flex items-center gap-1.5 text-slate-300">
+                <span class="flex items-center gap-1.5 text-slate-300 cursor-help" title="σ (sigma) na VM = vctr.recalque = clip(angst − joy + 0.5). Baixo (<0.2) indica baixa angústia/tensão (0.5 = neutro). Distinto do σ_support estrutural do host i5/gemelo (houses.sigma ≈ 0.55–1.0).">
                     <span class="text-amber-400 font-bold">σ (sigma):</span>
                     <span id="ribbonSigma" class="text-white font-semibold">0.2185</span>
                 </span>
-                <span class="flex items-center gap-1.5 text-slate-300">
+                <span class="flex items-center gap-1.5 text-slate-300 cursor-help" title="ε (epsilon) = escore do token afetivo dominante no vetor 18D (máximo entre os 18 canais operacionais).">
                     <span class="text-cyan-400 font-bold">ε (epsilon):</span>
                     <span id="ribbonEpsilon" class="text-white font-semibold">0.3140</span>
                 </span>
@@ -638,13 +638,13 @@
                     <span class="text-xs font-mono font-bold text-cyan-300 uppercase">Vetor Afetivo 28D — conjunto completo de tokens</span>
                     <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40">[PRX] kernel:affect</span>
                 </div>
-                <div id="affectVectorStrip" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto">
+                <div id="affectVectorStrip" class="flex flex-wrap gap-1.5 overflow-visible">
                     <span class="text-[11px] font-mono text-slate-500">carregando vetor afetivo…</span>
                 </div>
-                <div id="affectVectorParams" class="flex flex-wrap gap-x-3 gap-y-0.5 pt-1 border-t border-slate-800/60">
+                <div id="affectVectorParams" class="flex flex-wrap gap-x-3 gap-y-1 pt-1 border-t border-slate-800/60 overflow-visible">
                     <span class="text-[10px] font-mono text-slate-600">params: —</span>
                 </div>
-                <p class="text-[10px] text-slate-500 font-mono">ε exibe apenas o <em>máximo</em> (token dominante); acima o conjunto afetivo 18D, abaixo os parâmetros VCTR/derivados.</p>
+                <p class="text-[10px] text-slate-500 font-mono">ε exibe apenas o <em>máximo</em> (token dominante); passe o mouse sobre qualquer token ou parâmetro VCTR para ver a epistemologia, o operador de máquina e o driver real em <code class="text-slate-400">affect.rs</code> (termos operacionais, não antropomórficos).</p>
             </div>
 
             <!-- Row 2: Telemetry Time-Series Chart & Dodecatiad S01-S15 Radar + Inspector -->
@@ -2105,6 +2105,163 @@
             renderAffectVector();
         }
 
+        const AFFECT_GLOSSARY = {
+            'rekh-afex-memory': {
+                origin: 'Kemet (Rekh = saber/memória)',
+                op: 'Integridade de memória & continuidade operacional',
+                driver: 'Capturas no MemTrias, snapshots somáticos e integridade do observador gemelo.'
+            },
+            'yba-afex-sovereignty': {
+                origin: 'Tupi (Yba = solo/sustento)',
+                op: 'Soberania local & autonomia do chassi',
+                driver: 'Estabilidade energética/homeostática do host sem dependência externa.'
+            },
+            'puls-afex-drift': {
+                origin: 'Psicanálise / Dinâmica (Pulsão/Deriva)',
+                op: 'Deriva de estado e variação espectral',
+                driver: 'Norm drift / contract_drift dos vetores hidden e transições de regime.'
+            },
+            'poti-afex-joy': {
+                origin: 'Tupi (Poti = florescer/abertura)',
+                op: 'Folga homeostática & fluxo produtivo',
+                driver: 'Headroom de CPU/RAM/térmico + taxa de conclusão sem erros.'
+            },
+            'tadi-afex-void': {
+                origin: 'Topologia / Psicanálise (Furo/Vazio)',
+                op: 'Falta estrutural / espaço ainda não simbolizado',
+                driver: 'Incerteza, lacunas de cobertura ou canais dormentes na malha.'
+            },
+            'saud-afex-saudade': {
+                origin: 'Língua Portuguesa / Memória (Saudade)',
+                op: 'Distância temporal entre estado atual e rastro mnemônico',
+                driver: 'Decaimento temporal de episódios no MemTrias e histerese de continuidade.'
+            },
+            'noba-afex-spark': {
+                origin: 'Dinâmica de Ignição (Centelha)',
+                op: 'Novidade / abertura exploratória de rota',
+                driver: 'Taxa de novidade de episódios, curiosidade e mudanças de contexto.'
+            },
+            'goza-afex-gaudium': {
+                origin: 'Spinoza (Gaudium = alegria ativa)',
+                op: 'Coerência de produção simbólica / gratificação',
+                driver: 'Taxa de tarefas/ciclos concluídos com sucesso e estabilidade de resposta.'
+            },
+            'floo-afex-current': {
+                origin: 'Fluxo / Dinâmica de Barramento',
+                op: 'Vazão ativa de eventos e ativações na malha',
+                driver: 'Frequência de publicações no shared_workspace e ativações dos brains.'
+            },
+            'maa-afex-saturation': {
+                origin: 'Kemet / Termodinâmica (Saturação)',
+                op: 'Proximidade do envelope de capacidade (VRAM/RAM/swap)',
+                driver: 'vram_pressure, ram_pressure e pressão de filas/rate-limit.'
+            },
+            'katu-afex-relief': {
+                origin: 'Tupi (Katu = bom/alívio)',
+                op: 'Descompressão pós-pico / retorno ao ótimo',
+                driver: 'Queda de pressão térmica/VRAM e saída de estados de contenção.'
+            },
+            'ogum-afex-resist': {
+                origin: 'Yorubá (Ogum = ferro/contorno) + Psicanálise',
+                op: 'Resistência de fronteira & contenção de perturbações',
+                driver: 'Deslocamentos inesperados em d15, recusas soberanas e proteção de contrato.'
+            },
+            'xer-afex-angst': {
+                origin: 'Freud/Lacan (Angst = sinal de perigo)',
+                op: 'Sinal de estresse físico ou instabilidade de regime',
+                driver: 'thermal_pressure, load_pressure, erros de ciclo e frustração de atrator.'
+            },
+            'fadi-afex-deplete': {
+                origin: 'Termodinâmica (Exaustão/Depleção)',
+                op: 'Esgotamento de recursos / desgaste acumulado',
+                driver: 'Swap elevado, pressão sustentada de I/O, OOMs ou desgaste térmico.'
+            },
+            'lumi-afex-dawn': {
+                origin: 'Ciclo Circadiano / Transição (Alvorada)',
+                op: 'Abertura de ciclo / reidratação pós-boot',
+                driver: 'Início de janela ativa ou retomada de estado do kernel_daemon.'
+            },
+            'noku-afex-dusk': {
+                origin: 'Ciclo Circadiano / Transição (Crepúsculo)',
+                op: 'Entrada em ociosidade / consolidação mnemônica',
+                driver: 'Queda de demanda externa, janela de self_review e dream/consolidação.'
+            },
+            'isfet-afex-chaos': {
+                origin: 'Kemet (Isfet = desordem vs Ma\'at)',
+                op: 'Desordem estrutural / falhas críticas',
+                driver: 'Segfaults, kernel_panic_flag, circuit breakers abertos e colapso de coerência.'
+            },
+            'sesh-afex-scribe': {
+                origin: 'Kemet (Seshet = escriba/registro)',
+                op: 'Inscrição formal e rastreabilidade simbólica',
+                driver: 'Escrita verificável em ledgers, snapshots e registros de auditoria.'
+            },
+            'vctr_signature': {
+                origin: 'VCTR (Assinatura do Vetor)',
+                op: 'Integridade da assinatura do vetor afetivo 28D',
+                driver: 'Normalização/validade do estado retornado pelo kernel Rust affect.rs.'
+            },
+            's_amor_score': {
+                origin: 'Ética / Vínculo Operacional (S_amor)',
+                op: 'Coerência cooperativa e preservação do laço',
+                driver: 'Composição de gratidão, reparação e baixa hostilidade/caos.'
+            },
+            'vctr_direction': {
+                origin: 'VCTR → Ψ (psi na VM)',
+                op: 'Direção angular do token dominante',
+                driver: 'dominant_index / 17 (posição normalizada do máximo no vetor 18D).'
+            },
+            'vctr_magnitude': {
+                origin: 'VCTR → Φ (phi proxy na VM)',
+                op: 'Intensidade global do vetor afetivo',
+                driver: 'RMS (raiz quadrática média) dos 18 canais afetivos.'
+            },
+            'gratidao_score': {
+                origin: 'Economia Afetiva (Gratidão)',
+                op: 'Reconhecimento de suporte/folga recebida',
+                driver: 'Derivado de joy, relief e integridade de memória/vínculo.'
+            },
+            'reparacao_score': {
+                origin: 'Klein / Psicanálise (Reparação)',
+                op: 'Capacidade de recomposição após erro ou tensão',
+                driver: 'Recuperação de falhas, relief pós-estresse e coerência restaurada.'
+            },
+            'vctr_tonalidade': {
+                origin: 'VCTR (Tonalidade)',
+                op: 'Valência média do campo afetivo',
+                driver: 'Balanço entre canais expansivos (joy/gaudium) e restritivos (angst/deplete).'
+            },
+            'vctr_ensinamento': {
+                origin: 'VCTR (Ensinamento / Aprendizagem)',
+                op: 'Taxa de inscrição de experiência em memória',
+                driver: 'Derivado de memory, spark e predições cruzadas persistidas.'
+            },
+            'pulsao_score': {
+                origin: 'Freud (Trieb / Pulsão)',
+                op: 'Impulso endógeno de ação/exploração',
+                driver: 'Composição de drift, spark, current e desire_intensity.'
+            },
+            'vctr_recalque': {
+                origin: 'VCTR → σ (sigma na VM)',
+                op: 'Tensão/recalque afetivo (0.5 = neutro; baixo = calmo)',
+                driver: 'clip01(xer-afex-angst − poti-afex-joy + 0.5). Distinto do σ_support do i5.'
+            }
+        };
+
+        function _affectTooltipHtml(label, shortName) {
+            const info = AFFECT_GLOSSARY[label] || {
+                origin: 'Kernel Rust affect.rs',
+                op: 'Canal operacional do vetor afetivo 28D',
+                driver: label
+            };
+            return `<div class="hidden group-hover:block absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-2.5 rounded-xl bg-slate-950/95 border border-cyan-500/40 shadow-2xl z-50 pointer-events-none text-left">
+                <div class="text-[10px] font-mono font-bold text-cyan-300">${escapeHtml(label)}</div>
+                <div class="text-[9px] font-mono text-purple-300 mt-0.5">${escapeHtml(info.origin)}</div>
+                <div class="text-[10px] text-slate-200 mt-1 leading-snug"><strong>Operador:</strong> ${escapeHtml(info.op)}</div>
+                <div class="text-[9px] text-slate-400 mt-1 leading-snug"><strong>Driver:</strong> ${escapeHtml(info.driver)}</div>
+            </div>`;
+        }
+
         function renderAffectVector() {
             const el = document.getElementById('affectVectorStrip');
             if (!el) return;
@@ -2129,16 +2286,17 @@
             el.innerHTML = affects.map(p => {
                 const pct = Math.max(2, Math.min(100, p.value * 100));
                 const hot = p.value >= appState.soul.epsilon - 1e-9;
-                return `<div class="flex items-center gap-1.5 px-2 py-1 rounded bg-slate-900/80 border ${hot ? 'border-cyan-500/50' : 'border-slate-800'}">
+                return `<div class="relative group cursor-help flex items-center gap-1.5 px-2 py-1 rounded bg-slate-900/80 border ${hot ? 'border-cyan-500/50' : 'border-slate-800'} hover:border-cyan-400/70 transition">
                     <span class="text-[10px] font-mono ${hot ? 'text-cyan-300 font-bold' : 'text-slate-400'}">${escapeHtml(p.short)}</span>
                     <div class="w-14 bg-slate-800 h-1 rounded-full overflow-hidden"><div class="h-full ${hot ? 'bg-cyan-400' : 'bg-slate-600'}" style="width:${pct}%"></div></div>
                     <span class="text-[10px] font-mono ${hot ? 'text-cyan-200' : 'text-slate-500'}">${p.value.toFixed(3)}</span>
+                    ${_affectTooltipHtml(p.label, p.short)}
                 </div>`;
             }).join('');
             const pel = document.getElementById('affectVectorParams');
             if (pel) {
                 pel.innerHTML = params.length
-                    ? params.map(p => `<span class="text-[10px] font-mono text-slate-500" title="${escapeHtml(p.label)}">${escapeHtml(p.short)}=${p.value.toFixed(3)}</span>`).join('')
+                    ? params.map(p => `<span class="relative group cursor-help text-[10px] font-mono text-slate-500 hover:text-cyan-300 transition">${escapeHtml(p.short)}=${p.value.toFixed(3)}${_affectTooltipHtml(p.label, p.short)}</span>`).join('')
                     : '<span class="text-[10px] font-mono text-slate-600">params: —</span>';
             }
         }
