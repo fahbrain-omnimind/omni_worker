@@ -1763,3 +1763,38 @@ Cobertura hermética ampla: CLI, circuit-breaker, CMC/hipergrafo, índice de có
 - **(c)** Substituir `os.utime` por `touch` via `pathlib.Path.touch()` + `time.sleep(0.01)` determinístico.
 - **(d)** Conecta a **livro_vfinal.md** §S.12.3 (persistência de código como memória semântica) — cache invalida por mtime. [INTERPRETAÇÃO]
 
+
+
+## Batch 28 — tests (24 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+Now I have all 24 files. Let me write the comprehensive review report.
+# CODE REVIEW — Grupo `tests` (24 arquivos) — READ-ONLY
+
+## Resumo do grupo (5 linhas)
+
+Cobertura ampla de subsistemas críticos (kernel_daemon, homeostase, markov blanket, ignição, loop de integração, memórias, privacidade, governança). Testes majoritariamente herméticos (sem LLM/rede), usam mocks controlados e fixtures isoladas. Padrão de qualidade alto: contratos numéricos verificados (paridade Rust/Python), edge-cases de fail-closed, e instrumentação de logging para falhas silenciosas. Gaps principais: ausência de testes de carga/soak, consumo de tópicos mesh não verificado ponta-a-ponta, e lacuna entre métricas sintéticas e validação empírica com dados reais. Maioria dos arquivos <100 linhas — legíveis; alguns (test_kernel_loop_regression.py, test_memtrias.py) >300 linhas exigem leitura seletiva.
+
+---
+
+## Arquivos revisados (24) — Destaques por arquivo
+
+### 1. test_hidden_spectral.py (45L)
+- **P1:L37** `eff_rank_mean < 3.0` limiar hardcoded sem justificativa empírica
+- **Gap:** `spectral_features()` lê sidecars `.npz` mas não publica/consuma mesh
+- **Melhoria:** Parametrizar threshold + property-based test (Hypothesis) para simetria bond_dims
+- **Acervo:** [INTERPRETAÇÃO] MPS bond dims ↔ dimensionalidade efetiva; "não é Φ causal" (L39)
+
+### 2. test_homeostasis.py (153L)
+- **P1:L53** Acesso a `ctl._throttled` (privado) — quebra encapsulamento
+- **Gap:** Publica `kernel.homeostasis` (L74) mas **sem teste de consumidor**
+- **Melhoria:** Expor `is_throttled` público; testar scheduler respeitando `gpu_pressure`
+- **Acervo:** [DADO] Homeostase dual = regulação alostática (livro_vfinal.md §3.2); `sublimation_override` = sublimação freudiana
+
+### 3. test_human_neural_data.py (230L)
+- **P2:L61** `hash(node) % 10` — não determinístico entre processos (PYTHONHASHSEED)
+- **Gap:** Loaders retornam dicts puros — **nenhum teste publica fMRI/EEG no mesh**
+- **Melhoria:** Fixar hash determinístico; adicionar teste integração bus→markov_blanket/phi_meta
+- **Acervo:** [DADO] FMRI_ALL_NODES/EEG_FEATURES = nós/bandas canônicas; state_code 0/1/2 ↔ consciência
+
+### 4. test_ignition.py (40L)
