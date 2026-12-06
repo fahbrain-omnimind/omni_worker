@@ -1873,3 +1873,78 @@ O estudo apresenta a geração de um conjunto de dados aprimorado de fatores de 
 *   **$\epsilon_{global}$ (Deformação Global):** Valores de referência de $5.8\%$ e $10.3\%$.
 *   **Deformação na região adjacente à interface ($\epsilon_{interface}$):**
     *   *Valor incorreto (original):* $\sim 5.6\%$ (em $\epsilon_{global} = 5.8\%$).
+
+
+### Corpus Card — `Covariant-formula-for-the-driving-force-for-interface-mig_2026_Acta-Material.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Covariant-formula-for-the-driving-force-for-interface-mig_2026_A_8e00dfcd.md`
+
+### Síntese de Literatura: Morawiec (2026)
+
+**1. Tema & Tese**
+`[DADO]` O artigo aborda a termodinâmica de interfaces anisotrópicas em materiais cristalinos. A tese central é a derivação de uma **fórmula covariante** para a força motriz da migração de interfaces, corrigindo inconsistências conceituais em modelos anteriores que utilizavam abordagens não-tensoriais baseadas apenas em direções de curvatura principal. O autor estabelece uma base matematicamente consistente para modelos computacionais 3D ao tratar a contração de tensores em variedades (manifolds) de interface.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Tensor de Rigidez da Interface (Interface Stiffness Tensor):** Representa a resistência da interface a mudanças de orientação; definido via derivadas covariantes da energia da interface na esfera unitária de normais.
+* **Tensor de Curvatura (Curvature Tensor):** Descreve a geometria local da interface.
+* **Força Motriz (Driving Force):** Resultante da contração do tensor de curvatura com o *pullback* do tensor de rigidez sobre a variedade da interface.
+
+
+### Corpus Card — `Defect-Energy-Formalism-for-CALPHAD-thermodynamics-of-dilute-po_2026_Acta-Ma.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Defect-Energy-Formalism-for-CALPHAD-thermodynamics-of-dilute-po_57d99179.md`
+
+### Síntese de Literatura: Defect Energy Formalism (DEF)
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta o **Defect Energy Formalism (DEF)**, uma adaptação do *Compound Energy Formalism* (CEF) para integrar a termodinâmica de defeitos pontuais diluídos (vagas, intersticiais, antisítios) ao framework **CALPHAD**. A tese central é que o DEF permite prever a estabilidade e propriedades de fases não-estequiométricas (ex: $Mg_2Si$) sem a necessidade de parâmetros empíricos ajustáveis, reconciliando dados de primeiros princípios (DFT) com modelos macroscópicos de energia livre de Gibbs.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **DEF (Defect Energy Formalism):** Extensão do CEF para modelar defeitos em limites de diluição.
+*   **Energia de Formação ($\Delta G_{defect}$):** Definida como o excesso de potencial grand-canônico em relação ao hospedeiro prístino.
+*   **Equação de Gibbs:** $G = G_{bulk} + \Delta G_{defect}$.
+
+
+### Corpus Card — `Defect-physics-and-iron-substitution-in-tremolite--A-first-pr_2026_Acta-Mate.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Defect-physics-and-iron-substitution-in-tremolite--A-first-pr_20_a5f43509.md`
+
+### Síntese de Literatura: Defect Physics in Tremolite
+
+**1. Tema & Tese**
+`[DADO]` O estudo utiliza cálculos de primeiros princípios (DFT) para investigar a física de defeitos pontuais e a substituição por ferro (Fe) na tremolita (um silicato complexo de Ca-Mg). A tese central é que a **compensação de carga** atua como um princípio unificador que governa a estabilização de defeitos, onde a introdução de dopantes (Fe) desencadeia redes de compensação intrínseca que determinam as propriedades ópticas e eletrônicas do mineral.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Mecanismo de Compensação:** Defeitos intrínsecos (antisítios) estabilizam-se via pares doador-aceitador com vacâncias de oxigênio; dopantes extrínsecos (Fe) formam clusters neutros com aceitadores nativos.
+*   **Dependência de Subrede:** Vacâncias de cátions do *framework* são energeticamente custosas; vacâncias de oxigênio são altamente sensíveis ao sítio e acessíveis em condições do tipo *p*.
+*   **Variáveis de Controle:** Razão redox $Fe^{2+}/Fe^{3+}$, níveis de transição termodinâmica, condições de hidratação e potencial químico de oxigênio.
+
+
+### Corpus Card — `Editorial-Board_2026_Acta-Materialia.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Editorial-Board_2026_Acta-Materialia.pdf_86db97e3.md`
+
+### Síntese de Literatura: Acta Materialia (Editorial Board)
+
+**1. Tema & Tese**
+`[DADO]` O documento apresenta a composição do conselho editorial (Coordinating Editor, Associate Editors e Board of Governors) da revista científica *Acta Materialia*. A tese implícita é a estruturação de uma governança acadêmica global e multidisciplinar para a disseminação de pesquisas avançadas em ciência e engenharia de materiais.
+
+**2. Conceitos/Métricas-chave**
+`[DADO]` 
+* **Estrutura de Governança:** Divisão entre *Coordinating Editor* (Gregory S. Rohrer), *Associate Editors*, *Technical Editors* e *Board of Governors*.
+* **Escopo Temático:** Metalurgia física, ciência de materiais, engenharia mecânica, física de materiais e biomateriais.
+* **Representatividade Geográfica/Institucional:** Diversidade de centros de pesquisa (Carnegie Mellon, Tsinghua, NIMS, CEA Saclay, etc.) e associações (ASM, TMS, VDeh).
+
+
+### Corpus Card — `Integrated-molecular-dynamics-modelling-of-the-full-electron-be_2026_Acta-Ma.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Integrated-molecular-dynamics-modelling-of-the-full-electron-be_bb6ed706.md`
+
+### Síntese de Literatura: Integrated MD Modelling (EB-PVD)
+
+**1. Tema & Tese**
+`[DADO]` O estudo apresenta um framework de Dinâmica Molecular (MD) integrado para modelar a cadeia completa de processos de Deposição Física de Vapor por Feixe de Elétrons (EB-PVD) em filmes finos de Níquel (Ni). A tese central é que modelos fragmentados falham em capturar a causalidade não-equilibrada; a integração direta da evaporação (fonte) $\rightarrow$ transporte de vapor $\rightarrow$ deposição (filme) é necessária para prever a microestrutura e o desempenho macroscópico.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Cadeia de Processo Não-Equilibrada:** Conexão entre parâmetros de processo $\rightarrow$ dinâmica atômica $\rightarrow$ microestrutura $\rightarrow$ propriedades macroscópicas.
+* **Dinâmica de Clusters:** Formação de aglomerados no transporte de fase gasosa governada pela **densidade do vapor** (colisão/agregação) e **temperatura do vapor** (coarsening/persistência).
+* **Regimes de Deposição:** Transição de regime controlado pelo tamanho do cluster (em superfícies lisas) para regime controlado pelo substrato (em superfícies rugosas).
