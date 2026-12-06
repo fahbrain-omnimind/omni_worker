@@ -18,6 +18,11 @@ Este módulo mapeia os sinais vivos do worker (soma + bundle kernel.cycle
 from __future__ import annotations
 
 import logging
+import os
+import sqlite3
+import time
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -160,6 +165,157 @@ def build_host_state(
             or len((bundle.get("phi_meta") or {}).get("elements") or [])
         ),
     }
+    state.update(_ecosystem_extras(bundle))
     if extra:
         state.update(extra)
     return state
+
+
+# --- ecosystem extras: alimenta entradas get_f/get_i do affect.rs que
+# build_host_state não cobria (OW-AUD-013). Contagens em janela de 1h —
+# os denominadores do kernel (/2, /3, /10, /50) assumem eventos recentes,
+# não acumulado desde boot. Fontes: barramento sqlite, memtrias,
+# integration_loop, somatic_probes, trust_events, backups, journalctl.
+# [INTERPRETAÇÃO] mapeamento semântico dos contadores.
+
+_ECOSYSTEM_WINDOW_S = 3600.0
+_ECOSYSTEM_TTL_S = 60.0
+_ecosystem_cache: dict[str, Any] = {"ts": 0.0, "data": {}}
+
+
+def _omni_data_dir() -> Path:
+    return Path(os.environ.get("OMNI_STATE_DIR")
+                or Path(__file__).resolve().parents[3] / "data")
+
+
+def _sqlite_count(db: str, table: str, ts_col: str, cutoff: float,
+                  extra_where: str = "") -> int:
+    try:
+        con = sqlite3.connect(f"file:{_omni_data_dir() / db}?mode=ro", uri=True)
+        try:
+            q = (f"SELECT COUNT(*) FROM {table} WHERE {ts_col} > ?"
+                 + (f" AND {extra_where}" if extra_where else ""))
+            return int(con.execute(q, (cutoff,)).fetchone()[0])
+        finally:
+            con.close()
+    except Exception:  # noqa: BLE001
+        return 0
+
+
+def _journal_scan() -> dict[str, int]:
+    """One journalctl pass: OOM kills, segfaults, kernel panic (1h)."""
+    out = {"oom": 0, "segv": 0, "panic": 0}
+    try:
+        import subprocess
+        r = subprocess.run(
+            ["journalctl", "--since", "-1 hour", "--no-pager", "-q"],
+            check=False, capture_output=True, text=True, timeout=15)
+        if r.returncode != 0:
+            return out
+        low = r.stdout.lower()
+        out["oom"] = low.count("oom-kill") + low.count("out of memory")
+        out["segv"] = low.count("segmentation fault")
+        out["panic"] = 1 if "kernel panic" in low else 0
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("journal_scan unavailable: %s", exc)
+    return out
+
+
+def _trust_ok_count(cutoff_iso: str) -> int:
+    """loop.stage.ok events in trust_events.jsonl within the window."""
+    try:
+        path = _omni_data_dir() / "trust_events.jsonl"
+        n = 0
+        with open(path, "rb") as fh:
+            fh.seek(0, 2)
+            size = fh.tell()
+            fh.seek(max(0, size - 512 * 1024))
+            for raw in fh.read().decode("utf-8", "replace").splitlines():
+                if '"loop.stage.ok"' not in raw:
+                    continue
+                try:
+                    import json as _j
+                    ev = _j.loads(raw)
+                    if str(ev.get("ts", "")) >= cutoff_iso:
+                        n += 1
+                except Exception:  # noqa: BLE001
+                    logger.debug("trust_events line skipped: malformed json")
+                    continue
+        return n
+    except Exception:  # noqa: BLE001
+        return 0
+
+
+def _kaggle_completion_rate() -> float:
+    """battery_runs smoke pass ratio — real refactor-battery history."""
+    try:
+        db = Path(__file__).resolve().parents[3] / "scripts" / \
+            "refactor_battery" / "battery_results.sqlite"
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        try:
+            rows = con.execute(
+                "SELECT smoke_passed FROM battery_runs").fetchall()
+        finally:
+            con.close()
+        if not rows:
+            return 0.0
+        ok = sum(1 for (v,) in rows if v)
+        return ok / len(rows)
+    except Exception:  # noqa: BLE001
+        return 0.0
+
+
+def _ecosystem_extras(bundle: dict[str, Any]) -> dict[str, Any]:
+    """Windowed counts from real ecosystem sources for dormant kernel inputs."""
+    now = time.time()
+    if now - _ecosystem_cache["ts"] < _ECOSYSTEM_TTL_S and _ecosystem_cache["data"]:
+        return dict(_ecosystem_cache["data"])
+
+    cutoff = now - _ECOSYSTEM_WINDOW_S
+    cutoff_iso = (datetime.now(UTC) - timedelta(seconds=_ECOSYSTEM_WINDOW_S)
+                  ).isoformat()
+    data = _omni_data_dir()
+
+    j = _journal_scan()
+    out: dict[str, Any] = {
+        # chaos_score inputs (affect.rs:203-206)
+        "oom_kills_n": int(j["oom"]),
+        "segfaults_n": int(j["segv"]),
+        "watchdog_reboots_n": _sqlite_count(
+            "shared_workspace.sqlite", "events", "ts", cutoff,
+            "topic = 'ops.supervisor' AND payload_json LIKE '%up_triggered%'"),
+        # relief_score inputs (affect.rs:192-195)
+        "cleanup_files_n": sum(
+            1 for f in (data / "backups").glob("*")
+            if f.is_file() and f.stat().st_mtime > cutoff) if (data / "backups").is_dir() else 0,
+        "resolved_count": _trust_ok_count(cutoff_iso),
+        # memory_score inputs (affect.rs:211-213)
+        "consciousness_captures_n": _sqlite_count(
+            "memtrias.sqlite", "memories", "ts", cutoff),
+        "cross_predictions_persisted_n": _sqlite_count(
+            "integration_loop.sqlite", "cycles", "ts", cutoff),
+        "snapshots_written_n": _sqlite_count_iso(
+            "somatic_probes.sqlite", "probes", "ts", cutoff_iso),
+        # gratification/episodes (affect.rs:112)
+        "kaggle_completion_rate": _kaggle_completion_rate(),
+    }
+    if j["panic"]:
+        out["kernel_panic_flag"] = True  # presence-only semantics (affect.rs:107)
+
+    _ecosystem_cache["ts"] = now
+    _ecosystem_cache["data"] = dict(out)
+    return out
+
+
+def _sqlite_count_iso(db: str, table: str, ts_col: str, cutoff_iso: str) -> int:
+    """COUNT for ISO-8601 timestamp columns (lexical compare is safe)."""
+    try:
+        con = sqlite3.connect(f"file:{_omni_data_dir() / db}?mode=ro", uri=True)
+        try:
+            return int(con.execute(
+                f"SELECT COUNT(*) FROM {table} WHERE {ts_col} > ?",
+                (cutoff_iso,)).fetchone()[0])
+        finally:
+            con.close()
+    except Exception:  # noqa: BLE001
+        return 0
