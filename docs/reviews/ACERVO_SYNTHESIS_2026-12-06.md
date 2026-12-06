@@ -3153,3 +3153,33 @@ O estudo investiga o desequilíbrio entre a oferta de conquistas científicas e 
 10. [DADO] "psychological distress may affect" em embeddings+RL (contexto de phishing). `…/13-17-39.962/Leveraging-dynamic-embeddings-and-reinforcement-learnin…pdf.txt`
 
 ## Cruzamento com o runtime
+
+
+### Corpus Card — `When-semantic-plausibility-becomes-a-liability--LLM-base_2026_Cyber-Security.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/When-semantic-plausibility-becomes-a-liability--LLM-base_2026_Cy_23aea970.md`
+
+### Síntese de Literatura: Adversarial Asymmetry in LLM Phishing
+
+**1. Tema & Tese**
+`[DADO]` O artigo aborda a vulnerabilidade de detectores baseados em LLMs contra ataques de *phishing* gerados por IA. A tese central é que a **plausibilidade semântica** (coerência textual/narrativa) torna-se uma **responsabilidade/vulnerabilidade** (*liability*), pois atacantes usam LLMs para criar superfícies de ataque altamente convincentes que enganam modelos que confiam excessivamente na fluência linguística, ignorando inconsistências técnicas subjacentes.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Assimetria Adversária:** Atacantes manipulam facilmente a semântica (baixo custo), mas enfrentam restrições para ocultar evidências de infraestrutura (alto custo).
+*   **Mecanismo DEMO:** Integração de auditoria de evidências de rede com raciocínio semântico e âncoras de *Cyber Threat Intelligence* (CTI).
+*   **Inconsistência Cross-layer:** Discrepância entre a camada de percepção (texto/visual) e a camada técnica (URL/DOM).
+
+
+### Corpus Card — `Interface-barrier-driven-memristive-switching-in_2026_Memories---Materials--.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Interface-barrier-driven-memristive-switching-in_2026_Memories--_6b86dd34.md`
+
+### Síntese de Literatura: Interface-barrier-driven Memristive Switching
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga a comutação resistiva (RS) em heteroestruturas de $Al_2O_3/BiFeO_3$ (BFO) para computação neuromórfica. A tese central é que a inserção de uma camada de $Al_2O_3$ cria uma barreira de interface (offset de trabalho de ~1.1 eV) que modula a migração de vacâncias de oxigênio ($O^{**}$), permitindo um comportamento memristivo analógico auto-retificador e estável, superando limitações de dispositivos de camada única.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Mecanismos de Comutação:** Transição entre *filamentary switching* (abrupto) e *area-dependent switching* (dependente da área, mediado por barreiras de interface).
+*   **Transporte de Carga:** Envolve processos como emissão Schottky, Poole-Frenkel e condução limitada por carga espacial (SCLC).
+*   **Métricas de Desempenho:** 
