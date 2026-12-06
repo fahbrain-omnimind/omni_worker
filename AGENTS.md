@@ -43,6 +43,8 @@ dados), **[INTERPRETAÇÃO]**, **[LIMITE]** (restrição conhecida).
 - NUNCA buscar recursivamente em `/content/drive` (nuvem, trava).
 - Testes: `PYTHONPATH=src python -m pytest tests/ -x -q`
 - Lint: `ruff check <arquivos>`
+- Code index dual (repo: 384D fast + 768D precisão code-only):
+  `python scripts/code_index_search.py "consulta" -k 5` (rebuild: `start_omni_worker.sh --reindex`).
 - Brains vivos: analyst `gemma-4-26B-A4B-it` :8098, executor `gemma-4-E4B-it`
   :8099, API :8081. Estado: `data/` ou `OMNI_STATE_DIR`.
 - Watchdog: `scripts/omni_supervisor.sh` (loop 60s; avisa via `ops.supervisor`

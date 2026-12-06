@@ -38,15 +38,32 @@ opens a lazy `NodeDB` at `<base_dir>/node.db` for artifact persistence.
 
 ## code_index — the symbolic body
 
-Pipeline: `rglob("*.py")` → `_chunk_file` splits each file via `ast`
-(module docstring + one chunk per top-level `def`/`class`, text
-truncated at 1200 chars) → embeds with `sentence-transformers/
-all-MiniLM-L6-v2` (`normalize_embeddings=True`, float32) → persists:
+Pipeline: repo walk (excludes `.git/.venv/vendor/data/staging/logs`,
+secret-looking paths and `*.env/*token*/*secret*/*credential*/*.pem/*.key`)
+→ chunks: Python module header + real top-level `def`/`class` source
+(`ast.get_source_segment`), Markdown sections (≤8/file) and shell blocks
+→ embeds with two models: fast `all-MiniLM-L6-v2` (384D) and precision
+`tardellirs/colibri-embed-ptbr` (768D, prompt `task: code retrieval`),
+both `normalize_embeddings=True`, float32 → persists:
 
 - `chunks.parquet` — path/kind/name/text per chunk (pandas + pyarrow)
-- `code_index.faiss` — `IndexFlatIP` (inner product = cosine on
-  normalized vectors) **or** `embeddings.npy` when faiss is missing
-- `manifest.json` — `{model, chunks, dim, faiss}`
+- `code_index.faiss` + `embeddings.npy` — fast IndexFlatIP (or .npy
+  fallback when faiss is missing)
+- `code_index_precision.faiss` + `embeddings_precision.npy` — precision
+  index over **code chunks only** (docs stay in the fast index), with
+  `precision_row_indices.npy` mapping subset rows to global chunks and
+  text truncated to 700 chars for CPU throughput (disabled only if the
+  model fails to load)
+- `manifest.json` — both models/dims, chunk/file counts, exclusions,
+  incremental hit/miss counters
+
+`search()` embeds the query with both models (precision uses the
+`query` prompt) and fuses the rankings with Reciprocal Rank Fusion
+(RRF), returning `score` = best cosine and `rrf` = fusion score.
+Env knobs: `OMNI_CODE_INDEX_FAST_MODEL`, `OMNI_CODE_INDEX_PRECISION_MODEL`,
+`OMNI_CODE_INDEX_DUAL=0` to disable precision, `OMNI_EMBED_DEVICE`.
+Every chunk text passes through `redact_token_patterns` before
+embedding.
 
 `search()` loads lazily into module globals (`_INDEX`, `_ROWS`), then
 queries faiss or falls back to a NumPy dot-product + `argsort`

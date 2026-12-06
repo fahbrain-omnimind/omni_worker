@@ -37,9 +37,9 @@
 #   OMNI_STATE_DIR      (default: <repo>/data)
 #   OMNI_HW_TIER        (auto: xl>=60GB | std>=18GB | min) — exportado p/ baterias
 #   OMNI_JUDGE_BRAIN=1  força o 3º brain fora do tier xl
-#   ANALYST_NGL / EXECUTOR_NGL  layers na GPU (default 99 = full GPU;
-#     reduza p/ offload parcial RAM — ex.: E4B ~50%, 26B ~80% — se VRAM
-#     estiver disputada com o worker_api; perde-se um pouco de velocidade)
+#   ANALYST_NGL / EXECUTOR_NGL  layers na GPU (analyst default 99 = full
+#     GPU; executor default 31/42 = ~26% das layers na RAM, aliviando ~1GB
+#     de VRAM; perde-se latência — medir após mudanças)
 #   OMNI_SUPERVISOR=0   desliga o watchdog omni_supervisor.sh
 #   PYTHONPATH: só o pacote próprio (deps de repos irmãos estão vendored)
 # ============================================================================
@@ -448,15 +448,28 @@ ensure_reference_assets
 # Se já existe índice válido, reutiliza imediatamente no startup para nunca atrasar os brains.
 index_missing() {
   local mani="$OMNI_CODE_INDEX_DIR/chunks.parquet"
-  [ ! -f "$mani" ]
+  local meta="$OMNI_CODE_INDEX_DIR/manifest.json"
+  [ ! -f "$mani" ] || [ ! -f "$meta" ]
 }
+
+# Restore privado (HF) antes de rebuildar: o build incremental só re-embeda
+# chunks novos/modificados (cache por hash). Pull/push desligáveis por env.
+if index_missing && [ "${OMNI_CODE_INDEX_HF_PULL:-1}" = "1" ]; then
+  echo -e "${BLUE}>> code index restore privado (HF) → $OMNI_CODE_INDEX_DIR${NC}"
+  "$VENV_PYTHON" "$REPO/scripts/code_index_sync_hf.py" --pull \
+    || echo -e "${YELLOW}[WARN] restore HF falhou — segue com build local${NC}"
+fi
 
 if [ "${1:-}" = "--reindex" ] || index_missing; then
   echo -e "${BLUE}>> code index build → $OMNI_CODE_INDEX_DIR${NC}"
   # CPU-only: rebuild com brains residentes não pode disputar VRAM
   CUDA_VISIBLE_DEVICES="" "$VENV_PYTHON" -c "from omni_coworker.store import code_index; \
-    print(code_index.build_index('$REPO/src/omni_coworker', code_index.index_dir()))" \
+    print(code_index.build_index('$REPO', code_index.index_dir()))" \
     || echo -e "${YELLOW}[WARN] index build falhou (dream/curiosity degradam p/ fallback)${NC}"
+  if [ "${OMNI_CODE_INDEX_HF_PUSH:-1}" = "1" ]; then
+    "$VENV_PYTHON" "$REPO/scripts/code_index_sync_hf.py" --push \
+      || echo -e "${YELLOW}[WARN] push HF falhou — índice local preservado${NC}"
+  fi
 else
   echo -e "${GREEN}[OK]${NC} code index preservado/reutilizado ($OMNI_CODE_INDEX_DIR) — use --reindex para forçar"
 fi
@@ -465,8 +478,8 @@ if [ "${1:-up}" != "--no-brains" ]; then
   if [ "$OMNI_BRAIN_BACKEND" = "gguf" ]; then
     ensure_llama_server || exit 1
     # Prioridade 1: Executor multimodal (E4B-Q4_0 + mmproj) na :8099 (~4.5GB VRAM, visão nativa)
-    # EXECUTOR_NGL: default 99 (tudo na GPU). Ex.: ~metade das layers p/ split VRAM/RAM.
-    start_brain_gguf executor "$EXECUTOR_GGUF_REPO" "$EXECUTOR_GGUF_FILE" "$EXECUTOR_MMPROJ_FILE" "$EXECUTOR_PORT" 18099 "${EXECUTOR_NGL:-99}" 8192 || exit 1
+    # EXECUTOR_NGL: 31/42 = ~26% das layers em RAM (E4B); alivia a VRAM.
+    start_brain_gguf executor "$EXECUTOR_GGUF_REPO" "$EXECUTOR_GGUF_FILE" "$EXECUTOR_MMPROJ_FILE" "$EXECUTOR_PORT" 18099 "${EXECUTOR_NGL:-31}" 8192 || exit 1
     # Prioridade 2: Analyst multimodal (26B-A4B-Q4_0 + mmproj) na :8098 (~16GB VRAM)
     # ANALYST_NGL: default 99. Ex.: ~80% das layers (~20% RAM offload) se VRAM apertar.
     start_brain_gguf analyst "$ANALYST_GGUF_REPO" "$ANALYST_GGUF_FILE" "$ANALYST_MMPROJ_FILE" "$ANALYST_PORT" 18098 "${ANALYST_NGL:-99}" 8192 || true

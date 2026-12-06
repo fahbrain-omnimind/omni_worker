@@ -1,23 +1,34 @@
-"""Vectorized code index (all-MiniLM-L6-v2).
+"""Vectorized code index (dual embedding: 384D fast + 768D precision).
 
-English: Chunks the omni_coworker package into embeddable units
-(module, class, function), embeds with sentence-transformers
-all-MiniLM-L6-v2, persists to parquet + optional faiss index.
-This is the "symbolic body" the agent studies and dreams over.
+English: Chunks repository code/docs into embeddable units (module,
+function/class source, doc sections, shell blocks), embeds with a fast
+model (all-MiniLM-L6-v2, 384D) and a precision model
+(tardellirs/colibri-embed-ptbr, 768D, prompt "task: code retrieval"),
+persists parquet + optional faiss indexes and fuses both rankings with
+Reciprocal Rank Fusion. Secret-looking paths are excluded and every
+chunk passes through token redaction before embedding.
 
-pt-BR: Fati o pacote omni_coworker em unidades embutíveis (módulo,
-classe, função), vetoriza com all-MiniLM-L6-v2, persiste em parquet +
-índice faiss opcional. É o "corpo simbólico" que o agente estuda e
-sonha.
+pt-BR: Fati o repositório em unidades embutíveis (módulo, código de
+função/classe, seções de docs, blocos shell), vetoriza com modelo rápido
+(all-MiniLM-L6-v2, 384D) e modelo de precisão (colibri-embed-ptbr, 768D,
+prompt "task: code retrieval"), persiste parquet + índices faiss e funde
+os rankings por RRF. Paths com cara de segredo são excluídos e todo chunk
+passa por redação de tokens antes do embedding.
 """
 
 from __future__ import annotations
 
 import ast
+import hashlib
 import json
+import logging
 import os
 import re
+import warnings
+from datetime import UTC, datetime
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 _SECRET_PATTERNS = [
     re.compile(r"(ghp|gho|ghu|ghs|github_pat)_[A-Za-z0-9_]{20,}"),
@@ -65,211 +76,484 @@ def redact_token_patterns(text: str) -> tuple[str, int]:
 # Backwards-compatible alias for existing imports
 sanitize_secret_text = redact_token_patterns
 
-_MODEL = None
+_MODELS: dict[str, object] = {}
 _INDEX = None
+_PRECISION_INDEX = None
+_PRECISION_ROWS = None
 _ROWS: list[dict] = []
+_LOADED_DIR: tuple[Path, float] | None = None
 
-MODEL_ID = "sentence-transformers/all-MiniLM-L6-v2"
+MODEL_ID = os.getenv(
+    "OMNI_CODE_INDEX_FAST_MODEL", "sentence-transformers/all-MiniLM-L6-v2")
+PRECISION_MODEL_ID = os.getenv(
+    "OMNI_CODE_INDEX_PRECISION_MODEL", "tardellirs/colibri-embed-ptbr")
+PRECISION_ENABLED = os.getenv(
+    "OMNI_CODE_INDEX_DUAL", "1").lower() not in ("0", "false", "off")
+
+_SKIP_DIRS = {
+    ".git", ".venv", "venv", "node_modules", "__pycache__", "vendor",
+    "data", "staging", "logs", "runtime_config", "omni_code_index",
+    ".kernel_target", ".kilo", ".kilocode", "state", "build", "dist",
+    "site-packages", ".cache", ".mypy_cache", ".ruff_cache", ".pytest_cache",
+}
+_INDEX_SUFFIXES = (".py", ".md", ".sh")
+_SECRET_NAME_TOKENS = (
+    "token", "secret", "credential", "password", "passwd",
+    "id_rsa", "id_ed25519", "api_key", "apikey",
+)
+_SECRET_SUFFIXES = (".env", ".pem", ".key", ".p12", ".pfx", ".jks", ".keystore")
+_MAX_FILE_BYTES = 512_000
+_MAX_CHUNK_CHARS = 2000
+_MAX_CHUNKS_PER_FILE = 80
+_MAX_DOC_CHUNKS_PER_FILE = 8
+_PRECISION_TEXT_LIMIT = 700
 
 
-def _get_model():
-    """Lazy sentence-transformers model singleton (defaults to CPU to preserve GPU VRAM for brains)."""
-    global _MODEL
-    if _MODEL is None:
+def _get_model(model_id: str | None = None):
+    """Lazy sentence-transformers singleton per model id (CPU by default)."""
+    mid = model_id or MODEL_ID
+    if mid not in _MODELS:
         from sentence_transformers import SentenceTransformer
 
-        _MODEL = SentenceTransformer(MODEL_ID, device=os.getenv("OMNI_EMBED_DEVICE", "cpu"))
-    return _MODEL
+        _MODELS[mid] = SentenceTransformer(
+            mid, device=os.getenv("OMNI_EMBED_DEVICE", "cpu"))
+    return _MODELS[mid]
 
 
-def _chunk_file(path: Path, root: Path) -> list[dict]:
-    """Split a Python file into embeddable chunks via AST.
+def _is_secret_path(path: Path) -> bool:
+    """True for files that must never enter the index (env/keys/credentials)."""
+    name = path.name.lower()
+    if name == ".env" or name.startswith(".env."):
+        return True
+    if any(tok in name for tok in _SECRET_NAME_TOKENS):
+        return True
+    return name.endswith(_SECRET_SUFFIXES)
 
-    English: module docstring + one chunk per top-level def/class.
-    pt-BR: docstring do módulo + um chunk por def/classe de topo.
-    """
+
+def _collect_files(root: Path) -> list[Path]:
+    files: list[Path] = []
+    for p in sorted(root.rglob("*")):
+        if not p.is_file():
+            continue
+        rel = p.relative_to(root)
+        if any(part in _SKIP_DIRS or part.startswith(".")
+               for part in rel.parts[:-1]):
+            continue
+        if p.suffix.lower() not in _INDEX_SUFFIXES or _is_secret_path(p):
+            continue
+        try:
+            if p.stat().st_size > _MAX_FILE_BYTES:
+                continue
+        except OSError:
+            continue
+        files.append(p)
+    return files
+
+
+def _clip(text: str, limit: int = _MAX_CHUNK_CHARS) -> str:
+    return (text or "").strip()[:limit]
+
+
+def _split_long(text: str, limit: int = 1800) -> list[str]:
+    parts: list[str] = []
+    buf: list[str] = []
+    size = 0
+    for para in re.split(r"\n\s*\n", text):
+        para = para.strip()
+        if not para:
+            continue
+        if size + len(para) > limit and buf:
+            parts.append("\n\n".join(buf))
+            buf, size = [], 0
+        if len(para) > limit:
+            for i in range(0, len(para), limit):
+                parts.append(para[i:i + limit])
+            continue
+        buf.append(para)
+        size += len(para) + 2
+    if buf:
+        parts.append("\n\n".join(buf))
+    return parts
+
+
+def _chunk_python(path: Path, root: Path) -> list[dict]:
     rel = str(path.relative_to(root))
     try:
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-    except Exception:  # noqa: BLE001
+        raw = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
         return []
-    chunks = []
+    sanitized, _ = redact_token_patterns(raw)
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", SyntaxWarning)
+            tree = ast.parse(sanitized)
+    except SyntaxError:
+        return [{"path": rel, "kind": "file", "name": path.stem,
+                 "text": _clip(sanitized)}] if sanitized.strip() else []
+
+    chunks: list[dict] = []
+    header = [f"{path.stem} — {rel}"]
     doc = ast.get_docstring(tree)
     if doc:
-        clean_doc, _ = sanitize_secret_text(doc[:1200])
-        chunks.append({"path": rel, "kind": "module", "name": path.stem, "text": clean_doc})
+        header.append(doc[:700])
     for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            seg = ast.get_docstring(node) or ""
-            header, _ = sanitize_secret_text(f"{type(node).__name__} {node.name}: {seg}"[:1200])
-            chunks.append({
-                "path": rel, "kind": type(node).__name__.lower(),
-                "name": node.name, "text": header,
-            })
+        if isinstance(node, (ast.Import, ast.ImportFrom,
+                             ast.Assign, ast.AnnAssign)):
+            seg = ast.get_source_segment(sanitized, node)
+            if seg and sum(len(x) for x in header) < 1400:
+                header.append(seg[:300])
+    chunks.append({"path": rel, "kind": "module", "name": path.stem,
+                   "text": _clip("\n".join(header), 1500)})
+
+    for node in tree.body:
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef,
+                                 ast.ClassDef)):
+            continue
+        seg = ast.get_source_segment(sanitized, node) or (
+            ast.get_docstring(node) or "")
+        kind = "class" if isinstance(node, ast.ClassDef) else "function"
+        text = f"{kind} {node.name} in {rel}\n{seg}"
+        chunks.append({"path": rel, "kind": kind, "name": node.name,
+                       "text": _clip(text)})
+        if len(chunks) >= _MAX_CHUNKS_PER_FILE:
+            break
     return chunks
 
 
-def build_index(root: str | Path, out_dir: str | Path) -> dict:
-    """Embed all Python files under root and persist.
+def _chunk_markdown(path: Path, root: Path) -> list[dict]:
+    rel = str(path.relative_to(root))
+    try:
+        raw = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return []
+    text, _ = redact_token_patterns(raw)
+    chunks: list[dict] = []
+    for section in re.split(r"(?m)^(?=#{1,3} )", text):
+        section = section.strip()
+        if not section:
+            continue
+        first = section.splitlines()[0].lstrip("# ").strip()
+        name = (first or path.stem)[:80]
+        for part in _split_long(section, 1800):
+            clean, _ = redact_token_patterns(part)
+            chunks.append({"path": rel, "kind": "doc", "name": name,
+                           "text": _clip(clean, 1800)})
+            if len(chunks) >= _MAX_DOC_CHUNKS_PER_FILE:
+                return chunks
+    return chunks
 
-    English: Writes chunks.parquet (+ code_index.faiss when faiss is
-    installed) and manifest.json under out_dir.
-    pt-BR: Escreve chunks.parquet (+ code_index.faiss quando faiss está
-    instalado) e manifest.json em out_dir.
-    """
-    import hashlib
 
+def _chunk_shell(path: Path, root: Path) -> list[dict]:
+    rel = str(path.relative_to(root))
+    try:
+        raw = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return []
+    text, _ = redact_token_patterns(raw)
+    return [{"path": rel, "kind": "script", "name": path.stem,
+             "text": _clip(part, 1800)}
+            for part in _split_long(text, 1800)]
+
+
+def _chunk_file(path: Path, root: Path) -> list[dict]:
+    """Dispatch by extension: real code bodies, docs sections, shell blocks."""
+    suffix = path.suffix.lower()
+    if suffix == ".py":
+        return _chunk_python(path, root)
+    if suffix == ".md":
+        return _chunk_markdown(path, root)
+    if suffix == ".sh":
+        return _chunk_shell(path, root)
+    return []
+
+
+def _sha(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _read_manifest(out_dir: Path) -> dict:
+    try:
+        return json.loads(
+            (out_dir / "manifest.json").read_text(encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def _old_cache(out_dir: Path, model_key: str, expected_model: str,
+               emb_name: str, text_limit: int | None = None
+               ) -> tuple[list[str], list]:
     import numpy as np
+    import pandas as pd
+
+    mani = _read_manifest(out_dir)
+    if mani.get(model_key) != expected_model:
+        return [], []
+    try:
+        old_df = pd.read_parquet(out_dir / "chunks.parquet")
+        old_embs = np.load(out_dir / emb_name)
+    except Exception:  # noqa: BLE001
+        return [], []
+    if len(old_df) != len(old_embs):
+        return [], []
+    texts = [str(t)[:text_limit] if text_limit else str(t)
+             for t in old_df["text"]]
+    return [_sha(t) for t in texts], list(old_embs)
+
+
+def _embed(rows: list[dict], model, old_hashes: list[str], old_vecs: list,
+           prompt_name: str | None, text_limit: int | None = None) -> tuple:
+    import numpy as np
+
+    texts = [(r["text"][:text_limit] if text_limit else r["text"])
+             for r in rows]
+    hashes = [_sha(t) for t in texts]
+    cache = {h: v for h, v in zip(old_hashes, old_vecs)}
+    missing = [i for i, h in enumerate(hashes) if h not in cache]
+    dim = 0
+    if missing:
+        new_texts = [texts[i] for i in missing]
+        try:
+            encoded = model.encode(new_texts, normalize_embeddings=True,
+                                   prompt_name=prompt_name, batch_size=32)
+        except (TypeError, ValueError):
+            encoded = model.encode(new_texts, normalize_embeddings=True,
+                                   batch_size=32)
+        encoded = np.asarray(encoded, dtype="float32")
+        dim = int(encoded.shape[1])
+        for j, orig in enumerate(missing):
+            cache[hashes[orig]] = encoded[j]
+    elif old_vecs:
+        dim = int(old_vecs[0].shape[0])
+    if not dim:
+        raise RuntimeError("embedding dimension unavailable")
+    embs = np.empty((len(rows), dim), dtype="float32")
+    for i, h in enumerate(hashes):
+        embs[i] = cache[h]
+    return embs, dim, len(rows) - len(missing), len(missing)
+
+
+def _persist_index(embs, out_dir: Path, faiss_name: str, npy_name: str) -> bool:
+    import numpy as np
+
+    np.save(out_dir / npy_name, embs)
+    try:
+        import faiss
+
+        index = faiss.IndexFlatIP(embs.shape[1])
+        index.add(embs)
+        faiss.write_index(index, str(out_dir / faiss_name))
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def build_index(root: str | Path, out_dir: str | Path) -> dict:
+    """Embed repository code/docs with fast + precision models and persist.
+
+    English: Writes chunks.parquet, embeddings.npy + code_index.faiss
+    (fast) and embeddings_precision.npy + code_index_precision.faiss
+    (precision, when available) and manifest.json under out_dir.
+    pt-BR: Escreve chunks.parquet, índices rápido e preciso (quando
+    disponível) e manifest.json em out_dir.
+    """
     import pandas as pd
 
     root = Path(root)
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    rows = []
-    for py in sorted(root.rglob("*.py")):
-        if "__pycache__" in py.parts:
-            continue
-        rows.extend(_chunk_file(py, root))
+    files = _collect_files(root)
+    rows: list[dict] = []
+    for f in files:
+        rows.extend(_chunk_file(f, root))
     if not rows:
-        return {"chunks": 0}
+        return {"chunks": 0, "files": 0}
 
-    # Tentativa de carregar cache incremental anterior
-    cached_vecs: dict[str, np.ndarray] = {}
-    old_parquet = out_dir / "chunks.parquet"
-    old_npy = out_dir / "embeddings.npy"
-    if old_parquet.exists() and old_npy.exists():
+    old_fast_h, old_fast_v = _old_cache(
+        out_dir, "model", MODEL_ID, "embeddings.npy")
+    fast_embs, fast_dim, fast_hits, fast_misses = _embed(
+        rows, _get_model(MODEL_ID), old_fast_h, old_fast_v, None)
+    fast_faiss = _persist_index(
+        fast_embs, out_dir, "code_index.faiss", "embeddings.npy")
+
+    precision_dim = None
+    precision_faiss = False
+    precision_chunks = 0
+    prec_hits = prec_misses = 0
+    precision_rows = [i for i, r in enumerate(rows) if r["kind"] != "doc"]
+    if PRECISION_ENABLED and PRECISION_MODEL_ID and precision_rows:
         try:
-            old_df = pd.read_parquet(old_parquet)
-            old_embs = np.load(old_npy)
-            if len(old_df) == len(old_embs):
-                for idx, row in old_df.iterrows():
-                    th = hashlib.sha256(str(row["text"]).encode("utf-8")).hexdigest()
-                    cached_vecs[th] = old_embs[idx]
-        except Exception:  # noqa: BLE001
-            cached_vecs.clear()
+            import numpy as np
 
-    # Identificar chunks novos vs cacheados
-    row_hashes = [hashlib.sha256(r["text"].encode("utf-8")).hexdigest() for r in rows]
-    missing_indices = [i for i, h in enumerate(row_hashes) if h not in cached_vecs]
+            prec_rows = [rows[i] for i in precision_rows]
+            old_p_h, old_p_v = _old_cache(
+                out_dir, "precision_model", PRECISION_MODEL_ID,
+                "embeddings_precision.npy",
+                text_limit=_PRECISION_TEXT_LIMIT)
+            prec_embs, precision_dim, prec_hits, prec_misses = _embed(
+                prec_rows, _get_model(PRECISION_MODEL_ID), old_p_h, old_p_v,
+                "document", text_limit=_PRECISION_TEXT_LIMIT)
+            precision_faiss = _persist_index(
+                prec_embs, out_dir, "code_index_precision.faiss",
+                "embeddings_precision.npy")
+            np.save(out_dir / "precision_row_indices.npy",
+                    np.asarray(precision_rows, dtype="int64"))
+            precision_chunks = len(prec_rows)
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("precision index disabled (%s): %s",
+                           PRECISION_MODEL_ID, exc)
+            precision_dim = None
+            precision_chunks = 0
+            for name in ("embeddings_precision.npy",
+                         "code_index_precision.faiss",
+                         "precision_row_indices.npy"):
+                try:
+                    (out_dir / name).unlink()
+                except OSError:
+                    pass
 
-    if missing_indices:
-        model = _get_model()
-        new_texts = [rows[i]["text"] for i in missing_indices]
-        encoded = model.encode(new_texts, normalize_embeddings=True)
-        encoded = np.asarray(encoded, dtype="float32")
-        dim = int(encoded.shape[1])
-        for idx_in_new, orig_idx in enumerate(missing_indices):
-            cached_vecs[row_hashes[orig_idx]] = encoded[idx_in_new]
-    else:
-        # Nenhum chunk novo/modificado
-        if cached_vecs:
-            dim = next(iter(cached_vecs.values())).shape[0]
-        else:
-            model = _get_model()
-            dim = 384
-
-    # Monta matriz final preservando ordem
-    embs = np.empty((len(rows), dim), dtype="float32")
-    for i, h in enumerate(row_hashes):
-        embs[i] = cached_vecs[h]
-
-    df = pd.DataFrame([{k: r[k] for k in ("path", "kind", "name", "text")} for r in rows])
+    df = pd.DataFrame(
+        [{k: r[k] for k in ("path", "kind", "name", "text")} for r in rows])
     df.to_parquet(out_dir / "chunks.parquet", index=False)
-    np.save(out_dir / "embeddings.npy", embs)
-
-    used_faiss = False
-    try:
-        import faiss
-
-        index = faiss.IndexFlatIP(embs.shape[1])
-        index.add(embs)
-        faiss.write_index(index, str(out_dir / "code_index.faiss"))
-        used_faiss = True
-    except Exception:  # noqa: BLE001, S110
-        pass
 
     manifest = {
         "model": MODEL_ID,
         "chunks": len(rows),
-        "dim": int(embs.shape[1]),
-        "faiss": used_faiss,
-        "incremental_hits": len(rows) - len(missing_indices),
-        "incremental_misses": len(missing_indices),
+        "files": len(files),
+        "dim": int(fast_dim),
+        "faiss": fast_faiss,
+        "incremental_hits": fast_hits,
+        "incremental_misses": fast_misses,
+        "precision_model": PRECISION_MODEL_ID if precision_dim else None,
+        "precision_dim": int(precision_dim) if precision_dim else None,
+        "precision_faiss": precision_faiss,
+        "precision_chunks": precision_chunks,
+        "precision_text_limit": _PRECISION_TEXT_LIMIT,
+        "precision_rows": "precision_row_indices.npy",
+        "precision_incremental_hits": prec_hits,
+        "precision_incremental_misses": prec_misses,
+        "root": str(root),
+        "excluded": "secret paths + " + ", ".join(sorted(_SKIP_DIRS)),
+        "built_utc": datetime.now(UTC).isoformat(),
     }
-    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2))
-    global _INDEX, _LOADED_DIR
-    _INDEX, _LOADED_DIR = None, None
+    (out_dir / "manifest.json").write_text(
+        json.dumps(manifest, indent=2), encoding="utf-8")
+    global _INDEX, _PRECISION_INDEX, _PRECISION_ROWS, _LOADED_DIR
+    _INDEX, _PRECISION_INDEX, _PRECISION_ROWS, _LOADED_DIR = None, None, None, None
     return manifest
 
 
-_LOADED_DIR: tuple[Path, float] | None = None
-
-
 def _load(out_dir: str | Path) -> bool:
-    """Load persisted index into memory (cached per out_dir + mtime).
-
-    English: Returns False when the index files don't exist — callers
-    degrade to empty results instead of crashing (audit D2/D3). The
-    cache key includes chunks.parquet's mtime so an in-place rebuild
-    is picked up without restarting the consumer.
-    pt-BR: Retorna False quando os arquivos do índice não existem —
-    callers degradam para resultados vazios em vez de quebrar. A chave
-    do cache inclui o mtime do chunks.parquet, então um rebuild no
-    lugar é percebido sem reiniciar o consumidor.
-    """
-    global _INDEX, _ROWS, _LOADED_DIR
+    """Load fast + precision indexes into memory (cached per parquet mtime)."""
+    global _INDEX, _PRECISION_INDEX, _PRECISION_ROWS, _ROWS, _LOADED_DIR
     import numpy as np
     import pandas as pd
 
     out_dir = Path(out_dir)
-    mani = out_dir / "chunks.parquet"
+    parquet = out_dir / "chunks.parquet"
     try:
-        stamp = (out_dir, mani.stat().st_mtime)
+        stamp = (out_dir, parquet.stat().st_mtime)
     except OSError:
         return False
     if _INDEX is not None and _LOADED_DIR == stamp:
         return True
-    _ROWS = pd.read_parquet(out_dir / "chunks.parquet").to_dict("records")
+    _ROWS = pd.read_parquet(parquet).to_dict("records")
     try:
         import faiss
 
-        _INDEX = ("faiss", faiss.read_index(str(out_dir / "code_index.faiss")))
+        _INDEX = ("faiss", faiss.read_index(
+            str(out_dir / "code_index.faiss")))
     except Exception:  # noqa: BLE001
         if not (out_dir / "embeddings.npy").exists():
             _INDEX = None
             return False
         _INDEX = ("numpy", np.load(out_dir / "embeddings.npy"))
+
+    _PRECISION_INDEX = None
+    _PRECISION_ROWS = None
+    if _read_manifest(out_dir).get("precision_model"):
+        try:
+            rows_idx = np.load(out_dir / "precision_row_indices.npy")
+        except Exception:  # noqa: BLE001
+            rows_idx = None
+        if rows_idx is not None:
+            try:
+                import faiss
+
+                prec = faiss.read_index(
+                    str(out_dir / "code_index_precision.faiss"))
+                if prec.ntotal == len(rows_idx):
+                    _PRECISION_INDEX = ("faiss", prec)
+                    _PRECISION_ROWS = rows_idx
+            except Exception:  # noqa: BLE001
+                prec_npy = out_dir / "embeddings_precision.npy"
+                if prec_npy.exists():
+                    embs = np.load(prec_npy)
+                    if len(embs) == len(rows_idx):
+                        _PRECISION_INDEX = ("numpy", embs)
+                        _PRECISION_ROWS = rows_idx
     _LOADED_DIR = stamp
     return True
 
 
-def search(query: str, out_dir: str | Path, k: int = 5) -> list[dict]:
-    """Semantic search over the code corpus.
+def _encode_query(model, query: str, prompt_name: str | None):
+    try:
+        return model.encode([query], normalize_embeddings=True,
+                            prompt_name=prompt_name).astype("float32")
+    except (TypeError, ValueError):
+        return model.encode([query], normalize_embeddings=True).astype("float32")
 
-    English: Returns top-k chunks with path/name/score.
-    pt-BR: Retorna top-k chunks com path/name/score.
-    """
+
+def _top_pairs(store, query_vec, k: int) -> list[tuple[int, float]]:
     import numpy as np
 
+    kind, data = store
+    if kind == "faiss":
+        scores, idx = data.search(query_vec, k)
+        return [(int(i), float(s)) for i, s in zip(idx[0], scores[0])]
+    sims = data @ query_vec[0]
+    top = np.argsort(-sims)[:k]
+    return [(int(i), float(sims[i])) for i in top]
+
+
+def search(query: str, out_dir: str | Path, k: int = 5) -> list[dict]:
+    """Hybrid semantic search (fast 384D + precision 768D via RRF).
+
+    Returns top-k chunks with path/name/score (best cosine observed) and
+    an `rrf` fusion score. Falls back to fast-only when the precision
+    index is unavailable.
+    """
     if not _load(out_dir):
         return []
-    q = _get_model().encode([query], normalize_embeddings=True).astype("float32")
+    candidates = max(k * 3, k)
+    fast_pairs = _top_pairs(
+        _INDEX, _encode_query(_get_model(MODEL_ID), query, None), candidates)
+    fused: dict[int, float] = {}
+    best: dict[int, float] = {}
+    for rank, (i, s) in enumerate(fast_pairs):
+        fused[i] = 1.0 / (60 + rank + 1)
+        best[i] = max(best.get(i, -1.0), s)
+    if _PRECISION_INDEX is not None:
+        try:
+            prec_q = _encode_query(
+                _get_model(PRECISION_MODEL_ID), query, "query")
+            for rank, (i, s) in enumerate(
+                    _top_pairs(_PRECISION_INDEX, prec_q, candidates)):
+                row_i = (int(_PRECISION_ROWS[i])
+                         if _PRECISION_ROWS is not None else int(i))
+                fused[row_i] = fused.get(row_i, 0.0) + 1.0 / (60 + rank + 1)
+                best[row_i] = max(best.get(row_i, -1.0), s)
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("precision search skipped: %s", exc)
 
-    kind, store = _INDEX
-    if kind == "faiss":
-        scores, idx = store.search(q, k)
-        pairs = list(zip(idx[0], scores[0]))
-    else:
-        sims = (store @ q[0])
-        top = np.argsort(-sims)[:k]
-        pairs = [(int(i), float(sims[i])) for i in top]
-
+    order = sorted(fused, key=lambda i: (-fused[i], -best.get(i, 0.0)))
     return [
-        {**_ROWS[i], "score": round(float(s), 4)}
-        for i, s in pairs
+        {**_ROWS[i],
+         "score": round(float(best.get(i, 0.0)), 4),
+         "rrf": round(float(fused[i]), 6)}
+        for i in order
         if 0 <= int(i) < len(_ROWS)
-    ]
+    ][:k]
 
 
 def index_dir() -> str:
