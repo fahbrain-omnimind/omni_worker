@@ -1,5 +1,7 @@
 # Cosmophysics Multimodal Campaign — Passive `<omni_state>` (`batch_05`) vs. Active Borromean 3a-O Cognitive Gate (`batch_06`)
 
+> **Update (`2026-12-06`)**: The full `20/20` active 3a-O campaign (`N = 10,000`: `5,000` baseline vs. `5,000` active 3a-O) is now **complete** (`+4.00 pp`, Fisher `p = 2.23 × 10⁻¹⁰`, Foil `pr_traj_initial` `p = 1.22 × 10⁻²⁷`). See [`COSMO_ERIKA_ACTIVE_3AO_N10000_FINAL_20261206.md`](COSMO_ERIKA_ACTIVE_3AO_N10000_FINAL_20261206.md).
+
 - **Date (UTC)**: 2026-12-05
 - **Rubric SHA-256 (frozen, identical across both cohorts)**: `caf3027a31c4417051536e91c85162776b214ad5789f7faf040ef88afe8ef76b` (`v2_frozen_20261205`)
 - **Runtime Stack**: `erika_gguf_server` + `llama-server` (CUDA SM_89) + `--mmproj` native vision + `vendor/llama_cb_eval.patch` (`OMNI_SERVER_MPS_BIN` / `cb_eval` spectral capture, 100% non-null)
