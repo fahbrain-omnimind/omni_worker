@@ -575,3 +575,38 @@ O plano de orquestração implementa o loop executor→juízes→auditoria com g
 - **P1**: L106-144 `compute_causal_effect` aceita listas vazias → retorna `{"error":...}` mas chamador não checa; `pooled_std` pode ser 0 → `cohens_d=0` mascara efeito.  
 - **P2**: L146-179 `validate_intervention_necessity` threshold hardcoded `0.1` (L164, L166) — não calibrável por domínio.  
 - **P2**: L185 `register_event` apenas loga; **não publica no EventBus** nem persiste em NodeDB.  
+
+
+## Batch 6 — server (5 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+Now I have all the context. Let me write the code review.
+
+---
+
+## Grupo `server` — Resumo (5 linhas)
+
+O grupo implementa dois servidores de inferência (GGUF/llama.cpp e Torch/transformers) com telemetria profunda (hidden states, atenção, MPS, music resonance). Ambos expõem contratos OpenAI-compatíveis + endpoints `/erika/*` para ativações, afeto, motor, música, steer e swap. A captura de ativações usa *sidecar* (GGUF via `cb_eval` binário; Torch via hooks de streaming) com retenção configurável e persistência em `.npz`/JSONL. `quantized_loader` e `streaming_hooks` são utilitários críticos compartilhados. Gap transversal: ausência de consumidor assíncrono para o fluxo de ativações — o ring buffer `_ACTIVATIONS` acumula mas não há *pipeline* que processe `mps_layer`, `music_feedback` ou `step_traj` em tempo real para decisão homeostática.
+
+---
+
+### 1. `src/omni_coworker/server/__init__.py`
+
+| Item | Detalhe |
+|------|---------|
+| **P2** L9 | `__all__` exporta apenas `erika_torch_server`; `erika_gguf_server` fica invisível para `from omni_coworker.server import *` — quebra descoberta de API. |
+| **Sensor/Bus** | N/A (arquivo de exportação apenas). |
+| **Melhoria** | Adicionar `"erika_gguf_server"` a `__all__` e, opcionalmente, `quantized_loader`, `streaming_hooks` para uso interno. |
+| **Cruzamento** | [INTERPRETAÇÃO] Reflete a assimetria de *retenção terciária* (livro §18/§470): o Torch é tratado como "cérebro canônico" e o GGUF como *fallback*, sem paridade de exposição. |
+
+---
+
+### 2. `src/omni_coworker/server/erika_gguf_server.py`
+
+| Item | Detalhe |
+|------|---------|
+| **P0** L172–173 | `_query_vram_gb()` retorna `(used, used)` em vez de `(used, total)` — `/health` reporta `vram_reserved_gb` igual a `vram_gb`, mascarando pressão real. |
+| **P1** L353–359 | `_capture_matrices_and_emit()` usa `prev_mtime_ns` para deduplicar, mas `_mps_bin_mtime_ns()` lê `_SERVER_MPS_BIN` (global) enquanto `main()` redefine `_SERVER_MPS_BIN`/`_SERVER_STEER_BIN` por porta (L749–750). Se múltiplas instâncias rodarem, *race* de mtime causa *drop* silencioso de ativações. |
+| **P1** L703 | Stream: `_capture_matrices_and_emit()` chamado **após** esgotar o generator (`yield from resp`), mas `prev_mtime` capturado **antes** do request (L682). Janela de *race*: geração rápida pode sobrescrever `.bin` antes da leitura → ativação perdida. |
+| **P2** L240–313 | `_compute_mps_from_vecs()` replica lógica de `erika_torch_server._compute_motor_and_mps_telemetry()` (SVD, chi_eff, PR_traj, contract_drift) — divergência numérica entre backends (ex.: `d1` fatoração vs. `math.isqrt`). |
+| **Sensor/Bus** | Tópico `music_feedback` emitido em `act` (L400) mas **sem consumidor** — `ContinuousFrequencyInjector.update_from_activation()` roda *in-process* apenas; não há barramento que propague para daemon de homeostase ou scheduler de swap. |
