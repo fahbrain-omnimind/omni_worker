@@ -241,13 +241,8 @@ def extract_spectral_stream_from_parquet(
         # confiança última é constante, não vem do caller.
         if not root.is_relative_to(repo_root):
             raise ValueError(f"allowed_root outside repository: {root}")
-        # CodeQL path-injection: normpath + contenção por prefixo sobre
-        # base já resolvida — absoluto e ".." são rejeitados.
-        base = str(root)
-        candidate = os.path.normpath(
-            os.path.join(base, os.fspath(parquet_source)))
-        p = Path(candidate).resolve()
-        if not (str(p) == base or str(p).startswith(base + os.sep)):
+        p = (root / Path(os.fspath(parquet_source))).resolve()
+        if not p.is_relative_to(root):
             raise ValueError(f"Parquet path escapes allowed directory: {root}")
         if not p.is_file():
             raise ValueError(f"Parquet file not found: {p}")
