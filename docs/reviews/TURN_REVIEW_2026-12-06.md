@@ -540,3 +540,38 @@ O grupo `agency` compõe o plano de agência do OmniMind: teleologia endógena, 
 
 ---
 
+
+
+## Batch 5 — orchestration (5 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+## Grupo `orchestration` — Resumo (5 linhas)
+
+O plano de orquestração implementa o loop executor→juízes→auditoria com governança aditiva (trust, quarantine, rollback, circuit-breaker) e um swap-scheduler VRAM-aware. A arquitetura é coesa mas **o barramento de eventos é write-only**: múltiplos sensores (VRAM, modulação, trust, circuit-breaker) publicam/consomem campos parciais e **nenhum tópico tem consumidor registrado**. Persistência R2 existe mas com fallbacks silenciosos (S110). O causal_engine valida intervenção mas não está wired à governance. Há race conditions no singleton TrustSystem e no lock fcntl (Unix-only).
+
+---
+
+### src/omni_coworker/orchestration/__init__.py
+- **Riscos**: Nenhum (apenas re-export).  
+- **Gap sensor/bus**: `__all__` expõe `EventBus` mas nenhum consumidor é registrado aqui.  
+- **Melhoria**: Adicionar `get_orchestration_health()` que verifica se EventBus tem handlers e TrustSystem carrega.  
+- **Cruzamento**: [DADO] Segue padrão de façade do livro_vfinal.md §3.2 (módulos coesos com API mínima).
+
+---
+
+### src/omni_coworker/orchestration/agent_orchestrator.py
+- **P0**: L224-228 VRAM probe `soma.probe` falha silenciosamente → `vram_tight=False` mascarando pressão real.  
+- **P1**: L231-235 `pc.post("/erika/unload")` sem verificação de sucesso; se falhar, peer continua loaded e OOM risco.  
+- **P1**: L615-634 Governance wiring (trust, EventBus, witness) todo em `try/except: pass` → falhas de instrumentação não observadas.  
+- **P2**: L188-192 `latest_modulation()` retorna `regime`, `swap_threshold_delta`, `cycle_id` mas só `recommendation` consumido.  
+- **P2**: L555-560 Segundo `latest_modulation()` no loop — `prompt_suffix` usado, `regime`/`swap_threshold_delta` ignorados.  
+- **Gap sensor/bus**: VRAM probe, trust events, witness hashes, cascade scars — todos produzidos, **zero consumidos** no EventBus.  
+- **Melhoria**: Publicar `orchestrator.iteration` com payload completo (VRAM, regime, trust_delta, consensus, audit_score) no EventBus; registrar handler que alerte se `trust < 0.3`.  
+- **Cruzamento**: [INTERPRETAÇÃO] Loop feedback com "cascade_reset" espelha neuro_system_engineering_mathematics/txt §4.3 (homeostase por mudança de estratégia, não retry cego).
+
+---
+
+### src/omni_coworker/orchestration/causal_engine.py
+- **P1**: L106-144 `compute_causal_effect` aceita listas vazias → retorna `{"error":...}` mas chamador não checa; `pooled_std` pode ser 0 → `cohens_d=0` mascara efeito.  
+- **P2**: L146-179 `validate_intervention_necessity` threshold hardcoded `0.1` (L164, L166) — não calibrável por domínio.  
+- **P2**: L185 `register_event` apenas loga; **não publica no EventBus** nem persiste em NodeDB.  
