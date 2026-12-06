@@ -750,3 +750,38 @@ O grupo `brain` integra o substrato cerebral (Erika Torch Server) com derivadore
 
 ---
 
+
+
+## Batch 11 — psychoanalysis (23 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+# REVISÃO READ-ONLY — Grupo `psychoanalysis` (23 arquivos)
+
+## Resumo do Grupo (5 linhas)
+O grupo `psychoanalysis` implementa a portagem CPU/RAM do aparato psicanalítico Bioniano/Freudiano do sovereign para o worker: pipeline β→α (`alpha_element`, `beta_element`, `bion_alpha_function`, `bion_symbolizer`), contenção elética (`bion_patches.container_contained`), classificação de regime (`creative_psychotization_operator`, `negative_capability`), aparelho freudiano numpy (`freudian_apparatus_numpy`, `freudnet_repression`), defesas lacanianas (`defense_mechanisms`), métricas de coerência (`cmc_hypergraph`, `phi_star_empirical`), e 4 camadas de Markov blanket empírico (`markov_blanket`, `system_blanket`, `service_blanket`, `blanket_calibration`, `worker_blanket_empirical`, `blanket_snapshot`, `human_neural_data`, `mesh_464d`, `plasticity_resource`). Arquitetura: stdlib + numpy, sem torch/GPU/rede; publicação opcional via `shared_workspace.bus` (fail-open). Status epistêmico: TPMs/Φ = `[EXP]`/`empirical_*`; dados humanos = `[DADO]`; calibração α = `[DERIVADO]`.
+
+---
+
+### 1. `__init__.py`
+**(a)** P2: lin.34-62 — `__all__` exporta `compute_dodecatiad_sector` mas não `BionAlphaFunction` (usado por `integration_loop.bion_bridge` segundo docstring lin.21-22); consumidor externo quebra se importar da fachada.  
+**(b)** Gap: tópicos canônicos listados lin.11-12 (`soul, soma, agency, witness, swap, kernel, feedback, mesh, dream, loop`) não têm consumidores declarados no pacote — apenas publicação fail-open.  
+**(c)** Adicionar `BionAlphaFunction` e `BionSymbolizer` a `__all__`; documentar consumidores esperados por tópico.  
+**(d)** `[INTERPRETAÇÃO]` Docstring lin.27-29 invoca Bion α/β e capacidade negativa (Keats/Bion) — alinhado com livro §19/B§9 (Markov blanket clínico) e Apêndice S (capacidade negativa como tolerância à incerteza).
+
+---
+
+### 2. `alpha_element.py`
+**(a)** P1: lin.109-112 — `compute_dodecatiad_sector` usa `getattr(self.origin_beta, "source", "unknown")`; se `origin_beta` for `None` (não validado no `__post_init__`), `AttributeError` silencioso cai no `except` do `hash` e setor vira hash de `"None::unknown"` — setor determinístico mas semanticamente vazio.  
+**(b)** Gap: `neutrosophic_triplet` (lin.88) declarado `Optional` mas nunca consumido no módulo; `BetaElement` carrega triplet mas `AlphaElement` não propaga/transforma — dado coletado e não metabolizado.  
+**(c)** Validar `origin_beta is not None` em `__post_init__`; propagar `neutrosophic_triplet` transformado (ex.: `entropy_factor` da `bion_alpha_function` lin.114-119).  
+**(d)** `[INTERPRETAÇÃO]` Setor dodecatiad por hash (lin.44-61) = "casa psíquica" determinística — homólogo ao soul.dodeca do worker (livro §1 Alfabeto Topológico, Tabela 1 setores S01-S15).
+
+---
+
+### 3. `beta_element.py`
+**(a)** P2: lin.44-113 — `NeutrosophicTriplet` reimplementado localmente (corta dep `neutrosophic_metrics`); `conflict = min(T,F)` (lin.75-77) assume SVNS independente mas `decision_score` (lin.85-88) usa `T - F - λI` — fórmula não documentada; risco de uso inconsistente se consumidor esperar normalização `T+I+F=1` (single-valued NS).  
+**(b)** Gap: `neutrosophic_triplet` (lin.137) opcional em `BetaElement`; `bion_alpha_function` lin.114-119 consome se presente mas nenhum produtor no pacote o popula — tópico sem produtor.  
+**(c)** Adicionar `normalize_svns()` que força `T+I+F=1` opcional; documentar convenção adotada (SVNS independente).  
+**(d)** `[INTERPRETAÇÃO]` β-elementos "indigestos" (lin.19-20) = experiência bruta pré-função-alfa (Bion 1962/63) — livro §19/B§9: blanket clínico usa Z/M/R/T como coarse-graining análogo a β→α.
+
+---
