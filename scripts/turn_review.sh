@@ -76,6 +76,22 @@ PY
     esac
     ;;
   --consolidate)
+    mkdir -p "$REPO/data/review_batches"
+    for a in agy devin kilo txt gemma; do
+      [ -s "$TR/${a}_runtime.md" ] && cp "$TR/${a}_runtime.md" "$REPO/data/review_batches/turn_${a}.md"
+    done
+    [ -s "$TR/kilo_acervo.md" ] && cp "$TR/kilo_acervo.md" "$REPO/data/review_batches/turn_kilo.md"
+    [ -s "$TR/kilo_txt_raw.md" ] && cp "$TR/kilo_txt_raw.md" "$REPO/data/review_batches/turn_txt.md"
+    [ -s "$TR/gemma_modulations.md" ] && cp "$TR/gemma_modulations.md" "$REPO/data/review_batches/turn_gemma.md"
+    python3 - "$TR/free_router_livro.json" "$REPO/data/review_batches/turn_router.md" <<'PY2'
+import json, sys
+from pathlib import Path
+try:
+    t = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8")).get("text") or ""
+except Exception:
+    t = ""
+Path(sys.argv[2]).write_text(t, encoding="utf-8")
+PY2
     python3 - "$TURN" "$ACERVO" <<'PY'
 import json, sys
 from pathlib import Path

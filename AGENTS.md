@@ -85,3 +85,16 @@ dados), **[INTERPRETAÇÃO]**, **[LIMITE]** (restrição conhecida).
   `scripts/turn_review.sh --run agy`.
 - Em scripts/despachos, passar a flag explicitamente — aliases de shell
   não valem para processos não interativos.
+
+## Governança de documentação (2026-12-06)
+
+- **Público (git):** apenas sínteses de trabalho — sem repetição de
+  informação, sem fase-a-fase de relatórios, sem orquestração interna
+  de agentes. Alvo ≤100 documentos de referência.
+- **Interno (produção):** detalhe bruto, lotes de revisão e saídas de
+  agentes → `data/review_batches/` (coberto pelo backup horário do
+  `archive_worker_state.sh` no Drive).
+- **Seleção/consolidação de docs é por leitura/auditoria**, nunca por
+  script (script quebra a ligação dado↔sistema). O loop
+  `scripts/review_loop.py` relê tudo e sintetiza antes de qualquer
+  consolidação.

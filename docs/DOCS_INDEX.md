@@ -69,9 +69,7 @@ Machine Public Soul (SSE + UI bilíngue).
 | [OW-STU-004 — Gemma-4 Battery Inventory](studies/GEMMA4_BATTERY_INVENTORY.md) | Inventário de baterias Gemma-4 (HF datasets + local) |
 | [OW-STU-005 — Canonical Zenodo Papers Map](studies/CANONICAL_ZENODO_PAPERS_MAP.md) | MPS Bridge + Teoria Psico-Afetiva → omni_worker |
 | [OW-STU-006 — Gemma-4 Diagnostic Replication](studies/GEMMA4_DIAG_REPLICATION.md) | Bateria executiva sobre os brains Gemma online |
-| [OW-STU-008a — Metacognition & Lacanian Drive](design/OW-STU-008a_metacognition_lacanian.md) | Cadeia pulsional Lacaniana em escala de worker |
-| [OW-STU-008b — Psycho Psychology Narrative](design/OW-STU-008b_psycho_psychology_narrative.md) | Integração narrativa psicanalítica |
-| [OW-STU-009 — Activations as Beta](design/OW-STU-009_activations_as_beta.md) | Ativações do modelo como elementos beta de Bion |
+| [OW-STU-008 — Psychoanalytic Frame](design/OW-STU-008_psychoanalytic_frame.md) | Frame psicanalítico consolidado (008a metacognição/Lacan + 008b narrativa + 009 ativações-como-beta de Bion) |
 | [OW-STU-010 — Phi Inside Model](design/OW-STU-016_iit_gwt_measurement_audit.md) | merged → OW-STU-016 |
 | ~~OW-STU-011~~ — removido (estudo abandonado, arquivado em data/docs_archive) | — |
 | [OW-STU-012 — Dendritic Pendencies](design/OW-STU-019_mps_dendritic_coupling_study.md) | merged → OW-STU-019 |

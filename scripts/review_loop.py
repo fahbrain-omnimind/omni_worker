@@ -29,7 +29,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 TRACKER = REPO / "docs/reviews/review_coverage.json"
-BATCH_DIR = REPO / "docs/reviews/batches"
+BATCH_DIR = REPO / "data/review_batches"  # interno: entra no backup Drive horário
 TURN = REPO / "docs/reviews/TURN_REVIEW_2026-12-06.md"
 ACERVO = REPO / "docs/reviews/ACERVO_SYNTHESIS_2026-12-06.md"
 MODEL = os.getenv("REVIEW_MODEL",
@@ -184,9 +184,10 @@ def _append_ledger(kind: str, n: int, group: str, batch_path: Path,
                    files: list[str]) -> None:
     ledger = TURN if kind != "corpus" else ACERVO
     txt = batch_path.read_text(encoding="utf-8", errors="replace")
-    compact = "\n".join(txt.splitlines()[:70])
+    compact = "\n".join(txt.splitlines()[:30])
     head = (f"\n\n## Batch {n} — {group} ({len(files)} arquivos)\n"
-            f"**[DADO]** saída completa: `{batch_path.relative_to(REPO)}`\n\n"
+            f"**[DADO]** síntese do lote; bruto em `data/review_batches/` "
+            f"(backup Drive horário)\n\n"
             + compact + "\n")
     with open(ledger, "a", encoding="utf-8") as f:
         f.write(head)
