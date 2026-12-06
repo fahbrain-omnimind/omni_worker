@@ -1973,3 +1973,38 @@ O corpus `docs/design/` documenta a arquitetura psico-neuro-computacional do `om
 - **(b)** Sensor: `dendritic_morphology` (grafo 10D) **não lê ativações do Gemma** (L47); `Mesh464` usa grupo V4 (Klein-4 abstrato), **não Melanie Klein** (L165). Tópico `kernel.dendritic` e `kernel.freud10d` **não existiam** no snapshot (OW-STU-020 §2.3 os adicionou).
 - **(c)** Congelar `sector_map_versions` com ordem canônica S01..S15; rodar Estágio 1 (somente leitura) publicando **mapa de resíduo 15D por camada** antes de intervir.
 - **(d)** Cruzamento: `livro_vfinal.md` l.2101 (projeção Stiefel $P:ℝ^{368}→ℝ^{47}$), l.1848 (Procrustes/SVD) sustentam formalismo núcleo/fibra; `graph_math/math_units_papers.json` 620 unidades matemáticas. [DADO]/[DERIVADO]/[LIMITE]
+
+
+## Batch 34 — docs (24 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+Now the HERMES batch audits — reading them in batches.
+
+All 24 files read. Quick verification of referenced paths and the theoretical corpus before writing the report.
+
+Verifying the PLE suite aggregate stats against the ledger before writing the report.
+
+One more targeted check on the Borromeana doc's code claims (`get_module_state` vs `read_module_state`).
+
+# Revisão read-only — Grupo `docs` (24 arquivos)
+
+**Resumo do grupo (5 linhas):** [DADO] O grupo mistura 3 classes — experimentos PLE (3 docs), ops/runbooks (2) e consolidações de resultados/auditorias (19). Verificação cruzada com artefatos: os docs COSMO 3a-O (N=10k) e `semiotics_latest.json` conferem 100% com os JSONs canônicos; as auditorias HERMES são internamente consistentes entre si, com uma contradição factual em BATCH02; os docs PLE divergem do ledger SQLite em agregados e em cobertura `parse_ok`. Achado mais grave: os 60 `.npz` de trajetória citados nos docs PLE **não existem** em `data/monitor/activation_steps/` (60/60 ausentes) — a alegação de "rastreabilidade total" não é reproduzível localmente. OW-OPS-001 contém um erro factual de default (`OMNI_API_HOST`) e inventário de env vars desatualizado. Padrão transversal de gap: telemetria coletada sem consumidor (`mps_anomaly`, `unique_ratio`, `SinthomeLevel3b.patch_history`, `derived_*`/`raw_telemetry` do ledger PLE).
+
+---
+
+## Experiments (PLE)
+
+### `docs/experiments/EXP_PLE_SUITE_HIDDEN_STATE_AFFECT.md`
+- **(a)** P1 [DADO]: agregados §2 não reproduzem do ledger canônico — doc: baseline `176.18`/injetado `216.75` (Δ+23.02%); `ple_battery_results.sqlite`: `177.71`/`216.28` (Δ+21.7%). P2: "100% `parse_ok`" é falso — ledger tem `parse_ok=0` em 2/60 e `ple_score=0.0` em 60/60.
+- **(b)** As 60 trajetórias `.npz` citadas estão **ausentes** de `data/monitor/activation_steps/` [DADO] — persistência alegada não verificável.
+- **(c)** Recomputar §2 via script do sqlite e anexar contagem/hash; definir destino de arquivamento dos `.npz` (HF/Drive) ou declarar perda.
+- **(d)** [INTERPRETAÇÃO] Métricas espectrais (χ_eff, entropia SVD) dialogam com a codificação hiperdimensional do livro_vfinal (Apêndice A.5, Predição 5 — HDC 8192D bipolar).
+
+### `docs/experiments/EXP_PLE_WIND_DIAPHRAGM_HIDDEN_STATE_AFFECT.md`
+- **(a)** P2 [DADO]: mesma tarefa `wind-diaphragm-shear` diverge do doc SUITE (aqui `222.01/202.66` vs suite `132.84/155.07`) — execuções distintas (00:38 vs 01:33) sem reconciliação; "43 camadas" NÃO LOCALIZADO no doc/código.
+- **(b)** `PLE Combined Score = 0.0000` nas duas condições — coletado mas sem consumidor de decisão (só `parse_ok` importa).
+- **(c)** Incluir `run_id`/timestamp por execução e link direto à linha do ledger; declarar execução canônica.
+- **(d)** Injeção (Φ,Ψ,σ,ε) ↔ quadrupla `soul_*`/`c_soma` do OmniMind (livro_vfinal, camada neuro-correlata).
+
+### `docs/experiments/ple_physical_engineering_evaluation_en.md`
+- **(a)** P1: herda as divergências ledger↔doc do item anterior (`parse_ok` "100%" vs 58/60; `ple_score` todo zero; `.npz` ausentes). P2: tabela §2 é duplicata manual do doc PT — risco de drift.

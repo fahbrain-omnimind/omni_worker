@@ -1798,3 +1798,78 @@ O estudo apresenta a geração de um conjunto de dados aprimorado de fatores de 
 *   **Cross-Frequency Coupling (CFC):** Mecanismo de sincronização de fase entre frequências distintas.
 *   **Código Theta-Gamma:** Onde ciclos de gamma codificam itens individuais e a fase da onda theta organiza esses itens sequencialmente (ex: memória de trabalho/WM).
 *   **Hierarquia de Informação:** Theta (frequência lenta) atua no controle/organização; Gamma (frequência rápida) reflete a experiência sensorial e memorização.
+
+
+### Corpus Card — `Ultrasound-neuromodulation--planning-and-val_2024_Current-Opinion-in-Behavio.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Ultrasound-neuromodulation--planning-and-val_2024_Current-Opinio_64b4f0c5.md`
+
+### Síntese de Literatura: Neuromodulação por Ultrassom (FUS)
+
+**1. Tema & Tese**
+`[DADO]` O artigo revisa o estado da arte da neuromodulação por ultrassom focalizado transcraniano (FUS) em humanos. A tese central foca na necessidade crítica de **planejamento e validação** precisos para superar barreiras físicas (crânio) e garantir a segurança/eficácia, movendo o campo da experimentação para aplicações clínicas padronizadas.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Desafios de Propagação:** Espalhamento (*scattering*), reflexão e absorção sonora no crânio.
+*   **Sistemas de Coordenadas:** Integração entre espaço físico, espaço da imagem, espaço do rastreador (*tracker*) e espaço do ultrassom.
+*   **Métrica de Precisão (TRE):** O *Target Registration Error* (Erro de Registro do Alvo) é inversamente proporcional ao número de pontos de referência (*fiducials*), seguindo a relação $TRE \propto 1/N$.
+
+
+### Corpus Card — `An-experimentally-informed-model-of-meso-scale-architecture-of-Ce_2026_Acta-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/An-experimentally-informed-model-of-meso-scale-architecture-of-C_5edf5d57.md`
+
+### Síntese de Literatura: Arquitetura Meso-escala de $CeO_2$
+
+**1. Tema & Tese**
+`[DADO]` O estudo apresenta um modelo de modelagem cristalográfica para descrever a arquitetura de escala mesoscópica de catalisadores hierárquicos de $CeO_2$ decorados com Ru e dopados com Co. A tese central é que a hierarquia estrutural (derivada do precursor $Ce(HCOO)_3$) cria canais de difusão rápida e expõe facetas (110) de alta atividade, otimizando o compromisso entre atividade catalítica e estabilidade/regeneração.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Escala Mesoscópica:** Regime entre o molecular (DFT) e o bulk (mecânica de contínuos), abrangendo interfaces de grãos, porosidade e transferência de massa.
+*   **Métricas de Desempenho:** $T_{50} = 130^\circ\text{C}$ (temperatura de conversão de 50%) e $E_a = 33\text{ kJ/mol}$ (energia de ativação).
+*   **Mecanismo de Textura:** "Ajuste geométrico" (*geometric fitting*) entre os motivos estruturais do precursor e o cristal final, gerando dissimilaridade que resulta em porosidade.
+
+
+### Corpus Card — `Beyond-averaging---H--a-chemical-heterogeneity-descriptor-for-s_2026_Acta-Ma.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Beyond-averaging---H--a-chemical-heterogeneity-descriptor-for-s_9211a61e.md`
+
+### Síntese de Literatura: Descriptor de Heterogeneidade Química ($\delta_H$)
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe o $\delta_H$ (dispersão normalizada das entalpias de mistura binárias) como um novo descritor adimensional para prever a formação de microestruturas de fase única em ligas multicomponentes (MCA) e ligas de alta entropia (HEA). A tese central é que descritores clássicos (como $\Omega$ e $\Delta H_{mix}$) falham por utilizarem médias ponderadas que mascaram interações químicas extremas (atrativas vs. repulsivas), enquanto o $\delta_H$ quantifica a heterogeneidade interna dessas interações.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **$\delta_H$ (Descriptor Proposto):** Mede a dispersão das entalpias de mistura entre pares de elementos.
+*   **Critério de Estabilidade:** $\delta_H \leq 1.1$ (a heterogeneidade não deve exceder 1.1x a energia térmica média na temperatura de solidificação).
+*   **Parâmetro de Desajuste Atômico ($\delta$):** Utilizado em conjunto com $\delta_H$ para superar o critério de referência $\Omega - \delta$.
+
+
+### Corpus Card — `Complex-He-diffusion-pathways-induced-by-elemental-diversity-i_2026_Acta-Mat.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Complex-He-diffusion-pathways-induced-by-elemental-diversity-i_2_62b538dd.md`
+
+### Síntese de Literatura: Difusão de He em HEAs Refratários
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga as rotas de difusão de hélio (He) em ligas de alta entropia (HEAs) refratárias (MoNbTaVW) para entender a resistência à radiação em componentes de fusão nuclear. A tese central é que modelos baseados apenas em barreiras de energia médias (difusão lenta/sluggish) são insuficientes; em vez disso, a **diversidade elemental** cria caminhos de difusão altamente tortuosos que confinam o hélio localmente, permitindo o crescimento de cavidades sem necessariamente promover o transporte de longo alcance.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Tortuosidade de Trajetória:** Característica de caminhos não lineares com curtos comprimentos de passo e mudanças frequentes de direção.
+* **Confinamento de Caminho (Pathway-level confinement):** Coexistência de alta mobilidade local (crescimento de bolhas) com baixa redistribuição macroscópica.
+* **Potenciais de Poço de Energia Local:** Preferência de difusão por elementos do grupo 5 (V, Nb, Ta).
+
+
+### Corpus Card — `Corrigendum-to--Intra-regional-strain-partitioning-within-initia_2026_Acta-M.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Corrigendum-to--Intra-regional-strain-partitioning-within-initia_a17b28bc.md`
+
+### Síntese de Literatura: Corrigendum (Acta Materialia, 2026)
+
+**1. Tema & Tese**
+`[DADO]` O documento é um errata (corrigendum) referente ao estudo de partição de deformação intra-regional em aços Mn-médio. O objetivo é corrigir a representação visual e quantitativa da deformação em regiões adjacentes à interface em diferentes níveis de deformação global.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **$\epsilon_{global}$ (Deformação Global):** Valores de referência de $5.8\%$ e $10.3\%$.
+*   **Deformação na região adjacente à interface ($\epsilon_{interface}$):**
+    *   *Valor incorreto (original):* $\sim 5.6\%$ (em $\epsilon_{global} = 5.8\%$).
