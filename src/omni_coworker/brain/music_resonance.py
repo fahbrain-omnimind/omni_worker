@@ -232,8 +232,6 @@ def extract_spectral_stream_from_parquet(
             df = tbl.to_pandas()
         track_name = Path(hf_path).name
     else:
-        import os
-
         repo_root = Path(__file__).resolve().parents[3]
         root = (Path(allowed_root) if allowed_root is not None
                 else repo_root / "data").resolve()
@@ -241,15 +239,19 @@ def extract_spectral_stream_from_parquet(
         # confiança última é constante, não vem do caller.
         if not root.is_relative_to(repo_root):
             raise ValueError(f"allowed_root outside repository: {root}")
-        # CodeQL path-injection: normpath + contenção por prefixo sobre
-        # base já resolvida — absoluto e ".." são rejeitados.
-        base = str(root)
-        candidate = os.path.normpath(
-            os.path.join(base, os.fspath(parquet_source)))
-        p = Path(candidate).resolve()
-        if not (str(p) == base or str(p).startswith(base + os.sep)):
-            raise ValueError(f"Parquet path escapes allowed directory: {root}")
-        if not p.is_file():
+        source = Path(parquet_source)
+        if ".." in source.parts:
+            raise ValueError("Parquet path must not contain '..'")
+        if source.is_absolute():
+            raise ValueError("Parquet path must be relative to the allowed directory")
+        if len(source.parts) != 1:
+            raise ValueError("Parquet path must name a file directly inside the allowed directory")
+        basename = source.name
+        p = next(
+            (item for item in root.iterdir() if item.is_file() and item.name == basename),
+            None,
+        ) if root.is_dir() else None
+        if p is None or not p.is_file():
             raise ValueError(f"Parquet file not found: {p}")
         df = pd.read_parquet(p).iloc[:max_frames]
         track_name = p.name
