@@ -2398,3 +2398,153 @@ O artigo revisa o estado da arte das interfaces de conexão para montagem de inf
 *   **Abordagem:** Otimização topológica baseada em multiobjetivo.
 *   **Objetivos de Otimização:** 1) Capacidade de adaptação ao formato (adaptabilidade); 2) Rigidez de sustentação da ponta (holding stiffness).
 *   **Material:** Termoplástico de poliuretano (TPU) via impressão 3D (monolítico).
+
+
+### Corpus Card — `Quad-wing-FWMAV-with-thrust-vector-yaw-s_2026_Biomimetic-Intelligence-and-Ro.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Quad-wing-FWMAV-with-thrust-vector-yaw-s_2026_Biomimetic-Intelli_6ede5410.md`
+
+### Síntese de Literatura: Quad-wing FWMAV (2026)
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta um novo design de Micro Veículo Aéreo de Asas Batentes (FWMAV) de quatro asas que utiliza um mecanismo de manivela dupla espacial para realizar o controle de guinada (*yaw*) via vetorização de empuxo nas asas traseiras. A tese central é que a integração de controle de empuxo ativo (em vez de superfícies de arrasto) e um sistema de "sombra digital" (*digital shadow*) permite maior agilidade, manutenção de altitude em curvas e autonomia em ambientes sem GPS, superando as ineficiências energéticas de modelos tradicionais.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Mecanismo:** *Spatial dual-crank rocker mechanism* (transmissão de manivela dupla).
+*   **Estratégia de Controle:** *Active thrust-vector-based yaw steering* (vetorização de empuxo nas asas traseiras).
+*   **Arquitetura de Dados:** *Digital shadow system* para telemetria em tempo real e feedback autônomo.
+
+
+### Corpus Card — `Safe-expeditious-whole-body-control-of-mobile-man_2026_Biomimetic-Intelligen.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Safe-expeditious-whole-body-control-of-mobile-man_2026_Biomimeti_ff3c4ea5.md`
+
+### Síntese de Literatura: SEWB Control (2026)
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe o controle **Safe Expeditious Whole-Body (SEWB)** para manipuladores móveis (MM) em ambientes dinâmicos. A tese central é que a integração de **Control Barrier Functions (CBF)** com a técnica de **Adaptive Cyclic Inequality (ACI)** supera as limitações de métodos tradicionais, como o Problema de Pseudo-Equilíbrio (PEP) e a incapacidade de lidar com obstáculos de alta velocidade (ex: objetos arremessados).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **ACI (Adaptive Cyclic Inequality):** Método que incorpora a velocidade do obstáculo e o controle nominal do robô para definir restrições de segurança direcionais.
+*   **CBF-QP (Control Barrier Functions via Quadratic Programming):** Framework de otimização para garantir segurança via desigualdades lineares.
+*   **SEWB (Safe Expeditious Whole-Body):** Controlador reativo para evitar colisões externas (obstáculos) e internas (auto-colisão) em sistemas de alta dimensão.
+
+
+### Corpus Card — `Super-minimally-invasive-surgical-robot--SMIS-Robot---I_2026_Biomimetic-Inte.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Super-minimally-invasive-surgical-robot--SMIS-Robot---I_2026_Bio_6c613f5e.md`
+
+### Síntese de Literatura: SMIS-Robot (2026)
+
+**1. Tema & Tese**
+`[DADO]` O artigo revisa o estado da arte dos **Robôs de Cirurgia Super Minimamente Invasiva (SMIS)**, focando em plataformas endoscópicas flexíveis para cirurgia via orifícios naturais (NOTES). A tese central é que o avanço para cirurgias "sem cicatrizes" exige uma **integração interdisciplinar** profunda entre ciência de materiais (metamateriais), mecânica de precisão, inteligência artificial e medicina clínica para superar as limitações de rigidez e visão dos sistemas atuais (ex: Da Vinci).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura de Integração:** Design baseado em microestruturas, estruturas mecânicas de alto grau de liberdade (DoF) e sistemas de controle inteligente.
+*   **Desafios Superados:** Flexibilidade de instrumentos em lumens curvos/estreitos, adaptabilidade a cavidades e compensação de movimentos fisiológicos (respiração/batimentos).
+*   **Pilares Tecnológicos:** Metamateriais mecânicos, eletrônica flexível, robótica contínua (continuum robots) e processamento de informação sensorial multimodal via IA.
+
+
+### Corpus Card — `Underwater-ecological-assessment-via-intelligent-moni_2026_Biomimetic-Intell.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Underwater-ecological-assessment-via-intelligent-moni_2026_Biomi_3c7ccbe1.md`
+
+### Síntese de Literatura: Monitoramento Ecológico Subaquático
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um framework de **segmentação semântica semi-supervisionada** para robôs de monitoramento ecológico subaquático. A tese central é que é possível superar a escassez de dados anotados (comum em ambientes subaquáticos devido à baixa qualidade de imagem) utilizando um método de **consistência de perturbação multimodal** e uma estratégia de **filtragem de pseudo-labels** baseada em similaridade semântica, permitindo o uso eficiente de grandes volumes de dados não rotulados.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Aprendizado Semi-supervisionado:** Combinação de dados rotulados (limitados) e não rotulados (abundantes).
+*   **Consistência de Perturbação Multimodal:** Garante a invariância das previsões do modelo sob transformações (color jitter, blur, etc.).
+*   **Pseudo-labeling (Self-training):** Geração de rótulos sintéticos para dados não rotulados para re-treinamento.
+
+
+### Corpus Card — `Artificial-intelligence-in-dizziness-and-vertigo--A-review-of-ma_2026_Brain-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Artificial-intelligence-in-dizziness-and-vertigo--A-review-of-ma_2ec2d05e.md`
+
+### Síntese de Literatura: IA em Tontura e Vertigem
+
+**1. Tema & Tese**
+`[DADO]` O artigo revisa o uso de Inteligência Artificial (Machine Learning e Deep Learning) para o diagnóstico multimodal de tontura e vertigem. A tese central é que a IA pode extrair padrões latentes de dados complexos (imagem, vídeo, marcha, exames clínicos), superando a subjetividade clínica e a dificuldade de capturar sinais físicos, auxiliando na diferenciação crítica entre causas periféricas e centrais (ex: AVC).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Modelos Citados:** CNN (segmentação de MRI), LSTM (séries temporais de vHIT), SVM, Random Forest e Gradient Boosting (XGBoost/LightGBM).
+*   **Métricas de Performance:** 
+    *   Classificação de nistagmo (VNG) via DL: **94,91% de acurácia**.
+
+
+### Corpus Card — `Decoding-hindlimb-movement-states-before-and-after-spinal-cord_2026_Brain-Ho.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Decoding-hindlimb-movement-states-before-and-after-spinal-cord_2_b0954daf.md`
+
+### Síntese de Literatura: Decoding Hindlimb Movement (Brain Horizons, 2026)
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga a decodificação de estados de movimento de membros posteriores em modelos de ratos com lesão na medula espinhal (SCI) utilizando Potenciais de Campo Local (LFP). A tese central é que os sinais de LFP, especialmente em baixas frequências, oferecem uma alternativa estável e eficaz para decodificar a locomoção (eventos de *foot-off*) quando os sinais de *spikes* (potenciais de ação) se degradam, demonstrando inclusive um aumento na performance de decodificação após a lesão devido à plasticidade cortical compensatória.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Sinal de Entrada:** Potenciais de Campo Local (LFP) em microeletrodos de 16 canais (foco em bandas de baixa frequência).
+*   **Métricas de Performance:** F1-score (comparação pre/post-SCI).
+*   **Modelos de Decodificação:** 
+
+
+### Corpus Card — `A-multi-view-graph-neural-network-approach-for-magnetic-reso_2025_Cognitive-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-multi-view-graph-neural-network-approach-for-magnetic-reso_202_2bf34399.md`
+
+### Síntese de Literatura: MVGNN para Diagnóstico de Lesões
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe o **MVGNN** (*Multi-View Graph Neural Network*), um modelo de aprendizado profundo projetado para o diagnóstico automatizado de lesões no joelho (rupturas de LCA e lesões de menisco) através de imagens de Ressonância Magnética (MRI). A tese defende que a integração de representações de grafos derivadas de múltiplas vistas da MRI supera as limitações de métodos baseados apenas em características locais, aumentando a precisão diagnóstica.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura:** Redes Neurais de Grafos Multi-view (MVGNN) para capturar dependências estruturais entre diferentes perspectivas da imagem.
+*   **Abordagem:** Aprendizado de representação de grafos (em oposição ao *feature engineering* manual).
+*   **Métricas de Desempenho:** 
+
+
+### Corpus Card — `A-transformation-model-for-vision-based-navigation-of-agr_2025_Cognitive-Rob.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-transformation-model-for-vision-based-navigation-of-agr_2025_C_f1c155dd.md`
+
+### Síntese de Literatura: TTM para Navegação Agrícola
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um **Modelo de Transformação de Visão Superior (TTM)** para navegação autônoma de robôs agrícolas. A tese central é que a aplicação de uma transformação matemática que converte imagens de perspectiva (onboard camera) em uma visão zenital (top-view) elimina distorções de ponto de fuga e garante a distribuição uniforme de pixels, permitindo a detecção precisa de linhas de plantio e o controle de direção em tempo real.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **TTM (Top-view Transformation Model):** Framework matemático para correção de perspectiva baseado na premissa de solo plano.
+*   **Mapeamento de Perspectiva Inversa:** Conversão de regiões de interesse (ROI) para uma visão de "olho de pássaro".
+*   **Variáveis de Controle:** Estimativa de *heading* (orientação) e *lateral offset* (desvio lateral) em relação às linhas de cultivo.
+
+
+### Corpus Card — `Attention-assisted-dual-branch-interactive-face-super-res_2025_Cognitive-Rob.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Attention-assisted-dual-branch-interactive-face-super-res_2025_C_da2b3d60.md`
+
+### Síntese de Literatura: ADBINet (2025)
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe o **ADBINet** (*Attention-Assisted Dual-Branch Interactive Network*), uma arquitetura de aprendizado profundo para *Face Super-Resolution* (FSR). A tese central é que a integração sinérgica entre **CNNs** (especialistas em detalhes locais/textura) e **Transformers** (especialistas em contexto global/estrutural) supera as limitações de modelos puramente convolucionais, que falham ao ignorar a geometria facial global ou ao perder detalhes de alta frequência.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura:** Encoder-Decoder com interação de dois ramos (Dual-Branch).
+*   **TCIM (Transformer and CNN Interaction Module):** O núcleo de integração entre as duas modalidades.
+*   **DACM (Dual Attention Collaboration Module):** Focado na extração de características espaciais e locais.
+
+
+### Corpus Card — `DECTNet--A-detail-enhanced-CNN-Transformer-network-for-si_2025_Cognitive-Rob.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/DECTNet--A-detail-enhanced-CNN-Transformer-network-for-si_2025_C_71a7ba4d.md`
+
+### Síntese de Literatura: DECTNet (2025)
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta o **DECTNet** (*Detail Enhanced CNN-Transformer Network*), uma arquitetura híbrida para restauração de imagens (especificamente *single-image deraining*). A tese central é que a integração sinérgica entre **CNNs** (especialistas em detalhes locais e extração de textura) e **Transformers** (especialistas em contexto global e dependências de longo alcance) supera as limitações de modelos puramente convolucionais ou puramente baseados em atenção, equilibrando eficiência de parâmetros com fidelidade estrutural.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **ERFDB (Enhanced Residual Feature Distillation Block):** Bloco CNN com mecanismo de atenção mista e camadas de realce de canal para extração progressiva de detalhes finos.
+*   **DASTB (Dual Attention Spatial Transformer Block):** Bloco Transformer que utiliza atenção espacial para refinar recursos de *multi-head self-attention* e *feed-forward networks* para preservação de detalhes.
+*   **Arquitetura de 3 Estágios:** 1. Extração de características superficiais (ERFDB) $\rightarrow$ 2. Captura de contexto global (DASTB) $\rightarrow$ 3. Recuperação de detalhes e eliminação de artefatos (CNN/Fuse Block).
