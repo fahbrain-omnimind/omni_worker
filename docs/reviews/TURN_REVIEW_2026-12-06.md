@@ -1868,3 +1868,38 @@ O conjunto cobre bus/store/schema compartilhado, smoke tests de scaffold, sondas
 ---
 
 ### 3. `tests/test_soma_probe_full.py` (36 linhas)
+
+
+## Batch 31 — docs (24 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+## RELATÓRIO DE REVISÃO READ-ONLY — GRUPO `docs` (24 arquivos)
+
+### Resumo do grupo (5 linhas)
+O acervo documental do `omni_worker` apresenta **alta maturidade técnica** com auditorias rastreáveis, métricas reproduzíveis e alinhamento explícito ao corpus teórico soberano (livro_vfinal.md, Dodecatíade, RNFCI). Identificam-se **3 riscos P0 críticos** (contagem de palavras do writeup >3000, números eff_rank não reproduzíveis no código, claim "10/10" inflado vs ledger real 10/34), **6 P1** (dataset público não publicado, PyPhi sem script reproduzível no repo original, singleton affect_tracer sem partição por sessão, trajetória passo-a-passo opt-in não documentada, contradição systemd no README, proveniência volátil em `/tmp`), e **gaps sistemáticos de sensor/bus** (57/85 sinais de `soma.probe` não consumidos; 22+ tópicos mesh sem consumidor). A documentação cumpre critério de verificabilidade com SHA256, manifests e ledgers SQLite, mas requer correções cirúrgicas antes da submissão Kaggle (prazo 12/11).
+
+---
+
+### 1. `docs/ACERVO_PUBLIC_VS_PRIVATE_GUIDE.md` (76 linhas)
+
+| Item | Análise |
+|------|---------|
+| **(a) Bugs/Riscos** | P1: Linha 11 — `HF_TOKEN` via `~/.cache/huggingface/token` pressupõe local fixo; em containers não-Kaggle o token pode estar em `HUGGING_FACE_HUB_TOKEN` ou `HF_HOME`. P2: Linha 65 — `OMNI_ACERVO_DIR` não documenta fallback se diretório inexistente (causa crash silencioso no `start_omni_worker.sh`). |
+| **(b) Gap sensor/bus** | N/A — guia de datasets, não runtime. |
+| **(c) Melhoria** | Adicionar bloco `env_fallbacks:` na tabela linha 9–12 listando `HF_TOKEN`, `HUGGING_FACE_HUB_TOKEN`, `HF_HOME` e validar existência do `OMNI_ACERVO_DIR` com `mkdir -p` no script de boot. |
+| **(d) Cruzamento teórico** | Alinhado ao **livro_vfinal.md §R.10.15** (materialidade do armazenamento como "retenção terciária no suporte persistente") — o guia operacionaliza a soberania do acervo próprio (BYO-Acervo) como extensão da materialidade verificada. |
+
+---
+
+### 2. `docs/ARCHITECTURE_SWE_MPS_EVALUATION_EN.md` (67 linhas)
+
+| Item | Análise |
+|------|---------|
+| **(a) Bugs/Riscos** | P1: Linha 53 — fórmula `Effective Rank = exp(-∑λ̃ᵢ ln λ̃ᵢ)` usa notação ambígua (λ̃ normalizado?); código em `hidden_spectral.py:75` implementa `exp(H(σ²/Σσ²))` (entropia de Shannon), não participation ratio de Roy & Vetterli. P2: Linha 57 — "reduced repetitive degenerative tokens by **100%**" sem N, CI, nem referência a ledger. |
+| **(b) Gap sensor/bus** | MPS spectral capture emite para `data/monitor/activation_vectors/*.npz` mas **não há consumidor registrado** no bus — apenas leitura offline via `hidden_spectral.py`. |
+| **(c) Melhoria** | Publicar `S_meta` (linha 82 do metastability pack) como tópico mesh `kernel.mps_spectral` com schema `{ipr_dim, eff_rank_K, chi_max, run_id, turn}` e consumidor em `integration_loop/modulator.py` para gating adaptativo. |
+| **(d) Cruzamento teórico** | **livro_vfinal.md §3.11** (silício primordial) + **OW-AUD-015 §2.2** (metaestabilidade = "incapacidade de dissipar perturbações sem auto-amplificação") — a decomposição espectral MPS é a leitura técnica da metaestabilidade operacional. |
+
+---
+
+### 3. `docs/AUDIT_CONTINUOUS_RUNTIME_DATA_EN.md` (71 linhas)

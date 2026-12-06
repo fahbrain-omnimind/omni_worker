@@ -448,3 +448,93 @@ O estudo apresenta a geração de um conjunto de dados aprimorado de fatores de 
 *   **Bremsstrahlung:** Tratamento realista da distribuição de energia-ângulo de fótons secundários (baseado em EGS4/Hirayama).
 *   **Seção de Choque PHOTX:** Utilizada de forma consistente para todos os materiais (low-Z e high-Z).
 *   **Métricas de Comparação:** Comparação quantitativa com o padrão ANSI/ANS-6.4.3; avaliação de erro na precisão do cálculo de transporte.
+
+
+### Corpus Card — `Event-Triggered Adaptive Consensus Control for Nonlinear Multi-Agent Systems with Prescribed Performance and Full-State Constraints.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Event-Triggered_Adaptive_Consensus_Control_for_Nonlinear_Multi-A_36304baa.md`
+
+### Síntese de Literatura: Event-Triggered Adaptive Consensus
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe uma estratégia de controle integrada para sistemas multiagentes (MAS) não lineares de retroalimentação estrita (*strict-feedback*). A tese central é a unificação de três requisitos críticos em uma única arquitetura: (1) **Desempenho Prescrito (PPC)** para garantir precisão transiente e erro de estado estacionário; (2) **Restrições de Estado Total (Full-State Constraints)** para garantir a segurança operacional; e (3) **Atuação Baseada em Eventos (ETC)** para otimizar o uso de recursos de comunicação e computação via gatilhos dinâmicos.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Prescribed Performance Control (PPC):** Uso de funções de desempenho para confinar o erro de sincronização em um envelope de erro temporário.
+*   **Barrier Lyapunov Functions (BLF):** Funções de Lyapunov logarítmicas que divergem ao aproximar limites de segurança, impedindo que variáveis de estado saiam de regiões admissíveis.
+*   **Radial Basis Function (RBF) Approximators:** Redes neurais para compensar não linearidades desconhecidas do sistema.
+
+
+### Corpus Card — `Cognitive-flexibility-training-for-impact-in_2024_Current-Opinion-in-Behavio.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Cognitive-flexibility-training-for-impact-in_2024_Current-Opinio_bdd1aa8a.md`
+
+### Síntese de Literatura: Treinamento de Flexibilidade Cognitiva (CF)
+
+**1. Tema & Tese**
+`[DADO]` A revisão aborda a **Flexibilidade Cognitiva (CF)** como uma habilidade multifacetada essencial para a adaptação em ambientes dinâmicos e incertos. A tese central propõe que, para que o treinamento de CF tenha impacto real (educacional/clínico), ele deve ser **personalizado, adaptativo** e focado em processos de **controle de ordem superior** (raciocínio abstrato), em vez de apenas estratégias específicas de tarefas, visando promover a aprendizagem ao longo da vida.
+
+**2. Conceitos/Métricas-chave**
+`[DADO]`
+*   **Componentes da CF:** *Attentional shifting* (mudança de atenção), *strategy updating* (atualização de estratégia), *reversal learning* (aprendizado de reversão), *task switching* (troca de tarefas) e *set-shifting* (mudança de conjunto/regras).
+*   **Substratos Neurais:** Circuitos fronto-estriatais; DLPFC (reconfiguração de conjuntos), OFC (reversão/recompensa), e ACC/pre-SMA (controle executivo/demanda de tarefas).
+*   **Fatores de Eficácia:** Engajamento (curiosidade/inferência), nível de dificuldade adaptativo, diferenças individuais (SES, cultura, motivação) e o desafio da "transferência" (near vs. far transfer).
+
+
+### Corpus Card — `Developmental-exposure-to-cannabis-compromises-do_2024_Current-Opinion-in-Be.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Developmental-exposure-to-cannabis-compromises-do_2024_Current-O_1d6ae2ef.md`
+
+### Síntese de Literatura: Desenvolvimento e Dopamina
+
+**1. Tema & Tese**
+`[DADO]` A exposição ao cannabis (especialmente THC) durante janelas críticas do neurodesenvolvimento (gestação e adolescência) compromete a maturação do sistema dopaminérgico mesolímbico. A tese central é que essa interferência entre o sistema endocanabinoide e a dopamina altera trajetórias de desenvolvimento, aumentando a vulnerabilidade a transtornos psiquiátricos (como esquizofrenia) e comportamentos mal-adaptativos na vida adulta.
+
+**2. Conceitos/Métricas-chave**
+`[DADO]`
+* **Interação Dopamina-Endocanabinoide:** Regulação mútua em circuitos de recompensa e basal ganglha.
+* **Janelas de Suscetibilidade:** Períodos de alta plasticidade (adolescência/in utero) onde insultos ambientais causam danos duradouros.
+* **Vulnerabilidade Diferencial:** A resposta ao THC varia conforme o estado hormonal, endocanabinoide e predisposição genética.
+
+
+### Corpus Card — `Dynamic-Insights-into-Dopamine-Axon-Growth-in-Adole_2024_Current-Opinion-in-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Dynamic-Insights-into-Dopamine-Axon-Growth-in-Adole_2024_Current_0bf18949.md`
+
+### Síntese de Literatura: Dinâmica Dopaminérgica na Adolescência
+
+**1. Tema & Tese**
+`[DADO]` O estudo aborda a maturação do sistema dopaminérgico mesocorticolímbico durante a adolescência. A tese central é que a adolescência é um **período crítico de neuroplasticidade**, onde o crescimento axonal dopaminérgico (especialmente em direção ao córtex pré-frontal) é dinâmico e suscetível a influências ambientais (estresse, substâncias), o que pode determinar o risco de transtornos psiquiátricos na vida adulta.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Heterogeneidade da VTA:** Populações neuronais distintas (medial-posterior $\to$ PFC; lateral $\to$ NAcc) com perfis transcriptômicos específicos.
+* **Crescimento Axonal Gradual:** Enquanto o NAcc atinge níveis adultos precocemente, a densidade de axônios no PFC aumenta significativamente da adolescência para a idade adulta.
+* **Sistema de Guia Netrin-1/DCC:** Via molecular crucial para o direcionamento (pathfinding) dos axônios dopaminérgicos.
+
+
+### Corpus Card — `Editorial-Board_2024_Current-Opinion-in-Behavioral-Sciences.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Editorial-Board_2024_Current-Opinion-in-Behavioral-Sciences.pdf_7064d4d6.md`
+
+### Síntese de Literatura: Editorial Board - COBS
+
+**1. Tema & Tese**
+`[DADO]` O documento apresenta o corpo editorial e as coleções temáticas da revista *Current Opinion in Behavioral Sciences* (Elsevier, 2024). A tese central (implícita pela organização editorial) é a integração multidisciplinar entre neurociência, psicologia comportamental e evolução para compreender processos cognitivos complexos, como consciência, cognição subcortical e neuroestimulação.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Eixos Temáticos:** Evolução cerebral, Cognição e Comportamento (Cerebelo), Consciência (fronteiras da vida/morte), Desumanização, Neuroestimulação e Cognição Subcortical.
+*   **Métricas de Abrangência:** Cobertura via SCOPUS® e ScienceDirect; publicação bimestral.
+*   **Domínios de Estudo:** Interface entre processos biológicos subcorticais e comportamentos sociais/cognitivos de alto nível.
+
+
+### Corpus Card — `Glucocorticoid-hormone-as-regulator-and-read_2024_Current-Opinion-in-Behavio.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Glucocorticoid-hormone-as-regulator-and-read_2024_Current-Opinio_19284390.md`
+
+### Síntese de Literatura: Regulação por Glicocorticoides
+
+**1. Tema & Tese**
+`[DADO]` O estudo aborda o papel dos hormônios glicocorticoides (CORT: cortisol/corticosterona) como reguladores mestres e indicadores (*readouts*) da resiliência. A tese central é que a resiliência não é um estado estático, mas um processo dinâmico de adaptação mediado pelo equilíbrio entre os receptores mineralocorticoides (MR) e os receptores de glicocorticoides (GR), que operam através de mecanismos genômicos (lentos) e não genômicos (rápidos).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Hipótese do Equilíbrio MR:GR:** O MR possui afinidade 10x maior que o GR.
+    *   **MR (Alta afinidade):** Ativado continuamente; regula o tônus basal e a resposta rápida (vigilância, medo, seleção de *coping*).
+    *   **GR (Baixa afinidade):** Ativado durante picos de estresse/circadianos; regula a adaptação, gasto energético, memória e o feedback negativo (evitar *overshoot* inflamatório).
