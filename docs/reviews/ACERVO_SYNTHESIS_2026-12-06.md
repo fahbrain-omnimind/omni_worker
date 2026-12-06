@@ -4113,3 +4113,78 @@ Termos raros no lote: `oxytocin`=0, `dodeca`=0, `aleatory`=0, `monte carlo`=2 ar
 
 1. `.../16-42-02.437/The-mechanism-of-emotional-bond-..._Procedia-.pdf.txt` — vínculo afetivo humano↔robô modera blame e continuance; **severidade alta da falha zera o buffer** (t(78)=-1.31, p=.194; M=4.73 vs 4.73). N=160, 60% mulheres (viés declarado).
 2. `.../16-42-02.437/From-Cultural-Consumption-to-Emotion-Driven-...pdf.txt` — sentimento→trading: participação *search* = efeito imediato; *content* = efeito defasado 1 dia (acúmulo emocional + difusão comunitária).
+
+
+### Corpus Card — `A-Study-on-Camera-Movement-Trajectory-Recognition-Methods_2026_Procedia-Comp.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-Study-on-Camera-Movement-Trajectory-Recognition-Methods_2026_P_87be9b68.md`
+
+### Síntese de Pesquisa: Reconhecimento de Trajetória de Movimento de Câmera
+
+**[DADO] Tema & Tese**
+O estudo propõe um modelo de rede convolucional espaço-temporal guiado por fluxo de luz para reconhecer trajetórias de movimento de câmera em vídeos complexos. A tese defende que a integração de *optical flow motion offset*, atenção temporal e fusão de características multiescala supera métodos tradicionais (como 2D CNN ou fluxo óptico fixo), alcançando 93,54% de precisão ao distinguir padrões globais (pan, tilt, zoom, rotação) de ruídos locais (objetos em movimento).
+
+**[DADO] Conceitos/Equações/Métricas-chave**
+*   **Parâmetros de Trajetória ($m_t$):** Definidos por deslocamento horizontal ($\Delta x_t$), vertical ($\Delta y_t$), escala ($s_t$) e rotação ($r_t$).
+*   **Métrica de Deslocamento de Fluxo Óptico ($td_t$):** Calculada via estatísticas ponderadas em região válida $\Omega$, onde pesos $p_w$ minimizam a influência de oclusões e bordas anômalas.
+*   **Métricas de Performance:** Acurácia (93,54%) e Macro-F1 (92,18%).
+*   **Arquitetura:** Spatio-temporal convolutional network + Temporal attention + Multi-scale feature fusion.
+
+
+### Corpus Card — `A-Real-Time-Edge-AI-Vision-Based-Framework-for-traffic-Flow_2026_Procedia-Co.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-Real-Time-Edge-AI-Vision-Based-Framework-for-traffic-Flow_2026_ad5aa698.md`
+
+### Síntese de Literatura: Framework Edge-AI para Fluxo de Tráfego
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um framework modular de Edge-AI para estimativa de fluxo de tráfego em tempo real, focado em cidades inteligentes com recursos limitados. A tese central é que a **desacoplagem entre restrições geométricas e lógica de contagem** (através de filtragem geométrica e uma nova estratégia chamada "counter 5") permite alta precisão e robustez em dispositivos de baixo custo (Jetson Orin Nano), superando métodos tradicionais de sensores intrusivos.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura Modular:** Detector (YOLOv11n) $\rightarrow$ Tracker (ByteTrack) $\rightarrow$ Counter (Lógica de contagem/filtragem geométrica).
+*   **Métrica de Erro:** MAPE (Mean Absolute Percentage Error) de **8.0%**.
+*   **Hardware de Borda:** Jetson Orin Nano (foco em eficiência computacional).
+
+
+### Corpus Card — `A-Study-on-Storage-Architecture-and-Embedding-Models-for_2026_Procedia-Compu.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-Study-on-Storage-Architecture-and-Embedding-Models-for_2026_Pr_c53de2d4.md`
+
+### Síntese de Literatura: Arquitetura de Armazenamento e Env-BERT
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe uma arquitetura de armazenamento híbrida e um modelo de embedding especializado (**Env-BERT**) para lidar com a heterogeneidade de dados ambientais (séries temporais, dados espaciais e multimodais). A tese defende que modelos de linguagem genéricos falham em domínios específicos devido à falta de vocabulário técnico e integração de dados numéricos, sendo necessária uma estrutura que integre bancos de dados relacionais, temporais, vetoriais e de grafos.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura Híbrida:** Integração de TimescaleDB (séries temporais), Milvus (vetores), Neo4j (grafos) e MongoDB (não estruturados).
+*   **Env-BERT:** Modelo baseado em BERT com *dual encoder* (integração de texto e séries temporais numéricas).
+*   **Métricas de Desempenho:**
+
+
+### Corpus Card — `A-safety-constrained-platform-for-multilingual-phishing-simul_2026_Procedia-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-safety-constrained-platform-for-multilingual-phishing-simul_20_26147bbc.md`
+
+### Síntese de Literatura: Plataforma de Simulação de Phishing Multilingue
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta uma plataforma de pesquisa para simulação e detecção de phishing multilingue (Inglês, Russo e Cazaque) em canais de e-mail e SMS/Smishing. A tese central é a necessidade de ferramentas de detecção que contemplem idiomas sub-representados e canais móveis, utilizando uma arquitetura de "segurança por design" para gerar dados sintéticos sem risco de uso malicioso real.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Arquitetura de Segurança:** *Three-layer safety stack* (incluindo marcas d'água em mensagens e bloqueio de domínios reais).
+* **Modelos de Classificação:** TF-IDF (Logistic Regression, SVM, Random Forest, XGBoost), XLM-RoBERTa (Transformer) e um Detector Híbrido (Texto + Heurística de URL).
+* **Métricas de Avaliação:** F1-Score (atingiu 1.00 em modelos lineares devido ao gap lexical artificial; 0.94 no Random Forest).
+
+
+### Corpus Card — `AI-Sono--A-Lightweight-Quantum-Inspired-Extreme-Learning-F_2026_Procedia-Com.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/AI-Sono--A-Lightweight-Quantum-Inspired-Extreme-Learning-F_2026_a13970ec.md`
+
+### Síntese de Literatura: AI-Sono (EQELM)
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe o **AI-Sono**, um framework de classificação de sons pulmonares voltado para triagem em ambientes de poucos recursos. A tese central é que a integração de uma **Transformação Oscilatória Inspirada em Computação Quântica** (emulada classicamente) em uma **Extreme Learning Machine (ELM)** permite enriquecer a representação de características acústicas sem o alto custo computacional de redes neurais profundas (CNNs/LSTMs), mantendo a eficiência de modelos analíticos leves.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **EQELM (Emulated Quantum-Inspired Extreme Learning Machine):** Modelo que utiliza mapeamento de características por oscilações (baseado em *angle-encoding*) para aumentar a não-linearidade.
+*   **Pipeline:** Pré-processamento de ciclos $\rightarrow$ Extração de características acústicas $\rightarrow$ Transformação oscilatória $\rightarrow$ Classificação analítica via ELM.
+*   **Métricas/Benchmarks:** Avaliado no dataset **ICBHI 2017** (4 classes: normal, crackle, wheeze, ambos).
