@@ -3043,3 +3043,113 @@ O estudo investiga o desequilíbrio entre a oferta de conquistas científicas e 
 *   **Arquitetura:** GAN (Generative Adversarial Network) para reconstrução de imagem *patch-free*.
 *   **Função de Perda (Loss):** Combinação ponderada de:
     1.  *Reconstruction Loss* (fidelidade estrutural).
+
+
+### Corpus Card — `Metaheuristic-driven-neural-architecture-search-for-d_2026_Cyber-Security-an.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Metaheuristic-driven-neural-architecture-search-for-d_2026_Cyber_3fd5b10e.md`
+
+### Síntese de Literatura: Metaheuristic-driven NAS for SCA
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga a integração de algoritmos metaheurísticos no processo de **Neural Architecture Search (NAS)** para automatizar o design de modelos de Deep Learning aplicados a **Side-Channel Analysis (SCA)**. A tese central é que o uso de metaheurísticas para otimizar arquiteturas e hiperparâmetros supera métodos tradicionais (Busca Aleatória e Otimização Bayesiana), tornando o ataque a dispositivos criptográficos mais eficiente e menos dependente de ajuste manual exaustivo.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Algoritmos Metaheurísticos:**
+    *   *Baseados em População:* Algoritmo Genético (GA) e Otimização por Enxame de Partículas (PSO).
+    *   *Baseados em Solução Única:* Simulated Annealing (SA) e Tabu Search (TS).
+
+
+### Corpus Card — `RIFO--A-file-operation-induced-dataset-for-advanced_2026_Cyber-Security-and-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/RIFO--A-file-operation-induced-dataset-for-advanced_2026_Cyber-S_f387f9f1.md`
+
+### Síntese de Literatura: RIFO Dataset
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta o **RIFO** (*Ransomware Induced File Operations*), um dataset de alta performance para análise comportamental de ransomware. A tese central é que as **operações de I/O de arquivos** constituem uma camada de execução invariante e fundamental, permitindo o perfilamento de ransomware de forma independente de variações superficiais de implementação ou famílias específicas.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Fonte de Dados:** Telemetria via **ETW** (*Event Tracing for Windows*), abrangendo modos usuário e kernel.
+*   **Escopo:** 10 amostras de ransomware em 285 cenários de ataque desduplicados.
+*   **Técnicas de Análise:** Reconstrução de árvore de processos, correlação de características (intra e inter-classe) e análise temporal.
+
+
+### Corpus Card — `Retraction-notice-to--Neural-secret-key-enabled-secure-cl_2026_Cyber-Securit.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Retraction-notice-to--Neural-secret-key-enabled-secure-cl_2026_C_bd42c688.md`
+
+### Síntese de Retratação Científica para `omni_worker`
+
+**1. Tema & Tese**
+`[DADO]` O documento é um **aviso de retratação** do artigo *"Neural secret key enabled secure cloud storage with efficient packet checker algorithm"*. A tese central (causa da retratação) é a **duplicação de conteúdo** (plágio de um trabalho de 2003 da ACM) e o uso indevido do sistema de publicação científica, além de terminologia técnica incompreensível que compromete a integridade dos resultados.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]` 
+* **Motivo da Retratação:** Duplicação de dados sem citação e violação de políticas de originalidade da Elsevier/KeAi.
+* **Falha de Integridade:** "Misuse of the scientific publishing system" (uso indevido do sistema).
+* **Inconsistência Semântica:** Uso de frases que "desviam de termos técnicos padrão", tornando o texto impossível de processar/analisar.
+
+
+### Corpus Card — `UNSW-IoTSAT--A-hybrid-testbed-derived-dataset-for-enabl_2026_Cyber-Security-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/UNSW-IoTSAT--A-hybrid-testbed-derived-dataset-for-enabl_2026_Cyb_1e2ca2b5.md`
+
+### Síntese de Literatura: UNSW-IoTSAT
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta o **UNSW-IoTSAT**, um novo dataset híbrido para pesquisa de cibersegurança em sistemas de satélites inteligentes (IoT-based). A tese central é que datasets terrestres tradicionais (como NSL-KDD ou CICIDS2017) são insuficientes para o domínio espacial, pois falham em capturar as restrições de recursos (potência/largura de banda), protocolos específicos (CCSDS) e as características de propagação de RF em órbita.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Escopo do Dataset:** >404.000 registros rotulados (operações normais vs. ataques).
+*   **Camadas de Dados:** Integração de telemetria de sensores IoT, comunicações via protocolo **CCSDS**, e impedâncias de camada de RF (efeitos Doppler/propagação).
+*   **Domínio de Ataque:** Modelagem de ataques cibernéticos em ambientes de satélites (ex: *jamming*, *spoofing*, negação de serviço).
+
+
+### Corpus Card — `Vision-transformer-based-cyber-attack-images-classifica_2026_Cyber-Security-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Vision-transformer-based-cyber-attack-images-classifica_2026_Cyb_20f7d427.md`
+
+### Síntese de Literatura: Detecção de Ataques em Nuvem via ViT
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe um modelo híbrido para classificar ataques cibernéticos em sistemas de nuvem (como DoS, Heartbleed, SQL Injection) através da representação de tráfego de rede como imagens. A tese defende que a integração de **GAN** (para mitigar desbalanceamento de classes), **Vision Transformer (ViT)** (para extração de características espaciais), **PCA** (redução de dimensionalidade) e **CatBoost** (classificação otimizada) supera os métodos tradicionais de detecção baseados em características manuais.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **GAN (Generative Adversarial Networks):** Utilizada para aumentar a robustez via geração de amostras sintéticas para classes sub-representadas.
+*   **ViT (Vision Transformer):** Foco em *Self-attention* para capturar dependências espaciais e relações contextuais em imagens de tráfego.
+*   **PCA (Principal Component Analysis):** Redução de dimensionalidade para eficiência computacional.
+
+
+## Batch 39 — corpus (80 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+# REVISÃO DE LOTE — 90 arquivos .pdf.txt (Cyber-Security + Cyber-Physical Energy)
+
+## Método e ranqueamento
+[DADO] `audit.csv` existe em `/content/neuro_system_engineering_mathematics/audit.csv` (cols: path,bytes,pages,chars,note) — não indexa relevância temática; ranqueamento feito por `grep -oiE` dos termos no lote.
+[DADO] Contagem real = **90 arquivos** (não 80) em 4 subdiretórios.
+[DADO] Top-8 por hits de keyword: Iberian-blackout(14), Resilient-planning-switches(5), Lyric-passwords(4), Bankruptcy-forecasting(4), Review-digital-twin-GenAI(3), Optimization-renewable-AI(3), Port-CPS(2), Securing-industry-4.0(2).
+[INTERPRETAÇÃO] Todos os hits são **incidentais**: "monte"→Monte Carlo; "psycho"→"psychological distress"/nomes de periódico; "stress"→"stress-test"/"distress". **Nenhum** arquivo trata de affect/neurociência real.
+
+## Mapa temático do lote (grupos + contagens)
+[DADO] Por periódico/subdir:
+- Cyber Security and Applications 2025 (`13-17-39.962`): **55** — ML/DL para segurança.
+- Cyber Security and Applications 2026 (`13-17-06.132`): **14**.
+- Cyber-Physical Energy Systems 2026 (`13-18-11.896`): **10**.
+- Cyber-Physical Energy Systems 2025 (`13-18-29.271`): **11**.
+
+[DADO] Sub-temas (arquivos que casam, sobrepostos): IoT 62 · optimization 69 · resilience 52 · authenti 50 · intrusion 46 · blockchain 37 · federated 23 · transformer 26 · LLM 21 · DDoS 20 · password 20 · ransomware 18 · blackout 8 · digital-twin 2 · steganografia ~4.
+
+## 10 achados (caminho)
+1. [DADO] Iberian blackout: falha N-1 → risco interconectado, governança de resiliência probabilística. `…/13-18-11.896/Beyond-N-1--The-Iberian-blackout…pdf.txt`
+2. [DADO] SOPs + chaves remotas para restauração sob tempestade (resiliência distribuição). `…/13-18-11.896/Resilient-planning-of-multi-type-remote-controlled-switche…pdf.txt`
+3. [DADO] Senhas baseadas em letra de música (Transformer gera, LSTM classifica força). `…/13-17-39.962/Lyric-based-passwords…pdf.txt`
+4. [DADO] Falência empresarial via CNN híbrida + SMOTE. `…/13-17-39.962/Bankruptcy-forecasting…pdf.txt`
+5. [DADO] Digital twin + GenAI/LLM para operação de sistemas de potência. `…/13-18-11.896/Review-of-digital-twin-and-generative…pdf.txt`
+6. [DADO] Otimização de R-IES via IA/RL/LLM (convergência ciber-física). `…/13-18-11.896/Optimization-of-renewable-integrated-energy-systems…pdf.txt`
+7. [DADO] Port CPS: percepção inteligente, controle adaptativo, otimização colaborativa. `…/13-18-29.271/Port-cyber-physical-energy-systems…pdf.txt`
+8. [DADO] Segurança Indústria 4.0: desafios + framework (fatores "psychological/reputational"). `…/13-17-39.962/Securing-industry-4-0…pdf.txt`
+9. [DADO] Ransomware: "psychological pressure to submit" (único uso quase-afetivo do lote). `…/13-17-39.962/A-comprehensive-literature-review-on-ransomware…pdf.txt`
+10. [DADO] "psychological distress may affect" em embeddings+RL (contexto de phishing). `…/13-17-39.962/Leveraging-dynamic-embeddings-and-reinforcement-learnin…pdf.txt`
+
+## Cruzamento com o runtime
