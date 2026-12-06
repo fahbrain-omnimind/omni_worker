@@ -2669,6 +2669,7 @@
                 badge.textContent = `Fonte: Estado Real L4 (${snap.exported_at.slice(0, 19)}Z)`;
             }
             appState.lastSnap = snap;
+            try { localStorage.setItem('omni_last_snapshot', JSON.stringify(snap)); } catch (e) { /* quota — ignora */ }
             updatePulseStatus(snap);
             render280Section(snap);
         }
@@ -2692,8 +2693,21 @@
                 }
             }
             if (!snapLoaded) {
-                // Sem latest.json alcançável: o pulso reflete o último snapshot
-                // conhecido (ou OFF se nenhum jamais carregou).
+                // Sem latest.json alcançável: tenta o último snapshot real
+                // persistido no navegador (continuidade offline honesta).
+                try {
+                    const cached = localStorage.getItem('omni_last_snapshot');
+                    if (cached) {
+                        const snap = JSON.parse(cached);
+                        if (snap && snap.exported_at) {
+                            applySnapshotData(snap);
+                            const badge = document.getElementById('dashSourceBadge');
+                            if (badge) {
+                                badge.textContent = `Fonte: Cache local (${snap.exported_at.slice(0, 19)}Z) — latest.json offline`;
+                            }
+                        }
+                    }
+                } catch (e) { /* cache corrompido — ignora */ }
                 updatePulseStatus(appState.lastSnap || null);
             }
             // 2. If running on local host or FastAPI :8081 is reachable, overlay real-time /soul/state
