@@ -98,3 +98,38 @@ def test_status_endpoint(tmp_path):
     c = TestClient(create_app())
     r = c.get("/kernel/daemon")
     assert r.status_code == 200 and "interval_s" in r.json()
+
+
+def test_self_review_idle(monkeypatch):
+    from omni_coworker.agency import dream
+
+    monkeypatch.setattr(
+        "omni_coworker.agents._llm.brain_chat",
+        lambda *a, **k: '{"coupling_score": 0.81, "tensions": ["vram high"], "suggestion": "add headroom"}',
+    )
+    bundle = {
+        "transcendent_dodecatiad": {
+            "phi_coupled_nats": 3.9, "eta_furo": 0.55,
+            "cross_version_discordance": 0.01, "negative_structuredness": 0.05,
+            "houses": {"phi": 0.4, "sigma": 0.3, "zeta": 0.2},
+            "chassis": {"pressure_level": "elevated", "vram_used_frac": 0.88},
+        },
+        "freud10d": {"tension": 0.2, "pleasure": 0.1},
+    }
+    sr = dream.self_review(idle_seconds=200.0, bundle=bundle)
+    assert sr["source"] == "brain:analyst"
+    assert sr["coupling_score"] == 0.81
+    assert sr["tensions"] == ["vram high"]
+    assert sr["suggestion"] == "add headroom"
+
+
+def test_self_review_no_brain(monkeypatch):
+    from omni_coworker.agency import dream
+
+    def _boom(*a, **k):
+        raise RuntimeError("brain down")
+
+    monkeypatch.setattr("omni_coworker.agents._llm.brain_chat", _boom)
+    sr = dream.self_review(idle_seconds=300.0, bundle={})
+    assert sr["source"] == "unavailable"
+    assert sr["coupling_score"] is None

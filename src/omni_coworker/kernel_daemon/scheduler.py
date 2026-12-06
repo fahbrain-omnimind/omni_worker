@@ -26,9 +26,23 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 INTERVAL_S = float(os.getenv("OMNI_KERNEL_DAEMON_INTERVAL_S", "60"))
+_SELF_REVIEW_IDLE_S = float(os.getenv("OMNI_SELF_REVIEW_IDLE_S", "120"))
 _STATE: dict[str, Any] = {"cycles": 0, "errors": 0, "last_bundle": None,
                         "last_ts": None, "last_duration_s": None}
 _HOMEOSTASIS: Any = None
+
+
+def _idle_seconds(raw: dict[str, Any]) -> float:
+    """Seconds since the last model activation (user activity proxy)."""
+    acts = raw.get("activations") or []
+    if acts:
+        ts = acts[-1].get("ts")
+        if ts is not None:
+            try:
+                return max(0.0, time.time() - float(ts))
+            except (TypeError, ValueError):
+                pass
+    return _SELF_REVIEW_IDLE_S
 
 
 def _homeostasis():
@@ -241,6 +255,17 @@ def run_cycle() -> dict[str, Any]:
             _publish("kernel.transcendent_dodecatiad", _td)
         except Exception:
             logger.exception("transcendent_dodecatiad failed")
+        # self_review: em ociosidade o Gemma (local) revisa o próprio acoplamento (servidor trabalha sobre si)
+        try:
+            _idle = _idle_seconds(raw)
+            if _idle >= _SELF_REVIEW_IDLE_S:
+                from ..agency.dream import self_review as _self_review
+                _sr = _self_review(_idle, bundle)
+                if _sr:
+                    bundle["self_review"] = _sr
+                    _publish("kernel.self_review", _sr)
+        except Exception:
+            logger.exception("self_review failed")
         # ignition: GWT-lite broadcast diversity + synergy proxy (OW-STU-016)
         try:
             from . import ignition

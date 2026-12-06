@@ -114,6 +114,106 @@ def metabolize(idle_seconds: float = 0.0,
             "idle_seconds": idle_seconds}
 
 
+def _f(v: Any, default: float = 0.0) -> float:
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return default
+
+
+def _summarize_coupling(bundle: dict | None) -> str:
+    """Compact, honest state summary of the current coupling for self-review."""
+    b = bundle or {}
+    td = b.get("transcendent_dodecatiad") or {}
+    ch = td.get("chassis") or {}
+    houses = td.get("houses") or {}
+    top = sorted(houses.items(), key=lambda kv: -_f(kv[1]))[:3] if houses else []
+    fr = b.get("freud10d") or {}
+    return (
+        f"phi_coupled_nats={_f(td.get('phi_coupled_nats')):.3f}; "
+        f"eta_furo={_f(td.get('eta_furo')):.3f}; "
+        f"cross_version_discordance={_f(td.get('cross_version_discordance')):.3f}; "
+        f"negative_structuredness={_f(td.get('negative_structuredness')):.4f}; "
+        f"pressure={ch.get('pressure_level', 'n/a')}; "
+        f"vram={_f(ch.get('vram_used_frac')):.2f}; "
+        f"top_houses={top}; "
+        f"freud_tension={_f(fr.get('tension')):.3f}; "
+        f"freud_pleasure={_f(fr.get('pleasure')):.3f}"
+    )
+
+
+def self_review(idle_seconds: float = 0.0,
+                bundle: dict | None = None) -> dict[str, Any]:
+    """Idle self-review: the local Gemma evaluates the system's own coupling.
+
+    English: During inactivity the analyst brain reads a compact summary of
+    the live coupling (Transcendent Dodecatiad + MPS + chassis) and returns a
+    structured self-assessment (coupling_score, tensions, suggestion). The
+    result is inscribed as a `dream`-namespace memory. Nothing is invented:
+    brain unavailable → source "unavailable".
+    pt-BR: Em ociosidade o cérebro analista lê um resumo compacto do
+    acoplamento vivo (Dodecatíade + MPS + chassi) e devolve auto-avaliação
+    estruturada; persiste como memória `dream`. Sem cérebro → "unavailable".
+    """
+    summary = _summarize_coupling(bundle)
+    raw_text = None
+    source = "unavailable"
+    try:
+        from ..agents._llm import brain_chat
+
+        raw_text = brain_chat(
+            [{"role": "system", "content": (
+                "You are the idle self-review of a cognitive server. Read the "
+                "live coupling state and reply with STRICT JSON only, no prose, "
+                'with keys: "coupling_score" (0..1 float), "tensions" (short '
+                'list of strings), "suggestion" (one short string).')},
+             {"role": "user", "content": summary}],
+            role="analyst", max_tokens=160, temperature=0.6)
+        if raw_text:
+            source = "brain:analyst"
+    except Exception:  # noqa: BLE001
+        raw_text = None
+
+    review: dict[str, Any] = {
+        "coupling_score": None, "tensions": [], "suggestion": "",
+        "raw": (raw_text or "")[:400],
+    }
+    if raw_text:
+        try:
+            cleaned = raw_text.strip().removeprefix("```json").removeprefix("```").removesuffix("```").strip()
+            parsed = json.loads(cleaned)
+            if isinstance(parsed, dict):
+                review.update({
+                    "coupling_score": parsed.get("coupling_score"),
+                    "tensions": parsed.get("tensions") or [],
+                    "suggestion": parsed.get("suggestion", ""),
+                })
+        except Exception:  # noqa: BLE001, S110
+            pass
+
+    try:
+        from ..memory.memtrias_ai import get_memtrias
+
+        mem = get_memtrias()
+        rec = mem.remember(
+            "dream", review.get("suggestion") or summary,
+            tags=["self_review"],
+            instance="self_review",
+            events=[{"type": "self_review", "source": source,
+                     "idle_seconds": idle_seconds,
+                     "coupling_score": review.get("coupling_score")}],
+            state_ref={"summary": summary},
+        )
+        review["memory_id"] = rec["id"]
+    except Exception:  # noqa: BLE001
+        review["memory_id"] = None
+
+    review["source"] = source
+    review["idle_seconds"] = idle_seconds
+    review["summary"] = summary
+    return review
+
+
 def weave(context: dict | None = None) -> dict[str, Any]:
     """Weave dream narrative — one metabolization pass.
 
