@@ -4893,3 +4893,83 @@ Top-8 lidos (escore): Hypertension-pain(68), Depression-HTP(65), IMPETUS(51), Sm
 * **Insônia:** Modelo de hiperativação; redução de volume na massa cinzenta (córtex pré-frontal/hipocampo); aumento de atividade beta (EEG); redução do metabolismo frontal.
 * **OSA:** Atrofia hipocampal; afinamento cortical; desrupção da conectividade da *Default Mode Network* (DMN); índice de Apneia-Hipopneia (AHI) $\ge$ 5.
 * **Narcolepsia:** Atrofia hipotalâmica; deficiência de orexina; disrupção talamocortical; períodos de sono REM na latência (SOREM).
+
+
+### Corpus Card — `Reconsidering-mammalian-circadian-org_2026_Neurobiology-of-Sleep-and-Circadi.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Reconsidering-mammalian-circadian-org_2026_Neurobiology-of-Sleep_37911f7a.md`
+
+### Síntese de Literatura: Organização Circadiana de Mamíferos
+
+**1. Tema & Tese**
+`[DADO]` O texto revisa a organização de redes circadianas em mamíferos, refutando a dicotomia simplista entre sistemas **centralizados** (ex: SCN coordenando periferia) e **distribuídos** (ex: *Drosophila*, onde células são independentemente fotossensíveis). A tese central é que a organização é um espectro complexo de **acoplamento (coupling)** entre nós (células, tecidos, órgãos), moldado por pressões evolutivas de nichos temporais (como o "gargalo noturno" dos mamíferos), que exigem estratégias de sincronia para alinhar o organismo ao ambiente.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Acoplamento (Coupling):** Força e estrutura das interações entre osciladores para garantir a coerência da rede.
+*   **Modelo Centralizado:** Dependência de um relógio central (SCN) para transmitir informações de tempo a osciladores periféricos.
+*   **Modelo Distribuído:** Osciladores periféricos que recebem estímulos ambientais (*zeitgebers*) de forma independente.
+
+
+### Corpus Card — `Sleep-disruption-with-aging-in-senescence-accelerated-mice_2026_Neurobiology.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Sleep-disruption-with-aging-in-senescence-accelerated-mice_2026_125d4ae4.md`
+
+### Síntese de Literatura: Envelhecimento e Fragmentação do Sono (SAMP8)
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga a relação entre o envelhecimento acelerado e a desregulação do sono em camundongos *Senescence-Accelerated Mouse-Prone 8* (SAMP8). A tese central é que o processo de envelhecimento acelera a fragmentação do sono (redução da duração média dos episódios de sono) e que esse fenômeno está associado à regulação positiva de genes responsivos ao **Interferon tipo I (IFN-I)** no hipotálamo, correlacionando níveis elevados de IFN-$\alpha$ com a descontinuidade do sono.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Métrica de Fragmentação:** Redução da duração média dos episódios de sono (avaliada via sistema *PiezoSleep®*).
+*   **Modelo Comparativo:** SAMP8 (senescência acelerada) vs. SAMR1 (resistente/controle).
+*   **Marcador Molecular:** Upregulation de genes responsivos ao Interferon tipo I (IFN-I) no hipotálamo.
+
+
+### Corpus Card — `Sleep-stage-classification-from-ECG-using-machine_2026_Neurobiology-of-Sleep.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Sleep-stage-classification-from-ECG-using-machine_2026_Neurobiol_74be2d4e.md`
+
+### Síntese de Literatura: Classificação de Estágios de Sono via ECG
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga a viabilidade de classificar os cinco estágios do sono (N1, N2, N3 e REM) utilizando exclusivamente o sinal de eletrocardiograma (ECG), em vez do padrão-ouro polissonográfico (EEG/EMG). A tese central é que a extração de características da variabilidade da frequência cardíaca (HRV) permite uma solução de baixo custo, escalável e acessível para monitoramento em ambientes com recursos limitados, sendo a **duração do sinal** um fator crítico para a precisão do modelo.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Métricas de Desempenho:** Acurácia (máximo de 67% em sinais longos) e F1-score.
+*   **Domínio do Sinal (HRV):** RMSSD (Raiz do quadrado das diferenças sucessivas de RR), SD1 e SD2 (descritores do Gráfico de Poincaré), SDRR (Desvio padrão dos intervalos RR) e Variabilidade da Frequência Cardíaca.
+*   **Modelos de ML:** Neural Networks, KNN, XGBoost e Random Forest.
+
+
+## Batch 46 — corpus (80 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+O comando anterior listou nomes sem contagem. Refazendo com contagens por arquivo:
+
+Leitura dos top-8 concluída. Agora cruzo com o runtime real — verificando módulos de afeto, homeostase, vagus, metaestabilidade e desire/refusal no repo.
+
+# Revisão de Lote — Corpus Neurociência (80 arqs `.pdf.txt`)
+
+**Método [DADO]:** `audit.csv` tem só metadados (path/bytes/pages/chars) — ranking refeito via `grep -icE "affect|emotion|stress|homeostat|oxytocin|psycho|monte|aleatory|dodeca"` por arquivo, restrito aos 80 do lote. Top-8 lidos (abstract + seção de conclusão); 2 adjacentes (oxitocina, virtual stress) lidos em abstract.
+
+## Mapa temático do lote
+
+| Grupo (diretório = journal/ano) | Qtd | Sub-temas dominantes |
+|---|---|---|
+| Neurobiology of Stress 2024 (`17-41-24.690`) | 23 | eixo HPA/cortisol, coping/derrota, ELS, PTSD, transcriptômica, BLA |
+| Neurobiology of Stress 2025 (`17-41-06.718`) | 15 | resiliência, interocepção/oxitocina, FKBP5, DMN, envelhecimento |
+| Neurobiology of Stress 2026 (`17-40-55.494`) | 10 | rede sob demanda (fMRI), microbióta×cortisol, cross-resiliência |
+| Sleep & Circadian Rhythms 2026 (`17-39-16.105`) | 11 | fototransdução, marcadores amplitude/fase, Alzheimer timing |
+| Sleep & Circadian 2025 (`17-39-29.242`) | 6 | cronotipo, metilação, fotoperíodo, MeCP2 |
+| Sleep & Circadian 2024 (`17-39-38.868`) | 3 | desenvolvimento sono, gênero, TRF |
+| Neuroscience Without Representations (`17-45-21.801`) | 11 | livro: enação, 4E cognition, anti-representacionalismo |
+| Neurobiology of Pain 2026 (`17-38-00.731`) | 1 | white matter motor/afetivo-motivacional |
+
+Stress = 48/80 (60%). Zero hits para `monte|aleatory|dodeca` em todo o lote [DADO] — o corpus é neurobiologia empírica, não formalização matemática.
+
+## 10 achados (caminho relativo a `txt/`)
+
+1. **`17-41-24.690/Effects-of-chronic-stress-on-cognitive-function..._2024`** — review: estresse crônico degrada flexibilidade cognitiva, inibição comportamental e memória de trabalho; terapias atuais não revertem o déficit cognitivo. [DADO]
+2. **`17-41-24.690/Opposing-effects-of-pre-encoding-stress..._2024`** — estresse agudo pré-codificação ↑ memória de item (precúneo/mPFC) mas ↓ memória de contexto aversivo (giro angular/mPFC), com reinstatement visual amortecido. [DADO]
+3. **`17-41-24.690/Behavioral-coping-with-chronic-defeat..._2024`** — PRISMA, 18/213 estudos: coping ativo vs passivo associa-se a perfis neuroendócrinos distintos, mas **não há taxonomia padronizada** — autores pedem classificação unificada. [DADO]
+4. **`17-40-55.494/Network-activation...perceived-stres_2026`** — fMRI/EMTS: rede de saliência é modulada por estresse; ECN/DMN respondem à demanda; estresse percebido medeia ECN→performance em alta demanda. [DADO]
+5. **`17-40-55.494/Not-all-stress-is-equal..._2026`** — estresse de exame ↑ cortisol AUCi e afeto negativo, mas **sem reestruturação ampla da microbióta** — exposição ≠ reatividade; só variação em nível de espécie. [DADO]
