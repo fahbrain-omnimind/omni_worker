@@ -1065,3 +1065,38 @@ O pacote implementa memória topológica aberta (MemtriasAI) com 7 namespaces ca
 | **Cruzamento teórico** | [INTERPRETAÇÃO] Docstring linha 17-19 diz "n/a — módulo utilitário"; porém `livro_vfinal.md` §3.2 (homeostase preditiva) e §4.1 (metacognição operacional) descrevem loops de antecipação baseados em entropia/variação — o engine implementa versão simplificada (z-score + trend linear) sem modelo de atrator. [DADO] `neuro_system_engineering_mathematics/txt` Eq. 12 (projeção linear de exaustão) corresponde à lógica linhas 211-220.
 [0m
 > code · nvidia/nemotron-3-ultra-550b-a55b:free
+
+
+## Batch 20 — narrative (5 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+Now I have all the files. Let me write the comprehensive review.
+
+---
+
+## Grupo `narrative` — Resumo (5 linhas)
+
+O grupo `narrative` implementa a construção de identidade (web of belief + valores à la Quine/Rokeach) e narrativa de vida retroativa (Nachträglichkeit lacaniana) com persistência SQLite WAL. `identity.py` gerencia valores/crenças e snapshots de identidade; `life_story.py` inscreve eventos narrativos com re-significação retroativa e detecta instabilidade; `lalangue.py` mantém vocabulário interno persistente de embeddings (Lalangue) com diálogo interno; `phylogenetic_signature.py` auto-organiza assinatura topológica 256D a partir de ruído semeado por entropia do chassi + agregados do modelo base; `__init__.py` expõe API pública. Todos operam sem dependências pesadas; portam lógica do soberano (OW-STU-008b) adaptando persistência local. [DADO]
+
+---
+
+### 1. `src/omni_coworker/narrative/__init__.py`
+
+**Bugs/Riscos:**  
+- P2 L10-12: Docstring menciona "Port de src/narrative_consciousness" mas não há validação de compatibilidade de schema com a fonte; risco de drift silencioso.  
+- P2 L22-42: `__all__` expõe tipos internos (`ValueType`, `BeliefNetwork`) que podem vazar detalhes de implementação; consumidores acoplados à estrutura de dados.
+
+**Gap sensor/bus:** Nenhum tópico de barramento consumido/produzido — módulo puramente de orquestração em memória. O `IdentityConstruction.history` acumula snapshots mas não há consumer downstream declarado (exceto menção genérica a "soul/meaning_maker" L6-7 sem tópico concreto).
+
+**Melhoria concreta:** Adicionar `get_identity_history()` retornando `list[IdentitySnapshot]` tipado e versionar schema de snapshot (ex.: `schema_version: int`) para migração futura.
+
+**Cruzamento teórico:** Docstring L15 cita "Web of belief (Quine), valores (Rokeach), Nachträglichkeit (Lacan)" — alinhado com livro §138-153 (Sujeito-Processo, auto-referência, retenção terciária) e glossário `phase_lock` como constante de ressonância simbólica não limiar operacional. [INTERPRETAÇÃO]
+
+---
+
+### 2. `src/omni_coworker/narrative/identity.py`
+
+**Bugs/Riscos:**  
+- P1 L81-82: `adjust_value` usa `delta * (1.0 - val.stability)` — se `stability > 1.0` (não validado), mudança inverte sinal; falta `assert 0 <= stability <= 1` no `__post_init__` de `Value`.  
+- P1 L98-100: `challenge_belief` reduz `certainty` por `strength * (1.0 - centrality)` — `centrality > 1` inverte impacto; mesmo risco de validação ausente.  
+- P2 L111-133: `reflect_on_identity` ordena por `importance` e `certainty * centrality` mas não considera `stability` de valores nem `evidence` de crenças; snapshot pode refletir estado volátil.  
