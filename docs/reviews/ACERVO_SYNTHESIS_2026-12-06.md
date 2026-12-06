@@ -1513,3 +1513,138 @@ O estudo investiga a cinética de "recristalização lenta" (*sluggish recrystal
 *   **Métodos:** TD-DFT (Time-Dependent Density Functional Theory) para estados excitados.
 *   **Funcionais/Basis Sets:** CAM-B3LYP/6–31++G(d,p) (rápido/espectros) vs. $\omega$B97X-D/def2-TZVPPD (detalhado/orbitais).
 *   **Modelos de Solvatação:** IEFPCM e SMD (Charge density-based).
+
+
+### Corpus Card — `DFT-calculations-of-cycloaddition-reactions--3---2--betwee_2026_Computationa.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/DFT-calculations-of-cycloaddition-reactions--3---2--betwee_2026_49a51871.md`
+
+### Síntese de Literatura: DFT em Cicloadições (3+2)
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga, via cálculos de Teoria do Funcional da Densidade (DFT), as reações de cicloadição (3+2) entre um nitrona quiral e maleimidas N-substituídas. A tese central é que as reações ocorrem por um mecanismo de **etapa única, não-concertado e assíncrono**, operando sob **controle cinético**, com preferência pelos produtos cicloadutos *3,4-trans*.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Nível de Teoria:** $\omega$B97X-D/6–311++G(d,p) (DFT com correção de dispersão).
+*   **Teoria da Densidade Eletrônica Molecular (MEDT):** Utilizada para conectar a distribuição da densidade eletrônica à reatividade molecular.
+*   **Métrica de Reatividade:** Análise topológica da densidade eletrônica (identificação de componentes zwitteriônicos no TAC - *Three-Atom Component*).
+
+
+### Corpus Card — `1-s2.0-S2666818125001470-main.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/1-s2.0-S2666818125001470-main.pdf_650242de.md`
+
+### Síntese de Literatura: ETADM em Equações Não Lineares
+
+**1. Tema & Tese**
+`[DADO]` O estudo apresenta o método **ETADM** (*Elzaki Transform Adomian Decomposition Method*), uma técnica híbrida analítico-numérica para resolver equações diferenciais parciais (PDEs) de ordem fracionária. A tese defende que a combinação do Transformada de Elzaki (ZT) com o Método de Decomposição de Adomian (ADM) permite obter soluções em série convergentes para equações não lineares complexas (como Klein–Gordon e Burgers) sem a necessidade de linearização ou perturbação.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **ETADM:** Método híbrido que integra ZT e ADM para reduzir o esforço computacional.
+*   **Transformada de Elzaki (ZT):** Definida como $E[f(t)] = T(s) = s \int_{0}^{\infty} f(\vartheta) e^{-\vartheta/s} d\vartheta$.
+*   **Representação em Série:** $f(t) = \sum_{n=0}^{\infty} a_n t^n$, onde a ZT de $f(t)$ é $T(\vartheta) = \sum_{n=0}^{\infty} \frac{a_n \vartheta^{n+2}}{n!}$.
+
+
+### Corpus Card — `1-s2.0-S2666818125001809-main.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/1-s2.0-S2666818125001809-main.pdf_7d6177ba.md`
+
+### Síntese de Literatura: LT-RPSM em NFPDEs
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta o método **Laplace Transform-Residual Power Series Method (LT-RPSM)** para obter soluções aproximadas e exatas de Equações Diferenciais Parciais Fracionárias Não Lineares (NFPDEs) sob a derivada de **Caputo**. A tese defende que a integração da Transformada de Laplace com o Método de Série de Potências Residual (RPSM) é uma técnica altamente eficiente e computacionalmente modesta para modelar fenômenos físicos complexos (como dinâmica de gases e Fokker-Planck) que possuem dependências de longo prazo e comportamentos não lineares.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Operador de Derivada:** Derivada Fracionária (FD) no sentido de **Caputo**.
+*   **Método Proposto:** LT-RPSM (combinação de Transformada de Laplace + RPSM).
+*   **Problemas Resolvidos:** Equação de Fokker-Planck não linear, dinâmica de gases não linear e equação de Klein-Gordon não linear.
+
+
+### Corpus Card — `1-s2.0-S2773064625000179-main.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/1-s2.0-S2773064625000179-main.pdf_b054eab7.md`
+
+### Síntese de Literatura: SOT-MTJ para LiM
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um design de **latch não-volátil (NV)** baseado em tecnologia **SOT-MTJ** (Spin-Orbit Torque Magnetic Tunnel Junction) assistida por **SHE** (Spin Hall Effect). A tese defende que a integração de memória e lógica (Logic-in-Memory - LiM) via SOT-MTJ supera as limitações de arquiteturas Von Neumann e memórias CMOS voláteis, oferecendo maior eficiência energética, redução de latência de transferência de dados e eliminação do consumo de energia em modo *standby*.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Mecanismos de Comutação:** **STT** (Spin-Transfer Torque) e **SHE** (Spin Hall Effect), onde a combinação (SOT-assisted STT) mitiga problemas de *read-disturb* e atraso de incubação.
+*   **Estrutura MTJ:** Composta por uma camada de barreira de MgO entre camadas ferromagnéticas (Referência e Livre), operando em estados Paralelo (P - baixa resistência) ou Anti-Paralelo (AP - alta resistência).
+*   **Métricas de Desempenho (Latch NV):** Dissipação de potência de **18.87 μW**; Consumo de energia de **75.4 fJ**; Delay de **0.2 ns**.
+
+
+### Corpus Card — `1-s2.0-S3118016726000030-main.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/1-s2.0-S3118016726000030-main.pdf_37bf8584.md`
+
+### Síntese de Literatura: Dinâmica em Cristais de Framework Funcionais
+
+**1. Tema & Tese**
+`[DADO]` O artigo revisa a evolução dinâmica em cristais de framework funcionais (MOFs, COFs, zeólitas), argumentando que a funcionalidade desses materiais não é estática, mas emerge de estados transientes, metaestáveis ou continuamente evoluindo durante processos (catálise, adsorção, eletroquímica). A tese central é a transição da caracterização de "atribuição de estrutura estática" para a "identificação de estados dinâmicos" via métodos *in situ* e *operando*.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Sistemas:** MOFs (nós inorgânicos/linkers orgânicos), COFs (esqueletos covalentes), polímeros de coordenação e zeólitas.
+*   **Fenômenos Dinâmicos:** Deformação de rede, transições de fase, rearranjos de ligação, redistribuição de íons/gases, heterogeneidade espacial e defeitos estruturais.
+*   **Metodologias:** 
+
+
+### Corpus Card — `25_Model_free_adaptive_control.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/25_Model_free_adaptive_control.pdf_f9fc170d.md`
+
+### Síntese de Literatura: MFAC em Sistemas Multi-Agente
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe um método de **Controle Adaptativo Livre de Modelo (MFAC)** baseado em **Backstepping** para resolver o problema de rastreamento de trajetória em sistemas multi-agente (MAS) não lineares de segunda ordem. A tese central é que a combinação de MFAC com a técnica de *backstepping* permite o controle robusto e eficiente mesmo sob **ataques de rede mistos** (como DoS e injeção de dados falsos), sem a necessidade de um modelo matemático preciso do sistema, utilizando apenas dados de entrada e saída (I/O).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **MFAC (Model-Free Adaptive Control):** Abordagem baseada em dados que dispensa o modelo dinâmico exato.
+* **Backstepping:** Técnica de decomposição de sistemas de segunda ordem em dois subsistemas interconectados via variáveis de controle virtual.
+* **Ataques Mistos:** Perturbações externas que visam a estabilidade do sistema (ex: DoS, FDI).
+
+
+### Corpus Card — `Acoplamentoefaticomodelo_Cunha_2021.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Acoplamentoefaticomodelo_Cunha_2021.pdf_3004457d.md`
+
+### Síntese de Literatura: Acoplamento Efático (Cunha, 2021)
+
+**1. Tema & Tese**
+`[DADO]` O trabalho investiga o **acoplamento efático**, fenômeno onde correntes iônicas transmembranas geram campos elétricos no espaço extracelular que, por sua vez, influenciam a atividade de neurônios vizinhos. A tese defende que o modelo **Integra-e-Dispara Quadrático (QIF)**, quando adaptado para incluir o potencial efático, é capaz de mimetizar com sucesso a comunicação neuronal observada empiricamente, tanto em regimes sublimiares quanto supralimiares.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Modelo QIF Adaptado:** Utiliza a dinâmica de potencial de membrana $V_m$ com um termo de corrente efática $I_m$ derivado do potencial extracelular $V_e$.
+*   **Potencial Efático ($V_e$):** $V_e = I_{ext} \cdot C_2$, onde $C_2$ é uma constante de acoplamento baseada na resistividade do meio e geometria.
+*   **Regime Sublimiar:** Analisado via **Estatística Circular** (diferença de fase entre estímulo e resposta da membrana).
+
+
+### Corpus Card — `Calculation of Gamma-Ray Buildup Factors up to Depths of 100 mfp by the Method of Invariant Embedding, (III).pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Calculation_of_Gamma-Ray_Buildup_Factors_up_to_Depths_of_100_mfp_d085a7e6.md`
+
+### Síntese de Literatura: Cálculo de Fatores de Build-up (IE Method)
+
+**[DADO] Tema & Tese**
+O estudo apresenta a geração de um conjunto de dados aprimorado de fatores de *buildup* de raios gama para fontes isotrópicas em meios homogêneos infinitos. A tese central é que o **Método de Invariant Embedding (IE)** permite calcular com precisão e eficiência os fatores de *buildup* em profundidades extremas (até 100 mfp), superando as limitações do padrão ANSI/ANS-6.4.3, especialmente no tratamento de *bremsstrahlung* e consistência de seções de choque.
+
+**[DADO] Conceitos/Equações/Métricas-chave**
+*   **Método de Invariant Embedding (IE):** Técnica de transporte de radiação usada para estender o cálculo para profundidades de até 100 mfp (mean free paths).
+*   **Bremsstrahlung:** Tratamento realista da distribuição de energia-ângulo de fótons secundários (baseado no código EGS4/Hirayama).
+*   **Seção de Choque PHOTX:** Utilizada de forma consistente para todos os materiais (low-Z e high-Z).
+*   **Métricas de Comparação:** Comparação quantitativa com o padrão ANSI/ANS-6.4.3 e avaliação de erro na precisão do cálculo de transporte.
+
+
+### Corpus Card — `Event-Triggered Adaptive Consensus Control for Nonlinear Multi-Agent Systems with Prescribed Performance and Full-State Constraints.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Event-Triggered_Adaptive_Consensus_Control_for_Nonlinear_Multi-A_36304baa.md`
+
+### Síntese de Literatura: Event-Triggered Adaptive Consensus
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe uma estratégia de controle de consenso para sistemas multiagentes (MAS) não lineares que integra, simultaneamente, três requisitos críticos: **Prescribed Performance Control (PPC)** (garantia de erro de rastreamento dentro de um envelope temporal), **Barrier Lyapunov Functions (BLF)** (confinamento de estados dentro de limites físicos seguros) e **Dynamic Event-Triggered Control (DETC)** (redução de carga computacional/comunicação via atualizações aperiódicas). A tese é que é possível unificar o desempenho transiente, a segurança de estado e a eficiência de recursos em sistemas de feedback estrito.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **PPC (Prescribed Performance Control):** Uso de funções de erro para definir limites de convergência e *overshoot*.
+*   **BLF (Barrier Lyapunov Functions):** Funções que divergem ao aproximar limites de estado, garantindo que variáveis não excedam regiões admissíveis.
+*   **RBF (Radial Basis Function):** Aproximadores neurais para compensar não linearidades desconhecidas da planta.
