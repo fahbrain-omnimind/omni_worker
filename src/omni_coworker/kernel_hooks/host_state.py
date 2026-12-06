@@ -481,6 +481,46 @@ def _dodecatiad_extras(bundle: dict[str, Any],
             n_ext / (n_ext + n_int), 4)
 
 
+def _circuit_pressure() -> tuple[float, float]:
+    """(rate_limit_pressure, retry_pressure) dos circuit breakers reais.
+
+    Fontes: cli_circuit_breaker.json (camada CLI/external_cli_agent) +
+    circuit_breakers.json (loop stages + agentes do integration_loop).
+    rate_limit = fração de breakers OPEN (throttle ativo no ecossistema:
+    CLIs, APIs, loops). retry = fração com falha na janela de 1h.
+    [INTERPRETAÇÃO] mapeamento semântico.
+    """
+    if _in_pytest():
+        return 0.0, 0.0
+    import json as _j
+    cutoff = time.time() - _ECOSYSTEM_WINDOW_S
+    total = open_n = retry_n = 0
+    for name in ("cli_circuit_breaker.json", "circuit_breakers.json"):
+        try:
+            d = _j.loads(
+                (_omni_data_dir() / name).read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("circuit_breaker %s unreadable: %s", name, exc)
+            continue
+        if not isinstance(d, dict):
+            continue
+        for st in d.values():
+            if not isinstance(st, dict) or "state" not in st:
+                continue
+            total += 1
+            if st.get("state") == "open":
+                open_n += 1
+            lf = st.get("last_failure_time") or st.get("last_failure")
+            try:
+                if lf and float(lf) > cutoff:
+                    retry_n += 1
+            except (TypeError, ValueError):
+                continue
+    if not total:
+        return 0.0, 0.0
+    return open_n / total, retry_n / total
+
+
 def _ecosystem_extras(bundle: dict[str, Any]) -> dict[str, Any]:
     """Windowed counts — locked wrapper (evita cache stampede)."""
     now = time.time()
@@ -536,6 +576,9 @@ def _ecosystem_extras_compute(bundle: dict[str, Any]) -> dict[str, Any]:
         # observer integrity — erika-gguf :8098/:8099 (gemelo local)
         "gemelo_rekh_integrity": _erika_observer_integrity(),
     }
+    _rl, _rp = _circuit_pressure()
+    out["rate_limit_pressure"] = round(_rl, 4)
+    out["retry_pressure"] = round(_rp, 4)
     _dodecatiad_extras(bundle, out)
     if j["panic"]:
         out["kernel_panic_flag"] = True  # presence-only semantics (affect.rs:107)
