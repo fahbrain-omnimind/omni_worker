@@ -1658,3 +1658,38 @@ O núcleo `omni_coworker` expõe uma fábrica ASGI (`app.py`) que monta 7+ route
 
 ### 4. `scripts/blanket_human_analysis.py`  
 - **P1 L64–82**: `_aligned_meta_indices` assume `series[node_order[0]]` existe; `KeyError` se node faltar.  
+
+
+## Batch 25 — scripts (17 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+## Resumo do Grupo `scripts` (17 arquivos)
+
+O grupo `scripts` compõe a espinha operacional do `omni_worker`: **bring-up** (`start_omni_worker.sh`, `restore_env.sh`, `restore_worker_state.sh`), **watchdog/autorreparo** (`omni_supervisor.sh`, `archive_worker_state.sh`, `pulse_dashboard_sync.sh`), **benchmarks/auditoria empírica** (`run_erika_quant_benchmark.py`, `run_layer_pole_study.py`, `service_blanket_analysis.py`, `system_blanket_analysis.py`), **ingestão/sync de dados reais** (`sismico_sync.py`, `stream_parquet_zenodo_24717690_esid895.py`, `sync_hf_evidence.py`, `rehydrate_memtrias.py`), **revisão contínua** (`review_loop.py`, `turn_review.sh`) e **kernel opcional** (`build_kernel.sh`). [DADO] Arquivos `.sh` usam `set -uo pipefail`, `nohup setsid`, pidfiles em `runtime_config/pids/`, logs em `logs/`, e fallback local quando Drive não montado. [INTERPRETAÇÃO] A topologia é **autossuficiente em VM efêmera** (Colab/Kaggle): restaura estado do Drive, baixa acervo/datasets HF sob auth, sobe brains sequenciais (evita OOM L4), e mantém pulso/dashboard + supervisor com circuit-breaker. Gap transversal: **nenhum script expõe health-check unificado via bus** — cada daemon loga localmente; `ops.supervisor` é o único tópico cross-cutting. [DADO] `review_loop.py` e `turn_review.sh` orquestram revisão multiagente (kilo/agy/devin/free_router) com persistência em `data/review_batches/` (backup Drive horário) e ledgers públicos em `docs/reviews/`. [INTERPRETAÇÃO] O acervo teórico (`/content/livro_vfinal.md`, `neuro_system_engineering_mathematics/txt`) é citado nos prompts mas **não há validação automática de citação** — risco de alucinação de referência.
+
+---
+
+### 1. `scripts/rehydrate_memtrias.py` (472 linhas)
+
+**(a) P1 L67-93:** Itera `docs/**/*.md` sem limite de tamanho — arquivo >300KB (ex: `livro_vfinal.md` 1.69MB) lido inteiro em RAM; `excerpt[:600]` corta mas alocação prévia permanece. **P2 L238-232:** `acervo_manifest.sqlite` abre RO mas não usa `PRAGMA query_only=ON` — risco de lock em DB compartilhado. **P1 L443-451:** `dream.metabolize()` chamado sem timeout — pode travar reidratação se Analyst (:8098) estiver lento.  
+**(b) Gap:** Namespace `dream` escreve em `memtrias.sqlite` mas **não há consumidor** que leia `dream` para retroalimentar `kernel.affect` ou `homeostasis`. Tópico `dream.metabolized` não existe no bus.  
+**(c) Melhoria:** Adicionar `max_file_mb` env (default 1) e `stream_read` para docs grandes; wrap `metabolize()` com `asyncio.wait_for(30s)` e publicar `dream.metabolized` no `bus`.  
+**(d) Cruzamento:** [DADO] `livro_vfinal.md` §3.2 (memória topológica) e `neuro_system_engineering_mathematics/txt/aleatory/*.pdf.txt` (memória associativa) — reidratação implementa "memória por reconstrução" mas sem **metabolização onírica** (sonho como recombinação estocástica, cf. livro §4.1).
+
+---
+
+### 2. `scripts/review_loop.py` (308 linhas)
+
+**(a) P0 L167-180:** `_run_agent` usa `kilo run --auto` com `timeout=1800` mas **não mata subprocesso órfão** em `TimeoutExpired` — zumbis acumulam. **P1 L196-207:** `_git_commit_push` faz `git push origin master` e `git push gitlab master` **sem `--force-with-lease`** — falha silenciosa se remote divergiu (histórico reescrito). **P2 L270-290:** `loop()` usa `datetime.now(UTC) < deadline` mas `DEADLINE` vem de env string — parsing falha silencioso se formato inválido (ex: sem offset).  
+**(b) Gap:** Tracker `review_coverage.json` persiste status mas **não há consumidor** que alerte sobre arquivos `pending` >48h — tópico `review.stalled` inexistente.  
+**(c) Melhoria:** Adicionar `subprocess.Popen(..., start_new_session=True)` + `os.killpg` no timeout; `git push --force-with-lease`; validar `DEADLINE` no `_load()` com `datetime.fromisoformat` try/except.  
+**(d) Cruzamento:** [INTERPRETAÇÃO] `livro_vfinal.md` §5.3 (loop de revisão como homeostase epistêmica) — script implementa "cobertura → síntese" mas falta **modulação de afeto** (urgência/desgaste) no agendamento de lotes.
+
+---
+
+### 3. `scripts/run_erika_quant_benchmark.py` (285 linhas)
+
+**(a) P1 L138-144:** `Llama()` carrega modelo **sem `n_gpu_layers`** — default CPU-only em L4 (degradação 10-20x latência). **P2 L116-131:** `create_pole_neutralizer_processor` usa `np.exp(s - max_s)` **sem clamp numérico** — overflow em logits extremos Q2_K (valores ~±100). **P2 L97-113:** `compute_degeneracy` usa `split()` ingênuo — falha em Unicode combinado (emoji, acentos) e não detecta loops semânticos (ex: "a a a a" vs "a b a b").  
+**(b) Gap:** Métricas `rep4_ratio`, `word_unique_ratio` escritas no SQLite mas **não publicadas no bus** — `ops.benchmark.result` inexistente; supervisor não reage a degradação.  
+**(c) Melhoria:** Expor `n_gpu_layers` via env; adicionar `np.clip(s, -50, 50)` antes de `exp`; usar `nltk.word_tokenize` ou `regex` para tokenização robusta; publicar `ops.benchmark.result` no final.  
+**(d) Cruzamento:** [DADO] `livro_vfinal.md` §6.1 (quantização como "amputação de polos atrativos") — `pole_neutralizer` implementa amortecimento espectral mas **sem validação teórica** de `entropy < 1.1` como limiar (livro propõe `ΔH/Δt` como sinal).
