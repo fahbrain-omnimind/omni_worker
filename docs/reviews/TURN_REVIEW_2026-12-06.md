@@ -1903,3 +1903,38 @@ O acervo documental do `omni_worker` apresenta **alta maturidade técnica** com 
 ---
 
 ### 3. `docs/AUDIT_CONTINUOUS_RUNTIME_DATA_EN.md` (71 linhas)
+
+
+## Batch 32 — docs (24 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+## Resumo do Grupo `docs` (5 linhas)
+
+O acervo documental de 24 arquivos de auditoria/estudos no `omni_worker` é **coeso em proveniência** (SHA-256, bancos SQLite, telemetria real) mas **fragmentado em governança**: 13 docs marcam gaps de wiring (MPS temporal desligado, witness parado, gate `no_gate`, Bion morto downstream, affect_tracer sem Bion, Freireano ausente); 8 docs expõem divergências narrativas vs dados (V8/V9 model counts, Rorschach 2015 vs 5875, MMPI 118/122 vs 120/124); 3 docs de care (AFFECT_*) são referências bibliográficas sólidas sem código correspondente. Risco sistêmico P0: **claims públicos (README/PAPER_WRITEUP) citam métricas não reconciliadas com bancos auditados**. [INTERPRETAÇÃO]
+
+---
+
+### 1. `docs/audit/OW-AUD-019_judge_kaggle_competition_and_sota_comparison.md` (33 linhas)
+
+**(a) P1 linha 11-13**: N=3 correlações exploratórias rotuladas como evidência; ausência de bootstrap/permutation. **P2 linha 23**: efeito binário McNemar não significativo (p≈0.45, N=60/braço) sem ablação de threshold K.  
+**(b) Gap sensor/bus**: métricas de scaffold/capacity factorial da comunidade (Qwen vs Gemma failure taxonomy) não ingeridas no worker — tópico `community.benchmarks` sem consumidor.  
+**(c) Melhoria**: adicionar seção "Competitive Positioning" no writeup com tabela comparativa scaffold vs governance (dual-brain + cascade + affect).  
+**(d) Cruzamento**: livro_vfinal.md §R.10.15 (PSI_io → Φ_soma Granger F=29.84) valida eixo hardware→software; neuro_system_engineering_mathematics/txt §MPS χ⁴ saturação 13/15 modelos alinha com eff_rank~2.5 observado. [DADO]/[DERIVADO]
+
+---
+
+### 2. `docs/audit/OW-AUD-020_judge_hermes_deep_architecture_and_mps_audit.md` (87 linhas)
+
+**(a) P0 linha 37-38**: 111/128 sidecars sem `run_id/turn/task` — impossível correlacionar vetores com sucesso/falha de tarefa. **P1 linha 42-45**: refactor battery 0/11 sucesso; coding battery 29.4% compilação; zero baselines controladas. **P2 linha 70**: eff_rank calculado sobre apenas 8 arquivos/modelo (MAX_FILES=8), sem IC por camada.  
+**(b) Gap sensor/bus**: trajetória passo-a-passo (17 arquivos, metadata vazia) produzida mas **não consumida** pelo kernel — tópico `activation_steps` sem subscriber no `phi_layer`.  
+**(c) Melhoria**: tornar `OMNI_ACT_RUN_ID/TURN/TASK` obrigatórios no bootstrap (`capture.env`) e popular `_capture_cfg` em todas as chamadas de captura.  
+**(d) Cruzamento**: livro_vfinal.md §MPS Bridge (χ=4, saturação 13/15) confirmado por bond_dim 40–60; neuro_system_engineering_mathematics/txt §eff_rank participation ratio (Roy & Vetterli) valida método. [DADO]/[DERIVADO]
+
+---
+
+### 3. `docs/audit/OW-AUD-021_auditoria_campos_zerados_bancos.md` (345 linhas)
+
+**(a) P0 linha 190-192 (Item 4)**: `motor_thinking_chars=0` em 280/280 — `decode(skip_special_tokens=True)` purga tags `<|channel>thought` antes do regex (erika_torch_server.py:542,114). **P0 linha 198-202 (Item 5)**: embedding sensory_input constante 0.7 — `_bucket` pad replica `soul.epsilon` (stages.py:40-48). **P1 linha 234-237 (Item 6)**: `platform='kaggle'` em Colab — precedência `Path("/kaggle").exists()` antes de `COLAB_RELEASE_TAG` (probe.py:154-157). **P1 linha 271-276 (Item 7d)**: tabela `circuit_breakers` SQL-First criada mas `CircuitBreaker` persiste em JSON (governance.py:461).  
+**(b) Gap sensor/bus**: `event_locked_snapshots` (L4) schema existe mas 0 linhas — callback nunca conectado; `somatic_probes` 3 linhas vs milhares de ciclos — store subutilizado.  
+**(c) Melhoria**: corrigir `erika_torch_server.py` para decodificar com `skip_special_tokens=False` na extração de canais; trocar padding por zeros/projeção linear em `_bucket`; inverter precedência de detecção de plataforma.  
+**(d) Cruzamento**: livro_vfinal.md §Dodecatíade (casa D12 material: systemd/units) exige telemetria somática fiel — bug do `motor_thinking_chars` quebra D12. [DADO]/[DERIVADO]/[INTERPRETAÇÃO]
