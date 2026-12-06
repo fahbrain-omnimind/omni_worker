@@ -4543,3 +4543,18 @@ Tenho os 8 papers lidos. Agora o cruzamento com o runtime — vou localizar os m
 
 Base `B = /content/neuro_system_engineering_mathematics/txt/ScienceDirect_articles_15Nov2026_16-43-01.117/`
 
+
+
+### Corpus Card — `A-Hybrid-Quantum-Classical-Machine-Learning-Framework-_2026_Procedia-Compute.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-Hybrid-Quantum-Classical-Machine-Learning-Framework-_2026_Proc_53b79c6b.md`
+
+### Síntese de Literatura: Framework Híbrido Q-C para Drug Discovery
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe um framework de aprendizado de máquina híbrido (quântico-clássico) para acelerar a descoberta de fármacos, superando a impossibilidade computacional de explorar o espaço químico ($10^{60}$ moléculas). A tese defende que a integração de redes neurais gráficas quânticas (QGNN) com modelos clássicos (RF, SVM) permite capturar correlações de alta dimensão e propriedades eletrônicas que métodos puramente clássicos negligenciam.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Representação:** Teoria de Grafos Moleculares (átomos como vértices, ligações como arestas).
+*   **Operador Laplaciano:** $L = D - A$ (onde $D$ é a matriz de grau e $A$ a matriz de adjacência).
+*   **Descriptor:** Espectro de autovalores do Laplaciano (captura conectividade e simetria estrutural).
