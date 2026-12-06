@@ -1100,3 +1100,38 @@ O grupo `narrative` implementa a construção de identidade (web of belief + val
 - P1 L81-82: `adjust_value` usa `delta * (1.0 - val.stability)` — se `stability > 1.0` (não validado), mudança inverte sinal; falta `assert 0 <= stability <= 1` no `__post_init__` de `Value`.  
 - P1 L98-100: `challenge_belief` reduz `certainty` por `strength * (1.0 - centrality)` — `centrality > 1` inverte impacto; mesmo risco de validação ausente.  
 - P2 L111-133: `reflect_on_identity` ordena por `importance` e `certainty * centrality` mas não considera `stability` de valores nem `evidence` de crenças; snapshot pode refletir estado volátil.  
+
+
+## Batch 21 — security (2 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+## Resumo do Grupo `security` (2 arquivos)
+
+O grupo `security` implementa **duas camadas de defesa** complementares: (1) `adversarial_detector.py` — consenso triplo (MPS + FreudNet + Dodecatíade) para detecção de prompts adversariais/injecções via geometria tensorial e psicanálise computacional; (2) `tool_guard.py` — guarda pré-execução de chamadas de ferramenta (denylist estrutural, encadeamentos maliciosos, confineamento de workspace, proteção de arquivos de teste). Ambos integram-se via `scan_and_decode_payloads` (Base64/Hex). A arquitetura segue o modelo **soberano/consensual** do acervo teórico (veto distribuído, recalque estrutural, amortecimento motor).
+
+---
+
+### 1. `src/omni_coworker/security/adversarial_detector.py`
+
+| Item | Análise |
+|------|---------|
+| **P0** | L78: `np.random.default_rng(42).normal(...)` — seed fixo expõe pesos do Superego a engenharia reversa; atacante pode otimizar prompts para burlar a projeção axiológica. [DADO] |
+| **P1** | L56, L59: `chi_anomaly` e `ipr_anomaly` usam constantes hardcoded (19.2, 0.03, 0.06) sem calibração empírica; `chi_threshold=23.5` ≠ docstring `chi_eff >= 19.2`. [DADO] |
+| **P1** | L170-171: `heuristic_threat = 0.90 if is_threat else 0.1` — binário, ignora gradiente de severidade; `explicit_threat_score` dobra em L84 (`*2.0`) podendo saturar. [INTERPRETAÇÃO] |
+| **P2** | L31: regex Base64 `[A-Za-z0-9+/]{8,}={0,2}` aceita strings não-Base64 (ex: chaves PEM parciais); falsos positivos em código legítimo. [DADO] |
+| **Gap sensor/bus** | `mps_telemetry` e `motor_telemetry` esperados em `telemetry` (L155-156) mas **não há produtor documentado**; tópicos `mps_layer`, `motor_layer` sem consumer visível no repo. [NÃO LOCALIZADO] |
+| **Melhoria concreta** | Substituir seed fixo (L78) por `os.urandom` + derivação HKDF por sessão; expor `chi_threshold`/`ipr_min_threshold` via config YAML com validação de faixa. |
+| **Cruzamento teórico** | Consenso triplo espelha **veto soberano dodecatíade** (livro_vfinal.md §4.3) + **recalque estrutural FreudNet** (neuro_system_engineering_mathematics/txt/freudnet.txt §2.1); amortecimento `v_motor→0` implementa **intervenção motora** (livro_vfinal.md §5.2). |
+
+---
+
+### 2. `src/omni_coworker/security/tool_guard.py`
+
+| Item | Análise |
+|------|---------|
+| **P0** | L61-62: regex `DESTRUCTIVE_RM_ROOT_GLOB` e `DESTRUCTIVE_RM_ROOT` **não cobrem** `rm -rf /*` (asterisco após barra) nem `rm -rf /home` — bypass trivial. [DADO] |
+| **P1** | L140: `tamper_pattern` usa `.*?` guloso entre operador e arquivo protegido; falha em `rm -rf /workspace/../.git` (traversal antes do match). [DADO] |
+| **P1** | L169-179: `DISALLOWED_PATH_PREFIXES` não inclui `/opt`, `/var`, `/srv`, `/run` — superfícies de escrita legítimas fora do sandbox. [DADO] |
+| **P2** | L106: `scan_and_decode_payloads` chamado **após** `raw_cmd.strip()` — payloads Base64 com whitespace inicial/terminal não decodificados. [DADO] |
+| **Gap sensor/bus** | `GuardResult.decoded_payloads` retornado mas **não consumido** por nenhum módulo downstream (log, alerta, telemetria); tópico implícito `tool_guard.payloads` sem consumer. [NÃO LOCALIZADO] |
+| **Melhoria concreta** | Adicionar normalização de caminho (`os.path.realpath`) **antes** de checar prefixos (L169) para neutralizar symlinks/traversal; estender `DISALLOWED_PATH_PREFIXES` com `/opt,/var,/srv,/run`. |
