@@ -32,6 +32,10 @@ from ..psychoanalysis.markov_blanket import (
 # PyPhi 1.2.0 requires `convert_to_probs=True` or exact row-sums in sbn;
 # `build_tpm` returns valid state-by-node marginals in [0, 1].
 pyphi.config.VALIDATE_SUBSYSTEM_STATES = False
+# Avoid os.fork() inside multi-threaded FastAPI worker_api (prevents deadlock).
+pyphi.config.PARALLEL_CONCEPT_EVALUATION = False
+pyphi.config.PARALLEL_CUT_EVALUATION = False
+pyphi.config.PARALLEL_COMPLEX_EVALUATION = False
 
 
 def compute_iit3_from_blanket(
