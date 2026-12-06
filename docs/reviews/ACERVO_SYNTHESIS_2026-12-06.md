@@ -4003,3 +4003,113 @@ Como o arquivo fornecido contém apenas o cabeçalho e metadados (sem o corpo do
 * **Modos de Integração Ágil:** Progressiva (equipes isoladas), Parcial (ambientes híbridos) e Total (toda a organização).
 * **Categorias de Resistência:** Fatores culturais, estruturais e relacionados a papéis (roles).
 * **Drivers de Disrupção:** Incerteza de papéis, interrupção de rotinas estabelecidas e desafios de coordenação em ambientes híbridos.
+
+
+### Corpus Card — `Which-Features-Matter--Distilling-Continual-Patch-Memory_2026_Procedia-Compu.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Which-Features-Matter--Distilling-Continual-Patch-Memory_2026_Pr_5e57a03c.md`
+
+### Síntese de Literatura: Distilling Continual Patch Memory
+
+**1. Tema & Tese**
+`[DADO]` O artigo investiga o uso de bancos de memória de patches (estilo PatchCoreCL) construídos de forma contínua e baseados apenas em amostras "saudáveis" como um *prior* de representação para classificação médica supervisionada. A tese central é que a destilação de conhecimento de um banco de memória não-paramétrico (que resume a anatomia normal através de múltiplos domínios) supera o ajuste fino (*fine-tuning*) de modelos pré-treinados em ImageNet ou RadImageNet, pois foca em características de textura e anatomia consistentes, mitigando vieses de domínio e *shortcuts* de datasets específicos.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **PatchCoreCL:** Framework de aprendizado contínuo que mantém um banco de memória de embeddings de patches com capacidade global fixa via compressão de *coreset*.
+* **Destilação de Memória (Non-parametric to Parametric):** Transferência de conhecimento de um banco de memória (professor) para classificadores paramétricos (MedViT, VGG16, InceptionV3).
+* **Coreset Selection:** Estratégia de subamostragem de memórias antigas para respeitar restrições de capacidade e evitar o esquecimento catastrófico.
+
+
+### Corpus Card — `WiFi-CSI-Driven-Biometric-Authentication-for-Human-Iden_2026_Procedia-Comput.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/WiFi-CSI-Driven-Biometric-Authentication-for-Human-Iden_2026_Pro_a6ae3de7.md`
+
+### Síntese de Literatura: WiFi-CSI Biometric Authentication
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe um framework de autenticação biométrica não intrusiva e sem contato utilizando a Informação de Estado do Canal (CSI) de sinais WiFi. A tese defende que, através de uma arquitetura **Siamese CNN** operando em um paradigma de **Few-Shot Learning (FSL)**, é possível realizar a identificação e re-identificação de indivíduos com alta precisão (97.19% in-session) mesmo com dados limitados e em ambientes de computação restritos, superando modelos clássicos de ML.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **CSI (Channel State Information):** Codifica variações de amplitude e fase via OFDM (Orthogonal Frequency-Division Multiplexing).
+*   **Siamese CNN:** Rede neural para aprendizado de *embeddings* via comparação de pares.
+*   **Contrastive Loss:** Função de perda para aproximar amostras do mesmo sujeito no espaço latente.
+
+
+### Corpus Card — `A-Deep-Learning-Integrated-Big-Data-Analytics-and-Mark_2026_Procedia-Compute.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-Deep-Learning-Integrated-Big-Data-Analytics-and-Mark_2026_Proc_f09d741b.md`
+
+### Síntese de Literatura: Deep Learning & Big Data Marketing
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe uma arquitetura de suporte à decisão de marketing baseada em *Deep Learning* integrada a um sistema de *Big Data* distribuído. A tese central é que a fusão multimodal de dados (visão computacional, texto e logs de interação) via redes neurais profundas supera as limitações de modelos estatísticos tradicionais (como FM), mitigando o "colapso de representação de características" e a "maldição da dimensionalidade" em ambientes de alta concorrência.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura de Processamento:** Modelo *Lambda* (decupagem entre *Stream* via Flink e *Batch* via Spark/RDD).
+*   **Mecanismos de Rede:** Topologia de fusão de características baseada em acoplamento de semântica de visão computacional e fatores de *time gating* adaptativo; uso de mecanismos de *Self-Attention*.
+*   **Métricas de Performance:** 
+
+
+### Corpus Card — `A-Model-for-Evaluating-Heterogeneous-Effects-of-Financializ_2026_Procedia-Co.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-Model-for-Evaluating-Heterogeneous-Effects-of-Financializ_2026_474e4118.md`
+
+### Síntese de Literatura: Avaliação de Efeitos Heterogêneos via Federated Learning
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe um modelo de **Aprendizado Federado (Federated Learning)** para avaliar os efeitos heterogêneos da transformação digital na financeirização corporativa. A tese central é que modelos centralizados tradicionais falham ao ignorar a dispersão de dados, restrições de privacidade e diferenças estruturais (tamanho, setor, propriedade, região) entre empresas. O modelo proposto permite o treinamento colaborativo mantendo os dados brutos localmente, superando o modelo *FedAvg* em precisão e capacidade de distinguir impactos em grupos distintos.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Índice de Transformação Digital (DTI):** $DTI_i = \sum_{j=1}^{m} (ij_x \cdot w_j)$ (Média ponderada de indicadores digitais).
+*   **Nível de Financeirização ($FI_A$):** $FI_A = \sum_{k=1}^{n} (ik_f \cdot \alpha_k) / iA$ (Soma ponderada de características financeiras normalizada pelo ativo total).
+*   **Padronização (Z-score):** $ij_z = (ij_x - \mu_j) / \sigma_j$.
+
+
+### Corpus Card — `A-Perception-Decision-Execution-Closed-Loop-Architecture-for-_2026_Procedia-.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-Perception-Decision-Execution-Closed-Loop-Architecture-for-_20_31aad0cb.md`
+
+### Síntese de Literatura: Arquitetura de Loop Fechado para Operações Financeiras
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe uma arquitetura de sistema de operações financeiras inteligentes baseada em um **loop fechado de Percepção–Decisão–Execução**. A tese central é que a integração de agentes multi-agente (MAS) com modelagem de grafos dinâmicos resolve a fragmentação de dados e o atraso na resposta a riscos, superando sistemas baseados apenas em regras estáticas ou detecção isolada de anomalias.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura de Loop Fechado:** Percepção (detecção) $\rightarrow$ Decisão (avaliação de risco/escalonamento) $\rightarrow$ Execução (ação corretiva) $\rightarrow$ Feedback (atualização de modelos).
+*   **Estado do Sistema:** Grafo dinâmico de cliente–conta–transação–dispositivo–evento.
+*   **Agentes do Sistema:** Agentes de transação, detecção de risco, escalonamento operacional, revisão humana e restrições regulatórias.
+
+
+## Batch 42 — corpus (80 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+Vou ranquear os 80 arquivos do lote por relevância aos termos-alvo usando o grep sobre os 3 diretórios do lote.
+
+Ranking definido. Os 8 mais relevantes do lote (por contagem + ajuste tópico ao runtime): emotional-bond, From-Cultural-Consumption, NAO-robot, AI-Recommendation, Hybrid-Mathematical (conflito cognitivo), Multimodal-student, EEG-seizure, Employee-turnover. Lendo abstract+conclusão de cada.
+
+Li os 8 mais relevantes. Agora fecho o mapa temático do lote inteiro — contagem por diretório e classificação temática.
+
+Agora o cruzamento com o runtime — verifico os módulos citados (affect, host_state, vagus, metaestabilidade, desire/refusal) no código real.
+
+# Revisão de lote — 80 `.pdf.txt` (Procedia Computer Science, 3 dumps ScienceDirect)
+
+**Método [DADO]:** ranking por `rg -ic 'affect|emotion|stress|homeostat|oxytocin|psycho|monte|aleatory|dodeca'` restrito aos 80 arquivos do lote; leitura de abstract+conclusão dos 8 mais relevantes; desambiguação manual dos matches (muitos "stress" = *financial distress* / *stress-test*, não afeto).
+
+## Mapa temático do lote [INTERPRETAÇÃO — por título/conteúdo dos 8 lidos + amostra]
+
+| Grupo | n | Exemplos |
+|---|---|---|
+| Finanças/economia/marketing/risco/consumo | ~24 | credit-risk, purchase-intention, DEA-XGBoost, quantitative-finance, housing, budget |
+| IA/ML métodos, LLM, infra de dados, previsão | ~17 | PLM-LLM, Federated-KG, Patch-Memory, AutoML-style, query-fusion, adaptability-LLM |
+| Engenharia: sensoriamento, robótica, telecom, controle, UAV | ~13 | WiFi-CSI, NAO-adjacentes, UAV×2, vehicle-comm, path-tracking, software-defined-radio |
+| Afeto/emotion/HCI/psicologia da IA | ~8 | emotional-bond, emotion-driven-assets, herd-behavior, NAO-robot, employee-turnover, cognitive-conflict, virtual-human/conductor |
+| Educação/RH/aprendizagem/organização | ~10 | college-english, talent-cultivation, resume, agile-resistance, labor-relations, low-tech-GenAI |
+| Saúde/bio/neuro | ~6 | mpox-compartment, maternal-health, bacterial-dx, EEG-seizure, drug-disease-graph, air-quality |
+| Meta/outros | ~2 | `Contents_` (TOC), geospatial/air-quality boundary |
+
+Termos raros no lote: `oxytocin`=0, `dodeca`=0, `aleatory`=0, `monte carlo`=2 arquivos [DADO]. **NÃO LOCALIZADO** conteúdo dodeca/oxytocin/aleatório — o lote é Procedia CS aplicada, não psicanálise.
+
+## Os 8 lidos (abstract+conclusão)
+
+1. `.../16-42-02.437/The-mechanism-of-emotional-bond-..._Procedia-.pdf.txt` — vínculo afetivo humano↔robô modera blame e continuance; **severidade alta da falha zera o buffer** (t(78)=-1.31, p=.194; M=4.73 vs 4.73). N=160, 60% mulheres (viés declarado).
+2. `.../16-42-02.437/From-Cultural-Consumption-to-Emotion-Driven-...pdf.txt` — sentimento→trading: participação *search* = efeito imediato; *content* = efeito defasado 1 dia (acúmulo emocional + difusão comunitária).
