@@ -2248,3 +2248,153 @@ O estudo investiga a cinética de "recristalização lenta" (*sluggish recrystal
 * **Erro de Identificação de Material:** Confusão entre Graphene Oxide (GO) e propriedades de Graphene puro.
 * **Inconsistência Termofísica:** Erros nos parâmetros dos constituintes do nanofluido.
 * **Erro de Governança Dinâmica:** Erro físico na **Equação de Momento (Eq. 2)**.
+
+
+### Corpus Card — `Theoretical-investigation-of-geometric--thermodynamic_2026_Computational-and.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Theoretical-investigation-of-geometric--thermodynamic_2026_Compu_7a6dfb19.md`
+
+### Síntese de Literatura: Brum et al. (2026)
+
+**1. Tema & Tese**
+`[DADO]` Investigação teórica das contribuições geométricas, termodinâmicas e eletrônicas nas interações de ligação entre aminas e $CO_2$. A tese central é que a força da interação é modulada por efeitos de substituintes (doadores vs. retiradores de elétrons) e comprimento de cadeia, influenciando a estabilidade do aduto zwitteriônico e a transferência de carga $N \rightarrow CO_2$.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Método:** DFT (CAM-B3LYP/6–311++G(d,p)) e SAPT (Symmetry-Adapted Perturbation Theory).
+*   **Métricas de Estabilidade:** Entalpia de reação ($\Delta H$) e Energia Livre ($\Delta G$).
+*   **Componentes de Interação (SAPT):** Decomposição em componentes eletrostáticos e de indução.
+
+
+### Corpus Card — `Tuning-the-electronic-properties-of-boron-nitride-nan_2026_Computational-and.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Tuning-the-electronic-properties-of-boron-nitride-nan_2026_Compu_c7d86ab9.md`
+
+### Síntese de Literatura: Tuning BNNT/B2N2NT
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga a engenharia de defeitos (carbono, oxigênio e vacâncias) em nanotubos de nitreto de boro (BNNT) e di-nitreto de di-boro (B2N2NT) via Teoria do Funcional da Densidade (DFT). A tese central é que a funcionalização por defeitos permite o ajuste (tuning) das propriedades eletrônicas e magnéticas, transformando isolantes em semicondutores ou materiais com estados espin-polarizados.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Sistemas:** BNNT (isolante, gap $\approx$ 5-6 eV) e B2N2NT (semicondutor, gap dependente de quiralidade/diâmetro).
+*   **Defeitos:** Monômeros, dímeros, trímeros, clusters de carbono, complexos C-O e C-vacância.
+*   **Métricas:** Redução do *band gap*, densidade de estados (DOS) e estados localizados perto do nível de Fermi.
+
+
+### Corpus Card — `A-comprehensive-review-of-multi-dimensional-connection_2026_Biomimetic-Intel.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-comprehensive-review-of-multi-dimensional-connection_2026_Biom_2d496e22.md`
+
+### Síntese de Literatura: Interfaces de Conexão para Montagem On-Orbit
+
+**[DADO] Tema & Tese**
+O artigo revisa o estado da arte das interfaces de conexão para montagem de infraestruturas espaciais em órbita (ISAM). A tese central propõe um framework de classificação em quatro categorias para organizar o espectro tecnológico de interfaces, visando padronização e autonomia robótica para superar as limitações de carga dos lançadores.
+
+**[DADO] Conceitos/Métricas-chave**
+*   **Framework de Classificação (4 categorias):**
+    1.  *Rigid Structural Connections:* Baixa integração, alta rigidez, semi-permanentes.
+    2.  *Mechanism-Based Connections:* Alta reversibilidade, captura autônoma, média integração.
+    3.  *Advanced Integrated Interfaces:* Híbridas (mecânica + elétrica + fluida), alta reversibilidade, alta integração.
+
+
+### Corpus Card — `FineSegNeRF--Semantic-NeRF-for-fine-semanti_2026_Biomimetic-Intelligence-and.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/FineSegNeRF--Semantic-NeRF-for-fine-semanti_2026_Biomimetic-Inte_e1ab8b67.md`
+
+### Síntese de Literatura: FineSegNeRF
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta o **FineSegNeRF**, um modelo de segmentação semântica fina para cenários complexos (objetos pequenos, distantes ou sobrepostos). A tese central é que a segmentação RGB-D tradicional falha ao não entender a cena explicitamente na dimensão espacial; o FineSegNeRF resolve isso separando características ao longo da dimensão de profundidade e utilizando a consistência multi-view de NeRF para otimizar a representação 3D.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Feature Space Separation:** Separação de características baseada em profundidade para percepção estereoscópica explícita.
+*   **Multi-view Consistency:** Uso de NeRF para otimizar representações de características através de múltiplas visões.
+*   **semUC Volume Render:** Método de renderização de volume que integra incerteza semântica e densidade volumétrica.
+
+
+### Corpus Card — `GraspLite-Net--A-lightweight-deep-learning-method-fo_2026_Biomimetic-Intelli.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/GraspLite-Net--A-lightweight-deep-learning-method-fo_2026_Biomim_5ff4f795.md`
+
+### Síntese de Literatura: GraspLite-Net
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta o **GraspLite-Net**, um método de *deep learning* leve projetado para a predição de estabilidade de agarre robótico em tempo real. A tese central é que é possível alcançar alta precisão e eficiência computacional utilizando **exclusivamente dados táteis temporais** (sem necessidade de visão), superando modelos pesados e lidando com a natureza não-estacionária e ruidosa dos sinais de contato.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura de três componentes:**
+    1.  *Deformable patch segmentation module*: Identificação adaptativa de segmentos temporais informativos.
+    2.  *Multi-scale re-parameterized convolutional block*: Extração de características temporais em múltiplas escalas.
+
+
+### Corpus Card — `HAPNet--Toward-superior-RGB-thermal-scene-parsing-via-_2026_Biomimetic-Intel.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/HAPNet--Toward-superior-RGB-thermal-scene-parsing-via-_2026_Biom_e6042ad9.md`
+
+### Síntese de Literatura: HAPNet (2026)
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta o **HAPNet**, uma rede para segmentação semântica (scene parsing) de imagens RGB-T (visível + térmico). A tese central é que o uso de **encoders simétricos duplex** (idênticos para ambas as modalidades) é ineficiente devido às diferenças inerentes entre luz visível e assinaturas de calor. Os autores propõem uma arquitetura **híbrida, assimétrica e progressiva** que utiliza modelos de fundação visual (VFM) e descritores espaciais para extrair características complementares de forma superior.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Arquitetura Assimétrica:** Uso de **ViT** (Vision Transformer) para capturar pistas semânticas globais (RGB) e **CNN** para detalhes de gradiente local (Térmico).
+*   **CSPD (Cross-modal Spatial Prior Descriptor):** Integrado ao encoder para potencializar a extração de características.
+*   **Progressive Heterogeneous Feature Integrators:** Mecanismo de fusão em múltiplos estágios.
+
+
+### Corpus Card — `Human-robot-collaborative-navigation--An-interactive-i_2026_Biomimetic-Intel.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Human-robot-collaborative-navigation--An-interactive-i_2026_Biom_7861680f.md`
+
+### Síntese de Literatura: Framework de Entropia para Navegação Colaborativa
+
+**1. Tema & Tese**
+`[DADO]` O artigo propõe um framework de navegação colaborativa para robôs sociais móveis que operam em ambientes dinâmicos com grupos de pedestres. A tese central é que a integração de robôs em grupos humanos deve minimizar a **Entropia de Informação Interativa (IIE)** para evitar a desestruturação de formações sociais (F-formations) e garantir uma interação fluida, sem invadir o espaço de comunicação do grupo.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **DBSCAN:** Algoritmo de agrupamento para identificar grupos de pedestres via coordenadas e parâmetros cinemáticos.
+*   **F-formation (O-space):** Conceito sociospacial onde indivíduos mantêm uma configuração (circular, L, etc.) para facilitar a comunicação.
+*   **Entropia de Informação Interativa (IIE):** Métrica baseada na teoria de Shannon para quantificar a desordem/incerteza estrutural de um grupo.
+
+
+### Corpus Card — `Impact-of-the-pectoral-fin-geometry-on-the-glidin_2026_Biomimetic-Intelligen.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Impact-of-the-pectoral-fin-geometry-on-the-glidin_2026_Biomimeti_6fcdeba4.md`
+
+### Síntese de Literatura: Impacto da Geometria das Nadadeiras Pectorais
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga como a morfologia das nadadeiras pectorais influencia o desempenho de deslizamento aéreo em robôs biomiméticos inspirados em peixes voadores. A tese central é que a geometria específica do peixe voador (Model A) oferece superioridade aerodinâmica em termos de distância de deslizamento e eficiência energética em comparação com outros modelos biológicos (raia, afreax e pomba).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Modelos de Comparação:** Model A (Peixe Voador), Model B (Raia), Model C (Afreax/Puffin), Model D (Pomba).
+*   **Variáveis de Controle:** Ângulo de ataque ($\alpha$) e velocidade de lançamento ($v$).
+*   **Métricas de Desempenho:** 
+
+
+### Corpus Card — `Learning-from-Yangtze-alligators--A-framework-for-ag_2026_Biomimetic-Intelli.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Learning-from-Yangtze-alligators--A-framework-for-ag_2026_Biomim_962405a6.md`
+
+### Síntese de Literatura: Framework SLAIR (2026)
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta o framework **SLAIR** (*Spine-Legged Adversarial Imitation and Reinforcement Learning*), projetado para conferir agilidade e coordenação espinha-membro a robôs biomiméticos. A tese central é que a integração de **Aprendizado por Imitação Adversária** com **Aprendizado por Reforço (RL)**, baseada em dados biológicos de jacarés-do-Yangtze, permite que robôs de alta dimensionalidade (24-DOFs) alcancem fidelidade biológica e adaptabilidade em terrenos complexos, superando limitações de modelos tradicionais baseados em CPG (*Central Pattern Generators*).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **SLAIR Framework:** Combina *Deep Reinforcement Learning* com retargeting de movimento biológico.
+*   **Arquitetura de Crítico Duplo (*Dual-critic*):** Funde recompensas de imitação (fidelidade ao animal) e recompensas de tarefa (objetivo de locomoção).
+*   **Variational Autoencoder (VAE):** Utilizado para generalização de movimento através de diferentes terrenos.
+
+
+### Corpus Card — `Optimization-based-shape-design-of-soft-rigid-hybrid_2026_Biomimetic-Intelli.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Optimization-based-shape-design-of-soft-rigid-hybrid_2026_Biomim_16edb0d6.md`
+
+### Síntese de Pesquisa: Otimização de Dedos Híbridos Soft-Rigid
+
+**1. Tema & Tese**
+`[DADO]` O estudo propõe um método de **otimização topológica multiobjetivo** para o design de dedos robóticos híbridos (macios e rígidos) para garras paralelas. A tese central é que é possível aumentar a **capacidade de carga (payload)** de garras com dedos macios (que tradicionalmente sofrem com baixa rigidez) sem sacrificar a **adaptabilidade de agarre** a objetos de formas complexas.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Abordagem:** Otimização topológica baseada em multiobjetivo.
+*   **Objetivos de Otimização:** 1) Capacidade de adaptação ao formato (adaptabilidade); 2) Rigidez de sustentação da ponta (holding stiffness).
+*   **Material:** Termoplástico de poliuretano (TPU) via impressão 3D (monolítico).
