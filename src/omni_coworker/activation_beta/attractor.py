@@ -47,6 +47,14 @@ def push(records: list[dict[str, Any]]) -> int:
             continue
         model = str(r.get("model") or "unknown")
         layers = r.get("layers")
+        if layers is None and isinstance(r.get("hidden_norms"), list):
+            hn = r["hidden_norms"]
+            if hn and all(isinstance(x, (int, float)) for x in hn):
+                r = dict(r)
+                layers = [{"norm": float(x)} for x in hn]
+                r["layers"] = layers
+                if r.get("attention_entropy_last") is None and isinstance(r.get("attention_entropy"), (int, float)):
+                    r["attention_entropy_last"] = float(r["attention_entropy"])
         if not isinstance(layers, list):
             continue
         valid = True
