@@ -3818,3 +3818,38 @@ O estudo aborda o problema de escalonamento em um **Hybrid Flow Shop (HFS) de du
 *   **Métricas de Avaliação Multicritério:** Integração de performance preditiva, robustez e interpretabilidade.
 *   **Robustez:** Estabilidade do modelo sob redução de resolução e variações na distribuição de dados (*distributional shifts*).
 *   **Interpretabilidade:** Análise de contribuição de características (*feature contribution analysis*).
+
+
+## Batch 41 — corpus (80 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+Lote confirmado: 80 arquivos (o diretório tem 100; 20 extras fora do lote excluídos). Agora o ranking restrito ao lote:
+
+Agora as conclusões dos 8 artigos:
+
+Verificação rápida de mais 4 arquivos para fechar os achados (abstracts):
+
+# Revisão de Lote — `ScienceDirect_articles_15Nov2026_16-39-00.176` (KES 2026, Procedia CS 292)
+
+**Método** [DADO]: `grep -icE` ranqueado sobre os 80 arquivos do lote (o diretório contém 100 `.pdf.txt`; 20 fora do lote — ex.: `A-Comparative-Study-of-Brain-Atlas`, `Virtual-Human-Generative-Model` — foram excluídos). Lidos na íntegra (abstract + conclusão) os 8 mais relevantes. Nenhum arquivo modificado.
+
+## Mapa temático do lote [INTERPRETAÇÃO — agrupamento por título/abstract]
+
+| Grupo | n | Exemplos |
+|---|---|---|
+| Métodos ML/otimização/decisão/sinais | 19 | MOORA, flow-shop, knapsack, AutoML, concept-drift, surrogate-GA, SAT-GNN |
+| Domínios aplicados (nav/UAV/clima/energia/pirataria/agile/educação) | 13 | 2× NDSS iates, UAV solo, vento, energia multilíngue, pirataria |
+| XAI / explicabilidade / KG / grafos | 9 | post-hoc federado, atenção-heads, GNN, ontológico |
+| LLM / agentes / RAG / NLP / multimodal | 9 | RAG-poisoning, tokenização, sign-language, debate multiagente |
+| Diagnóstico médico (imagem/dados clínicos) | 8 | dermatoscopia, Alzheimer, MRI, ECG, pólipos, coronária |
+| Afeto / psicofisiologia / saúde mental | 7 | stress eye-tracking, SER, depressão ArgMAD, decepção, microsacadas, MBTI, radiologia |
+| Segurança / privacidade / IoT | 5 | APU-TSP, blockchain-DL, verificação formal, criptografia edge, fake-BS |
+| Surveys / percepção social | 5 | IoT jovens, aceitação IA, estudantes, BI, internet-saúde |
+| Visão computacional não-médica | 3 | vídeo edge, OvR cor, BoxCAM |
+| Não-artigo (Contents, Preface) | 2 | — |
+
+**Lacunas do corpus** [DADO]: `oxytocin`=0, `homeostat`=0, `dodeca`=0, `vagus`=0, `aleatory`=0 ocorrências no lote inteiro. O corpus é 100% Procedia CS/KES — ML aplicado; **zero** neurociência afetiva, homeostase ou teoria psicanalítica. NÃO LOCALIZADO qualquer texto que sustente diretamente as casas S01–S15 ou o vetor 28D.
+
+## 10 achados (com caminho)
+
+1. **Stress ≠ focus — afeto é multidimensional, não escalar** [DADO]: em LOSO estrito (N=13), regressão de estresse falhou (ρ=−0.006, p=0.97) mas foco foi significativo (ρ=0.52, p<0.001); correlação stress–focus fraca e *positiva* (ρ=0.33). `Multimodal-Eye-Tracking-...-Stres_2026_Procedia-Comp.pdf.txt` — lição: estimar "estado interno" como escalar único é methodologicalamente errado.
