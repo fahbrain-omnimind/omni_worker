@@ -101,6 +101,8 @@ class SwapScheduler:
         self.state["events"] = [e for e in evs if isinstance(e, dict)]
         if isinstance(d.get("last_evict"), (int, float)):
             self.state["last_evict"] = float(d["last_evict"])
+        if isinstance(d.get("last_reload"), (int, float)):
+            self.state["last_reload"] = float(d["last_reload"])
 
     def _persist(self) -> None:
         """Grava eventos (janela 24h) atomicamente p/ consumo do host_state."""
@@ -182,18 +184,27 @@ class SwapScheduler:
                     if min_free_gb > 0.0
                     else (ratio >= evict_at)
                 )
+                cooldown_s = float(os.getenv("OMNI_SWAP_COOLDOWN_S", "300"))
+                last_reload = self.state.get("last_reload")
+                in_cooldown = (
+                    isinstance(last_reload, (int, float))
+                    and (time.time() - float(last_reload)) < cooldown_s
+                )
                 if under_pressure and not self._executor_active(acts):
-                    try:
-                        r = client.post(f"{base}/erika/unload")
-                        ok = r.json().get("status") in ("unloaded", "already_unloaded")
-                    except Exception:
-                        logger.warning("erika unload POST failed", exc_info=True)
-                        ok = False
-                    if ok:
-                        self.state["executor"] = "unloaded"
-                        self.state["last_evict"] = time.time()
-                        self.state["events"].append({"t": time.time(), "evt": "evicted"})
-                        logger.info("swap: executor evicted (vram_ratio=%.3f)", ratio)
+                    if in_cooldown:
+                        logger.info("swap: evict suppressed during reload cooldown (vram_ratio=%.3f)", ratio)
+                    else:
+                        try:
+                            r = client.post(f"{base}/erika/unload")
+                            ok = r.json().get("status") in ("unloaded", "already_unloaded")
+                        except Exception:
+                            logger.warning("erika unload POST failed", exc_info=True)
+                            ok = False
+                        if ok:
+                            self.state["executor"] = "unloaded"
+                            self.state["last_evict"] = time.time()
+                            self.state["events"].append({"t": time.time(), "evt": "evicted"})
+                            logger.info("swap: executor evicted (vram_ratio=%.3f)", ratio)
             else:
                 unloaded_for = (time.time() - (self.state["last_evict"] or time.time())) \
                     if self.state["last_evict"] else 0.0
@@ -260,6 +271,11 @@ class SwapScheduler:
 if __name__ == "__main__":
     import argparse
 
+    logging.basicConfig(
+        level=logging.INFO,
+        format="%(asctime)s [%(name)s] %(levelname)s: %(message)s",
+        force=True,
+    )
     ap = argparse.ArgumentParser()
     ap.add_argument("--interval-s", type=int, default=600)
     ap.add_argument("--once", action="store_true")

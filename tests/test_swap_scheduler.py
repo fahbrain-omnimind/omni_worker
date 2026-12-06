@@ -101,3 +101,32 @@ def test_reloads_when_vram_frees(monkeypatch):
     s.tick()  # reload
     assert s.state["executor"] == "loaded"
     assert s.state["events"][-1]["evt"] == "reloaded"
+
+
+def test_evict_suppressed_during_reload_cooldown(monkeypatch, tmp_path):
+    import time
+
+    monkeypatch.setenv("OMNI_STATE_DIR", str(tmp_path))
+    monkeypatch.setenv("OMNI_SWAP_COOLDOWN_S", "300")
+    monkeypatch.setattr(ss, "_vram_ratio", lambda: 0.95)
+    monkeypatch.setattr(ss, "_executor_activations", lambda: 0)
+    s = ss.SwapScheduler()
+    s.state["last_reload"] = time.time()
+    fc = _FakeClient()
+    monkeypatch.setattr("httpx.Client", lambda *a, **k: fc)
+    st = s.tick()
+    assert st["executor"] == "loaded"
+    assert fc.posts == []
+
+
+def test_loads_last_reload_from_state_file(monkeypatch, tmp_path):
+    import json
+
+    monkeypatch.setenv("OMNI_STATE_DIR", str(tmp_path))
+    (tmp_path / "swap_scheduler_state.json").write_text(
+        json.dumps({"last_evict": 100.0, "last_reload": 200.0, "events": []}),
+        encoding="utf-8",
+    )
+    s = ss.SwapScheduler()
+    assert s.state["last_evict"] == 100.0
+    assert s.state["last_reload"] == 200.0
