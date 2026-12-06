@@ -98,3 +98,29 @@ def test_loop_api():
     cid = r.json()["cycle_id"]
     assert c.get(f"/loop/cycle/{cid}").status_code == 200
     assert c.get("/loop/modulation").status_code == 200
+
+
+def test_modulator_attractor_and_smeta_event_triggered_routing(monkeypatch):
+    monkeypatch.setattr(modulator, "_LOW_SMETA_STREAK", 0)
+    ss = {"meaning_maker": ModuleState("meaning_maker", metadata={"meaning_score": 0.8}),
+          "expectation": ModuleState("expectation", metadata={"pred_err": 0.1}),
+          "qualia": ModuleState("qualia", metadata={"valence": 0.1, "arousal": 0.2})}
+    c = CycleResult("c_cfc", 0.0, ss, 0.1)
+    # 1) High attractor_score -> immediate verify routing to analyst
+    mod_att = modulator.derive_modulation(c, {"attractor": {"attractor_score": 0.42}})
+    assert mod_att.recommendation == "analyst"
+    assert mod_att.prompt_suffix == "[regime:verify]"
+
+    # 2) Low s_meta requires 3 consecutive cycles (DETC hysteresis)
+    monkeypatch.setattr(modulator, "_LOW_SMETA_STREAK", 0)
+    m1 = modulator.derive_modulation(c, {"metastability": {"s_meta": 0.01}})
+    m2 = modulator.derive_modulation(c, {"metastability": {"s_meta": 0.01}})
+    assert m1.recommendation == "executor" and m2.recommendation == "executor"
+    m3 = modulator.derive_modulation(c, {"metastability": {"s_meta": 0.01}})
+    assert m3.recommendation == "analyst" and m3.prompt_suffix == "[regime:verify]"
+
+    # 3) gpu_state='critical' on executor applies gpu_throttle suffix without analyst routing
+    monkeypatch.setattr(modulator, "_LOW_SMETA_STREAK", 0)
+    mg = modulator.derive_modulation(c, {"homeostasis": {"gpu_state": "critical"}})
+    assert mg.recommendation == "executor"
+    assert mg.prompt_suffix == "[regime:execute:gpu_throttle]"

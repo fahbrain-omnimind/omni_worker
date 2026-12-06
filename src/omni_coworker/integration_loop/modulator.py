@@ -28,8 +28,12 @@ from .schema import CycleResult, Modulation
 logger = logging.getLogger(__name__)
 HIGH_ERR = 0.5
 HIGH_AROUSAL = 0.7
+ATTRACTOR_VERIFY_THRESHOLD = 0.35
+LOW_SMETA_THRESHOLD = 0.02
+LOW_SMETA_STREAK_TRIGGER = 3
 
 HOLD_POSTURE = "hold_boundary"
+_LOW_SMETA_STREAK = 0
 
 
 def _resource_postures(cycle: CycleResult, bundle: dict[str, Any]) -> list[dict[str, Any]]:
@@ -90,10 +94,26 @@ def derive_modulation(cycle: CycleResult, bundle: dict[str, Any]) -> Modulation:
     err = _m(cycle, "expectation", "pred_err")
     val = _m(cycle, "qualia", "valence")
     aro = _m(cycle, "qualia", "arousal")
+    global _LOW_SMETA_STREAK
     soul = (bundle.get("soul") or {})
     soma = (bundle.get("soma") or {})
+    homeo = (bundle.get("homeostasis") or {})
+    att = (bundle.get("attractor") or {})
+    meta = (bundle.get("metastability") or {})
 
-    if (aro or 0) >= HIGH_AROUSAL or (err or 0) >= HIGH_ERR:
+    att_score = att.get("attractor_score")
+    s_meta = meta.get("s_meta")
+    if s_meta is not None and float(s_meta) < LOW_SMETA_THRESHOLD:
+        _LOW_SMETA_STREAK += 1
+    else:
+        _LOW_SMETA_STREAK = 0
+
+    verify_trigger = (
+        (att_score is not None and float(att_score) > ATTRACTOR_VERIFY_THRESHOLD)
+        or _LOW_SMETA_STREAK >= LOW_SMETA_STREAK_TRIGGER
+    )
+
+    if (aro or 0) >= HIGH_AROUSAL or (err or 0) >= HIGH_ERR or verify_trigger:
         rec = "analyst"
     elif ms is not None and ms >= 0.6:
         rec = "executor"
@@ -107,9 +127,17 @@ def derive_modulation(cycle: CycleResult, bundle: dict[str, Any]) -> Modulation:
     else:
         delta = 0.0
 
+    if verify_trigger:
+        delta = round(max(-0.1, min(0.1, delta + 0.02)), 4)
+
     boost = round(max(0.0, min(1.0, 1.0 - ms)), 4) if ms is not None else 0.3
-    suffix = {"analyst": "[regime:reflect]", "executor": "[regime:execute]",
-              "balanced": "[regime:steady]"}[rec]
+    if verify_trigger:
+        suffix = "[regime:verify]"
+    elif rec == "executor" and str(homeo.get("gpu_state", "")).lower() == "critical":
+        suffix = "[regime:execute:gpu_throttle]"
+    else:
+        suffix = {"analyst": "[regime:reflect]", "executor": "[regime:execute]",
+                  "balanced": "[regime:steady]"}[rec]
 
     # posturas de recurso: HOLD_BOUNDARY em vram/thermal pressiona o ciclo
     try:

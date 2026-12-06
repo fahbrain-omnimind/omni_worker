@@ -108,3 +108,19 @@ def test_network_and_collectors_guarded_under_pytest():
     assert host_state._gc_freed_mb() == 0.0
     assert host_state._d15_unexpected_shifts() == 0.0
     assert math.isfinite(host_state._memtrias_significant_episodes())
+
+
+def test_vagus_gpu_throttle_independent_from_host_sedative(state_dir):
+    con = sqlite3.connect(state_dir / "shared_workspace.sqlite")
+    con.execute("CREATE TABLE events (ts REAL, topic TEXT, payload_json TEXT, provenance_json TEXT)")
+    now = time.time()
+    con.execute(
+        "INSERT INTO events VALUES (?, ?, ?, ?)",
+        (now, "kernel.homeostasis",
+         json.dumps({"host_state": "optimal", "gpu_state": "critical", "gpu_pressure": True, "action": "monitor"}),
+         "{}"),
+    )
+    con.commit()
+    con.close()
+    assert host_state._vagus_sedative(now - 60) == 0.0
+    assert host_state._vagus_gpu_throttle(now - 60) == 1.0

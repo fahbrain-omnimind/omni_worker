@@ -308,6 +308,35 @@ def _vagus_sedative(cutoff: float) -> float:
         return 0.0
 
 
+def _vagus_gpu_throttle(cutoff: float) -> float:
+    """Fração de avaliações homeostáticas com pressão/estado crítico de GPU (1h).
+
+    Separado de `_vagus_sedative` (host): permite limitar carga do executor
+    (tokens/concorrência) sob gpu_state='critical' sem sedar o host inteiro.
+    """
+    try:
+        con = sqlite3.connect(
+            f"file:{_omni_data_dir() / 'shared_workspace.sqlite'}?mode=ro",
+            uri=True)
+        try:
+            rows = con.execute(
+                "SELECT json_extract(payload_json,'$.gpu_state'), "
+                "json_extract(payload_json,'$.gpu_pressure'), COUNT(*) "
+                "FROM events WHERE topic='kernel.homeostasis' AND ts > ? "
+                "GROUP BY 1, 2", (cutoff,)).fetchall()
+        finally:
+            con.close()
+        crit = total = 0
+        for g_state, g_press, n in rows:
+            n = int(n)
+            total += n
+            if str(g_state or "").lower() == "critical" or bool(g_press):
+                crit += n
+        return crit / total if total else 0.0
+    except Exception:  # noqa: BLE001
+        return 0.0
+
+
 def _desire_refusal_rate(now: float, cutoff: float) -> float:
     """Duty-cycle de recusa do sistema na última hora [0,1].
 
@@ -681,6 +710,8 @@ def _ecosystem_extras_compute(bundle: dict[str, Any]) -> dict[str, Any]:
         "kaggle_completion_rate": _kaggle_completion_rate(),
         # vagus sedative channel (affect.rs:78,490) — homeostatic sedation
         "vagus_sedative_modulator": _vagus_sedative(cutoff),
+        # vagus gpu throttle channel — gpu_state/gpu_pressure without global sedation
+        "vagus_gpu_throttle": _vagus_gpu_throttle(cutoff),
         # refusal duty-cycle (affect.rs:90,234 episode_novelty_rate)
         "desire_refusal_rate": _desire_refusal_rate(now, cutoff),
         # solar activity CV (affect.rs:82,156,304) — HF NOAA SWPC dataset
