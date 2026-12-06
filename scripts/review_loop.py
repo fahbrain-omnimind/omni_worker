@@ -19,21 +19,36 @@ VM. Cobertura 100% (ou deadline) → relatório final e encerramento.
 
 from __future__ import annotations
 
+import fcntl
 import json
 import os
 import subprocess
 import sys
 import time
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 TRACKER = REPO / "docs/reviews/review_coverage.json"
+LOCK_FILE = REPO / "docs/reviews/.coverage.lock"
 BATCH_DIR = REPO / "data/review_batches"  # interno: entra no backup Drive horário
 TURN = REPO / "docs/reviews/TURN_REVIEW_2026-12-06.md"
 ACERVO = REPO / "docs/reviews/ACERVO_SYNTHESIS_2026-12-06.md"
-MODEL = os.getenv("REVIEW_MODEL",
-                  "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free")
+KILO_FREE_POOL = [
+    "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+    "openrouter/nvidia/nemotron-3.5-lightning:free",
+    "openrouter/particle-ai/particle-1:free",
+    "openrouter/baidu/ernie-5.5-flash-preview:free",
+    "openrouter/google/gemma-4-31b-it:free",
+    "openrouter/google/gemma-4-26b-a4b-it:free",
+]
+CHEAP_1M_FALLBACK = [
+    "openrouter/z-ai/glm-5.2",
+    "openrouter/deepseek/deepseek-v4.1-flash-1017",
+]
+DEVIN_MODEL = os.getenv("REVIEW_DEVIN_MODEL", "swe-2-flash-high")
+MODEL = os.getenv("REVIEW_MODEL", KILO_FREE_POOL[0])
 CODE_BATCH = int(os.getenv("REVIEW_CODE_BATCH", "24"))
 CORPUS_BATCH = int(os.getenv("REVIEW_CORPUS_BATCH", "80"))
 DEADLINE = os.getenv("REVIEW_DEADLINE_UTC", "2026-12-06T22:30:00+00:00")
@@ -99,16 +114,29 @@ def _plan() -> dict:
     return tracker
 
 
+@contextmanager
+def _coverage_lock():
+    LOCK_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with open(LOCK_FILE, "w", encoding="utf-8") as lf:
+        fcntl.flock(lf, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(lf, fcntl.LOCK_UN)
+
+
 def _load() -> dict:
-    if not TRACKER.is_file():
-        return _plan()
-    return json.loads(TRACKER.read_text(encoding="utf-8"))
+    with _coverage_lock():
+        if not TRACKER.is_file():
+            return _plan()
+        return json.loads(TRACKER.read_text(encoding="utf-8"))
 
 
 def _save(tracker: dict) -> None:
-    tracker["updated_utc"] = _utcnow()
-    TRACKER.write_text(json.dumps(tracker, indent=1, ensure_ascii=False),
-                       encoding="utf-8")
+    with _coverage_lock():
+        tracker["updated_utc"] = _utcnow()
+        TRACKER.write_text(json.dumps(tracker, indent=1, ensure_ascii=False),
+                           encoding="utf-8")
 
 
 def _next_batch(tracker: dict) -> tuple[str, str, list[str]] | None:
@@ -161,23 +189,48 @@ def _prompt(group: str, kind: str, files: list[str]) -> str:
         "LOCALIZADO.\n\nARQUIVOS:\n" + "\n".join(files)) % len(files)
 
 
-def _run_agent(prompt: str, out_path: Path, timeout: int = 1800) -> bool:
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    try:
-        r = subprocess.run(
-            ["kilo", "run", "--auto", "-m", MODEL, prompt],
-            capture_output=True, text=True, timeout=timeout, check=False,
-            cwd=str(REPO))
-        out_path.write_text((r.stdout or "") + (r.stderr or ""),
-                            encoding="utf-8")
-    except subprocess.TimeoutExpired:
-        out_path.write_text("NÃO DISPONÍVEL: timeout do agente\n",
-                            encoding="utf-8")
-        return False
-    txt = out_path.read_text(encoding="utf-8", errors="replace")
+def _is_valid_output(txt: str) -> bool:
     bad = ("todos os modelos free falharam" in txt
-           or txt.startswith("NÃO DISPONÍVEL") or len(txt) < 400)
+           or txt.startswith("NÃO DISPONÍVEL") or len(txt.strip()) < 400)
     return not bad
+
+
+def _candidate_backends(batch_num: int) -> list[tuple[str, str]]:
+    """Build ordered (runner, model) rotation for this batch."""
+    kilo_idx = batch_num % len(KILO_FREE_POOL)
+    rotated_kilo = KILO_FREE_POOL[kilo_idx:] + KILO_FREE_POOL[:kilo_idx]
+    devin_entry = ("devin", DEVIN_MODEL)
+    kilo_entries = [("kilo", m) for m in rotated_kilo]
+    fallback_entries = [("kilo", m) for m in CHEAP_1M_FALLBACK]
+    # Alternate primary between devin-free and kilo-free on even/odd batches
+    if batch_num % 2 == 0:
+        return [devin_entry] + kilo_entries + fallback_entries
+    return [kilo_entries[0], devin_entry] + kilo_entries[1:] + fallback_entries
+
+
+def _run_agent(prompt: str, out_path: Path, batch_num: int = 1,
+               timeout: int = 1800) -> str | None:
+    """Try rotated backends until one succeeds; return label or None."""
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    for runner, model in _candidate_backends(batch_num):
+        cmd = (["devin", "--permission-mode", "dangerous",
+                "--model", model, "-p", prompt]
+               if runner == "devin"
+               else ["kilo", "run", "--auto", "-m", model, prompt])
+        try:
+            r = subprocess.run(
+                cmd, capture_output=True, text=True, timeout=timeout,
+                check=False, cwd=str(REPO))
+            out_path.write_text((r.stdout or "") + (r.stderr or ""),
+                                encoding="utf-8")
+        except (subprocess.TimeoutExpired, FileNotFoundError) as exc:
+            out_path.write_text(f"NÃO DISPONÍVEL: {runner}/{model}: {exc}\n",
+                                encoding="utf-8")
+            continue
+        txt = out_path.read_text(encoding="utf-8", errors="replace")
+        if _is_valid_output(txt):
+            return f"{runner}:{model}"
+    return None
 
 
 def _append_ledger(kind: str, n: int, group: str, batch_path: Path,
@@ -207,6 +260,25 @@ def _git_commit_push(message: str) -> None:
         print(f"git sync falhou (continua local): {exc}", flush=True)
 
 
+def _record_batch_results(key: str, files: list[str], used_by: str, n: int,
+                          group: str, kind: str, out: Path) -> None:
+    """Read-modify-write tracker under lock so parallel corpus workers don't collide."""
+    with _coverage_lock():
+        tracker = (json.loads(TRACKER.read_text(encoding="utf-8"))
+                   if TRACKER.is_file() else _plan())
+        now = _utcnow()
+        for p in files:
+            tracker[key][p] = {"status": "reviewed", "by": used_by,
+                               "utc": now, "batch": n}
+        tracker["batches"].append({
+            "n": n, "group": group, "kind": kind, "files": len(files),
+            "by": used_by,
+            "output": str(out.relative_to(REPO)), "ok": True, "utc": now})
+        tracker["updated_utc"] = now
+        TRACKER.write_text(json.dumps(tracker, indent=1, ensure_ascii=False),
+                           encoding="utf-8")
+
+
 def step() -> int:
     tracker = _load()
     nxt = _next_batch(tracker)
@@ -216,18 +288,11 @@ def step() -> int:
     group, kind, files = nxt
     n = len(tracker["batches"]) + 1
     out = BATCH_DIR / f"batch_{n:03d}_{group}.md"
-    ok = _run_agent(_prompt(group, kind, files), out)
-    if not ok:
-        _save(tracker)
+    used_by = _run_agent(_prompt(group, kind, files), out, batch_num=n)
+    if not used_by:
         return 2
     key = "corpus" if kind == "corpus" else "code"
-    for p in files:
-        tracker[key][p] = {"status": "reviewed", "by": "kilo-free",
-                           "utc": _utcnow(), "batch": n}
-    tracker["batches"].append({
-        "n": n, "group": group, "kind": kind, "files": len(files),
-        "output": str(out.relative_to(REPO)), "ok": True, "utc": _utcnow()})
-    _save(tracker)
+    _record_batch_results(key, files, used_by, n, group, kind, out)
     _append_ledger(kind, n, group, out, files)
     _git_commit_push(
         f"review(loop): batch {n:03d} {group} — {len(files)} arquivos")
