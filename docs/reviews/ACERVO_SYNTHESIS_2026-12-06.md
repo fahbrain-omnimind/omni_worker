@@ -2848,3 +2848,18 @@ O estudo investiga o desequilíbrio entre a oferta de conquistas científicas e 
 * **Multi-parameter Persistent Homology:** Extensão da persistência para dois ou mais parâmetros independentes (ex: temperatura e pressão).
 * **Kernel Construction:** Integração de um kernel de um parâmetro ponderado ao longo de retas (subespaços afins unidimensionais).
 * **Stability (Estabilidade):** O kernel é provadamente estável, garantindo que pequenas mudanças nos dados resultem em pequenas mudanças no espaço de Hilbert.
+
+
+### Corpus Card — `Cellpackexplorer--Interactive-model-building-for-volume_2019_Computers---Gra.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Cellpackexplorer--Interactive-model-building-for-volume_2019_Com_9114007f.md`
+
+### Síntese de Literatura: CellPACKexplorer
+
+**1. Tema & Tese**
+`[DADO]` O artigo apresenta o **cellPACKexplorer**, um sistema de visualização interativa projetado para auxiliar desenvolvedores do software *cellPACK* (modelagem de estruturas celulares volumétricas) na exploração de espaços de parâmetros e na validação de modelos. A tese central é que o suporte visual para a análise de **ensembles de dados probabilísticos** (stochastic multirun simulation) acelera drasticamente o processo de depuração (*debugging*) e a compreensão de como parâmetros de entrada influenciam o output volumétrico complexo, superando as limitações da análise puramente numérica.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Análise de Espaço de Parâmetros:** Exploração de combinações de "ingredientes" moleculares para prever outputs.
+* **Ensemble Visualization:** Visualização de múltiplos resultados gerados por um algoritmo estocástico para capturar incerteza.
+* **Workflow de Modelagem:** Composto por *Model Setup* $\rightarrow$ *Optimization* $\rightarrow$ *Validation*.
