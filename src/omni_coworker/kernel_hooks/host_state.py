@@ -18,6 +18,7 @@ Este módulo mapeia os sinais vivos do worker (soma + bundle kernel.cycle
 from __future__ import annotations
 
 import logging
+import math
 import os
 import sqlite3
 import threading
@@ -415,6 +416,71 @@ def _kaggle_completion_rate() -> float:
         return 0.0
 
 
+def _erika_observer_integrity() -> float:
+    """Integridade dos observadores erika-gguf (:8098 analyst/:8099 executor).
+
+    Substituto local do 'gemelo' (motor observer/reprodução): os dois
+    erika_gguf_server são os daemons observadores reais do worker.
+    Score = fração de observers respondendo /health (0, 0.5, 1.0).
+    [INTERPRETAÇÃO] mapeamento semântico.
+    """
+    if _in_pytest():
+        return 0.0
+    import json as _j
+    import urllib.request
+    alive = 0
+    for port in (8098, 8099):
+        try:
+            with urllib.request.urlopen(
+                    f"http://127.0.0.1:{port}/health",
+                    timeout=2) as r:
+                h = _j.loads(r.read())
+            if isinstance(h, dict) and h:
+                alive += 1
+        except Exception as exc:  # noqa: BLE001
+            logger.debug("erika observer :%s health failed: %s", port, exc)
+            continue
+    return alive / 2
+
+
+def _dodecatiad_extras(bundle: dict[str, Any],
+                       out: dict[str, Any]) -> None:
+    """Deriva chaves dormentes do transcendent_dodecatiad do bundle.
+
+    - d27_structural_superposition: entropia normalizada da distribuição
+      de potência de d27_vec (27 amplitudes) — quão superposta está a
+      matriz D27 [INTERPRETAÇÃO].
+    - d27_total_phi: houses.phi do dodecatiade transcendente.
+    - sector16_external_to_internal_ratio: fração de sinais externos
+      (chassis cru) vs saídas internas legíveis (houses + vetores) na
+      transmutação ruído→dado [INTERPRETAÇÃO].
+    """
+    td = bundle.get("transcendent_dodecatiad") or {}
+    if not td:
+        return
+    d27v = [float(x) for x in (td.get("d27_vec") or [])
+            if isinstance(x, (int, float))]
+    mags = [x * x for x in d27v]
+    s = sum(mags)
+    if len(mags) > 1 and s > 0:
+        ps = [m / s for m in mags]
+        h = -sum(p * math.log2(p) for p in ps if p > 0)
+        out["d27_structural_superposition"] = round(
+            h / math.log2(len(ps)), 4)
+    houses = td.get("houses") or {}
+    phi = houses.get("phi", td.get("phi_norm"))
+    if isinstance(phi, (int, float)):
+        out["d27_total_phi"] = float(phi)
+    chassis = td.get("chassis") or {}
+    n_ext = sum(1 for v in chassis.values()
+                if isinstance(v, (int, float)))
+    n_int = len(houses) + sum(
+        1 for k in td if k.endswith("_vec"))
+    if n_ext + n_int:
+        out["sector16_external_to_internal_ratio"] = round(
+            n_ext / (n_ext + n_int), 4)
+
+
 def _ecosystem_extras(bundle: dict[str, Any]) -> dict[str, Any]:
     """Windowed counts — locked wrapper (evita cache stampede)."""
     now = time.time()
@@ -467,7 +533,10 @@ def _ecosystem_extras_compute(bundle: dict[str, Any]) -> dict[str, Any]:
         "desire_refusal_rate": _desire_refusal_rate(now, cutoff),
         # solar activity CV (affect.rs:82,156,304) — HF NOAA SWPC dataset
         "solar_cv": _solar_cv(),
+        # observer integrity — erika-gguf :8098/:8099 (gemelo local)
+        "gemelo_rekh_integrity": _erika_observer_integrity(),
     }
+    _dodecatiad_extras(bundle, out)
     if j["panic"]:
         out["kernel_panic_flag"] = True  # presence-only semantics (affect.rs:107)
 
