@@ -960,3 +960,38 @@ O grupo implementa a camada somática do worker: telemetria de host (CPU/GPU/RAM
 - P1 linha 376: `probe_recorded` importa `SomaticStore` lazy mas cria conexão nova a cada chamada — abre/fecha SQLite por sondagem (overhead).  
 - P2 linha 183: `_psi_probe` usa `line.split(None, 1)` — falha se kernel mudar formato (ex: colunas extras).  
 - P2 linha 265: `_load_custom_probes` executa código arbitrário de `data/probes.d/*.py` sem validação/assinatura — surface de supply-chain.  
+
+
+## Batch 17 — shared_workspace (5 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+## Grupo `shared_workspace` — Resumo (5 linhas)
+
+Barramento de estado in-process com hot ring buffer (RAM) + persistência write-through SQLite WAL (warm). Validação fail-fast de tópicos canônicos e payloads JSON. API FastAPI `/mesh/*` expõe estado, histórico e publicação externa. Subscribers isolados por exceção; proveniência MINJA (signature/trust_class/quarantine) anexada na escrita. Arquitetura hot→warm→cold alinhada ao broadcast de workspace global.
+
+---
+
+### 1. `src/omni_coworker/shared_workspace/__init__.py`
+
+| Tipo | Linha | Descrição |
+|------|-------|-----------|
+| **P2** | 13-14 | Reexporta `history`, `latest`, `publish`, `subscribe`, `topics`, `validate` — acoplamento de API pública a internals do bus; mudança no bus quebra consumidores externos [DADO] |
+| **Gap** | — | Nenhum sensor/bus consumido aqui; apenas fachada de exportação [NÃO LOCALIZADO] |
+| **Melhoria** | — | Definir `__all__` tipado (`list[str]`) e adicionar `Protocol` para bus/store visando inversão de dependência [INTERPRETAÇÃO] |
+| **Corpus** | — | Alinhado a *livro_vfinal.md* cap. "Workspace Global" — endereçamento estável como contrato [DADO] |
+
+---
+
+### 2. `src/omni_coworker/shared_workspace/api.py`
+
+| Tipo | Linha | Descrição |
+|------|-------|-----------|
+| **P1** | 36 | `bus.snapshot()` pode retornar vazio → fallback `store.latest_per_topic()` **sem filtro de quarentena** — eventos quarantined vazam na API [DADO] |
+| **P2** | 60 | Acesso direto a `bus._hot` (privado) — quebra encapsulamento; `bus.topics()` já existe [DADO] |
+| **Gap** | 47-52 | `/mesh/publish` aceita qualquer `topic`/`payload` — validação delegada ao bus, mas **não há rate-limit, auth, ou schema versão** — tópico sem consumidor conhecido [DADO] |
+| **Melhoria** | — | Adicionar `include_quarantined=False` no fallback (linha 36) e expor `/mesh/metrics` com `quarantined_count` [INTERPRETAÇÃO] |
+| **Corpus** | — | *neuro_system_engineering_mathematics/txt* §3.2: "gatekeeper de proveniência antes da exposição" [DADO] |
+
+---
+
+### 3. `src/omni_coworker/shared_workspace/bus.py`
