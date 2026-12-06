@@ -1348,3 +1348,153 @@ O artigo revisa a função do cerebelo no processamento temporal (percepção e 
 *   **Cadeia de Processo:** Evaporação (open-boundary) $\rightarrow$ Transporte de fase gasosa $\rightarrow$ Deposição $\rightarrow$ Relaxação estrutural/Recozimento.
 *   **Dinâmica de Clusters:** A densidade do vapor governa a colisão/agregação; a temperatura do vapor controla o *coarsening* (engrossamento) e a persistência dos clusters.
 *   **Regimes de Deposição:** Transição entre regime controlado pelo tamanho do cluster (em superfícies lisas) e regime controlado pelo substrato (em superfícies rugosas).
+
+
+### Corpus Card — `Isothermal-annealing-effects-on---relaxations-and-crystalliza_2026_Acta-Mate.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Isothermal-annealing-effects-on---relaxations-and-crystalliza_20_fe6986b7.md`
+
+### Síntese de Literatura: Isothermal Annealing em GeTe
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga como o recozimento isotérmico afeta as relaxações secundárias ($\beta$) e a cinética de cristalização no GeTe amorfo (um material de mudança de fase - PCM). A tese central é que o recozimento suprime a relaxação $\beta$ (através de distorções tipo Peierls em motivos octaédricos), o que reduz a estocasticidade da cristalização e retarda sua cinética, tornando o processo limitado pela taxa de crescimento em vez de nucleação estocástica.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+* **Relaxação $\beta$ (Johari-Goldstein):** Movimento atômico local rápido em uma matriz de mobilidade lenta; associada ao "excess wing" no módulo de perda ($E''$).
+* **Cinética de Cristalização:** Transição de um comportamento estocástico (as-deposited) para um crescimento controlado e menos aleatório (annealed).
+* **Distorções de Peierls:** Mudança estrutural local (aumento de distorções octaédricas e redução de motivos tetraédricos) que estabiliza a fase amorfa.
+
+
+### Corpus Card — `Phase-field-crystal-modeling-of-subgrain-coarsening_2026_Acta-Materialia.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Phase-field-crystal-modeling-of-subgrain-coarsening_2026_Acta-Ma_88b8d1cc.md`
+
+### Síntese de Literatura: Phase-field crystal modeling of subgrain coarsening
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga o fenômeno de **coarsening de subgrãos** (crescimento/coalescência) em metais deformados plasticamente através de modelagem **Phase Field Crystal (PFC)**. A tese central é que o coarsening ocorre via dissolução/rearranjo de sub-fronteiras e migração de fronteiras de subgrão (SGBs), e que a presença de fronteiras de alto ângulo (HAGBs) **não é um pré-requisito** para esse processo, sendo que o coarsening pode ser mais eficiente sem a influência de HAGBs.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **PFC (Phase Field Crystal):** Método que combina resolução espacial em escala atômica com escalas de tempo estendidas (superando limitações de Dinâmica Molecular).
+*   **Mecanismos de Evolução:** Migração de fronteira de subgrão (SGB migration), coalescência de subgrãos e rotação de rede (lattice rotation).
+*   **Estruturas Microestruturais:** Subgrains (subgrãos), dislocation entanglements (emaranhados de discordâncias), SGBs (low-angle) e HAGBs (high-angle).
+
+
+### Corpus Card — `Self-pinning-and-Self-climbing-of-skyrmion-dislocations-through-_2026_Acta-M.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Self-pinning-and-Self-climbing-of-skyrmion-dislocations-through-_95c87c85.md`
+
+### Síntese de Literatura: Mecânica de Redes de Quasipartículas
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga a **mecânica de redes de skyrmions** (quasipartículas magnéticas), focando na dinâmica de defeitos (discordâncias/dislocations) em redes deformáveis. A tese central é que, ao contrário de cristais atômicos convencionais, a deformabilidade dos skyrmions (influenciada por campos externos) permite fenômenos únicos de **auto-ancoragem (self-pinning)** e **auto-escalonamento (self-climbing)** de discordâncias, mediando transições topológicas de skyrmions individuais para meio-skyrmions.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Quasipartículas Topológicas:** Entidades com estabilidade geométrica e campos eletromagnéticos emergentes.
+*   **Mecânica de Redes de Quasipartículas:** Nova classe de mecânica onde defeitos não são apenas deslocamentos de pontos, mas envolvem deformação estrutural da própria partícula.
+*   **Dinâmica de Defeitos:** *Dislocation glide* (deslizamento) vs. *Self-pinning/climbing* (auto-ancoragem/escalonamento).
+
+
+### Corpus Card — `Simultaneous-control-of-phase-stability-and-crystallographic-tex_2026_Acta-M.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Simultaneous-control-of-phase-stability-and-crystallographic-tex_46ef2a82.md`
+
+### Síntese de Literatura: Controle de Estabilidade de Fase e Textura
+
+**1. Tema & Tese**
+`[DADO]` O estudo aborda o controle simultâneo da estabilidade de fase e da textura cristalográfica em ligas de titânio do tipo $\beta$ (Ti–Cr–Al) via manufatura aditiva por *Laser Powder Bed Fusion* (LPBF) com ligação *in situ*. A tese central é que o processo de LPBF permite um "co-design" entre a composição química (ajustada via mistura de pós elementares) e a microestrutura (orientação cristalográfica via estratégia de varredura), permitindo a criação de materiais com baixo módulo de Young e propriedades mecânicas anisotrópicas para implantes biomédicos.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Métricas de Desempenho:** Módulo de Young ($\sim 60$ GPa na orientação $\langle 100 \rangle$); Resistência ao escoamento ($800\text{--}1000$ MPa).
+*   **Fases Metaestáveis:** Matriz $\beta$ (desejada); Fases secundárias $\omega$ (indesejadas/rígidas) e $\alpha/\alpha'$.
+*   **Variáveis de Controle:** Estratégia de varredura (*scanning strategy*); Profundidade do *melt pool*; Tensões residuais de tração ($353$ MPa).
+
+
+### Corpus Card — `Sluggish-recrystallization-in-additive-manufactured-stainless_2026_Acta-Mate.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Sluggish-recrystallization-in-additive-manufactured-stainless_20_b3111b10.md`
+
+### Síntese de Literatura: Recristalização Lenta em Aço Inoxidável (AM)
+
+**[DADO] Tema & Tese**
+O estudo investiga a cinética de "recristalização lenta" (*sluggish recrystallization*) em aços inoxidáveis 304L fabricados por deposição de energia direcionada (DED). A tese central é que a recristalização é retardada não apenas por partículas de segunda fase ou arrasto de soluto, mas principalmente pela **rede de células de discordância** (estruturas de alta densidade de defeitos) herdada do ciclo térmico da manufatura aditiva, que atua como um obstáculo topológico ao movimento da frente de recristalização.
+
+**[DADO] Conceitos/Equações/Métricas-chave**
+*   **Mecanismo de Pinagem:** Redes de células de discordância (dislocation cell networks) que causam movimento intermitente (*stop-and-go*).
+*   **Cinética de Recristalização:** Caracterizada por nucleação precoce, porém esparsa, e impedimento por topologia de rede.
+*   **Técnicas de Observação:** EBSD *in-situ* de alta resolução (time-resolved) e método de caminho microestrutural (MPM).
+*   **Variáveis de Processo:** Ciclos térmicos de rápida solidificação e gradientes térmicos acentuados (DED).
+
+
+### Corpus Card — `Tailoring-tensile-properties-of-Al88Ni10MM2-metallic-glass-by-in_2026_Acta-M.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Tailoring-tensile-properties-of-Al88Ni10MM2-metallic-glass-by-in_52948bcd.md`
+
+### Síntese de Literatura: Acta Materialia (2026)
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga o controle da microestrutura do vidro metálico (MG) $Al_{88}Ni_{10}MM_2$ através da precipitação *in-situ* de nanocristais de FCC-Al. A tese central é que a taxa de resfriamento durante o *melt-spinning* pode ser usada para desacoplar os processos de nucleação e crescimento, permitindo o ajuste das propriedades de tração (resistência e ductilidade) sem necessidade de tratamentos térmicos pós-solidificação.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Taxas de Resfriamento:** $2.5 \times 10^6$ K/s a $4.0 \times 10^5$ K/s (ajustadas via velocidade da roda de 40 a 10 m/s).
+*   **Densidade de Nucleação ($N$):** Aumento de $2.15 \times 10^{21}$ para $1.55 \times 10^{22}$ m⁻³.
+*   **Tamanho de Nanocristal:** Mantido constante em $\sim 5\text{--}6$ nm devido à limitação por difusão (rejeição de solutos Ni e RE).
+
+
+### Corpus Card — `UNi4Mn--A-non-centrosymmetric-uranium-intermetallic-exhibitin_2026_Acta-Mate.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/UNi4Mn--A-non-centrosymmetric-uranium-intermetallic-exhibitin_20_8bbb0c99.md`
+
+### Síntese de Literatura: UNi4Mn (Acta Mater. 2026)
+
+**1. Tema & Tese**
+`[DADO]` O estudo apresenta o composto intermetálico de urânio **UNi4Mn**, um material não-centrossimétrico que exibe ferromagnetismo à temperatura ambiente. A tese central é que a ordem química (substituição de Ni por Mn) e a hibridização 5f-3d intensificada são os mecanismos que estabilizam o estado ferromagnético, diferenciando-o de seus análogos paramagnéticos (como UNi5).
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Estrutura:** Tipo MgCu4Sn (Pearson cF24, grupo espacial $F\text{-}\bar{4}3m$); não-centrossimétrica.
+*   **Temperatura de Curie ($T_C$):** $336\text{ K}$ (estabilidade acima da temperatura ambiente).
+*   **Momento Magnético:** $\mu_{\text{eff}} = 5.6\ \mu_B$ e $\mu_{\text{sat}} = 4.85\ \mu_B$ por unidade de fórmula (comportamento de Mn$^{2+}$ localizado).
+
+
+### Corpus Card — `A-theoretical-study-of-transport-and-passivation-effe_2026_Computational-and.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/A-theoretical-study-of-transport-and-passivation-effe_2026_Compu_ad8ae9d9.md`
+
+### Síntese de Literatura: Nanofitas de Polianilina (C₃N)
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga as propriedades eletrônicas e de transporte de nanofitas de polianilina (C₃N) com bordas do tipo *armchair* via Teoria do Funcional da Densidade (DFT). A tese central é que a largura da nanofita e a **passivação das bordas** (com elementos não metálicos) são os fatores determinantes para sintonizar o comportamento do material, permitindo transições entre estados metálicos, semimetais (*half-metallic*) e semicondutores, além de controlar o magnetismo.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Morfologia:** Nanofitas 2D derivadas de folhas de C₃N com estequiometria $C_3N$.
+*   **Método:** DFT (Density Functional Theory) e cálculos de transporte de elétrons fora do equilíbrio.
+*   **Propriedades Sintonizáveis:** Comportamento magnético (ferromagnetismo vs. não-magnético) e condutividade (regimes de transporte distintos).
+
+
+### Corpus Card — `Atomistic-insights-into-the-cathodic-reduction-mech_2026_Computational-and-T.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Atomistic-insights-into-the-cathodic-reduction-mech_2026_Computa_6d7d0583.md`
+
+### Síntese de Literatura: Mecanismos de Redução do Azul da Prússia (PB)
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga, via Teoria do Funcional da Densidade (DFT), os mecanismos de redução catódica em duas fases do Azul da Prússia (PB) para baterias de íon-sódio: a fase **hidratada** (com vacâncias e água coordenada) e a fase **livre de defeitos** (defect-free). A tese central é que o ambiente de coordenação local determina se a redução ocorre em um único passo ou em dois estágios sucessivos.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Fase Hidratada ($Fe_4[Fe(CN)_6]_3 \cdot 6H_2O$):** Redução de centros $Fe(III)$ de alto spin coordenados à água; resulta em um único patamar de voltagem.
+*   **Fase Livre de Defeitos ($NaFe[Fe(CN)_6]$):** Redução em dois estágios envolvendo centros $Fe-CN$ (baixo spin) e $Fe-NC$ (alto spin).
+*   **Métricas de Análise:** Carga de Bader (redistribuição eletrônica) e Densidade de Estados Projetada (PDOS).
+
+
+### Corpus Card — `Behavior-of-the--O4-bond-in-chlorinated-lignin-mo_2026_Computational-and-The.pdf.txt` (gemma-local-26b)
+- ficha: `docs/reviews/corpus_cards/Behavior-of-the--O4-bond-in-chlorinated-lignin-mo_2026_Computati_4b2cc10b.md`
+
+### Síntese de Literatura: Comportamento da Ligação $\beta$O4 em Lignina Clorada
+
+**1. Tema & Tese**
+`[DADO]` O estudo investiga o efeito da substituição de grupos hidroxila por cloro nas posições $\alpha$ e $\gamma$ da ligação $\beta$O4 em modelos de lignina (tipos HH, GG e SS). A tese central é que a **cloração favorece a clivagem da ligação $\beta$O4**, reduzindo a estabilidade estrutural do polímero, especialmente em modelos duplamente substituídos e no modelo SS.
+
+**2. Conceitos/Equações/Métricas-chave**
+`[DADO]`
+*   **Níveis de Teoria:** GFN2-xTB (conformações de menor energia) e DFT (otimização geométrica e termoquímica).
+*   **Métricas Termodinâmicas:** $\Delta G$ (Energia Livre de Gibbs) e $\Delta H$ (Entalpia) para avaliar a estabilidade da ligação.
+*   **Análise Eletrônica:** QTAIM (*Quantum Theory of Atoms in Molecules*) e ELF (*Electron Localization Function*) para mapear a densidade eletrônica.
