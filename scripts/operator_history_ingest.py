@@ -41,6 +41,9 @@ logger = logging.getLogger(__name__)
 
 KILO_DB = Path.home() / ".local/share/kilo/kilo.db"
 DEVIN_DIR = Path.home() / ".local/share/devin/cli/transcripts"
+AGY_ROOT = Path.home() / ".gemini/antigravity-cli"
+AGY_SUMMARIES = AGY_ROOT / "conversation_summaries.db"
+AGY_CONV_DIR = AGY_ROOT / "conversations"
 AGY_LOG_GLOB = "/tmp/omni_audit/agy_*.log"
 
 
@@ -210,6 +213,102 @@ def _dodeca_window(start: float | None, end: float | None,
     }
 
 
+def _pb_varint(buf: bytes, i: int) -> tuple[int | None, int]:
+    val = 0
+    shift = 0
+    while i < len(buf) and shift < 35:
+        b = buf[i]
+        i += 1
+        val |= (b & 0x7F) << shift
+        if not b & 0x80:
+            return val, i
+        shift += 7
+    return None, i
+
+
+def _step_epoch(blob: bytes | None) -> int | None:
+    """Extract the step timestamp (proto field 1 {1: seconds, 2: nanos})."""
+    if not blob or blob[0] != 0x0A:
+        return None
+    ln, i = _pb_varint(blob, 1)
+    if not ln:
+        return None
+    sub = blob[i:i + ln]
+    if not sub or sub[0] != 0x08:
+        return None
+    sec, _ = _pb_varint(sub, 1)
+    if sec is not None and 1_600_000_000 <= sec <= 2_000_000_000:
+        return sec
+    return None
+
+
+def _agy_sessions() -> list[dict[str, Any]]:
+    """Structured agy/Antigravity sessions (conversation_summaries + per-id DB).
+
+    Step types observed: 14=user, 15=assistant, others=tool/executor.
+    Timestamps come from the step metadata proto (seconds at field 1.1).
+    """
+    if not AGY_SUMMARIES.is_file():
+        return []
+    con = _ro(AGY_SUMMARIES)
+    try:
+        rows = con.execute(
+            "SELECT conversation_id, title, step_count, last_modified_time, "
+            "workspace_uris, status, agent_name, project_id "
+            "FROM conversation_summaries ORDER BY last_modified_time").fetchall()
+    finally:
+        con.close()
+    out: list[dict[str, Any]] = []
+    for (cid, title, step_count, last_modified, uris, status,
+         agent_name, project_id) in rows:
+        user = assistant = tools = 0
+        epochs: list[int] = []
+        total_steps = int(step_count or 0)
+        db = AGY_CONV_DIR / f"{cid}.db"
+        if db.is_file():
+            c = _ro(db)
+            try:
+                types = dict(c.execute(
+                    "SELECT step_type, COUNT(*) FROM steps GROUP BY 1").fetchall())
+                total_steps = sum(int(v) for v in types.values()) or total_steps
+                user = int(types.get(14, 0))
+                assistant = int(types.get(15, 0))
+                tools = total_steps - user - assistant
+                for (meta,) in c.execute(
+                        "SELECT metadata FROM steps WHERE metadata IS NOT NULL"):
+                    sec = _step_epoch(meta)
+                    if sec is not None:
+                        epochs.append(sec)
+            finally:
+                c.close()
+        end_ts = epochs[-1] if epochs else _epoch(str(last_modified or ""))
+        start_ts = epochs[0] if epochs else None
+        try:
+            ws = ", ".join(json.loads(uris)) if uris else ""
+        except (TypeError, ValueError):
+            ws = str(uris or "")
+        out.append({
+            "source": "agy",
+            "store": "antigravity-cli",
+            "session_id": cid,
+            "title": title or "",
+            "directory": ws,
+            "agent": agent_name or "agy",
+            "model": None,
+            "status": status,
+            "project_id": project_id,
+            "started_utc": _iso(start_ts),
+            "ended_utc": _iso(end_ts),
+            "t0": start_ts,
+            "t1": end_ts,
+            "messages": {"user": user, "assistant": assistant},
+            "parts": {"steps": total_steps, "tool_or_executor": tools},
+            "tokens": {"input": 0, "output": 0, "reasoning": 0},
+            "cost_usd": 0.0,
+        })
+    return out
+
+
 def _agy_artifacts() -> list[dict[str, Any]]:
     import glob
     out: list[dict[str, Any]] = []
@@ -225,8 +324,8 @@ def _agy_artifacts() -> list[dict[str, Any]]:
             "structured": False,
             "started_utc": _iso(st.st_mtime),
             "bytes": st.st_size,
-            "note": "NÃO LOCALIZADO: store de sessão do agy ausente nesta VM; "
-                    "registro apenas do log CLI existente",
+            "note": "artefato residual de log CLI (sessões estruturadas "
+                    "vêm do store Antigravity)",
         })
     return out
 
@@ -265,6 +364,7 @@ def main() -> int:
 
     sessions = _kilo_sessions(Path(args.kilo_db))
     sessions += _devin_sessions(Path(args.devin_dir))
+    sessions += _agy_sessions()
 
     ws_path = Path(args.workspace_db)
     con = _ro(ws_path) if ws_path.is_file() else None
@@ -286,7 +386,7 @@ def main() -> int:
         "sources": {
             "kilo": sum(1 for s in sessions if s["source"] == "kilo"),
             "devin": sum(1 for s in sessions if s["source"] == "devin"),
-            "agy_structured": 0,
+            "agy_structured": sum(1 for s in sessions if s["source"] == "agy"),
             "agy_unstructured_logs": len(agy),
         },
         "sessions": consumers,
@@ -294,7 +394,8 @@ def main() -> int:
         "notes": [
             "[DADO] contagens extraídas dos stores locais listados.",
             "[INTERPRETAÇÃO] dodecatiade alinhada à janela temporal da sessão.",
-            "agy: NÃO LOCALIZADO store local de sessões nesta VM.",
+            ("agy: store Antigravity localizado (~/.gemini/antigravity-cli); "
+             "logs em /tmp são artefatos residuais, não sessões."),
         ],
     }
     out = Path(args.out)
