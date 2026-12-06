@@ -486,7 +486,8 @@ def erika_body_vector() -> dict[str, Any]:
 
         return current_body_vector(_kd_sched.status().get("last_bundle"))
     except Exception as exc:  # noqa: BLE001
-        return {"status": "unavailable", "error": str(exc)}
+        logger.warning("body-vector unavailable: %s", exc)
+        return {"status": "unavailable", "error": "body_vector_error"}
 
 
 @app.get("/erika/music/state")

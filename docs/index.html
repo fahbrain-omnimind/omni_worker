@@ -520,11 +520,8 @@
                     <button type="button" onclick="triggerDreamCycle()" class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-cyan-600/20 hover:bg-cyan-600/40 text-cyan-200 border border-cyan-500/40 transition-all">
                         🌙 Dream Cycle (/dream/cycle)
                     </button>
-                    <button type="button" onclick="triggerPressureSpike()" class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-amber-600/20 hover:bg-amber-600/40 text-amber-200 border border-amber-500/40 transition-all">
-                        🔥 Injetar Spike PSI_io (Page-Hinkley)
-                    </button>
-                    <button type="button" onclick="toggleExecutorSwap()" class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-rose-600/20 hover:bg-rose-600/40 text-rose-200 border border-rose-500/40 transition-all" id="swapToggleBtn">
-                        ⏏️ Evict Executor (:8099)
+                    <button type="button" onclick="probeExecutorStatus()" class="px-3 py-1.5 rounded-lg text-xs font-mono font-medium bg-rose-600/20 hover:bg-rose-600/40 text-rose-200 border border-rose-500/40 transition-all" id="swapToggleBtn">
+                        🔍 Executor :8099 (status)
                     </button>
                 </div>
             </div>
@@ -656,13 +653,13 @@
                 </div>
             </div>
 
-            <!-- Row 3: Deep System State Panels (Landauer [CAP], Soma Probe [TXT], Phi-Meta & GWT [PRX], Spectral MPS & Homeostasis) -->
+            <!-- Row 3: Deep System State Panels (Landauer [DERIVADO], Soma Probe [TXT], Phi-Meta & GWT [PRX], Spectral MPS & Homeostasis) -->
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <!-- Panel 1: Camada Física Landauer [CAP] -->
                 <div class="glass-card rounded-xl p-5 space-y-3 border-t-2 border-t-amber-500">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-mono font-bold text-amber-300 uppercase">1. Física Landauer</span>
-                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40">[CAP]</span>
+                        <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40" title="Calculado no navegador a partir de telemetria real (temp/potência/cohesion/headroom) — não é medição do servidor">[DERIVADO]</span>
                     </div>
                     <div class="space-y-2 text-xs font-mono">
                         <div class="flex justify-between"><span class="text-slate-400">GPU Temp / Power:</span><span id="capTempPower" class="text-white">58.0°C / 64.2W</span></div>
@@ -673,7 +670,7 @@
                         <div class="flex justify-between"><span class="text-slate-400">vs_i5_ratio (45W@73.6°C):</span><span id="capVsI5" class="text-white">1.49x</span></div>
                     </div>
                     <p class="text-[11px] text-slate-400 border-t border-slate-800 pt-2">
-                        Potência isolada é N.S. (<code>r=-0.0119</code>); <code>phi_effective</code> modula capacidade física por coesão × headroom de pressão.
+                        Potência isolada é N.S. (<code>r=-0.0119</code>); <code>phi_effective</code> modula capacidade física por coesão × headroom de pressão. <em>Estimativa client-side a partir de telemetria real — não medida pelo servidor.</em>
                     </p>
                 </div>
 
@@ -1973,28 +1970,11 @@
                     return;
                 }
             }
-            const s = appState.soul;
-            const sm = appState.soma;
-            const k = appState.kernel;
-            const topics = [
-                { name: 'kernel.cycle', payload: `{cycle: ${appState.cycleCount}, interval_s: 30, status: "ok"}` },
-                { name: 'kernel.soul', payload: `{phi: ${s.phi.toFixed(3)}, psi: ${s.psi.toFixed(3)}, sigma: ${s.sigma.toFixed(3)}, epsilon: ${s.epsilon.toFixed(3)}}` },
-                { name: 'kernel.soma', payload: `{cpu: ${sm.cpu_percent.toFixed(1)}%, vram_gb: ${sm.vram_used_gb.toFixed(2)}, psi_io: ${sm.psi_io.toFixed(2)}}` },
-                { name: 'kernel.phi_meta', payload: `{phi_meta: ${k.phi_meta.toFixed(3)}, cohesion: ${k.cohesion.toFixed(3)}, headroom: ${sm.pressure_headroom.toFixed(3)}}` },
-                { name: 'kernel.homeostasis', payload: `{state: "${k.homeo_state}", producing: ${k.producing}, throttle: ${appState.pressureSpikeActive}}` },
-                { name: 'kernel.metastability', payload: `{s_meta: ${k.s_meta.toFixed(4)}, c_soma: ${sm.c_soma.toFixed(3)}, angst: ${appState.angstCount}}` },
-                { name: 'kernel.workspace', payload: `{ignited: ${k.ignited}, distinct_prefixes: ${k.distinct_prefixes}, synergy: ${k.synergy_proxy.toFixed(3)}}` },
-                { name: 'kernel.attractor', payload: `{score: ${k.attractor_score.toFixed(3)}, divergent_layer: ${k.divergent_layer}, collapse: 0.04}` },
-                { name: 'kernel.phi_layer', payload: `{breadth: ${k.phi_breadth.toFixed(3)}, internal: ${k.phi_internal.toFixed(3)}, eff_rank_12b: 114.6}` },
-                { name: 'agency.desire', payload: `{intensity: ${(1 - s.phi * 0.85).toFixed(3)}, target: "OPTIMAL", lack_vector: "structural"}` },
-                { name: 'feedback.loop', payload: `{cycle_id: "lp_${appState.cycleCount}", posture: "balanced", quilting: "anchored"}` }
-            ];
-            el.innerHTML = topics.map(t => `
-                <div class="px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1 hover:bg-slate-900/50">
-                    <span class="text-cyan-300 font-semibold">${t.name}</span>
-                    <code class="text-[11px] text-slate-400 truncate max-w-xs">${t.payload}</code>
-                </div>
-            `).join('');
+            el.innerHTML = `
+                <div class="px-3 py-4 text-center text-xs font-mono text-slate-500">
+                    Malha sem eventos recentes — o barramento (/mesh/state) ainda não publicou tópicos.<br>
+                    <span class="text-slate-600">Sem fallback sintético: dados exibidos aqui são sempre eventos reais.</span>
+                </div>`;
         }
 
         // =====================================================================
@@ -2017,123 +1997,117 @@
         }
 
         async function triggerKernelCycle() {
-            if (appState.liveApiMode) {
-                try {
-                    const url = appState.apiBaseUrl + '/kernel/daemon/run';
-                    const resp = await window.fetch(url, { method: 'POST' });
-                    if (resp.ok) {
-                        showToast('Ciclo /kernel/daemon/run executado no servidor FastAPI!', 'emerald');
-                        await pollLiveEndpoints();
-                        return;
-                    }
-                } catch (e) {
-                    // Fallback to local engine
+            if (!appState.liveApiMode) {
+                showToast('Telemetria em modo snapshot — ative "Telemetria Real" para executar ciclo no servidor.', 'amber');
+                return;
+            }
+            try {
+                const url = appState.apiBaseUrl + '/kernel/daemon/run';
+                const resp = await window.fetch(url, { method: 'POST' });
+                if (resp.ok) {
+                    await resp.json();
+                    appState.cycleCount += 1;
+                    showToast('Ciclo kernel real executado no servidor — aguardando próximo poll.', 'emerald');
+                    await pollLiveEndpoints();
+                } else {
+                    showToast(`Servidor recusou /kernel/daemon/run (HTTP ${resp.status}).`, 'rose');
                 }
+            } catch (e) {
+                showToast('worker_api :8081 inacessível — ciclo kernel não executado.', 'rose');
             }
-            // Local realistic step following Granger PSI_io -> Phi_soma r = -0.5069
-            const jitter = (Math.random() - 0.5) * 0.04;
-            if (appState.pressureSpikeActive) {
-                appState.soma.psi_io = Math.min(0.92, +(appState.soma.psi_io + 0.05).toFixed(3));
-                appState.soma.pressure_load = +(0.35 * appState.soma.psi_io + 0.25 * (appState.soma.vram_used_gb / 22.5) + 0.18).toFixed(3);
-                appState.soma.pressure_headroom = +(1.0 - appState.soma.pressure_load).toFixed(3);
-                appState.soul.phi = Math.max(0.28, +(0.68 - 0.51 * appState.soma.psi_io + jitter).toFixed(4));
-                appState.kernel.phi_meta = Math.max(0.22, +(0.52 - 0.42 * appState.soma.psi_io + jitter).toFixed(4));
-                appState.kernel.s_meta = +(0.245 + Math.abs(jitter)).toFixed(4);
-                appState.angstCount += 1;
-            } else {
-                appState.soma.psi_io = Math.max(0.04, +(0.08 + jitter).toFixed(3));
-                appState.soma.cpu_percent = Math.max(12, Math.min(85, +(24.5 + jitter * 120).toFixed(1)));
-                appState.soma.pressure_load = +(0.35 * appState.soma.psi_io + 0.25 * (appState.soma.vram_used_gb / 22.5) + 0.10).toFixed(3);
-                appState.soma.pressure_headroom = +(1.0 - appState.soma.pressure_load).toFixed(3);
-                appState.soul.phi = Math.min(0.84, Math.max(0.45, +(0.642 + jitter).toFixed(4)));
-                appState.soul.psi = Math.min(0.75, Math.max(0.25, +(0.412 + jitter * 0.8).toFixed(4)));
-                appState.soul.sigma = Math.min(0.60, Math.max(0.11, +(0.218 - jitter * 0.5).toFixed(4)));
-                appState.kernel.phi_meta = Math.min(0.72, Math.max(0.35, +(0.482 + jitter * 0.7).toFixed(4)));
-                appState.kernel.s_meta = +(0.148 + Math.abs(jitter) * 0.4).toFixed(4);
+        }
+
+        async function triggerIntegrationLoop() {
+            if (!appState.liveApiMode) {
+                showToast('Telemetria em modo snapshot — ative "Telemetria Real" para executar ciclo no servidor.', 'amber');
+                return;
             }
-            pushHistoryStep();
-            updateDashboardDOM();
-            showToast(`Ciclo Kernel #${appState.cycleCount} publicado em 11 tópicos da malha.`, 'indigo');
-        }
-
-        function triggerIntegrationLoop() {
-            const norm = +(0.68 + Math.random() * 0.15).toFixed(3);
-            const val = +(0.25 + Math.random() * 0.25).toFixed(2);
-            const coh = +(0.81 + Math.random() * 0.12).toFixed(3);
-            const err = +(0.05 + Math.random() * 0.06).toFixed(3);
-            const hashSuffix = Math.floor(1000 + Math.random() * 9000).toString(16);
-
-            document.getElementById('stage1Metric').textContent = `norm: ${norm}`;
-            document.getElementById('stage2Metric').textContent = `val: +${val} | α: ok`;
-            document.getElementById('stage3Metric').textContent = `coh: ${coh}`;
-            document.getElementById('stage4Metric').textContent = `quilt: anchored`;
-            document.getElementById('stage5Metric').textContent = `err: ${err}`;
-            document.getElementById('witnessHashText').textContent = `verified=TRUE • sha256: 7c2e..${hashSuffix}`;
-            document.getElementById('loopStatusBadge').textContent = `STATUS: OK • cycle #${appState.cycleCount} • err=${err}`;
-            showToast('IntegrationLoop (5 estágios + Bion β→α + Quilting Point) concluído e gravado na Witness Chain.', 'purple');
-        }
-
-        function triggerDreamCycle() {
-            const topics = [
-                'kernel_daemon/phi_meta.py (Landauer + Granger pressure)',
-                'psychoanalysis/markov_blanket.py (FEP {M,R} irreducible)',
-                'activation_beta/hidden_spectral.py (Roy-Vetterli eff_rank)',
-                'agency/affect_tracer.py (Escada Dunker-Soler L0-L4)'
-            ];
-            const picked = topics[Math.floor(Math.random() * topics.length)];
-            document.getElementById('quiltingTopicText').textContent = `dream_digest: ${picked}`;
-            appState.soul.omega = Math.min(0.92, +(appState.soul.omega + 0.035).toFixed(4));
-            updateDashboardDOM();
-            showToast(`Dream Cycle metabolizado pelo Analista 12B: "${picked}" inscrito em MemTrias!`, 'cyan');
-        }
-
-        function triggerPressureSpike() {
-            appState.pressureSpikeActive = !appState.pressureSpikeActive;
-            if (appState.pressureSpikeActive) {
-                appState.soma.psi_io = 0.68;
-                appState.soma.gpu_temp_c = 76.5;
-                appState.soma.gpu_power_w = 71.8;
-                appState.soma.pressure_load = 0.584;
-                appState.soma.pressure_headroom = 0.416;
-                appState.soul.phi = 0.3820;
-                appState.soul.sigma = 0.5420;
-                appState.kernel.phi_meta = 0.2940;
-                appState.kernel.homeo_state = 'STRESSED';
-                appState.kernel.regime_shift = 'ALARM: psi_io UP (ph=6.42 > λ=4.1)';
-                appState.angstCount += 1;
-                showToast('Spike PSI_io injetado! Page-Hinkley detectou transição de regime e Φ_soma caiu (Granger r=-0.51).', 'amber');
-            } else {
-                appState.soma.psi_io = 0.08;
-                appState.soma.gpu_temp_c = 58.0;
-                appState.soma.gpu_power_w = 64.2;
-                appState.soma.pressure_load = 0.214;
-                appState.soma.pressure_headroom = 0.786;
-                appState.soul.phi = 0.6420;
-                appState.soul.sigma = 0.2185;
-                appState.kernel.phi_meta = 0.4820;
-                appState.kernel.homeo_state = 'OPTIMAL';
-                appState.kernel.regime_shift = 'ESTÁVEL (ph < λ)';
-                appState.angstCount = 0;
-                showToast('Pressão I/O dissipada. Homeostase retornou ao regime OPTIMAL.', 'emerald');
+            const badge = document.getElementById('loopStatusBadge');
+            try {
+                const resp = await window.fetch(appState.apiBaseUrl + '/loop/run', { method: 'POST' });
+                if (!resp.ok) {
+                    showToast(`Servidor recusou /loop/run (HTTP ${resp.status}).`, 'rose');
+                    return;
+                }
+                const payload = await resp.json();
+                const stages = payload.stage_states || {};
+                const meta = (name) => ((stages[name] || {}).metadata) || {};
+                const fmt = (v, d = 3) => (typeof v === 'number' ? v.toFixed(d) : 'n/a');
+                const s1 = meta('sensory_input'), s2 = meta('qualia'), s3 = meta('narrative');
+                const s4 = meta('meaning_maker'), s5 = meta('expectation');
+                document.getElementById('stage1Metric').textContent = `norm: ${fmt(s1.norm)}`;
+                document.getElementById('stage2Metric').textContent = `valence: ${fmt(s2.valence)} | arousal: ${fmt(s2.arousal)}`;
+                document.getElementById('stage3Metric').textContent = `hist: ${s3.history_len ?? 'n/a'} | ${s3.narrative_form || ''}`;
+                document.getElementById('stage4Metric').textContent = `score: ${fmt(s4.meaning_score)} | topic: ${s4.topic_hint || 'n/a'}`;
+                document.getElementById('stage5Metric').textContent = `pred_err: ${fmt(s5.pred_err)}`;
+                const bion = s4.bion || {};
+                if (bion && Object.keys(bion).length) {
+                    document.getElementById('bionStateText').textContent =
+                        `metabolized • arousal: ${fmt(bion.arousal)} • β→α ok`;
+                }
+                const qp = (((stages.narrative || {}).metadata) || {}).quilting_point;
+                if (qp) {
+                    document.getElementById('quiltingTopicText').textContent =
+                        `quilting_point: ${typeof qp === 'string' ? qp : JSON.stringify(qp).slice(0, 80)}`;
+                }
+                badge.textContent = `STATUS: ${(payload.status || 'ok').toUpperCase()} • ${payload.cycle_id || '?'} • ${fmt(payload.duration_s, 2)}s`;
+                try {
+                    const w = await window.fetch(appState.apiBaseUrl + '/agency/witness', { cache: 'no-store' });
+                    if (w.ok) {
+                        const wd = await w.json();
+                        const last = (wd.entries || [])[wd.entries.length - 1];
+                        if (last && last.hash) {
+                            document.getElementById('witnessHashText').textContent =
+                                `verified • sha256: ${String(last.hash).slice(0, 4)}..${String(last.hash).slice(-4)}`;
+                        }
+                    }
+                } catch (e) { /* witness é best-effort */ }
+                showToast(`IntegrationLoop real concluído: ${payload.cycle_id} (${payload.status}).`, 'purple');
+            } catch (e) {
+                showToast('worker_api :8081 inacessível — ciclo de integração não executado.', 'rose');
             }
-            pushHistoryStep();
-            updateDashboardDOM();
         }
 
-        function toggleExecutorSwap() {
-            appState.executorLoaded = !appState.executorLoaded;
+        async function triggerDreamCycle() {
+            if (!appState.liveApiMode) {
+                showToast('Telemetria em modo snapshot — ative "Telemetria Real" para executar dream no servidor.', 'amber');
+                return;
+            }
+            try {
+                const resp = await window.fetch(appState.apiBaseUrl + '/dream/cycle', { method: 'POST' });
+                if (!resp.ok) {
+                    showToast(`Servidor recusou /dream/cycle (HTTP ${resp.status}).`, 'rose');
+                    return;
+                }
+                const rec = await resp.json();
+                const frags = Array.isArray(rec.fragments) ? rec.fragments : [];
+                document.getElementById('quiltingTopicText').textContent =
+                    frags.length ? `dream[${rec.source || '?'}]: ${frags.map(f => f.path || f.name).filter(Boolean).slice(0, 2).join(', ')}`
+                                 : `dream[${rec.source || '?'}]: sem fragmentos`;
+                showToast(`Dream cycle real (${rec.source || 'extractive'}) — ${frags.length} fragmentos metabolizados.`, 'cyan');
+            } catch (e) {
+                showToast('worker_api :8081 inacessível — dream cycle não executado.', 'rose');
+            }
+        }
+
+        async function probeExecutorStatus() {
             const btn = document.getElementById('swapToggleBtn');
-            if (!appState.executorLoaded) {
-                // Post-unload with expandable_segments:False: 9210 MiB -> 218 MiB (0.21 GB)
-                appState.soma.vram_used_gb = 7.92;
-                btn.textContent = '🔄 Reload Executor (:8099)';
-                showToast('SwapScheduler: Executor (:8099) evictado da L4. VRAM caiu de 17.1 GB para 7.92 GB (fix expandable_segments:False!).', 'rose');
-            } else {
-                appState.soma.vram_used_gb = 17.10;
-                btn.textContent = '⏏️ Evict Executor (:8099)';
-                showToast('SwapScheduler: Executor Gemma-4-E4B-it recarregado em :8099 (17.1 GB VRAM dual-resident).', 'emerald');
+            try {
+                const resp = await window.fetch('http://127.0.0.1:8099/health', { cache: 'no-store' });
+                appState.executorLoaded = resp.ok;
+                if (resp.ok) {
+                    const h = await resp.json();
+                    btn.textContent = `✅ Executor :8099 (${h.model || 'gemma'} carregado)`;
+                    showToast(`Executor :8099 ATIVO — ${h.model || 'modelo'} • vram ${h.vram_gb ?? '?'} GB.`, 'emerald');
+                } else {
+                    btn.textContent = '⚠️ Executor :8099 (HTTP ' + resp.status + ')';
+                    showToast(`Executor :8099 responde HTTP ${resp.status}.`, 'amber');
+                }
+            } catch (e) {
+                appState.executorLoaded = false;
+                btn.textContent = '❌ Executor :8099 (sem resposta)';
+                showToast('Executor :8099 inacessível — swap_scheduler pode estar com ele evictado.', 'rose');
             }
-            updateDashboardDOM();
         }
 
         // =====================================================================
@@ -2737,6 +2711,9 @@
                         if (data.soma.cpu_percent != null) appState.soma.cpu_percent = +data.soma.cpu_percent;
                         if (data.soma.ram_used_gb != null) appState.soma.ram_used_gb = +data.soma.ram_used_gb;
                         if (data.soma.ram_total_gb != null) appState.soma.ram_total_gb = +data.soma.ram_total_gb;
+                        if (Array.isArray(data.soma.load_avg) && data.soma.load_avg[0] != null) {
+                            appState.soma.load_1m = +data.soma.load_avg[0];
+                        }
                         const gpus = (data.soma.gpu && data.soma.gpu.gpus) || [];
                         if (gpus[0]) {
                             if (gpus[0].vram_used_gb != null) appState.soma.vram_used_gb = +gpus[0].vram_used_gb;
@@ -2748,6 +2725,63 @@
                 }
             } catch (e) {
                 // Silent when viewed on GitHub/GitLab Pages
+            }
+            // 3. Kernel daemon last_bundle → campos kernel.*/soma.* em tempo real
+            try {
+                const kd = await window.fetch(appState.apiBaseUrl + '/kernel/daemon', { cache: 'no-store' });
+                if (kd.ok) {
+                    const kdData = await kd.json();
+                    const lb = kdData.last_bundle || {};
+                    const bs = lb.soul || {};
+                    if (bs.phi != null) appState.soul.phi = +bs.phi;
+                    if (bs.psi != null) appState.soul.psi = +bs.psi;
+                    if (bs.sigma != null) appState.soul.sigma = +bs.sigma;
+                    if (bs.epsilon != null) appState.soul.epsilon = +bs.epsilon;
+                    if (bs.dominant_token) appState.soul.dominant_token = bs.dominant_token;
+                    const pm = lb.phi_meta || {};
+                    if (pm.phi_meta != null) appState.kernel.phi_meta = +pm.phi_meta;
+                    const mt = (lb.metastability || {}).m_t || {};
+                    const ms = lb.metastability || {};
+                    if (ms.s_meta != null) appState.kernel.s_meta = +ms.s_meta;
+                    if (mt.cohesion != null) appState.kernel.cohesion = +mt.cohesion;
+                    if (mt.pressure_load != null) {
+                        appState.soma.pressure_load = +mt.pressure_load;
+                        appState.soma.pressure_headroom = +(1.0 - mt.pressure_load).toFixed(3);
+                    }
+                    const ws = lb.workspace || {};
+                    if (ws.ignited != null) appState.kernel.ignited = !!ws.ignited;
+                    if (ws.distinct_prefixes != null) appState.kernel.distinct_prefixes = +ws.distinct_prefixes;
+                    if (ws.synergy_proxy != null) appState.kernel.synergy_proxy = +ws.synergy_proxy;
+                    const ho = lb.homeostasis || {};
+                    if (ho.state) appState.kernel.homeo_state = String(ho.state).toUpperCase();
+                    if (lb.producing != null) appState.kernel.producing = !!lb.producing;
+                    const modelKey = Object.keys(lb.phi_layer || {})[0];
+                    if (modelKey) {
+                        const pl = lb.phi_layer[modelKey] || {};
+                        if (pl.phi_breadth != null) appState.kernel.phi_breadth = +pl.phi_breadth;
+                        if (pl.phi_internal != null) appState.kernel.phi_internal = +pl.phi_internal;
+                        const at = (lb.attractor || {})[modelKey] || {};
+                        if (at.attractor_score != null) appState.kernel.attractor_score = +at.attractor_score;
+                        if (at.divergent_layer != null) appState.kernel.divergent_layer = +at.divergent_layer;
+                    }
+                }
+            } catch (e) {
+                // kernel daemon indisponível — campos kernel.* permanecem do snapshot
+            }
+            // 4. Mesh bus → tópicos reais com payload real
+            try {
+                const ms = await window.fetch(appState.apiBaseUrl + '/mesh/state', { cache: 'no-store' });
+                if (ms.ok) {
+                    const msData = await ms.json();
+                    const state = msData.state || {};
+                    appState.mesh = Object.keys(state).map(name => {
+                        const ev = state[name] || {};
+                        const p = ev.payload !== undefined ? ev.payload : ev;
+                        return { name, payload: typeof p === 'string' ? p : JSON.stringify(p) };
+                    });
+                }
+            } catch (e) {
+                // mesh indisponível — mantém último estado conhecido
             }
             updateDashboardDOM();
         }

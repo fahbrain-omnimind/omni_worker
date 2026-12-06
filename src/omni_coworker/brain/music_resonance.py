@@ -119,6 +119,7 @@ def extract_spectral_stream(
             n_mels=n_mels,
             phase_shuffle=phase_shuffle,
             seed=seed,
+            allowed_root=allowed_root,
         )
     import os
 
@@ -206,6 +207,7 @@ def extract_spectral_stream_from_parquet(
     max_frames: int = 4096,
     phase_shuffle: bool = False,
     seed: int = 42,
+    allowed_root: str | Path | None = None,
 ) -> SpectralStream:
     """Build a continuous SpectralStream directly from an acoustic timeseries Parquet (local or hf://).
 
@@ -219,8 +221,8 @@ def extract_spectral_stream_from_parquet(
 
     src_str = str(parquet_source)
     if src_str.startswith("hf://"):
-        from huggingface_hub import HfFileSystem
         import pyarrow.parquet as pq
+        from huggingface_hub import HfFileSystem
 
         fs = HfFileSystem()
         hf_path = src_str[len("hf://") :]
@@ -230,7 +232,11 @@ def extract_spectral_stream_from_parquet(
             df = tbl.to_pandas()
         track_name = Path(hf_path).name
     else:
-        p = Path(parquet_source)
+        root = (Path(allowed_root) if allowed_root is not None
+                else Path(__file__).resolve().parents[3] / "data").resolve()
+        p = Path(parquet_source).resolve()
+        if not p.is_relative_to(root):
+            raise ValueError(f"Parquet path outside allowed directory: {root}")
         if not p.is_file():
             raise ValueError(f"Parquet file not found: {p}")
         df = pd.read_parquet(p).iloc[:max_frames]
