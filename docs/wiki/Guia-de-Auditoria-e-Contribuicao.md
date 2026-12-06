@@ -19,7 +19,6 @@ PYTHONPATH=src python3 scripts/cosmo_queue_10k.py --run-batch 20 --erika-mode co
 ## 3. Pedidos Abertos de Auditoria & Contribuição / Open Audit & Contribution Calls
 1. **Calibração física (`soma/gpu_wear.py`):** revisão independente de `WearCalibration` (`Ea = 0.0201 eV` EDLC vs silício/BGA) e limiares de histerese em séries longas de GPU.
 2. **Reprodução independente (`batch_20` / `N=10.000`):** validar seletividade, taxa de resgate e `chi_eff` em outra L4/A10/A100.
-3. **Forense dos Parquets `gemelo`:** auditar os 3 SHA-256 em `fabricioslv/omnimind-retired-bodies/sovereign_gemelo_runtime/parquet_20261206/` e investigar saturação de `dominant_affect_token` / `h_phase_lock`.
-4. **Fase 3 borromeana (`3a-O` completo):** ensaio pareado `gate ON` vs `gate OFF` no `IntegrationLoopGate` sobre `mesh_tpm` no host `i5`.
+3. **Fase 3 borromeana (`3a-O` completo):** ensaio pareado `gate ON` vs `gate OFF` no `IntegrationLoopGate` sobre `mesh_tpm` no host `i5`.
 
 *Links:* [AUDIT_AND_SUPPORT.md](../blob/master/AUDIT_AND_SUPPORT.md) · [KILO_README_MAIN.md](../blob/master/docs/audits/judges_docs_wiki_20261206/KILO_README_MAIN.md) · [DEVIN_WIKI.md](../blob/master/docs/audits/judges_docs_wiki_20261206/DEVIN_WIKI.md)

@@ -8,7 +8,7 @@
 | Superfície | Fórmula | Semântica |
 |---|---|---|
 | **VM L4 (`omni_worker`, `soul.sigma`, `S01`)** | `vctr_recalque = clip01(angst − joy + 0.5)` | Tensão/recalque afetivo (`0.5` neutro; `< 0.2` = sistema calmo/sem angústia) |
-| **Host Soberano (`i5` / `gemelo`) & `transcendent_dodecatiad.houses.sigma`** | `sigma_operational_support` | Suporte operacional / coesão estrutural (`0.55–1.0`, quanto maior melhor) |
+| **Host Soberano (`i5`) & `transcendent_dodecatiad.houses.sigma`** | `sigma_operational_support` | Suporte operacional / coesão estrutural (`0.55–1.0`, quanto maior melhor) |
 
 ## 2. Camadas de `Φ`, Landauer & Leitura de Si
 - **`soul.phi` (`[PRX]`):** `vctr_magnitude = RMS(18 canais afetivos)`.

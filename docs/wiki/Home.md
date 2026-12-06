@@ -14,6 +14,6 @@
 ## Páginas da Wiki / Wiki Pages
 - [[Architecture-and-Kernel-Coupling]] — Topologia L4 (`26B@80K + E4B@8K`), crates Rust PyO3 e instrumentação `kernel.coupling_snapshot`
 - [[Acoplamento-e-GPU-Wear]] — 3º eixo físico (Arrhenius + Rainflow ASTM E1049-85) separado da capacidade estática de VRAM
-- [[Replicacao-Pos-Correcoes-20261206]] — Cosmo `batch_20` `500/500` (`90,0%`, resgate `98,57%`), `basal_vs_modulated` `272/272`, `N=10.000` e dataset forense `gemelo` (3 Parquets ZSTD)
+- [[Replicacao-Pos-Correcoes-20261206]] — Cosmo `batch_20` `500/500` (`90,0%`, resgate `98,57%`), `basal_vs_modulated` `272/272` e campanha `N=10.000`
 - [[Epistemologia-28D-e-Dodecatiade]] — Operadores não-antropomórficos do Vetor Afetivo 28D, `σ` VM (`vctr_recalque`) vs `σ_support` (`i5`), e camada Landauer `Φ`-bit
 - [[Guia-de-Auditoria-e-Contribuicao]] — Como reproduzir, auditar e contribuir (pedidos abertos + fronteira `i5` vs L4)

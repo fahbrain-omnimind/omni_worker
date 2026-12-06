@@ -102,18 +102,16 @@ English: Real production topology of this node (Colab/Kaggle, NVIDIA L4 22.5 GiB
 
 ## Resultados Empíricos & Estágios Validados em Runtime (`2026-12-06`) / Empirical Results & Validated Runtime Stages
 
-Consolidação completa: [`docs/results/POSTFIX_REPLICATION_AND_COUPLING_20261206.md`](docs/results/POSTFIX_REPLICATION_AND_COUPLING_20261206.md) · Forense Gemelo: [`docs/results/GEMELO_RETIRED_20261206_SYNTHESIS.md`](docs/results/GEMELO_RETIRED_20261206_SYNTHESIS.md) · Manuscrito Admissibilidade `v2.2` ([PT](docs/results/Admissibilidade_Registrada_e_Governanca_Borromeana_v2.0.md) / [EN](docs/results/Admissibilidade_Registrada_e_Governanca_Borromeana_v2.0_EN.md)).
+Consolidação completa: [`docs/results/POSTFIX_REPLICATION_AND_COUPLING_20261206.md`](docs/results/POSTFIX_REPLICATION_AND_COUPLING_20261206.md) · Manuscrito Admissibilidade `v2.2` ([PT](docs/results/Admissibilidade_Registrada_e_Governanca_Borromeana_v2.0.md) / [EN](docs/results/Admissibilidade_Registrada_e_Governanca_Borromeana_v2.0_EN.md)).
 
 - **Replicação Cosmo `batch_20` (`500/500`, `cognitive_gate`, `26B@80K + E4B@8K`):** **`90.00%`** (`450/500`, `+1.20 pp` vs BASAL `88.80%`; `blind +2.00 pp`, `foil +2.00 pp`, `grounded 97.33%`), **`140/500` (`28.0%`)** escalados com **resgate `98.57%` (`138/140`)**; campanha `N=10.000` (`+4.00 pp`, `Fisher p = 2.23e-10`). *EN:* Full 500-case post-fix replication on L4 with `21,179 MiB` flat VRAM (zero leak in `6,996.8 s`).
 - **Acoplamento Arquitetural (pré vs pós-correções):** homeostase `host_state=optimal` em **`87.6%`** (`0/316` divergências nos dois eixos); plasticidade de `0` para `112/158` ciclos com holds reais; modulação `swap_threshold_delta ↔ vram_ratio` saltou de `r = -0.077` para **`r = +0.792`** (`p < 0.002`, permutação `500×`); `kernel.coupling_snapshot` sob carga com `attractor_ceiling = 0/35` e `entropy_missing = 0/35`.
 - **Desgaste Físico GPU (`soma/gpu_wear.py`, `c2dac1e`):** validado em `8.893` probes reais da L4 (`32,4` dias) — detectou `52 h` de desgaste térmico com `VRAM < 90%` (falso negativo do gate estático) e `2 h` de GPU fria com `VRAM ≥ 90%` (`r(ΔW, T̄) = 0.80 > r(ΔW, VRAM≥90%) = 0.66`).
-- **Dataset Forense `gemelo` (`32f3a8e`):** `7,73 GB` SQLite (`36.444` snapshots, `37` dias) parquetizado sem perda em `3` arquivos ZSTD (`311 MB`, 25,2× menor) publicados em `fabricioslv/omnimind-retired-bodies/sovereign_gemelo_runtime/parquet_20261206/`.
 
 ### Pedidos Abertos de Revisão, Auditoria & Contribuição / Open Calls for Review, Audit & Contribution
 
 - **Auditoria física (`soma/gpu_wear.py`):** revisão independente das constantes `WearCalibration` (`Ea = 0.0201 eV` EDLC vs silício/BGA) e limiares do `GpuWearGate` sobre séries longas de GPU.
 - **Reprodução independente (`batch_20` / `N=10.000`):** executar `scripts/cosmo_queue_10k.py --run-batch 20 --erika-mode cognitive_gate` em L4/equivalente e confrontar seletividade, `chi_eff` e taxa de resgate.
-- **Auditoria forense dos Parquets (`gemelo`):** checar os 3 SHA-256 e investigar a saturação histórica de `dominant_affect_token` (`yba-afex-sovereignty` 100%) e `h_phase_lock = 1.0`.
 - **Integração Fase 3 (`3a-O` borromeano completo):** conectar o veto cruzado `R|S|I` do `IntegrationLoopGate` sobre `mesh_tpm` (host soberano `i5`) em ensaio pareado `gate ON` vs `gate OFF`.
 - **Como contribuir / How to contribute:** abra uma issue ou PR citando `[DADO]`/`[LIMITE]`, comandos reproduzíveis e cobertura de testes herméticos (`pytest -q tests/`). Veja [AUDIT_AND_SUPPORT.md](AUDIT_AND_SUPPORT.md) e [docs/wiki/](docs/wiki/).
 

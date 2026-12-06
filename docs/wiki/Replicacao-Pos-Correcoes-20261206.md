@@ -13,8 +13,4 @@
 ## 2. `basal_vs_modulated` (`272/272` turnos)
 Direção `BASAL → MODULATED` preservada após as correções (`26B-A4B`: `chi_eff 16.15 → 15.91`, degenerados `5 → 2`; `E4B`: `chi_eff 10.17 → 9.95`, degenerados `2 → 2`). `[LIMITE]` `/root/competition/ood45/tasks.jsonl` ausente (`8` turnos `swe_ood45` fora em ambas execuções).
 
-## 3. Dataset Forense `sovereign_gemelo_runtime_retired_20261206`
-- `7,73 GB` SQLite (`36.444` snapshots, `2026-10-31` → `2026-12-06`) convertido sem perda em `3` Parquets ZSTD (`306,11 MB` bruto + `4,19 MB` escalares/casas + `0,89 MB` manifesto = `25,2×` menor) publicados no Hugging Face (`fabricioslv/omnimind-retired-bodies/sovereign_gemelo_runtime/parquet_20261206/`).
-- Achados forenses: `dominant_affect_token` saturado em `yba-afex-sovereignty` (100%), `h_phase_lock = 1.0` constante, `pyphi_canonical_ibits` limpo `[0..0.0192]`, e `epsilon × epsilon_effective` sobrevive em primeiras diferenças (`Δρ = +0,1175`, `p = 2,84e-112`).
-
-*Links:* [POSTFIX_REPLICATION_AND_COUPLING_20261206.md](../blob/master/docs/results/POSTFIX_REPLICATION_AND_COUPLING_20261206.md) · [GEMELO_RETIRED_20261206_SYNTHESIS.md](../blob/master/docs/results/GEMELO_RETIRED_20261206_SYNTHESIS.md) · [DEVIN.md (Replication Audit)](../blob/master/docs/audits/judges_replication_20261206/DEVIN.md)
+*Links:* [POSTFIX_REPLICATION_AND_COUPLING_20261206.md](../blob/master/docs/results/POSTFIX_REPLICATION_AND_COUPLING_20261206.md) · [DEVIN.md (Replication Audit)](../blob/master/docs/audits/judges_replication_20261206/DEVIN.md)
