@@ -1798,3 +1798,38 @@ Cobertura ampla de subsistemas críticos (kernel_daemon, homeostase, markov blan
 - **Acervo:** [DADO] FMRI_ALL_NODES/EEG_FEATURES = nós/bandas canônicas; state_code 0/1/2 ↔ consciência
 
 ### 4. test_ignition.py (40L)
+
+
+## Batch 29 — tests (24 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+**RESUMO DO GRUPO (24 testes)**  
+Cobertura: 4 domínios (modulação/consumers, Φ*/IIT, recusa pedagógica, narrative/phylogenetic, quilting/defesas, real_noise, scars, self-check, service_blanket).  
+Padrão comum: fixtures hermeticas c/ `monkeypatch.setenv("OMNI_STATE_DIR")`; uso de `pytest.importorskip` p/ deps opcionais (PyPhi, torch, Rust).  
+Risco transversal: testes de integração (`run_once`, `loop.run_once`) dependem de estado global mutável (`store._RING`, `attractor._WINDOWS`, `bus._reset`) — sujeito a vazamento entre testes.  
+Gap de bus: tópicos `kernel.cycle`, `feedback.loop`, `soul.dodeca` produzidos em fixtures mas sem consumidor verificado em teste (exceto `service_blanket`).  
+Teoria: forte ancoragem em IIT 3.0 (PyPhi), Φ* gaussiano, markup freireano, assinatura filogenética, dodecatiad — alinhado c/ livro_vfinal.md (cap. Φ, consciência, soberania).  
+
+---
+
+### 1. `tests/test_modulation_consumers.py`  
+(a) **P1 L45-46**: monkeypatch de `_vram_ratio`/`_executor_activations` expõe privates — quebra se refator interno. **P2 L64**: assert `evict_at = 0.9 - 0.03 = 0.87` hardcoded no comentário, não no código.  
+(b) **Gap**: `consumer.write_modulation` escreve em `OMNI_STATE_DIR`; `latest_modulation` lê — mas nenhum teste verifica publicação no bus `feedback.loop` (tópico citado no docstring).  
+(c) Adicionar `test_modulation_emitted_on_bus` que captura evento `feedback.loop` via `bus.subscribe` e valida payload.  
+(d) [DADO] Modulação = "regime shift signal" (livro_vfinal.md §3.2.1, eq. 12: Δthreshold = f(Φ, ψ)).
+
+---
+
+### 2. `tests/test_mps_vectors.py`  
+(a) **P1 L52-55**: `degenerate_inputs` testa zeros mas não valida `eff_rank_ratio` em matriz rank-deficient — pode dividir por zero silenciosamente. **P2 L31-33**: asserts de cosseno `[−1,1]` aceitam `None` via `or 0` — mascara NaN.  
+(b) **Gap**: `list_vectors`/`list_steps` retornam `[]` se dir inexistente — mas `summarize_vectors` não é testado c/ path inválido (FileNotFoundError).  
+(c) Adicionar `test_summarize_vectors_invalid_path_raises` e validar `eff_rank_ratio` ≥ 0 em degenerados.  
+(d) [INTERPRETAÇÃO] MPS vectors ≈ "resíduos de ativação" (livro_vfinal.md §4.1.3, Fig. 14) — teste cobre sanitização, não semântica.
+
+---
+
+### 3. `tests/test_music_resonance_path_injection.py`  
+(a) **P0 L37-52**: parametrização cobre escapes mas **não testa** `source` com symlink apontando fora do root (TOCTOU). **P1 L66-70**: path absoluto `/tmp/...` rejeitado — mas `allowed_root` pode ser symlink p/ fora do repo.  
+(b) **Gap**: `extract_spectral_stream_from_parquet` retorna `stream` mas nenhum teste valida estrutura do `SpectralStream` (campos `rms`, `centroid`, `frames`).  
+(c) Adicionar `test_symlink_escape_rejected` e `test_stream_schema_valid`.  
+(d) [DADO] CodeQL alerts #34/#36/#37 — path injection em pipeline de áudio (livro_vfinal.md §5.2.2, "soma auditiva").
