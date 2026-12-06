@@ -38,6 +38,124 @@ _STATE_LOCK = threading.Lock()
 _LAST_ACT_TS: float | None = None
 _LAST_SELF_REVIEW_TS = 0.0
 _MIN_ACT_TS = 946684800.0  # 2000-01-01: timestamps anteriores são inválidos
+_BOOT_TS = time.time()
+
+
+def _detect_code_version() -> str:
+    try:
+        import subprocess
+        out = subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"],
+            stderr=subprocess.DEVNULL, timeout=2,
+        )
+        return out.decode("utf-8", errors="replace").strip() or "unknown"
+    except Exception:
+        return "unknown"
+
+
+_CODE_VERSION = _detect_code_version()
+
+
+def _build_coupling_snapshot(bundle: dict[str, Any], ts: float) -> dict[str, Any]:
+    """Build a single time-aligned coupling snapshot per cycle for offline lag/correlation audits."""
+    soma = bundle.get("soma") or {}
+    homeo = bundle.get("homeostasis") or {}
+    att = bundle.get("attractor") or {}
+    meta = bundle.get("metastability") or {}
+    affect = bundle.get("affect") or {}
+    mod = bundle.get("modulation") or {}
+    if not mod:
+        try:
+            from ..integration_loop.feedback import latest_modulation
+            mod = latest_modulation() or {}
+        except Exception:
+            mod = {}
+
+    vram_used = soma.get("gpu_vram_used_gb")
+    vram_tot = soma.get("gpu_vram_total_gb")
+    vram_ratio = (
+        round(float(vram_used) / float(vram_tot), 4)
+        if vram_used is not None and vram_tot and float(vram_tot) > 0
+        else None
+    )
+    gpu_temp = soma.get("gpu_temp_c")
+    temp_ratio = round(min(1.0, float(gpu_temp) / 85.0), 4) if gpu_temp is not None else None
+
+    vagus_gpu: float | None = None
+    vagus_sed: float | None = None
+    try:
+        from ..kernel_hooks.host_state import build_host_state
+        hs = build_host_state(soma, affect, bundle)
+        vagus_gpu = hs.get("vagus_gpu_throttle")
+        vagus_sed = hs.get("vagus_sedative_modulator")
+    except Exception:
+        pass
+
+    att_scores: dict[str, Any] = {}
+    max_att = 0.0
+    for k, v in att.items():
+        if isinstance(v, dict) and v.get("attractor_score") is not None:
+            sc = float(v["attractor_score"])
+            max_att = max(max_att, sc)
+            att_scores[k] = {
+                "attractor_score": sc,
+                "entropy_collapse": v.get("entropy_collapse"),
+                "norm_drift_mean": v.get("norm_drift_mean"),
+            }
+
+    aff_summary: dict[str, Any] = {}
+    ent_missing = True
+    for role, av in affect.items():
+        if isinstance(av, dict):
+            ent = av.get("attention_entropy_mean")
+            if ent is not None:
+                ent_missing = False
+            aff_summary[role] = {
+                "attention_entropy_mean": ent,
+                "entropy_source": av.get("entropy_source"),
+            }
+
+    s_meta = meta.get("s_meta")
+    return {
+        "ts": ts,
+        "code_version": _CODE_VERSION,
+        "boot_ts": _BOOT_TS,
+        "soma": {
+            "vram_ratio": vram_ratio,
+            "temp_ratio": temp_ratio,
+            "gpu_temp_c": gpu_temp,
+            "cpu_percent": soma.get("cpu_percent"),
+            "ram_percent": soma.get("ram_percent"),
+        },
+        "homeostasis": {
+            "state": homeo.get("state"),
+            "host_state": homeo.get("host_state"),
+            "gpu_state": homeo.get("gpu_state"),
+            "gpu_pressure": homeo.get("gpu_pressure"),
+            "action": homeo.get("action"),
+        },
+        "vagus": {
+            "vagus_gpu_throttle": vagus_gpu,
+            "vagus_sedative_modulator": vagus_sed,
+        },
+        "attractor": att_scores,
+        "s_meta": s_meta,
+        "affect": aff_summary,
+        "modulation": {
+            "recommendation": mod.get("recommendation"),
+            "swap_threshold_delta": mod.get("swap_threshold_delta"),
+            "prompt_suffix": mod.get("prompt_suffix"),
+            "verify_trigger": mod.get("verify_trigger"),
+            "verify_reason": mod.get("verify_reason"),
+            "low_smeta_streak": mod.get("low_smeta_streak"),
+        },
+        "saturation": {
+            "attractor_ceiling": max_att >= 0.399,
+            "s_meta_low": s_meta is not None and float(s_meta) < 0.02,
+            "vagus_gpu_saturated": vagus_gpu is not None and float(vagus_gpu) > 0.99,
+            "entropy_missing": ent_missing,
+        },
+    }
 
 
 def _parse_act_ts(ts: Any) -> float | None:
@@ -344,6 +462,12 @@ def _run_cycle() -> dict[str, Any]:
         except Exception:
             logger.exception("ignition.cycle failed")
         bundle["published_topics"] = publish_feedback(bundle)
+        try:
+            _snap = _build_coupling_snapshot(bundle, t0)
+            bundle["coupling_snapshot"] = _snap
+            _publish("kernel.coupling_snapshot", _snap)
+        except Exception:
+            logger.exception("coupling_snapshot failed")
         with _STATE_LOCK:
             _STATE["last_bundle"] = bundle
     except Exception as e:  # noqa: BLE001 -- ciclo ruim não derruba o daemon

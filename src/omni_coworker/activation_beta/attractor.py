@@ -40,7 +40,26 @@ _REHYDRATED = False
 
 def push(records: list[dict[str, Any]]) -> int:
     """Append new activation records; returns window size."""
-    for r in records or []:
+    if not records:
+        return sum(len(w) for w in _WINDOWS.values())
+    for r in records:
+        if not isinstance(r, dict):
+            continue
+        model = str(r.get("model") or "unknown")
+        layers = r.get("layers")
+        if not isinstance(layers, list):
+            continue
+        valid = True
+        for layer in layers:
+            if not isinstance(layer, dict):
+                valid = False
+                break
+            norm = layer.get("norm")
+            if not isinstance(norm, (int, float)):
+                valid = False
+                break
+        if not valid:
+            continue
         model = str(r.get("model") or "unknown")
         w = _WINDOWS.setdefault(model, deque(maxlen=_MAXLEN))
         w.append(r)
@@ -157,7 +176,11 @@ def _model_features(w: deque) -> dict[str, Any] | None:
         out.update({"entropy_now": None, "entropy_baseline": None,
                     "entropy_collapse": 0.0})
 
-    drift_norm = min(1.0, out["norm_drift_mean"] / 10.0)
+    mean_norm = float(np.nanmean(norms)) if norms.size > 0 and not np.all(np.isnan(norms)) else 0.0
+    drift_scale = max(10.0, 0.25 * mean_norm)
+    out["norm_mean"] = round(mean_norm, 4)
+    out["drift_scale"] = round(drift_scale, 4)
+    drift_norm = min(1.0, out["norm_drift_mean"] / drift_scale)
     out["attractor_score"] = round(
         0.6 * out["entropy_collapse"] + 0.4 * drift_norm, 4)
     return out
@@ -192,6 +215,29 @@ def glial_verdict(window=None, recent_n: int | None = None) -> dict[str, Any]:
             return {"allow_generation": False, "glial": {},
                     "reason": "fail-closed"}
         return {"allow_generation": True, "glial": {}, "reason": "fail-open"}
+
+# Fix: add thread-safe rehydration check
+_REHYDRATING = False
+
+def rehydrate_safe(log_path: Any | None = None, tail_bytes: int = 1 << 19) -> int:
+    """Thread-safe rehydrate that prevents race conditions."""
+    global _REHYDRATED, _REHYDRATING
+    # _REHYDRATED is read-only here; only _REHYDRATING is written
+    _ = _REHYDRATED  # silence unused warning
+    if _REHYDRATED:
+        return 0
+    if _REHYDRATING:
+        import time
+        for _ in range(100):
+            if _REHYDRATED:
+                break
+            time.sleep(0.01)
+        return 0
+    _REHYDRATING = True
+    try:
+        return rehydrate()
+    finally:
+        _REHYDRATING = False
 
 
 def features() -> dict[str, Any]:

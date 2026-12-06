@@ -346,6 +346,7 @@ def _capture_matrices_and_emit(
     task: str,
     response_text: str = "",
     prev_mtime_ns: int | None = None,
+    token_entropy: float | None = None,
 ) -> dict[str, Any] | None:
     global _VEC_COUNT
     if os.environ.get("OMNI_ACT_VEC_SIDECAR", "1") == "0":
@@ -383,6 +384,13 @@ def _capture_matrices_and_emit(
             for old in files[:-_VEC_KEEP]:
                 old.unlink(missing_ok=True)
 
+            if token_entropy is not None:
+                attn_ent = token_entropy
+                ent_src: str | None = "token_logprobs"
+            else:
+                attn_ent = _compute_layer_spectral_entropy([{"layers": layers_sum}])
+                ent_src = "layer_norm_spectrum" if attn_ent is not None else None
+
             act: dict[str, Any] = {
                 "ts": ts,
                 "model": _CFG["model_id"],
@@ -394,6 +402,8 @@ def _capture_matrices_and_emit(
                 "mps_layer": mps_layer,
                 "step_traj": {"file": str(npz_path)},
                 "layers": layers_sum,
+                "attention_entropy_last": attn_ent,
+                "entropy_source": ent_src,
                 "attn_source": "llama_server_cb_eval",
             }
             if _MUSIC_ACTIVE and _MUSIC_INJECTOR.regime != "F0":
@@ -773,7 +783,7 @@ def chat_completions(body: dict[str, Any]) -> Any:
     usage = data.get("usage") or {}
     resp_text = ""
     choices = data.get("choices") or []
-    _record_token_entropy(choices)
+    tok_ent = _record_token_entropy(choices)
     if choices and isinstance(choices[0], dict):
         msg_obj = choices[0].get("message") or {}
         if isinstance(msg_obj, dict):
@@ -785,6 +795,7 @@ def chat_completions(body: dict[str, Any]) -> Any:
         task,
         response_text=resp_text,
         prev_mtime_ns=prev_mtime,
+        token_entropy=tok_ent,
     )
     if act is not None:
         data["telemetry"] = act

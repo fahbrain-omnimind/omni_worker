@@ -61,6 +61,10 @@ class Modulation:
     swap_threshold_delta: float  # ±0.05
     curiosity_boost: float       # [0,1]
     prompt_suffix: str
+    verify_trigger: bool = False
+    verify_reason: str = ""
+    low_smeta_streak: int = 0
+    max_attractor_score: float | None = None
 
     def to_dict(self) -> dict:
         return asdict(self)

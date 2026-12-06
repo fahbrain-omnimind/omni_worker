@@ -122,9 +122,12 @@ def derive_modulation(cycle: CycleResult, bundle: dict[str, Any]) -> Modulation:
     else:
         _LOW_SMETA_STREAK = 0
 
-    verify_trigger = (
-        (att_score is not None and float(att_score) > ATTRACTOR_VERIFY_THRESHOLD)
-        or _LOW_SMETA_STREAK >= LOW_SMETA_STREAK_TRIGGER
+    att_trigger = att_score is not None and float(att_score) > ATTRACTOR_VERIFY_THRESHOLD
+    smeta_trigger = _LOW_SMETA_STREAK >= LOW_SMETA_STREAK_TRIGGER
+    verify_trigger = att_trigger or smeta_trigger
+    verify_reason = (
+        "attractor+low_smeta" if (att_trigger and smeta_trigger)
+        else ("attractor" if att_trigger else ("low_smeta" if smeta_trigger else ""))
     )
 
     if (aro or 0) >= HIGH_AROUSAL or (err or 0) >= HIGH_ERR or verify_trigger:
@@ -170,4 +173,6 @@ def derive_modulation(cycle: CycleResult, bundle: dict[str, Any]) -> Modulation:
         cpu_load=soma.get("cpu_percent"), ram_pct=soma.get("ram_percent"),
         recommendation=rec, swap_threshold_delta=delta,
         curiosity_boost=boost, prompt_suffix=suffix,
+        verify_trigger=verify_trigger, verify_reason=verify_reason,
+        low_smeta_streak=_LOW_SMETA_STREAK, max_attractor_score=att_score,
     )
