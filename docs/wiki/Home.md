@@ -1,18 +1,19 @@
 # Omni-Gemma Lab-Agent Coworker (`omni_worker`) — Wiki
 
-Welcome to the public documentation hub for **`omni_worker`**, the sovereign agentic coworker and LLM–Kernel experimental testbed built around Google Gemma 4 (`12B-it` analyst + `E4B-it` executor) and the Rust crates from [`Doxihewu-OmniMind-Kernel`](https://github.com/fahbrain-omnimind/Doxihewu-OmniMind-Kernel).
+**pt-BR:** Base pública de pesquisa e testbed dual-brain Gemma 4 em NVIDIA L4 (`26B-A4B@80K` `:8098` + `E4B@8K` `:8099` via `erika_gguf_server` + worker API `:8081`), com interocepção somática, desgaste físico Arrhenius+Rainflow, telemetria MPS/IIT3/Kuramoto e acoplamento auditável.
 
-## Key Links
-- **Live Telemetry Dashboard (GitHub Pages):** https://fahbrain-omnimind.github.io/omni_worker/
-- **Upstream Kernel Repository:** https://github.com/fahbrain-omnimind/Doxihewu-OmniMind-Kernel
-- **Upstream Kernel Portal (GitHub Pages):** https://fahbrain-omnimind.github.io/Doxihewu-OmniMind-Kernel/
-- **5-Minute Audit & Support:** [`AUDIT_AND_SUPPORT.md`](../../AUDIT_AND_SUPPORT.md)
-- **Sponsor / Research Support:** https://github.com/sponsors/fahbrain-omnimind · https://ko-fi.com/fahbrain_doxihewu
+**English:** Public research codebase and dual-brain Gemma 4 testbed on NVIDIA L4 (`26B-A4B@80K` `:8098` + `E4B@8K` `:8099` via `erika_gguf_server` + worker API `:8081`), featuring somatic interoception, Arrhenius+Rainflow physical wear, MPS/IIT3/Kuramoto telemetry, and auditable architectural coupling.
 
-## Pages
-1. **[[Architecture and Kernel Coupling|Architecture-and-Kernel-Coupling]]** — Dual-brain L4 topology (`:8098` / `:8099`), `/soul/state` (`:8081`), Rust PyO3 crates (`kernel_compute`, `metrics`, `freud10d`, `entropic_memory`, `expectation_rs`, `sovereign_kuramoto`), and `B0/B1/B2` circuit arms.
-2. **Latest Empirical Studies (PT-EN):**
-   - [`OW-STU-022 — Basal Neural Network, Hardware Forensics, Music v3 & Public HF Warehouse (PT-EN)`](../studies/OW-STU-022_resonant_brain_basal_warehouse_pt_en.md) · [`Interactive Charts (Chart.js)`](../studies/resonant_brain_charts.html)
-   - [`OW-STU-019 — LLM–Kernel Triadic Coupling (144 runs / 4 reps)`](../studies/OW-STU-019_llm_kernel_triadic_coupling_4reps.md)
-3. **Documentation Index:** [`docs/DOCS_INDEX.md`](../DOCS_INDEX.md)
-4. **Paper Track Writeup:** [`docs/PAPER_WRITEUP_SUBMIT_EN.md`](../PAPER_WRITEUP_SUBMIT_EN.md) · [`docs/PAPER_WRITEUP.md`](../PAPER_WRITEUP.md)
+## Links Principais / Key Links
+- **Portal Interativo (GitHub Pages):** https://fahbrain-omnimind.github.io/omni_worker/
+- **Dashboard Live:** https://fahbrain-omnimind.github.io/omni_worker/dashboard.html
+- **Índice de Documentação (`DOCS_INDEX`):** [docs/DOCS_INDEX.md](../blob/master/docs/DOCS_INDEX.md)
+- **Consolidação Pós-Correções (`2026-12-06`):** [POSTFIX_REPLICATION_AND_COUPLING_20261206.md](../blob/master/docs/results/POSTFIX_REPLICATION_AND_COUPLING_20261206.md)
+- **Auditoria & Suporte / Audit & Support:** [AUDIT_AND_SUPPORT.md](../blob/master/AUDIT_AND_SUPPORT.md)
+
+## Páginas da Wiki / Wiki Pages
+- [[Architecture-and-Kernel-Coupling]] — Topologia L4 (`26B@80K + E4B@8K`), crates Rust PyO3 e instrumentação `kernel.coupling_snapshot`
+- [[Acoplamento-e-GPU-Wear]] — 3º eixo físico (Arrhenius + Rainflow ASTM E1049-85) separado da capacidade estática de VRAM
+- [[Replicacao-Pos-Correcoes-20261206]] — Cosmo `batch_20` `500/500` (`90,0%`, resgate `98,57%`), `basal_vs_modulated` `272/272`, `N=10.000` e dataset forense `gemelo` (3 Parquets ZSTD)
+- [[Epistemologia-28D-e-Dodecatiade]] — Operadores não-antropomórficos do Vetor Afetivo 28D, `σ` VM (`vctr_recalque`) vs `σ_support` (`i5`), e camada Landauer `Φ`-bit
+- [[Guia-de-Auditoria-e-Contribuicao]] — Como reproduzir, auditar e contribuir (pedidos abertos + fronteira `i5` vs L4)

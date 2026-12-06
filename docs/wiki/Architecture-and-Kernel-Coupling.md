@@ -1,22 +1,20 @@
-# Architecture and Kernel Coupling
+# Arquitetura & Acoplamento do Kernel / Architecture & Kernel Coupling
 
-## 1. Runtime Topology (NVIDIA L4)
-- **Analyst (`:8098`):** `google/gemma-4-12B-it` (`--load-4bit --eager-attn`)
-- **Executor (`:8099`):** `google/gemma-4-E4B-it` (`--load-4bit --eager-attn`)
-- **Worker API (`:8081`):** `omni-coworker serve --port 8081` exposing `/soul/state`, `/soma/probe`, and kernel telemetry.
+## 1. Topologia de Runtime (NVIDIA L4 `23.034 MiB`, `2026-12-06`)
+| Serviço | Processo / Backend | Porta | Configuração | VRAM medida | Throughput |
+|---|---|---:|---|---:|---:|
+| **Analyst** | `erika_gguf_server` (`llama-server` + `cb_eval` + `mmproj`) | `:8098` | `gemma-4-26B-A4B-it-qat-q4_0-gguf`, `-ngl 99 -c 81920 -np 1` | `16.778 MiB` | `52,1 tok/s` |
+| **Executor** | `erika_gguf_server` (`llama-server` + `cb_eval` + `mmproj`) | `:8099` | `gemma-4-E4B-it-qat-q4_0-gguf`, `-ngl 28 -c 8192` (offload parcial 28/42) | `3.398 MiB` | `18,3 tok/s` |
+| **Worker API** | `omni-coworker serve --port 8081` | `:8081` | FastAPI + `kernel_daemon` (60 s) + `omni_code_index` FAISS 768D/384D | `882 MiB` | — |
+| **Total L4** | — | — | **`21.179 MiB` cravados** (`1.385 MiB` livres, zero leak em 500 casos) | — | — |
 
-## 2. Rust Kernel Crates (PyO3, Apache-2.0)
-Built via `scripts/build_kernel.sh` into Python 3.13 site-packages:
-- `omnimind_kernel_compute`: `compute_maat_balance`, `compute_sigma_operational_support`, `calculate_shadow_phi`, `compute_epsilon_axes`, `DesireEngine`, `affect_vector_28d`
-- `omnimind_metrics`: `cosine_similarity`, `sarannya_entropy`
-- `omnimind_freud10d`: `Freud10DApparatus` (10D psychoanalytic state & structural conflict)
-- `omnimind_sovereign_kuramoto`: `SovereignKuramotoSolver` (pairwise `R_pair` and triadic hypergraph `R_triad` order parameters)
-- `omnimind_entropic_memory`, `omnimind_expectation_rs`
+*EN:* Legacy PyTorch NF4 (`erika_torch_server`) remains available as an alternative backend.
 
-Parity against Python fallbacks is gated by `tests/test_kernel_parity.py` (`abs_diff <= 1e-9`).
+## 2. Crates Rust (PyO3) & Módulos Python de Acoplamento
+- **Rust (`vendor/kernel/`):** `kernel_compute` (`affect.rs`, `transcendent_dodecatiad.rs` ordem canônica D12 `7dac9a3`), `freud10d`, `sovereign_kuramoto`, `desire_engine`.
+- **Python (`src/omni_coworker/`):** `soma/gpu_wear.py` (Arrhenius + Rainflow), `kernel_daemon/scheduler.py` (`kernel.coupling_snapshot`, reidratação no boot `450f9ef`), `kernel_daemon/homeostasis.py` (split `host_state`/`gpu_state` `ee6cd8d`), `kernel_daemon/phi_iit.py` (PyPhi serial `cf40eca`), `integration_loop/modulator.py` (DETC + `wear_throttle`), `activation_beta/attractor.py` (`drift_scale` normalizado `7f75ce5`).
 
-## 3. Experimental Circuit Arms (`B0 / B1 / B2`)
-Orchestrated by `scripts/circuit_experiment_orchestrator.py`:
-- **`B0` (Baseline):** Dual-brain execution with per-layer hidden-state & MPS telemetry, no kernel modulation.
-- **`B1` (Shadow):** Full kernel telemetry computed and logged (`kernel_shadow_json`) without modulating generation.
-- **`B2` (Active Triadic Coupling):** Active Freud10D + calibrated Sovereign Kuramoto hypergraph (`6` layer-norm oscillators, `20` triads, `n_steps=128`, deterministic seed-rolling) + Schmitt hysteresis gate.
+## 3. Instrumentação de Acoplamento (`kernel.coupling_snapshot`)
+A cada ciclo de 60 s, `scheduler.py` grava um único snapshot alinhado no tempo em `shared_workspace.sqlite` com `code_version`, `boot_ts`, `soma`, `homeostasis`, `vagus`, `wear`, `attractor`, `s_meta`, `affect`, `modulation` e flags de `saturation` (`attractor_ceiling`, `s_meta_low`, `vagus_gpu_saturated`, `wear_gate_active`, `entropy_missing`).
+
+*Links:* [scheduler.py](../blob/master/src/omni_coworker/kernel_daemon/scheduler.py) · [DEVIN.md (Coupling Audit)](../blob/master/docs/audits/judges_coupling_20261206/DEVIN.md) · [KILO_GRAFO.md](../blob/master/docs/audits/judges_coupling_20261206/KILO_GRAFO.md)

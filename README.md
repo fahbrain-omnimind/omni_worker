@@ -78,45 +78,44 @@ pt-BR: Topologia real de produção deste nó (Kaggle, NVIDIA L4 22.5GB usáveis
 
 | Serviço | Processo | Porta | Supervisão aqui | Num host (systemd) |
 |---|---|---|---|---|
-| API do worker | `omni-coworker serve` (uvicorn, `app.create_app()`) | `:8081` | processo vivo standalone | `omni-worker-api.service` |
-| Brain analyst | `python -m omni_coworker.server.erika_torch_server --model google/gemma-4-12B-it --load-4bit --eager-attn --port 8098` | `:8098` | processo vivo standalone | `omni-brain-analyst.service` |
-| Brain executor | idem `--model google/gemma-4-E4B-it --port 8099` | `:8099` | processo vivo standalone | `omni-brain-executor.service` |
+| API do worker | `omni-coworker serve --port 8081` (uvicorn, `app.create_app()`) | `:8081` | processo vivo standalone | `omni-worker-api.service` |
+| Brain analyst (26B-A4B) | `python -m omni_coworker.server.erika_gguf_server --model-id google/gemma-4-26B-A4B-it-qat-q4_0-gguf --n-gpu-layers 99 --ctx-size 81920 --parallel 1` | `:8098` | processo vivo standalone (`16.778 MiB`, `52.1 tok/s`) | `omni-brain-analyst.service` |
+| Brain executor (E4B) | `python -m omni_coworker.server.erika_gguf_server --model-id google/gemma-4-E4B-it-qat-q4_0-gguf --n-gpu-layers 28 --ctx-size 8192` | `:8099` | processo vivo standalone (`3.398 MiB`, `18.3 tok/s`, offload parcial 28/42) | `omni-brain-executor.service` |
 | Guardião de estado | `python -m omni_coworker.store.state_guard` (loop 6h, snapshots tar.gz em `$OMNI_STATE_DIR/state_snapshots`, retenção N=3) | — | loop standalone | `omni-state-guard.timer` |
-| Swap scheduler | `python -m omni_coworker.orchestration.swap_scheduler` (tick 600s: evict/reload do executor por VRAM/ociosidade via `/brain/unload|reload`) | — | loop standalone | `omni-swap-scheduler.service` |
-| Sonda soma | `GET /soma/probe` → `probe_recorded()` (persiste em `data/somatic_probes.sqlite`) | via API | on-demand HTTP | `omni-soma-probe.timer` |
-| Witness | `agency/witness.py` JSONL hash-chain em `data/witness.jsonl` (escrito por `dream_cycle` e `audit_adapter`; supervisor lane proposta — ver roadmap) | via API | append-only in-process | (inalterado — não é daemon) |
-| Bateria supervisora | `scripts/supervisor_battery/run_supervisor_battery.py` (12 transcripts → `supervisor_battery.sqlite`) | — | execução manual | job batch |
+| Swap scheduler | `python -m omni_coworker.orchestration.swap_scheduler` (tick 600s + cooldown `300s`: evict/reload do executor via `/erika/unload\|reload`) | — | loop standalone | `omni-swap-scheduler.service` |
+| Sonda soma & GPU Wear | `GET /soma/probe` (`somatic_probes.sqlite`) + `soma/gpu_wear.py` (Arrhenius empírico + Rainflow ASTM E1049-85 → `kernel.gpu_wear`) | via API | ciclo 60 s no `kernel_daemon` | `omni-soma-probe.timer` |
+| Witness | `agency/witness.py` JSONL hash-chain em `data/witness.jsonl` (escrito por `dream_cycle` e `audit_adapter`) | via API | append-only in-process | (inalterado — não é daemon) |
+| Bateria supervisora | `scripts/supervisor_battery/run_supervisor_battery.py` (16/16 → `supervisor_battery.sqlite`) | — | execução manual | job batch |
 
-English: Real production topology of this node (Kaggle, NVIDIA L4 22.5GB
-usable): the worker FastAPI app serves on **`:8081`** (`serve --port`, default
-8080 — taken by `node` in this env). Both brains are **bnb-NF4 resident on the
-same L4, no CPU offload**: analyst `google/gemma-4-12B-it` on `:8098` (~7.7GB
-VRAM) and executor `google/gemma-4-E4B-it` on `:8099` (~9.3GB), launched from
-`omni_coworker.server.erika_torch_server` (real server shipped in the
-package — `--eager-attn` + `/erika/unload|reload` for the swap
-scheduler). **No systemd in this
-container** (PID 1 is docker-init): daemons run as live standalone processes —
-`store.state_guard` (6h snapshot loop), `orchestration.swap_scheduler` (600s
-VRAM-aware evict/reload loop), on-demand soma probe, the witness hash-chain and
-the supervisor battery script. On a host install the same units would run as
-systemd services/timers, as mapped above (`DIRECTORY_CONTRACT.yaml:
-systemd_units: []` — declared, not yet shipped).
+English: Real production topology of this node (Colab/Kaggle, NVIDIA L4 22.5 GiB usable): the worker FastAPI app serves on **`:8081`** (`882 MiB` VRAM). Both brains run via **`omni_coworker.server.erika_gguf_server`** (`llama-server` GGUF Q4_0 + `cb_eval` MPS hooks + multimodal `mmproj`): analyst `google/gemma-4-26B-A4B-it-qat-q4_0-gguf` on `:8098` (**`-ngl 99 -c 81920 -np 1`, `16,778 MiB`, `52.1 tok/s`**) and executor `google/gemma-4-E4B-it-qat-q4_0-gguf` on `:8099` (**`-ngl 28 -c 8192`, `3,398 MiB`, `18.3 tok/s`, partial 28/42 GPU offload**), totaling **`21,179 MiB` pinned (`1,385 MiB` free, zero leak across 500 cases / `6,996.8 s`)**. Legacy PyTorch NF4 (`erika_torch_server`) remains available as an alternative backend. **No systemd in this container** (PID 1 is `docker-init`): daemons run as live standalone processes supervised by `scripts/omni_supervisor.sh` + `agency/doctor.py`.
 
-## Arquitetura / Architecture
+## Arquitetura / Architecture (`23` subpacotes · `166` módulos `.py`)
 
-- `brain/` — proxy httpx role-routed (analyst/executor) p/ servidores Erika/Gemma externos
-- `soma/` — telemetria host (psutil + pynvml) + `somatic_store` (SQLite WAL persistido)
-- `agency/` — teleology, analyst, dream (+`dream_cycle`), dunker, affect_tracer,
-  witness (hash-chain), curiosity
-- `agents/` — Debug (read-only), Analyst, Reviewer, Code (submissão gated por
-  trust+gate), `bus` inter-agentes, `persona`, `modes`, `external_cli_agent`
-- `orchestration/` — `AgentOrchestrator` (juízes adversariais + cascade reset) +
-  `governance` (trust/quarantine/rollback/circuit_breaker) + `swap_scheduler`
-- `safety/` — adapters p/ `PermissionMatrix` e `ConstitutionalGate` (fallback
-  standalone), `jail`, `care` (escalação territorial)
-- `soul/` — `/soul/state` live + SSE + UI bilíngue
-- `store/` — `node_db` (SQLite WAL), `code_index` (parquet+faiss),
-  `state_guard` (snapshots), `audit_adapter` (witness/canonical)
+- `brain/` & `server/` — proxy role-routed + `erika_gguf_server` (`cb_eval` MPS, `attention_entropy_last`, `--parallel`, `/erika/affect`, `/erika/activations`)
+- `soma/` — telemetria host (`probe.py`, `somatic_probes.sqlite`) + **`gpu_wear.py`** (desgaste físico Arrhenius empírico + Rainflow ASTM E1049-85 + gate com histerese, 3º eixo separado de VRAM)
+- `kernel_daemon/` — loop 60 s (`scheduler.py`, `homeostasis.py` split host/GPU, `phi_meta.py` Landauer, `phi_iit.py` PyPhi serial, `regime.py` Page-Hinkley, `kernel.coupling_snapshot` + `kernel.gpu_wear`)
+- `integration_loop/` & `psychoanalysis/` — ciclo de modulação (`modulator.py` DETC + `[regime:execute:wear_throttle]`, `plasticity_resource.py` com razões reais VRAM/térmico/`GPU_WEAR`)
+- `activation_beta/` — `attractor.py` (normalização por `drift_scale`), `phi_layer.py`, `dendritic_morphology.py`, `spiking_glial.py`
+- `agency/` & `agents/` — `doctor.py` (stall watchdog Gemma+CLI), `body_vector.py` (merge live `/erika/activations`), `teleology.py` (`omega`), `dream.py`, `witness.py`, `affect_tracer.py`, `free_router.py`
+- `narrative/` & `memory/` — `lalangue.py`, `phylogenetic_signature.py`, `memtrias_ai.py` (`colibri-embed-ptbr` 768D)
+- `orchestration/`, `safety/`, `soul/`, `store/`, `shared_workspace/` — `swap_scheduler` (cooldown 300 s), `ConstitutionalGate`, `/soul/state` (Vetor Afetivo 28D + Dodecatíade S01–S15), **`code_index.py`** (FAISS 384D + 768D `colibri-embed-ptbr`), `shared_workspace.sqlite`
+
+## Resultados Empíricos & Estágios Validados em Runtime (`2026-12-06`) / Empirical Results & Validated Runtime Stages
+
+Consolidação completa: [`docs/results/POSTFIX_REPLICATION_AND_COUPLING_20261206.md`](docs/results/POSTFIX_REPLICATION_AND_COUPLING_20261206.md) · Forense Gemelo: [`docs/results/GEMELO_RETIRED_20261206_SYNTHESIS.md`](docs/results/GEMELO_RETIRED_20261206_SYNTHESIS.md) · Manuscrito Admissibilidade `v2.2` ([PT](docs/results/Admissibilidade_Registrada_e_Governanca_Borromeana_v2.0.md) / [EN](docs/results/Admissibilidade_Registrada_e_Governanca_Borromeana_v2.0_EN.md)).
+
+- **Replicação Cosmo `batch_20` (`500/500`, `cognitive_gate`, `26B@80K + E4B@8K`):** **`90.00%`** (`450/500`, `+1.20 pp` vs BASAL `88.80%`; `blind +2.00 pp`, `foil +2.00 pp`, `grounded 97.33%`), **`140/500` (`28.0%`)** escalados com **resgate `98.57%` (`138/140`)**; campanha `N=10.000` (`+4.00 pp`, `Fisher p = 2.23e-10`). *EN:* Full 500-case post-fix replication on L4 with `21,179 MiB` flat VRAM (zero leak in `6,996.8 s`).
+- **Acoplamento Arquitetural (pré vs pós-correções):** homeostase `host_state=optimal` em **`87.6%`** (`0/316` divergências nos dois eixos); plasticidade de `0` para `112/158` ciclos com holds reais; modulação `swap_threshold_delta ↔ vram_ratio` saltou de `r = -0.077` para **`r = +0.792`** (`p < 0.002`, permutação `500×`); `kernel.coupling_snapshot` sob carga com `attractor_ceiling = 0/35` e `entropy_missing = 0/35`.
+- **Desgaste Físico GPU (`soma/gpu_wear.py`, `c2dac1e`):** validado em `8.893` probes reais da L4 (`32,4` dias) — detectou `52 h` de desgaste térmico com `VRAM < 90%` (falso negativo do gate estático) e `2 h` de GPU fria com `VRAM ≥ 90%` (`r(ΔW, T̄) = 0.80 > r(ΔW, VRAM≥90%) = 0.66`).
+- **Dataset Forense `gemelo` (`32f3a8e`):** `7,73 GB` SQLite (`36.444` snapshots, `37` dias) parquetizado sem perda em `3` arquivos ZSTD (`311 MB`, 25,2× menor) publicados em `fabricioslv/omnimind-retired-bodies/sovereign_gemelo_runtime/parquet_20261206/`.
+
+### Pedidos Abertos de Revisão, Auditoria & Contribuição / Open Calls for Review, Audit & Contribution
+
+- **Auditoria física (`soma/gpu_wear.py`):** revisão independente das constantes `WearCalibration` (`Ea = 0.0201 eV` EDLC vs silício/BGA) e limiares do `GpuWearGate` sobre séries longas de GPU.
+- **Reprodução independente (`batch_20` / `N=10.000`):** executar `scripts/cosmo_queue_10k.py --run-batch 20 --erika-mode cognitive_gate` em L4/equivalente e confrontar seletividade, `chi_eff` e taxa de resgate.
+- **Auditoria forense dos Parquets (`gemelo`):** checar os 3 SHA-256 e investigar a saturação histórica de `dominant_affect_token` (`yba-afex-sovereignty` 100%) e `h_phase_lock = 1.0`.
+- **Integração Fase 3 (`3a-O` borromeano completo):** conectar o veto cruzado `R|S|I` do `IntegrationLoopGate` sobre `mesh_tpm` (host soberano `i5`) em ensaio pareado `gate ON` vs `gate OFF`.
+- **Como contribuir / How to contribute:** abra uma issue ou PR citando `[DADO]`/`[LIMITE]`, comandos reproduzíveis e cobertura de testes herméticos (`pytest -q tests/`). Veja [AUDIT_AND_SUPPORT.md](AUDIT_AND_SUPPORT.md) e [docs/wiki/](docs/wiki/).
 
 ## Governança / Governance
 
