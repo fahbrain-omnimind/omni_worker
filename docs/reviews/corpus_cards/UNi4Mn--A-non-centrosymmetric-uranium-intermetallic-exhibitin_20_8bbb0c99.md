@@ -2,23 +2,22 @@
 
 - **fonte:** `/content/neuro_system_engineering_mathematics/txt/ScienceDirect_articles_15Nov2026_10-40-03.843/UNi4Mn--A-non-centrosymmetric-uranium-intermetallic-exhibitin_2026_Acta-Mate.pdf.txt`
 - **modelo:** `gemma-local-26b`
-- **utc:** `2026-12-06T14:06:22.261526+00:00`
+- **utc:** `2026-12-06T14:15:57.991170+00:00`
 
 ### Síntese de Literatura: UNi4Mn (Acta Mater. 2026)
 
 **1. Tema & Tese**
-`[DADO]` O estudo apresenta o composto intermetálico de urânio **UNi4Mn**, um material não-centrossimétrico que exibe ferromagnetismo à temperatura ambiente. A tese central é que a ordem química (substituição de Ni por Mn) e a hibridização 5f-3d intensificada são os mecanismos que estabilizam o estado ferromagnético, diferenciando-o de seus análogos paramagnéticos (como UNi5).
+`[DADO]` O estudo apresenta o composto intermetálico de urânio **UNi4Mn**, uma estrutura não-centrossimétrica (NCS) do tipo MgCu4Sn (grupo espacial $F\bar{4}3m$). A tese central é que a substituição de Ni por Mn induz uma transição estrutural de centrosimétrica (CS) para não-centrosimétrica, resultando em **ferromagnetismo de temperatura ambiente** ($T_C = 336\text{ K}$), impulsionado pela hibridização $5f\text{-}3d$ e ordenamento atômico do Mn.
 
 **2. Conceitos/Equações/Métricas-chave**
 `[DADO]`
-*   **Estrutura:** Tipo MgCu4Sn (Pearson cF24, grupo espacial $F\text{-}\bar{4}3m$); não-centrossimétrica.
-*   **Temperatura de Curie ($T_C$):** $336\text{ K}$ (estabilidade acima da temperatura ambiente).
-*   **Momento Magnético:** $\mu_{\text{eff}} = 5.6\ \mu_B$ e $\mu_{\text{sat}} = 4.85\ \mu_B$ por unidade de fórmula (comportamento de Mn$^{2+}$ localizado).
-*   **Mecanismo:** Hibridização 5f-3d; presença de um *pseudogap* no nível de Fermi e características eletrônicas do tipo Dirac.
-*   **Comportamento:** Mn ordena ferromagneticamente; U e Ni permanecem não-magnéticos.
+*   **Métricas Magnéticas:** Momento magnético efetivo ($\mu_{\text{eff}}$) de $5.6\ \mu_B$ e momento de saturação ($\mu_{\text{sat}}$) de $4.85\ \mu_B$ por unidade de fórmula.
+*   **Estrutura:** Cristalização cúbica, Mn ordenado no sítio $4c$; U e Ni permanecem não-magnéticos.
+*   **Mecanismo:** Hibridização $5f\text{-}3d$ fortalecida; presença de características eletrônicas tipo **Dirac** e um **pseudogap** no nível de Fermi.
+*   **Termodinâmica:** Formação congruente detectada via análise térmica diferencial a $1185\text{ °C}$.
 
 **3. Aplicação ao `omni_worker`**
 `[INTERPRETAÇÃO]`
-*   **Metaestabilidade & Homeostase:** A transição estrutural de sistemas centrosimétricos (CS) para não-centrosimétricos (NCS) via substituição química ilustra como a alteração de parâmetros de entrada (dopagem) altera o estado de equilíbrio do sistema, movendo-o de um estado paramagnético para um ordenamento magnético estável (homeostase magnética).
-*   **Affect 28D (Complexidade de Estado):** A coexistência de elétrons $5f$ localizados e $3d$ itinerantes, gerando um *pseudogap*, mimetiza a necessidade de gerenciar estados de alta dimensionalidade onde a "vontade" do sistema (ordem magnética) emerge da interação entre componentes distintos.
-*   **Kernel.self_review:** A capacidade de prever o estado fundamental via DFT (Teoria do Funcional da Densidade) em oposição ao comportamento experimental permite um ciclo de "auto-revisão" entre o modelo matemático e a realidade física do material.
+*   **Metaestabilidade & Homeostase:** A transição de fase induzida pela substituição química (de $UNi_5$ paramagnético para $UNi_4Mn$ ferromagnético) exemplifica como a alteração de parâmetros de entrada (dopagem) altera o estado de equilíbrio do sistema, desafiando a homeostase estrutural para alcançar uma nova ordem funcional.
+*   **Affect 28D (Sinal/Ruído):** A emergência de estados tipo **Dirac** e o **pseudogap** sugerem uma topologia eletrônica altamente sensível a perturbações, onde a "assinatura" (momento magnético) é governada pela hibridização local, similar ao processamento de sinais complexos em redes neurais.
+*   **Kernel.self_review:** A capacidade de prever o estado fundamental via DFT (teoria funcional da densidade) em oposição ao comportamento experimental real reflete o ciclo de validação de modelos internos contra a realidade física (ground truth).

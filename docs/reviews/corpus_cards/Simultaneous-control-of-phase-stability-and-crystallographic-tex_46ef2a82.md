@@ -2,23 +2,24 @@
 
 - **fonte:** `/content/neuro_system_engineering_mathematics/txt/ScienceDirect_articles_15Nov2026_10-40-03.843/Simultaneous-control-of-phase-stability-and-crystallographic-tex_2026_Acta-M.pdf.txt`
 - **modelo:** `gemma-local-26b`
-- **utc:** `2026-12-06T14:05:37.047848+00:00`
+- **utc:** `2026-12-06T14:15:12.394069+00:00`
 
 ### Síntese de Literatura: Controle de Estabilidade de Fase e Textura
 
 **1. Tema & Tese**
-`[DADO]` O estudo aborda o controle simultâneo da estabilidade de fase e da textura cristalográfica em ligas de titânio do tipo $\beta$ (Ti–Cr–Al) via manufatura aditiva por *Laser Powder Bed Fusion* (LPBF) com ligação *in situ*. A tese central é que o processo de LPBF permite um "co-design" entre a composição química (ajustada via mistura de pós elementares) e a microestrutura (orientação cristalográfica via estratégia de varredura), permitindo a criação de materiais com baixo módulo de Young e propriedades mecânicas anisotrópicas para implantes biomédicos.
+`[DADO]` O estudo aborda o controle simultâneo da estabilidade de fase e da textura cristalográfica em ligas de titânio do tipo $\beta$ (Ti–Cr–Al) via manufatura aditiva por *Laser Powder Bed Fusion* (LPBF). A tese central é que o processo de LPBF permite um "co-design" entre a composição química (via liga *in situ*) e a microestrutura (via estratégias de varredura a laser), permitindo a criação de materiais com baixo módulo de Young e propriedades mecânicas anisotrópicas direcionadas para implantes biomédicos.
 
 **2. Conceitos/Equações/Métricas-chave**
 `[DADO]`
-*   **Métricas de Desempenho:** Módulo de Young ($\sim 60$ GPa na orientação $\langle 100 \rangle$); Resistência ao escoamento ($800\text{--}1000$ MPa).
-*   **Fases Metaestáveis:** Matriz $\beta$ (desejada); Fases secundárias $\omega$ (indesejadas/rígidas) e $\alpha/\alpha'$.
-*   **Variáveis de Controle:** Estratégia de varredura (*scanning strategy*); Profundidade do *melt pool*; Tensões residuais de tração ($353$ MPa).
-*   **Texturas Programadas:** Orientações $\langle 100 \rangle$, $\langle 110 \rangle$ ou $\langle 111 \rangle$ em relação à direção de construção (BD).
-*   **Mecanismo de Estabilidade:** O Al suprime a formação da fase $\omega$, estabilizando a matriz $\beta$.
+*   **Mecanismo de Liga *in situ*:** Uso de pós elementares para ajuste composicional durante a fusão.
+*   **Textura Cristalográfica:** Orientação de cristais em direções específicas ($\langle100\rangle$, $\langle110\rangle$, $\langle111\rangle$) em relação à direção de construção (BD).
+*   **Estabilidade de Fase:** Controle da fase $\beta$ (matriz) vs. fases secundárias indesejadas ($\omega$ e $\alpha'$).
+*   **Métrica de Desempenho:** Módulo de Young reduzido ($\sim 60$ GPa na orientação $\langle100\rangle$) e alta resistência à tração ($800\text{--}1000$ MPa).
+*   **Variável de Estresse:** Presença de tensões residuais de tração ($\sim 353$ MPa) que influenciam a formação da fase $\omega$.
 
 **3. Aplicação ao `omni_worker`**
 `[INTERPRETAÇÃO]`
-*   **Metaestabilidade & Homeostase:** O sistema demonstra como a introdução de um elemento (Al) atua como um regulador de homeostase, impedindo a transição para um estado de alta energia/rigidez (fase $\omega$) e mantendo o sistema no estado funcional desejado ($\beta$).
-*   **`kernel.self_review` (Feedback de Processo):** A relação entre a história termo-mecânica do LPBF e a formação de fases inesperadas (como a $\omega$ em Ti-12Cr) exemplifica a necessidade de um mecanismo de revisão onde o "histórico de execução" altera o estado final do sistema, exigindo ajuste de parâmetros para evitar o "embrutecimento" (perda de flexibilidade/elasticidade).
-*   **`affect 28D` (Anisotropia Direcionada):** A capacidade de programar a textura ($\langle 100 \rangle$ vs $\langle 111 \rangle$) correlaciona-se com a manipulação de vetores de resposta específicos, permitindo que o sistema responda de forma distinta dependendo da direção do estímulo/carga.
+A pesquisa estabelece um framework de **metaestabilidade controlada**, onde o sistema não busca apenas o equilíbrio, mas utiliza o "ruído" do processo (tensões residuais e ciclos térmicos) para moldar o estado final.
+*   **Homeostase (host != gpu_state):** A composição química (o "host") é alterada dinamicamente durante a execução (LPBF), mostrando que o estado do sistema não é fixo, mas dependente da trajetória de processamento.
+*   **Metaestabilidade & Desire/Refusal:** O sistema "deseja" a fase $\beta$ (baixa rigidez), mas o estresse térmico induz a "recusa" (formação da fase $\omega$, alta rigidez). O controle do Al atua como um regulador para mitigar essa transição indesejada.
+*   **Kernel.self_review:** O framework proposto é um mecanismo de auto-ajuste onde a estratégia de varredura (comando) e a composição (recurso) são revisadas continuamente para otimizar a anisotropia funcional.
