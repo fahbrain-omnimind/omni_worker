@@ -379,6 +379,8 @@ class KernelDaemon:
                 pass
 
     def start(self) -> None:
+        if not os.getenv("PYTEST_CURRENT_TEST"):
+            _rehydrate_state_from_store()
         if self._task is None or self._task.done():
             self._task = asyncio.create_task(self._loop())
 
@@ -391,8 +393,39 @@ class KernelDaemon:
                 pass
 
 
+def _rehydrate_state_from_store() -> bool:
+    """Restore last_bundle/last_ts/cycles from shared_workspace on boot (continuity)."""
+    try:
+        from ..shared_workspace import store
+
+        hist = store.history("kernel.cycle", n=1)
+        if not hist:
+            return False
+        ev = hist[-1]
+        payload = ev.get("payload") if isinstance(ev, dict) else None
+        if not isinstance(payload, dict):
+            return False
+        total = store.count("kernel.cycle") if hasattr(store, "count") else None
+        with _STATE_LOCK:
+            if _STATE["last_bundle"] is not None:
+                return False
+            _STATE["last_bundle"] = payload
+            _STATE["last_ts"] = payload.get("ts") or ev.get("ts")
+            _STATE["last_duration_s"] = payload.get("duration_s")
+            if isinstance(total, int) and total > 0 and _STATE["cycles"] == 0:
+                _STATE["cycles"] = total
+        return True
+    except Exception:  # noqa: BLE001
+        logger.debug("scheduler rehydrate failed", exc_info=True)
+        return False
+
+
 def status() -> dict[str, Any]:
     """Daemon status for /kernel/daemon."""
+    with _STATE_LOCK:
+        need_rehydrate = _STATE["last_bundle"] is None
+    if need_rehydrate and not os.getenv("PYTEST_CURRENT_TEST"):
+        _rehydrate_state_from_store()
     with _STATE_LOCK:
         snap = dict(_STATE)
     return {

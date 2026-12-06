@@ -234,3 +234,23 @@ def test_status_returns_locked_snapshot_while_cycle_lock_held(monkeypatch):
         assert st["last_bundle_topics"] == ["a"]
     finally:
         scheduler._CYCLE_LOCK.release()
+
+
+def test_rehydrate_state_from_store_restores_continuity(monkeypatch):
+    from omni_coworker.shared_workspace import store
+
+    monkeypatch.setitem(scheduler._STATE, "last_bundle", None)
+    monkeypatch.setitem(scheduler._STATE, "last_ts", None)
+    monkeypatch.setitem(scheduler._STATE, "cycles", 0)
+    monkeypatch.setattr(
+        store,
+        "history",
+        lambda topic, n=1: [{"ts": 1234.5, "payload": {"ts": 1234.5, "duration_s": 2.1, "published_topics": ["kernel.cycle"]}}]
+        if topic == "kernel.cycle" else [],
+    )
+    monkeypatch.setattr(store, "count", lambda topic: 8108 if topic == "kernel.cycle" else 0, raising=False)
+    ok = scheduler._rehydrate_state_from_store()
+    assert ok is True
+    assert scheduler._STATE["cycles"] == 8108
+    assert scheduler._STATE["last_ts"] == 1234.5
+    assert scheduler._STATE["last_bundle"]["published_topics"] == ["kernel.cycle"]

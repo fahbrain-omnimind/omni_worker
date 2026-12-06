@@ -117,7 +117,13 @@ trigger_up() { # reason
 
 check_once() {
   local down=() discovered=() vram=""
-  port_open "$API_PORT" /soul/state || down+=("worker_api:8081")
+  if port_open "$API_PORT" /soul/state; then
+    OMNI_STATE_DIR="$REPO/data" PYTHONPATH="$REPO/src" \
+      "$VENV_PYTHON" -m omni_coworker.agency.doctor --check >/dev/null 2>&1 \
+      || log "[DOCTOR] kernel_daemon estagnado — diagnóstico Gemma acionado" >> "$LOG_DIR/supervisor.log"
+  else
+    down+=("worker_api:8081")
+  fi
   port_open "$ANALYST_PORT" || down+=("brain_analyst:8098")
   port_open "$EXECUTOR_PORT" || down+=("brain_executor:8099")
   if [ "${OMNI_HW_TIER:-auto}" = "xl" ] || [ "${OMNI_JUDGE_BRAIN:-0}" = "1" ]; then
