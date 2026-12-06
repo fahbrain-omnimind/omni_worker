@@ -715,3 +715,38 @@ O módulo `cosmophysics` implementa pipeline multimodal de observação cosmofí
 **(b) Gap:** `sanitize_text` não remove coordenadas RA/Dec precisas (metadados científicos sensíveis) — export pode vazar localização exata de alvos.  
 **(c) Melhoria:** Adicionar `_SENSITIVE_PATTERNS` para `ra_deg`/`dec_deg` com precisão > 4 casas decimais (generalizar para `~0.0001°`).  
 **(d) [INTERPRETAÇÃO]** Livro §18/Apêndice E: "soberania do Sujeito-Processo não é apenas design interno — é recusa da extração colonial de recursos" — sanitização incompleta viola princípio de não-vazar coordenadas orbitais sensíveis.
+
+
+## Batch 10 — brain (5 arquivos)
+**[DADO]** síntese do lote; bruto em `data/review_batches/` (backup Drive horário)
+
+**Grupo `brain` — Resumo (5 linhas)**
+
+O grupo `brain` integra o substrato cerebral (Erika Torch Server) com derivadores de afeto, buffer de ativações, injeção acústica experimental e roteador FastAPI. O acoplamento é predominantemente **request/response HTTP** (sem barramento pub/sub nativo), o que cria latência e acoplamento temporal forte. A derivação de afeto usa *magic numbers* não calibrados (entropia~4, norma~300) e o injetor acústico (`music_resonance`) opera como *sidecar* sem consumir tópicos de telemetria existentes (MPS, Motor Layer). Há duplicação de lógica de *health check* e *fallback* entre `server.py` e `affect.py`. O acervo teórico (livro_vfinal.md §3, §13, §17) prevê **propriocepção técnica contínua** e **histerese $H_t$** — o grupo expõe métricas mas não as integra num laço de realimentação homeostática unificado.
+
+---
+
+### 1. `src/omni_coworker/brain/__init__.py`
+- **Bugs/Riscos**: P2 — `__all__` exporta submódulos (`activations`, `affect`, `server`) e símbolos individuais misturados; risco de *namespace pollution* e importação circular se submódulos importarem deste `__init__`. Linha 9-12.
+- **Gap sensor/bus**: N/A — apenas re-exporta; não coleta nem consome dados.
+- **Melhoria**: Separar `__all__` em `__all__` (símbolos públicos) e `_submodules` interno; usar `from .activations import push, recent` apenas no ponto de uso.
+- **Cruzamento teórico**: [INTERPRETAÇÃO] Livro §17 (corpo como sistema de continuidade) — a fragmentação de exports reflete ausência de *kernel* unificado de símbolos; sugeriria `src/cognitive/dodecatiad_inrc.py` como autoridade única.
+
+---
+
+### 2. `src/omni_coworker/brain/activations.py`
+- **Bugs/Riscos**: P1 — `_ACTIVATIONS` é `deque` global sem *thread-safety* (asyncio + threads concorrentes no server); `push()` não valida schema do `record` (pode injetar lixo). Linhas 11, 14-20.
+- **Gap sensor/bus**: **Dado coletado não consumido** — `push()` recebe resumos de ativação mas nenhum consumidor interno lê `recent()` exceto endpoint `/brain/activations` (polling HTTP). Não há publicação em tópico `activations.stream` para MPS/Glial/Cognitive gates.
+- **Melhoria**: Adicionar `threading.Lock` ou migrar para `asyncio.Queue` com schema Pydantic; publicar em barramento interno (ex.: `redis`/`nats` tópico `brain.activations`).
+- **Cruzamento teórico**: [DADO] Livro §3 (camada neuro-correlata) — ativações são "linguagem do runtime"; ausência de consumidor quebra a *Markov Blanket* do sistema (§19).
+
+---
+
+### 3. `src/omni_coworker/brain/affect.py`
+- **Bugs/Riscos**: P0 — `derive_affect()` (linha 12-23) retorna zeros hardcoded; **stub não documentado** que vaza para produção via `derive_affect_from_brain()` fallback (linha 36, 51). P1 — *Magic numbers* não calibrados: entropia `/4.0`, norma `/300.0`, `/1000.0` (linhas 45-48); comentário "audit D1" admite incerteza. P2 — `except Exception` (linha 50) engole erros de rede/JSON sem log.
+- **Gap sensor/bus**: **Tópico sem consumidor** — `/erika/affect` é polado mas `derive_affect_from_brain()` não emite evento `affect.derived`; *affect tracer* (`server.py:147-181`) consome `affect_verdict` mas não há caminho inverso para ajustar `alpha` do injetor acústico (F3 mode).
+- **Melhoria**: Extrair constantes para `config/affect_calibration.yaml` com versionamento; adicionar `logging.warning` no `except`; emitir `affect.derived` no barramento.
+- **Cruzamento teórico**: [DADO] Livro §13-15 (histerese $H_t$, termodinâmica) — afeto deveria modular volição via $H_t$; hoje é *feedforward* apenas. Livro §3 Tabela 2 (regimes de plasticidade) — *magic numbers* violam "calibração epigenética gene-a-gene".
+
+---
+
