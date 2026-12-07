@@ -50,7 +50,12 @@ def _superindex_priors() -> dict[str, Any]:
 
         df = pd.read_parquet(pq)
         out: dict[str, Any] = {}
-        for fam, key in (("astro_catalog_sky", "astro"), ("waveform_strain_acoustic", "acoustic")):
+        for fam, key in (
+            ("astro_catalog_sky", "astro"),
+            ("waveform_strain_acoustic", "acoustic"),
+            ("bio_genomics_structural", "bio"),
+            ("neuro_timeseries_fmri_eeg", "neuro"),
+        ):
             sub = df[df["payload_family"] == fam]
             if sub.empty:
                 continue
