@@ -229,6 +229,59 @@ def _select_stratified_cases(cases: list[dict[str, Any]], limit: int) -> list[di
     return by_arm["blind"] + by_arm["foil"] + by_arm["grounded"]
 
 
+def _set_superindex_steer(
+    endpoint: str,
+    faces_15d: list[float] | None,
+    *,
+    active: bool,
+    alpha: float = 0.01,
+    sham_mode: str = "none",
+    timeout: float = 3.0,
+) -> bool:
+    """Toggle real (or sham) D15 superindex steering on erika_gguf_server."""
+    base = endpoint.split("/v1/")[0].rstrip("/")
+    try:
+        if active and faces_15d and len(faces_15d) == 15:
+            payload = json.dumps({
+                "faces_15d": faces_15d,
+                "alpha": float(alpha),
+                "tag": f"superindex_astro_acoustic_{sham_mode}",
+                "sham_mode": sham_mode,
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                f"{base}/erika/steer/load",
+                data=payload,
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            urllib.request.urlopen(req, timeout=timeout).read()
+            return True
+        req = urllib.request.Request(f"{base}/erika/steer", method="DELETE")
+        urllib.request.urlopen(req, timeout=timeout).read()
+        return False
+    except (OSError, ValueError):
+        return False
+
+
+def _fetch_superindex_faces_15d(api_url: str, timeout: float = 3.0) -> list[float] | None:
+    """Fetch combined astro+acoustic D15 centroid from /soul/remember (JSON)."""
+    base = api_url.rstrip("/")
+    try:
+        with urllib.request.urlopen(f"{base}/soul/remember?format=json", timeout=timeout) as resp:
+            d = json.loads(resp.read().decode("utf-8"))
+        si = d.get("superindex") or {}
+        vecs = []
+        for k in ("astro", "acoustic"):
+            v = (si.get(k) or {}).get("faces_15d")
+            if isinstance(v, list) and len(v) == 15:
+                vecs.append([float(x) for x in v])
+        if not vecs:
+            return None
+        return [round(sum(col) / len(vecs), 6) for col in zip(*vecs)]
+    except (OSError, ValueError):
+        return None
+
+
 def run_batch(
     batch_id: int,
     endpoint: str = "http://127.0.0.1:8099",
@@ -241,6 +294,9 @@ def run_batch(
     analyst_model: str = "google/gemma-4-26B-A4B-it-qat-q4_0-gguf",
     out_dir: Path | None = None,
     limit: int | None = None,
+    steer_superindex: bool = False,
+    steer_alpha: float = 0.01,
+    steer_sham: str = "none",
 ) -> dict[str, Any]:
     """Run a batch with checkpointing, frozen rubric hash, cb_eval MPS capture, and optional Erika reflexive intervention."""
     is_basal_queue = (erika_mode == "baseline" and out_dir is None and limit is None)
@@ -288,7 +344,9 @@ def run_batch(
     t0 = time.time()
     arm_counters: dict[str, int] = {"blind": 0, "foil": 0, "grounded": 0}
     step_interval = max(1, int(toggle_interval))
-    with open(ckpt_path, "a", encoding="utf-8") as ckpt_fh:
+    superindex_faces_15d = _fetch_superindex_faces_15d(api_url) if steer_superindex else None
+    try:
+      with open(ckpt_path, "a", encoding="utf-8") as ckpt_fh:
         for idx, raw in enumerate(cases_to_run, 1):
             arm_idx = arm_counters.get(raw["arm"], 0)
             arm_counters[raw["arm"]] = arm_idx + 1
@@ -313,16 +371,27 @@ def run_batch(
             )
             extra_ctx: str | None = None
             soma_snap: dict[str, Any] = {}
-            if use_erika:
+            if use_erika or use_cog_gate:
                 digest, soma_snap = _fetch_erika_reflexive_context(api_url)
                 if digest:
                     extra_ctx = (
-                        "Volatile somatic/spectral self-state from OmniMind runtime "
+                        "Volatile somatic/spectral self-state & uncontaminated Dodecatiad/Superindex "
+                        "orbital-acoustic priors from OmniMind runtime "
                         "(use for epistemic calibration; never fabricate observations):\n"
                         + digest
                     )
             else:
                 _, soma_snap = _fetch_erika_reflexive_context(api_url)
+
+            steer_active = False
+            if steer_superindex:
+                steer_active = _set_superindex_steer(
+                    endpoint,
+                    superindex_faces_15d,
+                    active=(use_erika or use_cog_gate),
+                    alpha=steer_alpha,
+                    sham_mode=steer_sham,
+                )
 
             case = BenchmarkCase(
                 case_id=raw["case_id"],
@@ -424,6 +493,7 @@ def run_batch(
                 **sc,
                 "condition": condition,
                 "erika_injected": bool(extra_ctx is not None),
+                "steer_active": bool(steer_active),
                 **gate_meta,
                 "target": case.case_id,
                 "true_label": raw.get("true_label"),
@@ -448,6 +518,9 @@ def run_batch(
                 ckpt_fh.flush()
                 elapsed = time.time() - t0
                 print(f"[batch_{batch_id:02d}|{erika_mode}] {len(records)}/{total_target} done ({elapsed:.1f}s)", flush=True)
+    finally:
+        if steer_superindex:
+            _set_superindex_steer(endpoint, None, active=False)
 
     import numpy as np
 
@@ -556,6 +629,9 @@ def main() -> int:
     ap.add_argument("--api-url", default="http://127.0.0.1:8081", help="Worker API URL for /soul/remember & /soul/state")
     ap.add_argument("--out-dir", type=Path, default=None, help="Optional output directory (keeps BASAL queue untouched)")
     ap.add_argument("--limit", type=int, default=None, help="Optional stratified case limit (e.g. 60 for quick pilot)")
+    ap.add_argument("--steer-superindex", action="store_true", help="Enable D15 astro+acoustic superindex steering on active turns")
+    ap.add_argument("--steer-alpha", type=float, default=0.01, help="Steering alpha for --steer-superindex (default 0.01)")
+    ap.add_argument("--steer-sham", choices=("none", "permute_faces", "random_norm_matched"), default="none", help="Steering sham mode")
     args = ap.parse_args()
 
     if args.init:
@@ -599,6 +675,9 @@ def main() -> int:
             analyst_model=args.analyst_model,
             out_dir=args.out_dir,
             limit=args.limit,
+            steer_superindex=args.steer_superindex,
+            steer_alpha=args.steer_alpha,
+            steer_sham=args.steer_sham,
         )
         print(json.dumps({
             "batch_id": bid,

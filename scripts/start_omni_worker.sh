@@ -477,12 +477,12 @@ fi
 if [ "${1:-up}" != "--no-brains" ]; then
   if [ "$OMNI_BRAIN_BACKEND" = "gguf" ]; then
     ensure_llama_server || exit 1
-    # Prioridade 1: Executor multimodal (E4B-Q4_0 + mmproj) na :8099 (~4.5GB VRAM, visão nativa)
-    # EXECUTOR_NGL: 28/42 = ~33% das layers em RAM (E4B); alivia a VRAM.
-    start_brain_gguf executor "$EXECUTOR_GGUF_REPO" "$EXECUTOR_GGUF_FILE" "$EXECUTOR_MMPROJ_FILE" "$EXECUTOR_PORT" 18099 "${EXECUTOR_NGL:-28}" 8192 || exit 1
-    # Prioridade 2: Analyst multimodal (26B-A4B-Q4_0 + mmproj) na :8098 (~16GB VRAM)
-    # ANALYST_NGL: default 99. Ex.: ~80% das layers (~20% RAM offload) se VRAM apertar.
-    start_brain_gguf analyst "$ANALYST_GGUF_REPO" "$ANALYST_GGUF_FILE" "$ANALYST_MMPROJ_FILE" "$ANALYST_PORT" 18098 "${ANALYST_NGL:-99}" 8192 || true
+    # Prioridade 1: Executor multimodal (E4B-Q4_0 + mmproj) na :8099 (100% VRAM por padrão, visão nativa)
+    # EXECUTOR_NGL: 99 = full GPU (E4B executa 100% dos turnos; 12K ctx para busca/contexto ampliado).
+    start_brain_gguf executor "$EXECUTOR_GGUF_REPO" "$EXECUTOR_GGUF_FILE" "$EXECUTOR_MMPROJ_FILE" "$EXECUTOR_PORT" 18099 "${EXECUTOR_NGL:-99}" "${EXECUTOR_CTX:-12288}" || exit 1
+    # Prioridade 2: Analyst multimodal (26B-A4B-Q4_0 + mmproj) na :8098 (~80% GPU / ~20% RAM offload, 49K ctx)
+    # ANALYST_NGL: 24/30 camadas na GPU (atua sob demanda/resgate com contexto longo ~49K).
+    start_brain_gguf analyst "$ANALYST_GGUF_REPO" "$ANALYST_GGUF_FILE" "$ANALYST_MMPROJ_FILE" "$ANALYST_PORT" 18098 "${ANALYST_NGL:-24}" "${ANALYST_CTX:-49152}" || true
   else
     # Backend legado PyTorch NF4 (somente texto; usar OMNI_BRAIN_BACKEND=gguf para multimodal)
     start_brain analyst "$ANALYST_MODEL" "$ANALYST_PORT" || exit 1

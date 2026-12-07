@@ -20,7 +20,61 @@ fields, never an exception.
 from __future__ import annotations
 
 import os
+from pathlib import Path
 from typing import Any
+
+_LEXEME_FACES_15 = (
+    "phi", "maat", "aleph", "zeta", "lambda",
+    "psi", "sigma", "omega", "gamma", "plit",
+    "axe", "epsilon", "isfet", "rekh", "seshet",
+)
+_SUPERINDEX_CACHE: tuple[float, dict[str, Any]] | None = None
+
+
+def _superindex_priors() -> dict[str, Any]:
+    """Load uncontaminated server-side D15/SVNS centroids from superindex_catalog.parquet.
+
+    Fail-soft and mtime-cached: returns {} if parquet or pandas/pyarrow is absent.
+    """
+    global _SUPERINDEX_CACHE
+    state_dir = Path(os.getenv("OMNI_STATE_DIR", "data"))
+    pq = state_dir / "dodecatiad_superindex_phase2" / "superindex_catalog.parquet"
+    if not pq.is_file():
+        return {}
+    try:
+        mtime = pq.stat().st_mtime
+        if _SUPERINDEX_CACHE is not None and _SUPERINDEX_CACHE[0] == mtime:
+            return _SUPERINDEX_CACHE[1]
+        import numpy as np
+        import pandas as pd
+
+        df = pd.read_parquet(pq)
+        out: dict[str, Any] = {}
+        for fam, key in (("astro_catalog_sky", "astro"), ("waveform_strain_acoustic", "acoustic")):
+            sub = df[df["payload_family"] == fam]
+            if sub.empty:
+                continue
+            vecs = np.vstack([np.asarray(v, dtype=float) for v in sub["d15_vec"]])
+            mean_v = vecs.mean(axis=0)
+            top_idx = np.argsort(mean_v)[::-1][:3]
+            top_houses = [
+                f"{_LEXEME_FACES_15[i]}={mean_v[i]:.2f}"
+                for i in top_idx
+                if i < len(_LEXEME_FACES_15)
+            ]
+            out[key] = {
+                "n": int(len(sub)),
+                "top_houses": top_houses,
+                "svns_T": round(float(sub["svns_T"].mean()), 3),
+                "svns_I": round(float(sub["svns_I"].mean()), 3),
+                "entropy": round(float(sub["spectral_entropy"].mean()), 3),
+                "pr_eff": round(float(sub["pr_effective"].mean()), 3),
+                "faces_15d": [round(float(x), 5) for x in mean_v.tolist()],
+            }
+        _SUPERINDEX_CACHE = (mtime, out)
+        return out
+    except Exception:  # noqa: BLE001
+        return {}
 
 _BRAIN_URLS = {
     "analyst": os.getenv("ERIKA_BASE_URL", "http://127.0.0.1:8098"),
@@ -105,6 +159,7 @@ def build_remember() -> dict[str, Any]:
         "dominant_token": state.get("dominant_token"),
         "kernel": state.get("kernel"),
         "dodeca_dominant": _dominant_house(state),
+        "superindex": _superindex_priors(),
         "brains": brains,
         "affect": _affect_levels(),
     }
@@ -145,6 +200,21 @@ def render_remember_text(digest: dict[str, Any] | None = None) -> str:
             val=_fmt(dom.get("value")),
         )
     )
+    for skey, sdata in (d.get("superindex") or {}).items():
+        if not isinstance(sdata, dict):
+            continue
+        top_str = ",".join(sdata.get("top_houses") or [])
+        lines.append(
+            "superindex.{k}: n={n} top=[{top}] svns_T={t} I={i} H={h} pr={pr}".format(
+                k=skey,
+                n=sdata.get("n", 0),
+                top=top_str or "n/a",
+                t=_fmt(sdata.get("svns_T")),
+                i=_fmt(sdata.get("svns_I")),
+                h=_fmt(sdata.get("entropy")),
+                pr=_fmt(sdata.get("pr_eff")),
+            )
+        )
     for role, motor in (d.get("brains") or {}).items():
         if not motor:
             lines.append(f"brain.{role}: unavailable")
