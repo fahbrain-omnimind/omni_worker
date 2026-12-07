@@ -391,8 +391,11 @@ def _emit_vectors(last_step: tuple | None, record: dict[str, Any]) -> None:
                             turn=_capture_cfg("OMNI_ACT_TURN", ""),
                             task=_capture_cfg("OMNI_ACT_TASK", ""))
         files = sorted(_vec_dir().glob(f"*_{safe}.npz"))
-        for old in files[:-_VEC_KEEP]:
-            old.unlink(missing_ok=True)
+        if _VEC_KEEP > 0 and len(files) > _VEC_KEEP:
+            arch_dir = _vec_dir().parent / "archive_npz" / "activation_vectors"
+            arch_dir.mkdir(parents=True, exist_ok=True)
+            for old in files[:-_VEC_KEEP]:
+                old.replace(arch_dir / old.name)
     except Exception:  # noqa: BLE001, S110
         pass
 
@@ -429,8 +432,11 @@ def _emit_step_trajectory(hidden_states: tuple | None, record: dict[str, Any]) -
                             turn=_capture_cfg("OMNI_ACT_TURN", ""),
                             task=_capture_cfg("OMNI_ACT_TASK", ""))
         files = sorted(_step_dir().glob(f"*_{safe}.npz"))
-        for old in files[:-step_keep]:
-            old.unlink(missing_ok=True)
+        if step_keep > 0 and len(files) > step_keep:
+            arch_dir = _step_dir().parent / "archive_npz" / "activation_steps"
+            arch_dir.mkdir(parents=True, exist_ok=True)
+            for old in files[:-step_keep]:
+                old.replace(arch_dir / old.name)
         record["step_traj"] = {"n_steps": len(idxs), "every": step_every,
                               "file": f"{ts}_{safe}.npz"}
     except Exception:  # noqa: BLE001, S110
