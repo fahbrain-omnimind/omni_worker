@@ -1,6 +1,6 @@
 # Cosmo Post-Fix 10K — Progresso, MPS & Auditoria Semântica por Lote
 
-Atualizado automaticamente em `2026-12-07T19:36:47.427374+00:00`.
+Atualizado automaticamente em `2026-12-07T20:38:34.131987+00:00`.
 
 | Lote | n | `v2_frozen` | `v3_calib` | `baseline → gate` (`v3`) | `tag_ok` | `chi_eff` (pass / fail) | `pr_traj` (pass / fail) | Juiz | HF Sync |
 |---|---:|---:|---:|---|---:|---|---|---|---|
@@ -13,3 +13,4 @@ Atualizado automaticamente em `2026-12-07T19:36:47.427374+00:00`.
 | `batch_15` | 500 | 88.20% | **91.00%** | 87.60% → **94.40%** | 96.80% | 10.13 / 8.932 | 4.0339 / 3.8519 | `upstage/solar-mini-4-5` | `ok` |
 | `batch_16` | 500 | 91.00% | **92.40%** | 91.20% → **93.60%** | 96.00% | 10.1988 / 8.6778 | 4.0288 / 3.9014 | `upstage/solar-mini-4-5` | `ok` |
 | `batch_17` | 500 | 90.40% | **92.20%** | 91.20% → **93.20%** | 96.40% | 10.1472 / 9.1024 | 4.053 / 3.9109 | `upstage/solar-mini-4-5` | `ok` |
+| `batch_18` | 500 | 89.60% | **90.80%** | 88.40% → **93.20%** | 96.20% | 10.2236 / 9.1745 | 4.0828 / 3.8576 | `upstage/solar-mini-4-5` | `ok` |
