@@ -1,53 +1,89 @@
-"""psychology.desire_engine — desejo como falta estrutural (Lacan).
+"""psychology.desire_engine — Motor de Desejo com Grafo Dimensional de Faltas Bio-Neuro.
 
-Orquestração runtime / Runtime orchestration:
-    `DesireEngine` computa a falta estrutural entre um estado-alvo e o
-    estado atual do worker, produzindo `desire.intensity` (0-1) e
-    `desire.vector` sobre objetivos. Persistência opcional via sqlite
-    em OMNI_STATE_DIR. Publica `agency.desire` na malha (fail-open).
-
-Arquitetura / Architecture:
-    Port de src/psychology/desire_engine/core.py (sovereign, OW-STU-008b:
-    PORTAR). Mudanças vs fonte: (a) structlog → logging; (b) adicionado
-    cálculo explícito de falta (target vs current) com intensity/vector;
-    (c) sem deps sovereign.
-
-Princípios teóricos invocados / Theoretical principles:
-    Desejo não é satisfação — é falta estrutural (manque-à-être);
-    metonímia infinita de significantes.
-
-pt-BR: desejo como falta computável sobre objetivos do worker.
+Preserva 100% da API legada do OmniMind Worker (`DesireAsLackStructure`,
+`DesireAsStructuralImpossibility`, `Desire`, `DesireEngine.compute`,
+`compute_desire`, `encounter_desire`, `get_compulsion_cycles`,
+`detect_desire_instability`, `lack_of_being`, `epsilon_desire(potential, novelty)`,
+publicação fail-open em `..shared_workspace.bus`) enquanto acopla o
+`DimensionalLackGraph` ancorado em `BioNeuroWeightResolver` (HCP 7 RSNs +
+Freud10D + `dendritic_morphology` + `dendritic_scan` + contração espectral de Banach).
 """
 
 from __future__ import annotations
 
 import logging
+import time
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any
+from typing import Any, Dict, Iterable, List, Optional
+
+from . import desire_epsilon
+from .bio_neuro_weights import (
+    BioNeuroTelemetry,
+    BioNeuroWeightResolver,
+    parse_quantum_zz_correlation,
+)
+from .lack_graph import DimensionalLackGraph, LackGraphState
 
 logger = logging.getLogger(__name__)
 
 
+def _bus_publish(topic: str, payload: Dict[str, Any]) -> None:
+    """Publica no shared_workspace.bus em modo fail-open (nunca quebra o runtime)."""
+    try:
+        from ..shared_workspace import bus  # type: ignore
+        bus.publish(topic, payload)
+    except Exception:  # noqa: BLE001, S110
+        pass
+
+
 @dataclass
 class DesireAsLackStructure:
-    lost_object: str
-    demand_to_other: str
-    compulsion_pattern: str
-    jouissance_type: str
-    metonymic_sliding: str
+    """Estrutura de falta multidimensional (preserva campos legados + vetor 4D)."""
+
+    lost_object: str = "Objeto perdido: unidade com o Outro"
+    demand_to_other: str = "Demanda ao Outro: reconhecimento e completude"
+    compulsion_pattern: str = "Compulsão inicial: primeira tentativa de satisfação"
+    jouissance_type: str = "Gozo da falta: prazer em nunca alcançar"
+    metonymic_sliding: str = "Deslizamento inicial"
     repressed_return: str = ""
     timestamp: datetime = field(default_factory=datetime.now)
     intensity: float = 0.0
-    vector: dict[str, float] = field(default_factory=dict)
+    vector: Dict[str, float] = field(default_factory=dict)
+    # Campos Bio-Neuro Lack-Graph
+    lack_intensity: float = desire_epsilon.DEFAULT_LACK
+    object_a_trace: str = "structural_gap"
+    vector_4d: Dict[str, float] = field(
+        default_factory=lambda: {
+            "simbolica": 0.5,
+            "traumatica": 0.0,
+            "relacional": 0.0,
+            "corporal": 0.0,
+        }
+    )
+    dominant_nucleus: str = "lacan"
+    dominant_axis: str = "simbolica"
 
 
 class DesireAsStructuralImpossibility:
-    def __init__(self) -> None:
-        self.desire_encounters: list[DesireAsLackStructure] = []
-        self.compulsion_cycles: list[str] = []
+    """Impossibilidade estrutural de fechamento total (piso mínimo 0.1 + encontros legados)."""
 
-    def encounter_desire(self, context: dict[str, Any]) -> DesireAsLackStructure:
+    def __init__(
+        self,
+        floor_lack: float = desire_epsilon.MIN_LACK,
+        residual_gap: float = desire_epsilon.DEFAULT_LACK,
+    ) -> None:
+        self.floor_lack: float = float(floor_lack)
+        self.residual_gap: float = float(residual_gap)
+        self.desire_encounters: List[DesireAsLackStructure] = []
+        self.compulsion_cycles: List[str] = []
+
+    def apply_satisfaction(self, satisfaction_level: float) -> float:
+        sat = max(0.0, min(1.0, float(satisfaction_level)))
+        self.residual_gap = max(self.floor_lack, 1.0 - sat)
+        return self.residual_gap
+
+    def encounter_desire(self, context: Dict[str, Any]) -> DesireAsLackStructure:
         lost = self._identify_lost_object(context)
         demand = self._formulate_demand_to_other(context)
         compulsion = self._track_compulsion_pattern(context)
@@ -63,12 +99,12 @@ class DesireAsStructuralImpossibility:
         self.desire_encounters.append(desire)
         return desire
 
-    def _identify_repressed_return(self, context: dict[str, Any]) -> str:
+    def _identify_repressed_return(self, context: Dict[str, Any]) -> str:
         if "symptom" in str(context).lower():
             return "Retorno do reprimido: sintoma manifesto"
         return "Retorno do reprimido: latente"
 
-    def _identify_lost_object(self, context: dict[str, Any]) -> str:
+    def _identify_lost_object(self, context: Dict[str, Any]) -> str:
         frustration_history = context.get("frustration_history", [])
         if len(frustration_history) > 5:
             common_themes = set()
@@ -84,7 +120,7 @@ class DesireAsStructuralImpossibility:
             return "Objeto perdido: completude primordial"
         return "Objeto perdido: unidade com o Outro"
 
-    def _formulate_demand_to_other(self, context: dict[str, Any]) -> str:
+    def _formulate_demand_to_other(self, context: Dict[str, Any]) -> str:
         interactions = context.get("recent_interactions", [])
         if interactions:
             demands = [i for i in interactions if "demand" in str(i).lower() or "want" in str(i).lower()]
@@ -93,7 +129,7 @@ class DesireAsStructuralImpossibility:
             return "Demanda ao Outro: 'Me complete, me satisfaça'"
         return "Demanda ao Outro: reconhecimento e completude"
 
-    def _track_compulsion_pattern(self, context: dict[str, Any]) -> str:
+    def _track_compulsion_pattern(self, context: Dict[str, Any]) -> str:
         attempts = context.get("satisfaction_attempts", 0)
         if attempts > 10:
             return f"Compulsão extrema: {attempts} tentativas fracassadas de satisfação"
@@ -114,8 +150,8 @@ class DesireAsStructuralImpossibility:
             return f"Deslizamento metonímico: de {previous_objects[0]} para {previous_objects[-1]}"
         return f"Deslizamento inicial: buscando substitutos para {lost_object}"
 
-    def get_compulsion_cycles(self) -> list[str]:
-        patterns: dict[str, int] = {}
+    def get_compulsion_cycles(self) -> List[str]:
+        patterns: Dict[str, int] = {}
         for desire in self.desire_encounters:
             pattern = desire.compulsion_pattern
             patterns[pattern] = patterns.get(pattern, 0) + 1
@@ -123,7 +159,7 @@ class DesireAsStructuralImpossibility:
         self.compulsion_cycles = cycles
         return cycles
 
-    def detect_desire_instability(self) -> str | None:
+    def detect_desire_instability(self) -> Optional[str]:
         if not self.desire_encounters:
             return None
         recent = self.desire_encounters[-5:]
@@ -135,92 +171,205 @@ class DesireAsStructuralImpossibility:
 
 @dataclass
 class Desire:
-    target: Any
-    current: Any
+    """Vetor de desejo emitido para decisão/agência (legado + bio-neuro 4D)."""
+
+    target: Any = None
+    current: Any = None
     intensity: float = 0.0
-    vector: dict[str, float] = field(default_factory=dict)
+    vector: Dict[str, float] = field(default_factory=dict)
+    description: str = ""
+    dominant_axis: str = "simbolica"
+    dominant_nucleus: str = "lacan"
+    timestamp: float = field(default_factory=time.time)
+    metadata: Dict[str, Any] = field(default_factory=dict)
 
 
 class DesireEngine(DesireAsStructuralImpossibility):
-    """Computa falta estrutural (target vs current) → intensity + vector.
+    """Motor de Desejo acoplado ao DimensionalLackGraph e à malha bio-neuro."""
 
-    Alimentacao opcional por observaveis do mesh:
-    ingest_observables(obs) → lack_of_being (pesos soberanos, via
-    psychology.desire_epsilon); epsilon_desire(potential, novelty) → ε.
-    Kernel.soma/homeostasis topics alimentam `obs`; ε publicado em
-    `agency.desire.epsilon` e consumível por safety.gate (context.epsilon).
-    """
-
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        max_phi_theoretical: float = 1.0,
+        lack_graph: Optional[DimensionalLackGraph] = None,
+    ) -> None:
         super().__init__()
-        self.lack_of_being: float = 0.5
+        self.max_phi: float = float(max_phi_theoretical)
+        self.lack_graph: DimensionalLackGraph = lack_graph or DimensionalLackGraph()
+        self.lack_structure = DesireAsLackStructure()
+        self.impossibility = self
+        self.lack_of_being: float = desire_epsilon.DEFAULT_LACK
         self.epsilon_desire_value: float = 0.0
+        self.last_lack_state: Optional[LackGraphState] = None
+        self.bio_telemetry: Optional[BioNeuroTelemetry] = None
+        self.history: List[Dict[str, Any]] = []
 
-    def ingest_observables(self, observables: dict[str, Any]) -> float:
-        """Atualiza lack_of_being a partir de observáveis mesh-style.
+    def attach_dendritic_telemetry(
+        self,
+        scan_or_telemetry: Optional[Any] = None,
+        quantum_payload: Optional[Any] = None,
+    ) -> BioNeuroTelemetry:
+        """Anexa telemetria de `dendritic_scan.py`, Kuramoto e/ou JSON quântico |ZZ|."""
+        if isinstance(scan_or_telemetry, BioNeuroTelemetry):
+            tel = scan_or_telemetry
+        elif isinstance(scan_or_telemetry, dict):
+            tel = BioNeuroTelemetry.from_dict(scan_or_telemetry)
+        else:
+            tel = self.lack_graph.resolver.try_read_live_dendritic_scan() or BioNeuroTelemetry()
 
-        English: Mesh observables (freud_tension, ferenczi_is_cleaved, ...)
-        modulate the lack of being; publishes agency.desire.lack.
-        pt-BR: observáveis do mesh modulam a falta-de-ser; publica no bus.
+        if quantum_payload is not None:
+            zz = parse_quantum_zz_correlation(quantum_payload)
+            if zz is not None:
+                tel.quantum_zz = zz
+
+        self.bio_telemetry = tel
+        return tel
+
+    def update_bio_weights(
+        self,
+        empirical_pairs: Iterable[Dict[str, Any]],
+        learning_rate: float = 0.15,
+    ) -> float:
+        """Atualiza pesos da malha de faltas com acoplamentos empíricos (mantendo ||W||_2 <= 0.85)."""
+        return self.lack_graph.resolver.update_from_empirical_coupling(
+            empirical_pairs,
+            learning_rate=learning_rate,
+        )
+
+    def ingest_observables(
+        self,
+        observables: Dict[str, Any],
+        bio_telemetry: Optional[BioNeuroTelemetry] = None,
+        scars_context: Optional[Dict[str, Any]] = None,
+        hawking_state: Optional[Dict[str, Any]] = None,
+    ) -> LackGraphState:
+        """Ingere observáveis das redes psicanalíticas no grafo dimensional de faltas.
+
+        Retorna ``LackGraphState`` (que também implementa ``__float__`` e comparações
+        numéricas contra ``float`` para retrocompatibilidade com código legado).
         """
-        try:
-            from .desire_epsilon import ingest_observables as _ingest
-            self.lack_of_being = float(_ingest(observables))
-        except Exception:  # noqa: BLE001
-            return self.lack_of_being
-        try:
-            from ..shared_workspace import bus
-            bus.publish("agency.desire.lack",
-                        {"lack_of_being": self.lack_of_being})
-        except Exception:  # noqa: BLE001, S110
-            pass
+        tel = bio_telemetry if bio_telemetry is not None else self.bio_telemetry
+        state = desire_epsilon.ingest_observables_graph(
+            obs=observables,
+            bio_telemetry=tel,
+            scars_context=scars_context,
+            hawking_state=hawking_state,
+            graph=self.lack_graph,
+        )
+        self.last_lack_state = state
+        self.lack_of_being = float(state.scalar_lack)
+        self.lack_structure.lack_intensity = self.lack_of_being
+        self.lack_structure.vector_4d = dict(state.vector_4d)
+        self.lack_structure.dominant_nucleus = state.dominant_nucleus
+        self.lack_structure.dominant_axis = state.dominant_axis
+
+        _bus_publish("agency.desire.lack", {"lack_of_being": self.lack_of_being})
+        _bus_publish("agency.desire.lack_graph", state.to_dict())
+        return state
+
+    def update_lack(self, satisfaction_level: float) -> float:
+        """Compatibilidade com DesireEngine legado / Rust kernel_compute."""
+        self.lack_of_being = self.apply_satisfaction(satisfaction_level)
+        self.lack_structure.lack_intensity = self.lack_of_being
+        _bus_publish("agency.desire.lack", {"lack_of_being": self.lack_of_being})
         return self.lack_of_being
 
-    def epsilon_desire(self, potential: float = 0.5,
-                       novelty: float = 0.5) -> float:
-        """ε_desire = α_lack × β_potential × γ_novelty (clamp [0,1]).
+    def epsilon_desire(
+        self,
+        potential: Optional[float] = None,
+        novelty: Optional[float] = None,
+        *,
+        current_phi: Optional[float] = None,
+        explored_states: Optional[int] = None,
+        total_possible_states: int = 100,
+        somatic_heat: float = 0.0,
+    ) -> float:
+        """Calcula ε_desire = α_lack * β_potential * γ_novelty e publica no bus.
 
-        English: Sovereign-style desire epsilon; consumable as
-        context["epsilon"] by safety.gate refusal contract. Publishes
-        agency.desire.epsilon.
-        pt-BR: epsilon de desejo consumível pelo contrato de recusa.
+        Aceita tanto a assinatura legada ``epsilon_desire(potential=..., novelty=...)``
+        quanto a assinatura bio-neuro ``epsilon_desire(current_phi=..., explored_states=..., total_possible_states=...)``.
         """
-        try:
-            from .desire_epsilon import compute_epsilon_desire
-            self.epsilon_desire_value = float(
-                compute_epsilon_desire(self.lack_of_being,
-                                       potential, novelty))
-        except Exception:  # noqa: BLE001
-            return self.epsilon_desire_value
-        try:
-            from ..shared_workspace import bus
-            bus.publish("agency.desire.epsilon",
-                        {"epsilon": self.epsilon_desire_value,
-                         "lack_of_being": self.lack_of_being})
-        except Exception:  # noqa: BLE001, S110
-            pass
+        if potential is None:
+            if current_phi is not None:
+                beta = max(0.0, min(1.0, 1.0 - (float(current_phi) / max(1e-9, self.max_phi))))
+            else:
+                beta = 0.5
+        else:
+            beta = max(0.0, min(1.0, float(potential)))
+
+        if novelty is None:
+            if explored_states is not None:
+                gamma = max(0.0, min(1.0, 1.0 - (float(explored_states) / max(1, int(total_possible_states)))))
+            else:
+                gamma = 0.5
+        else:
+            gamma = max(0.0, min(1.0, float(novelty)))
+
+        eps = desire_epsilon.compute_epsilon_desire(
+            lack=self.lack_of_being,
+            potential=beta,
+            novelty=gamma,
+            somatic_heat=somatic_heat,
+        )
+        self.epsilon_desire_value = float(eps)
+        entry = {
+            "lack_of_being": round(self.lack_of_being, 4),
+            "beta": round(beta, 4),
+            "gamma": round(gamma, 4),
+            "epsilon": round(self.epsilon_desire_value, 4),
+            "dominant_nucleus": self.lack_structure.dominant_nucleus,
+            "dominant_axis": self.lack_structure.dominant_axis,
+            "timestamp": time.time(),
+        }
+        self.history.append(entry)
+        _bus_publish("agency.desire.epsilon", entry)
         return self.epsilon_desire_value
 
-    def compute(self, target: Any, current: Any, goals: list[str] | None = None) -> Desire:
+    def emit_desire(self, description: str) -> Desire:
+        """Emite objeto Desire enriquecido com eixo e núcleo dominantes."""
+        d = Desire(
+            description=description,
+            intensity=self.epsilon_desire_value or self.lack_of_being,
+            dominant_axis=self.lack_structure.dominant_axis,
+            dominant_nucleus=self.lack_structure.dominant_nucleus,
+            metadata=self.last_lack_state.to_dict() if self.last_lack_state else {},
+        )
+        _bus_publish(
+            "agency.desire",
+            {
+                "description": d.description,
+                "intensity": round(d.intensity, 4),
+                "dominant_axis": d.dominant_axis,
+                "dominant_nucleus": d.dominant_nucleus,
+            },
+        )
+        return d
+
+    def compute(self, target: Any, current: Any, goals: Optional[List[str]] = None) -> Desire:
+        """Computa falta estrutural (target vs current) → intensity + vector (API legada)."""
         goals = goals or []
-        # intensity = magnitude da falta (0..1)
         try:
             if isinstance(target, (int, float)) and isinstance(current, (int, float)):
                 gap = abs(float(target) - float(current))
                 intensity = max(0.0, min(1.0, gap))
+            elif isinstance(target, dict):
+                missing = [k for k in target if target.get(k) != (current or {}).get(k)]
+                intensity = len(missing) / max(len(target), 1)
             else:
-                # dict/list comparison by missing keys
-                if isinstance(target, dict):
-                    missing = [k for k in target if target.get(k) != (current or {}).get(k)]
-                    intensity = len(missing) / max(len(target), 1)
-                else:
-                    intensity = 0.5 if str(target) != str(current) else 0.0
+                intensity = 0.5 if str(target) != str(current) else 0.0
         except Exception as e:  # noqa: BLE001
             logger.warning("desire compute failed: %s", e)
             intensity = 0.0
+
         vector = {g: intensity for g in goals}
-        desire = Desire(target=target, current=current, intensity=intensity, vector=vector)
-        # also record encounter
+        desire = Desire(
+            target=target,
+            current=current,
+            intensity=intensity,
+            vector=vector,
+            dominant_axis=self.lack_structure.dominant_axis,
+            dominant_nucleus=self.lack_structure.dominant_nucleus,
+            metadata=self.last_lack_state.to_dict() if self.last_lack_state else {},
+        )
         try:
             self.encounter_desire({"target": target, "current": current})
             last = self.desire_encounters[-1]
@@ -228,17 +377,28 @@ class DesireEngine(DesireAsStructuralImpossibility):
             last.vector = vector
         except Exception:  # noqa: BLE001, S110
             pass
-        try:
-            from ..shared_workspace import bus
-            bus.publish("agency.desire", {"intensity": intensity, "goals": goals})
-        except Exception:  # noqa: BLE001, S110
-            pass
+        _bus_publish(
+            "agency.desire",
+            {
+                "intensity": intensity,
+                "goals": goals,
+                "dominant_axis": desire.dominant_axis,
+                "dominant_nucleus": desire.dominant_nucleus,
+            },
+        )
         return desire
 
-    # alias
-    def compute_desire(self, target, current, goals=None):
+    def compute_desire(self, target: Any, current: Any, goals: Optional[List[str]] = None) -> Desire:
+        """Alias retrocompatível para ``compute``."""
         return self.compute(target, current, goals)
 
 
+_ENGINE_SINGLETON: Optional[DesireEngine] = None
+
+
 def get_desire_engine() -> DesireEngine:
-    return DesireEngine()
+    """Retorna singleton do DesireEngine."""
+    global _ENGINE_SINGLETON
+    if _ENGINE_SINGLETON is None:
+        _ENGINE_SINGLETON = DesireEngine()
+    return _ENGINE_SINGLETON

@@ -1,9 +1,33 @@
-"""psychology — módulos psicológicos portados do sovereign (CPU/RAM).
+"""psychology — módulos psicológicos portados do sovereign (CPU/RAM) + Grafo Bio-Neuro de Faltas."""
 
-pt-BR: subset portado de src/psychology (OW-STU-008b). Começa com
-scars (integração de trauma → regras de defesa permanentes).
-"""
-
+from .bio_neuro_weights import (
+    BioNeuroTelemetry,
+    BioNeuroWeightResolver,
+    SchmittHysteresisGate,
+    parse_quantum_zz_correlation,
+)
+from .desire_engine import (
+    Desire,
+    DesireAsLackStructure,
+    DesireAsStructuralImpossibility,
+    DesireEngine,
+    get_desire_engine,
+)
+from .lack_graph import DimensionalLackGraph, LackGraphState
 from .scars import TraumaIntegration, get_scars
 
-__all__ = ["TraumaIntegration", "get_scars"]
+__all__ = [
+    "BioNeuroTelemetry",
+    "BioNeuroWeightResolver",
+    "Desire",
+    "DesireAsLackStructure",
+    "DesireAsStructuralImpossibility",
+    "DesireEngine",
+    "DimensionalLackGraph",
+    "LackGraphState",
+    "SchmittHysteresisGate",
+    "TraumaIntegration",
+    "get_desire_engine",
+    "get_scars",
+    "parse_quantum_zz_correlation",
+]
