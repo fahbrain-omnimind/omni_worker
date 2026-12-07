@@ -53,6 +53,8 @@ for b in $(seq "$START_BATCH" "$END_BATCH"); do
     --run-batch "$b" \
     --erika-mode "$MODE" \
     --toggle-interval 1 \
+    --steer-superindex \
+    --steer-alpha "${STEER_ALPHA:-0.003}" \
     --endpoint "http://127.0.0.1:8099" \
     --model "google/gemma-4-E4B-it-qat-q4_0-gguf" \
     --analyst-endpoint "http://127.0.0.1:8098" \
