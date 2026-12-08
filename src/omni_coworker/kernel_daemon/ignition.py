@@ -10,7 +10,11 @@ bus and, once per kernel cycle, measures broadcast diversity:
 - `synergy_proxy` — mean pairwise mutual information between binary
   prefix-activation series over a sliding window (ΦID-lite: is the
   workspace carrying *joint* structure, not just parallel channels?)
-  [PRX].
+  [PRX]. Degenerate when prefix sets are constant (MI=0 by construction).
+- `synergy_counts` — same MI but over *event-count* series per prefix
+  (binned 0/1/2/3+): stays alive on a busy bus with constant prefix
+  sets — captures interaction bursts between structures (agent
+  delegation, self_review, lack_graph publishes), not just presence.
 - `mesh_coherence` — cross-channel coherence (1 − 2·pstdev, same form
   as metastability) over the *informational* channels: phi_meta
   integration/cohesion, sovereign_kuramoto r_triad, synergy_proxy and
@@ -46,8 +50,16 @@ THETA_COHERENCE = 0.5      # somatic channel-settle gate (metastability)
 MIN_MESH_CHANNELS = 3      # channels required before mesh_coherence is emitted
 
 _CYCLE_PREFIXES: set[str] = set()
+_CYCLE_COUNTS: dict[str, int] = {}
 _HISTORY: deque = deque(maxlen=WINDOW)
+_COUNT_HISTORY: deque = deque(maxlen=WINDOW)
 _HOOKED = False
+
+
+def _on_publish(topic: str, _evt: Any) -> None:
+    prefix = topic.split(".")[0]
+    _CYCLE_PREFIXES.add(prefix)
+    _CYCLE_COUNTS[prefix] = _CYCLE_COUNTS.get(prefix, 0) + 1
 
 
 def _hook() -> None:
@@ -59,8 +71,7 @@ def _hook() -> None:
         from ..shared_workspace import bus
         from ..shared_workspace.schema import CANONICAL_PREFIXES
         for p in CANONICAL_PREFIXES:
-            bus.subscribe(p, lambda topic, evt:
-                          _CYCLE_PREFIXES.add(topic.split(".")[0]))
+            bus.subscribe(p, _on_publish)
         _HOOKED = True
     except Exception:
         _HOOKED = False
@@ -85,6 +96,37 @@ def _pairwise_mi(series_a: list[int], series_b: list[int]) -> float:
     p11, p10, p01, p00 = joint, pa - joint, pb - joint, 1 - pa - pb + joint
     hj = -sum(c * math.log2(c) for c in (p11, p10, p01, p00) if c > 0.0)
     return max(0.0, h(pa) + h(pb) - hj)
+
+
+def _pairwise_mi_counts(series_a: list[int], series_b: list[int]) -> float:
+    """MI (bits) between two event-count series, binned to {0,1,2,3+}.
+
+    Unlike the binary version, count series keep entropy when prefixes
+    are always active but with varying traffic volume — the regime of
+    this VM (constant prefix set, bursty internal-agent traffic).
+    """
+    n = len(series_a)
+    if n < 4:
+        return 0.0
+
+    def b(c: int) -> int:
+        return min(3, c)
+
+    def h(counts: dict) -> float:
+        return -sum((c / n) * math.log2(c / n) for c in counts.values()
+                    if c > 0)
+
+    ca: dict[int, int] = {}
+    cb: dict[int, int] = {}
+    cj: dict[tuple[int, int], int] = {}
+    for a, bv in zip(series_a, series_b):
+        ba, bb = b(a), b(bv)
+        ca[ba] = ca.get(ba, 0) + 1
+        cb[bb] = cb.get(bb, 0) + 1
+        cj[(ba, bb)] = cj.get((ba, bb), 0) + 1
+    if len(ca) < 2 or len(cb) < 2:
+        return 0.0
+    return max(0.0, h(ca) + h(cb) - h(cj))
 
 
 def _mesh_channels(bundle: dict[str, Any], synergy: float,
@@ -146,7 +188,10 @@ def _degenerate_channels(bundle: dict[str, Any],
         series_active = sum(
             1 for p in all_prefixes
             if 0 < sum(int(p in win) for win in _HISTORY) < len(_HISTORY))
-        if series_active < 2:
+        count_varied = sum(
+            1 for p in all_prefixes
+            if len({win.get(p, 0) for win in _COUNT_HISTORY}) > 1)
+        if series_active < 2 and count_varied < 2:
             out.append("synergy")
     sv = (bundle.get("freud10d") or {}).get("state_vec")
     if isinstance(sv, list) and len(sv) >= 10:
@@ -160,8 +205,11 @@ def cycle(bundle: dict[str, Any]) -> dict[str, Any]:
     """One ignition/synergy measurement per kernel cycle."""
     _hook()
     prefixes = set(_CYCLE_PREFIXES)
+    counts = dict(_CYCLE_COUNTS)
     _CYCLE_PREFIXES.clear()
+    _CYCLE_COUNTS.clear()
     _HISTORY.append(prefixes)
+    _COUNT_HISTORY.append(counts)
     distinct = len(prefixes)
 
     # synergy: mean pairwise MI across prefix-activation series
@@ -172,11 +220,23 @@ def cycle(bundle: dict[str, Any]) -> dict[str, Any]:
     mis = [_pairwise_mi(series[a], series[b]) for a, b in pairs]
     synergy = sum(mis) / len(mis) if mis else 0.0
 
+    # synergy over event-count series (structure, not just presence):
+    # binned 0/1/2/3+ per prefix per cycle — alive under constant
+    # prefix sets when traffic volume varies.
+    count_series = {
+        p: [int(win.get(p, 0)) for win in _COUNT_HISTORY]
+        for p in sorted({p for win in _COUNT_HISTORY for p in win})}
+    cpairs = [(a, b) for i, a in enumerate(count_series)
+              for b in list(count_series)[i + 1:]]
+    cmis = [_pairwise_mi_counts(count_series[a], count_series[b])
+            for a, b in cpairs]
+    synergy_counts = sum(cmis) / len(cmis) if cmis else 0.0
+
     _meta = bundle.get("metastability") or {}
     somatic = _meta.get("coherence_t")
     if somatic is None:
         somatic = _meta.get("coherence_now")
-    mesh_ch = _mesh_channels(bundle, synergy, somatic)
+    mesh_ch = _mesh_channels(bundle, max(synergy, synergy_counts), somatic)
     mesh_coherence = _channel_coherence(mesh_ch)
     degenerate = _degenerate_channels(bundle, all_prefixes)
     ignited = (distinct >= K_MIN_DISTINCT
@@ -186,6 +246,8 @@ def cycle(bundle: dict[str, Any]) -> dict[str, Any]:
         "prefixes": sorted(prefixes),
         "n_active_prefixes": len(all_prefixes),
         "synergy_proxy": round(synergy, 4),
+        "synergy_counts": round(synergy_counts, 4),
+        "prefix_event_counts": counts,
         "coherence_t": somatic,
         "somatic_coherence": somatic,
         "mesh_coherence": (round(mesh_coherence, 4)
@@ -200,7 +262,9 @@ def cycle(bundle: dict[str, Any]) -> dict[str, Any]:
 
 
 def _reset() -> None:
-    global _HOOKED
     _CYCLE_PREFIXES.clear()
+    _CYCLE_COUNTS.clear()
     _HISTORY.clear()
-    _HOOKED = False
+    _COUNT_HISTORY.clear()
+    # _HOOKED stays True: bus.subscribe is process-persistent — resetting
+    # it would stack duplicate _on_publish callbacks and inflate counts.

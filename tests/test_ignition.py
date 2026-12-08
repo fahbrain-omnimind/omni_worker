@@ -108,6 +108,52 @@ def test_degenerate_channels_flagged():
         "phi_integration", "phi_cohesion", "synergy", "kuramoto_r"}
 
 
+def test_synergy_counts_alive_under_constant_prefixes():
+    """All prefixes always-on (binary presence carries little info) but
+    count synergy stays alive when traffic volume co-varies."""
+    ignition._reset()
+    ignition.cycle({})
+    for _ in range(10):
+        # kernel heartbeat constant; agency+soul burst together
+        for _ in range(15):
+            bus.publish("kernel.x", {"v": 1})
+        for _ in range(5):
+            bus.publish("agency.a", {})
+            bus.publish("soul.b", {})
+        ignition.cycle({})
+        for _ in range(15):
+            bus.publish("kernel.x", {"v": 1})
+        bus.publish("agency.a", {})
+        bus.publish("soul.b", {})
+        ignition.cycle({})
+    for _ in range(15):
+        bus.publish("kernel.x", {"v": 1})
+    for _ in range(5):
+        bus.publish("agency.a", {})
+        bus.publish("soul.b", {})
+    out = ignition.cycle({})
+    assert out["synergy_counts"] > 0.0  # count series carry the bursts
+    assert out["prefix_event_counts"] == {
+        "kernel": 15, "agency": 5, "soul": 5}
+
+
+def test_synergy_counts_zero_when_traffic_constant():
+    ignition._reset()
+    # pre-seed counts so window 1 is not empty → series fully constant
+    ignition._CYCLE_COUNTS.update({"kernel": 5, "agency": 5})
+    ignition.cycle({})
+    for _ in range(10):
+        for _ in range(5):
+            bus.publish("kernel.x", {"v": 1})
+            bus.publish("agency.a", {})
+        ignition.cycle({})
+    for _ in range(5):
+        bus.publish("kernel.x", {"v": 1})
+        bus.publish("agency.a", {})
+    out = ignition.cycle({})
+    assert out["synergy_counts"] == 0.0  # constant counts → no info
+
+
 def test_mesh_coherence_fail_open_when_channels_missing():
     ignition._reset()
     ignition.cycle({})

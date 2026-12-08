@@ -17,6 +17,7 @@ Supports the 4-arm experimental ablation battery:
 from __future__ import annotations
 
 import math
+import statistics
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
@@ -197,6 +198,10 @@ def compute_sovereign_kuramoto_step(
     thresholds = lif_batch.get_thresholds()
     mean_thresh = float(sum(thresholds) / max(len(thresholds), 1))
 
+    # Degenerescência verificável (auditoria 2026-12-08 r2): state_vec
+    # quase constante → fases iniciais em banda estreita → r≈1 trivial.
+    # Serializar entrada + dispersão de fase torna isso auditável.
+    phase_spread = statistics.pstdev(initial_phases) if len(initial_phases) > 1 else 0.0
     return {
         "kuramoto_r_pair": round(r_pair, 4),
         "kuramoto_r_triad": round(r_triad, 4),
@@ -204,6 +209,9 @@ def compute_sovereign_kuramoto_step(
         "hopf_regime": str(regime),
         "hopf_reading": str(hopf_summary.get("psychoanalytic_reading", "unknown")),
         "lif_mean_threshold": round(mean_thresh, 4),
+        "state_10d": [round(float(x), 4) for x in state_10d[:10]],
+        "initial_phases": [round(float(x), 4) for x in initial_phases],
+        "phase_spread": round(phase_spread, 4),
     }
 
 

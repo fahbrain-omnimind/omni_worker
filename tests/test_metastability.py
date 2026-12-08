@@ -65,3 +65,42 @@ def test_missing_channels():
     out = mt.cycle({"soma": {}, "homeostasis": {}, "duration_s": 1.0})
     assert out["coherence_now"] is None and out["corroboration"] == 0.0
     mt._reset()
+
+
+def _bundle_gpu(name=None, util=30.0, **kw):
+    b = _bundle(**kw)
+    b["soma"]["gpu_name"] = name
+    b["soma"]["gpu_util_percent"] = util
+    return b
+
+
+def test_capacity_envelope_autodetect():
+    from omni_coworker.kernel_daemon import metastability as mt
+    mt._reset()
+    out = mt.cycle(_bundle_gpu(name="NVIDIA L4", power=40.0))
+    assert out["capacity"]["gpu_tdp_w"] == 72.0
+    assert out["capacity"]["source"] == "gpu:L4"
+    # 40W em L4=72W → power pressure 0.55 (não 0.25 do default 160W)
+    assert abs(out["c_soma"]["power"] - 40.0 / 72.0) < 0.01
+    out = mt.cycle(_bundle_gpu(name="NVIDIA A100-SXM4-80GB", power=40.0))
+    assert out["capacity"]["gpu_tdp_w"] == 400.0
+    assert abs(out["c_soma"]["power"] - 0.1) < 0.01
+    mt._reset()
+
+
+def test_capacity_env_override(monkeypatch):
+    from omni_coworker.kernel_daemon import metastability as mt
+    monkeypatch.setenv("OMNI_GPU_TDP_W", "250.0")
+    mt._reset()
+    out = mt.cycle(_bundle_gpu(name="NVIDIA L4", power=50.0))
+    assert out["capacity"]["source"] == "env"
+    assert abs(out["c_soma"]["power"] - 0.2) < 0.01
+    mt._reset()
+
+
+def test_gpu_util_is_a_channel():
+    from omni_coworker.kernel_daemon import metastability as mt
+    mt._reset()
+    out = mt.cycle(_bundle_gpu(name="NVIDIA L4", util=28.0))
+    assert abs(out["channels"]["gpu_util"] - 0.28) < 0.001
+    mt._reset()

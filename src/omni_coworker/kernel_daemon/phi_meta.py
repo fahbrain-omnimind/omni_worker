@@ -50,8 +50,8 @@ def _landauer_j_per_bit(temp_c: float) -> float:
 # preditor mais forte do estado interno (r=-0,5069, Granger hardware→software);
 # potência isolada é N.S. — pressão, não potência, modula a informação
 # efetivamente integrada. Pesos refletem essa ordem empírica.
-_PRESSURE_W = {"psi_io": 0.35, "vram_ratio": 0.25, "psi_mem": 0.15,
-               "psi_cpu": 0.15, "load_core": 0.10}
+_PRESSURE_W = {"psi_io": 0.30, "gpu_util": 0.20, "vram_ratio": 0.15,
+               "psi_mem": 0.15, "psi_cpu": 0.15, "load_core": 0.05}
 
 
 def _pressure_channels(soma: dict[str, Any]) -> dict[str, float]:
@@ -66,7 +66,12 @@ def _pressure_channels(soma: dict[str, Any]) -> dict[str, float]:
             ch[key] = max(0.0, min(1.0, float(v) / scale))
     used, total = soma.get("gpu_vram_used_gb"), soma.get("gpu_vram_total_gb")
     if isinstance(used, (int, float)) and isinstance(total, (int, float)) and total:
+        # vram_ratio = memória alocada (modelo residente) — peso menor;
+        # gpu_util = trabalho real contra a capacidade da máquina.
         ch["vram_ratio"] = max(0.0, min(1.0, float(used) / float(total)))
+    util = soma.get("gpu_util_percent")
+    if isinstance(util, (int, float)):
+        ch["gpu_util"] = max(0.0, min(1.0, float(util) / 100.0))
     load = soma.get("load_per_core")
     if isinstance(load, (int, float)):
         ch["load_core"] = max(0.0, min(1.0, float(load)))
@@ -216,7 +221,8 @@ def phi(states: list[dict[str, bool]]) -> float:
 
 def update(bundle: dict[str, Any]) -> dict[str, Any]:
     """Record this cycle's element state; return phi_meta metrics."""
-    _STATES.append(elements_from_bundle(bundle))
+    elements = elements_from_bundle(bundle)
+    _STATES.append(elements)
     del _STATES[:-WINDOW]
     states = _STATES
     h = _entropy(states)
@@ -242,6 +248,12 @@ def update(bundle: dict[str, Any]) -> dict[str, Any]:
         "mip_top3": mip_top3,
         "n_distinct_states": n_distinct,
         "diversity": round(n_distinct / len(states), 4) if states else 0.0,
+        # flags brutas + anti-saturação: diversity<0.3 → entropia ~0 →
+        # integration/phi degenerados por construção, não por ausência
+        # de integração (auditoria 2026-12-08 round-2).
+        "element_states": {k: bool(v) for k, v in elements.items()},
+        "saturation_warning": bool(
+            states and (n_distinct / len(states)) < 0.3),
         "scale": "bits over 7 binary flags, window 40 [PRX]",
     }
     out.update(_bit_layer(bundle, p, h))

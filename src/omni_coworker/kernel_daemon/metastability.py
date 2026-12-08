@@ -27,6 +27,7 @@ pt-BR: S_meta/M_t/C_soma/corroboração/angst por ciclo — textura do regime.
 
 from __future__ import annotations
 
+import os
 import statistics
 from typing import Any
 
@@ -34,9 +35,39 @@ WINDOW = 40
 _COHERENCE: list[float] = []
 _DEGRADED_RUN = 0
 
-_GPU_TDP_W = 160.0      # teto nominal L4
-_GPU_TJMAX_C = 87.0     # throttle típico
-_CYCLE_BUDGET_S = 10.0  # latência de ciclo considerada "cara"
+# Envelope da máquina: pressão só faz sentido contra a capacidade real
+# (40W numa L4=72W é 55% de carga; numa A100=400W é 10%). Env override
+# > autodetect por gpu_name > default conservador.
+_GPU_ENVELOPES_W_C: list[tuple[str, float, float]] = [
+    ("L40S", 350.0, 90.0),
+    ("A100", 400.0, 93.0),
+    ("H100", 700.0, 92.0),
+    ("V100", 300.0, 91.0),
+    ("L4", 72.0, 90.0),
+    ("T4", 70.0, 90.0),
+    ("RTX 4090", 450.0, 90.0),
+    ("RTX 3090", 350.0, 93.0),
+]
+_DEFAULT_TDP_W = 160.0
+_DEFAULT_TJMAX_C = 87.0
+
+
+def _gpu_envelope(soma: dict[str, Any]) -> tuple[float, float, str]:
+    """(tdp_w, tjmax_c, source) — OMNI_GPU_TDP_W/OMNI_GPU_TJMAX_C wins."""
+    tdp, tj = os.getenv("OMNI_GPU_TDP_W"), os.getenv("OMNI_GPU_TJMAX_C")
+    if tdp or tj:
+        return (float(tdp or _DEFAULT_TDP_W),
+                float(tj or _DEFAULT_TJMAX_C), "env")
+    name = str(soma.get("gpu_name") or "").upper()
+    for key, tdp_w, tj_c in _GPU_ENVELOPES_W_C:
+        if key in name:
+            return (tdp_w, tj_c, f"gpu:{key}")
+    return (_DEFAULT_TDP_W, _DEFAULT_TJMAX_C, "default")
+
+
+def _cycle_budget_s() -> float:
+    """Cycle latency considered 'expensive' — OMNI_CYCLE_BUDGET_S."""
+    return float(os.getenv("OMNI_CYCLE_BUDGET_S", "10.0"))
 
 
 def _channel_values(bundle: dict[str, Any]) -> dict[str, float]:
@@ -49,10 +80,16 @@ def _channel_values(bundle: dict[str, Any]) -> dict[str, float]:
             ch[field] = max(0.0, min(1.0, float(v) / scale))
     used, total = soma.get("gpu_vram_used_gb"), soma.get("gpu_vram_total_gb")
     if isinstance(used, (int, float)) and isinstance(total, (int, float)) and total:
+        # memória *alocada* (modelo residente) — contexto de capacidade,
+        # não trabalho. O canal de trabalho real é gpu_util.
         ch["vram_ratio"] = max(0.0, min(1.0, used / total))
+    util = soma.get("gpu_util_percent")
+    if isinstance(util, (int, float)):
+        ch["gpu_util"] = max(0.0, min(1.0, float(util) / 100.0))
     temp = soma.get("gpu_temp_c")
     if isinstance(temp, (int, float)):
-        ch["gpu_temp"] = max(0.0, min(1.0, (temp - 30.0) / (_GPU_TJMAX_C - 30.0)))
+        _, tj_c, _ = _gpu_envelope(soma)
+        ch["gpu_temp"] = max(0.0, min(1.0, (temp - 30.0) / (tj_c - 30.0)))
     return ch
 
 
@@ -67,14 +104,15 @@ def _coherence(ch: dict[str, float]) -> float | None:
 def _c_soma(soma: dict[str, Any], duration_s: float | None) -> dict[str, float]:
     """Somatic cost index: power+temp+latency+memory pressure, each [0,1]."""
     parts = {}
+    tdp_w, tj_c, _ = _gpu_envelope(soma)
     pw = soma.get("gpu_power_w")
     if isinstance(pw, (int, float)):
-        parts["power"] = max(0.0, min(1.0, pw / _GPU_TDP_W))
+        parts["power"] = max(0.0, min(1.0, pw / tdp_w))
     tc = soma.get("gpu_temp_c")
     if isinstance(tc, (int, float)):
-        parts["temp"] = max(0.0, min(1.0, (tc - 30.0) / (_GPU_TJMAX_C - 30.0)))
+        parts["temp"] = max(0.0, min(1.0, (tc - 30.0) / (tj_c - 30.0)))
     if isinstance(duration_s, (int, float)):
-        parts["latency"] = max(0.0, min(1.0, duration_s / _CYCLE_BUDGET_S))
+        parts["latency"] = max(0.0, min(1.0, duration_s / _cycle_budget_s()))
     used, total = soma.get("gpu_vram_used_gb"), soma.get("gpu_vram_total_gb")
     if isinstance(used, (int, float)) and isinstance(total, (int, float)) and total:
         parts["vram"] = max(0.0, min(1.0, used / total))
@@ -101,6 +139,7 @@ def cycle(bundle: dict[str, Any]) -> dict[str, Any]:
 
     soma = bundle.get("soma") or {}
     pm = bundle.get("phi_meta") or {}
+    tdp_w, tj_c, env_src = _gpu_envelope(soma)
     m_t = {
         "pressure_load": pm.get("pressure_load"),
         "cohesion": pm.get("cohesion"),
@@ -115,6 +154,9 @@ def cycle(bundle: dict[str, Any]) -> dict[str, Any]:
         "corroboration": round(corroboration, 4),
         "angst": _DEGRADED_RUN,
         "channels": {k: round(v, 4) for k, v in ch.items()},
+        "capacity": {"gpu_tdp_w": tdp_w, "gpu_tjmax_c": tj_c,
+                     "cycle_budget_s": _cycle_budget_s(),
+                     "source": env_src},
         "window": len(_COHERENCE),
         "note": "métricas de textura de regime — proxy metastability-lite, "
                 "não índice de Kelso",
