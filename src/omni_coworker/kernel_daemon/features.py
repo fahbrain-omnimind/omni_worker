@@ -74,9 +74,14 @@ def aggregate(raw: dict[str, Any]) -> dict[str, Any]:
         "soul": {k: soul.get(k) for k in ("phi", "psi", "sigma", "epsilon", "dominant_token", "affect_vector")},
         "soma": {
             "cpu_percent": soma.get("cpu_percent"),
+            "cpu_count": soma.get("cpu_count"),
+            "cpu_count_physical": soma.get("cpu_count_physical"),
             "ram_percent": soma.get("ram_percent"),
+            "ram_used_gb": soma.get("ram_used_gb"),
+            "ram_total_gb": soma.get("ram_total_gb"),
             "load_per_core": soma.get("load_per_core"),
             "disk_percent": (soma.get("disk") or {}).get("root_percent"),
+            "virt": soma.get("virt"),
             "psi_cpu_some": (((soma.get("psi") or {}).get("cpu") or {})
                             .get("some") or {}).get("avg10"),
             "psi_io_some": (((soma.get("psi") or {}).get("io") or {})

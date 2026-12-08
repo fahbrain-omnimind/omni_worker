@@ -80,11 +80,32 @@ def test_capacity_envelope_autodetect():
     out = mt.cycle(_bundle_gpu(name="NVIDIA L4", power=40.0))
     assert out["capacity"]["gpu_tdp_w"] == 72.0
     assert out["capacity"]["source"] == "gpu:L4"
+    assert out["capacity"]["machine_tier"] == "tier2_l4"
     # 40W em L4=72W → power pressure 0.55 (não 0.25 do default 160W)
     assert abs(out["c_soma"]["power"] - 40.0 / 72.0) < 0.01
     out = mt.cycle(_bundle_gpu(name="NVIDIA A100-SXM4-80GB", power=40.0))
     assert out["capacity"]["gpu_tdp_w"] == 400.0
     assert abs(out["c_soma"]["power"] - 0.1) < 0.01
+    mt._reset()
+
+
+def test_machine_envelope_full():
+    from omni_coworker.kernel_daemon import metastability as mt
+    mt._reset()
+    b = _bundle_gpu(name="NVIDIA L4")
+    b["soma"].update({"cpu_count": 8, "cpu_count_physical": 4,
+                      "ram_total_gb": 56.9,
+                      "virt": {"container": True, "vm": "kvm",
+                               "platform": "colab-family"}})
+    cap = mt.cycle(b)["capacity"]
+    assert cap["cpu_threads"] == 8 and cap["cpu_cores"] == 4
+    assert cap["ram_total_gb"] == 56.9
+    assert cap["virt_container"] is True
+    assert cap["virt_platform"] == "colab-family"
+    # sem GPU → tier cpu
+    b2 = _bundle()
+    b2["soma"]["gpu_vram_total_gb"] = 0.0
+    assert mt.cycle(b2)["capacity"]["machine_tier"] == "cpu"
     mt._reset()
 
 

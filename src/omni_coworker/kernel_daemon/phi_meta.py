@@ -113,21 +113,47 @@ def _bit_layer(bundle: dict[str, Any], phi_bits: float, h_sys: float) -> dict[st
     }
 
 
-def elements_from_bundle(bundle: dict[str, Any]) -> dict[str, bool]:
-    """Binarize subsystem activity from the daemon bundle."""
+def _level(v: float, lo: float, hi: float) -> int:
+    """Quantize v into {0,1,2,3} over fixed range [lo,hi]."""
+    if hi <= lo:
+        return 0
+    return max(0, min(3, int((v - lo) / (hi - lo) * 4)))
+
+
+def elements_from_bundle(bundle: dict[str, Any]) -> dict[str, int]:
+    """Multi-level element states {0..3} from the daemon bundle.
+
+    English: elements were binary flags — in a stable regime they were
+    almost always ON (2 distinct states per 40-cycle window → entropy
+    ~0 → MI/phi degenerate by construction, audit 2026-12-08 r2).
+    Quantized levels keep the contract (present = level>0) while
+    carrying real variation when it exists. Fixed thresholds only —
+    no adaptive scaling (determinism across restarts).
+    """
     models = bundle.get("models") or {}
     affect = bundle.get("affect") or {}
     soma = bundle.get("soma") or {}
     soul = bundle.get("soul") or {}
     homeo = bundle.get("homeostasis") or {}
+
+    def _aff(role: str) -> int:
+        a = affect.get(role)
+        if not a:
+            return 0
+        n = a.get("n_activations")
+        return max(1, min(3, int(n))) if isinstance(n, (int, float)) and n else 1
+
+    n_rec = sum(int(m.get("n_records") or 0) for m in models.values())
     return {
-        "activations": any((m.get("n_records") or 0) > 0 for m in models.values()),
-        "affect_analyst": bool(affect.get("analyst")),
-        "affect_executor": bool(affect.get("executor")),
-        "soma_ok": (soma.get("cpu_percent") or 100) < 95,
-        "soul_phi": (soul.get("phi") or 0) > 0.2,
-        "homeo_stable": (homeo.get("state") or "optimal") in ("optimal", "good"),
-        "mesh_active": bool(bundle.get("mesh_topics")),
+        "activations": min(3, n_rec),
+        "affect_analyst": _aff("analyst"),
+        "affect_executor": _aff("executor"),
+        "soma_ok": _level(100.0 - float(soma.get("cpu_percent") or 100.0),
+                          0.0, 100.0),
+        "soul_phi": _level(float(soul.get("phi") or 0.0), 0.0, 1.0),
+        "homeo_stable": {"optimal": 3, "good": 2, "warning": 1}.get(
+            homeo.get("state") or "optimal", 0),
+        "mesh_active": min(3, len(bundle.get("mesh_topics") or []) // 8),
     }
 
 
@@ -153,14 +179,14 @@ def _entropy_tuples(sigs: tuple[tuple[bool, ...], ...]) -> float:
     return -sum((c / n) * math.log2(c / n) for c in counts.values())
 
 
-def _pairwise_mi(series_a: Sequence[bool], series_b: Sequence[bool]) -> float:
-    """Mutual information between two binary element series (bits).
+def _pairwise_mi(series_a: Sequence[int], series_b: Sequence[int]) -> float:
+    """Mutual information between two discrete element series (bits).
 
     The joint entropy must be the entropy of the pair `(a, b)`, not the
     entropy of the whole system vector: using H(system) here undercounts
     pair MI whenever any third element carries entropy.
     """
-    pairs = tuple((bool(a), bool(b)) for a, b in zip(series_a, series_b))
+    pairs = tuple((a, b) for a, b in zip(series_a, series_b))
     if len(pairs) < 2:
         return 0.0
     ha = _entropy_tuples(tuple((a,) for a, _ in pairs))
@@ -251,10 +277,10 @@ def update(bundle: dict[str, Any]) -> dict[str, Any]:
         # flags brutas + anti-saturação: diversity<0.3 → entropia ~0 →
         # integration/phi degenerados por construção, não por ausência
         # de integração (auditoria 2026-12-08 round-2).
-        "element_states": {k: bool(v) for k, v in elements.items()},
+        "element_states": {k: int(v) for k, v in elements.items()},
         "saturation_warning": bool(
             states and (n_distinct / len(states)) < 0.3),
-        "scale": "bits over 7 binary flags, window 40 [PRX]",
+        "scale": "bits over 7 elements {0..3}, window 40 [PRX]",
     }
     out.update(_bit_layer(bundle, p, h))
     return out

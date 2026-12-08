@@ -121,6 +121,7 @@ def test_phi_meta_pressure_channels():
     from omni_coworker.kernel_daemon import phi_meta
     phi_meta._reset()
     soma = {"cpu_percent": 10, "gpu_power_w": 33.7, "gpu_temp_c": 71.0,
+            "gpu_util_percent": 50.0,
             "psi_io_some": 50.0, "psi_mem_some": 10.0, "psi_cpu_some": 5.0,
             "load_per_core": 0.5,
             "gpu_vram_used_gb": 16.0, "gpu_vram_total_gb": 20.0}
@@ -135,10 +136,10 @@ def test_phi_meta_pressure_channels():
         out = phi_meta.update(b)
     ch = out["pressure_channels"]
     assert ch["psi_io"] == 0.5 and ch["vram_ratio"] == 0.8
-    assert ch["load_core"] == 0.5
-    # weighted: .35*.5 + .25*.8 + .15*.1 + .15*.05 + .10*.5 = .4475
-    assert out["pressure_load"] == 0.4475
-    assert out["pressure_headroom"] == 0.5525
+    assert ch["load_core"] == 0.5 and ch["gpu_util"] == 0.5
+    # weighted: .30*.5 + .20*.5 + .15*.8 + .15*.1 + .15*.05 + .05*.5 = .4175
+    assert out["pressure_load"] == 0.4175
+    assert out["pressure_headroom"] == 0.5825
     assert float(out["phi_bit_flow_rate_bits_s"]) > 0
     assert float(out["phi_effective_bits_s"]) < float(
         out["phi_bit_flow_rate_bits_s"])

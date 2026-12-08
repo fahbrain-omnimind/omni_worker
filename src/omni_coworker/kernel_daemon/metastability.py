@@ -70,6 +70,43 @@ def _cycle_budget_s() -> float:
     return float(os.getenv("OMNI_CYCLE_BUDGET_S", "10.0"))
 
 
+def _machine_envelope(soma: dict[str, Any]) -> dict[str, Any]:
+    """Full-machine capacity envelope: GPU + CPU + RAM + virtualization.
+
+    Pressão só é legível contra a capacidade real: mesma leitura de
+    40W/84%VRAM é regime normal numa L4, trivial numa A100, impossível
+    num container CPU-only. Env overrides vencem autodetect.
+    """
+    tdp_w, tj_c, src = _gpu_envelope(soma)
+    vram_tot = soma.get("gpu_vram_total_gb")
+    if not isinstance(vram_tot, (int, float)) or not vram_tot:
+        tier = "cpu"
+    elif vram_tot <= 6.0:
+        tier = "tier0_edge"
+    elif vram_tot <= 16.0:
+        tier = "tier1_t4"
+    elif vram_tot <= 48.0:
+        tier = "tier2_l4"
+    else:
+        tier = "tier3_datacenter"
+    virt = soma.get("virt") or {}
+    return {
+        "gpu_name": soma.get("gpu_name"),
+        "gpu_tdp_w": tdp_w,
+        "gpu_tjmax_c": tj_c,
+        "gpu_vram_total_gb": vram_tot,
+        "cpu_threads": soma.get("cpu_count"),
+        "cpu_cores": soma.get("cpu_count_physical"),
+        "ram_total_gb": soma.get("ram_total_gb"),
+        "cycle_budget_s": _cycle_budget_s(),
+        "machine_tier": tier,
+        "virt_container": bool(virt.get("container")),
+        "virt_vm": virt.get("vm"),
+        "virt_platform": virt.get("platform"),
+        "source": src,
+    }
+
+
 def _channel_values(bundle: dict[str, Any]) -> dict[str, float]:
     soma = bundle.get("soma") or {}
     ch: dict[str, float] = {}
@@ -139,7 +176,7 @@ def cycle(bundle: dict[str, Any]) -> dict[str, Any]:
 
     soma = bundle.get("soma") or {}
     pm = bundle.get("phi_meta") or {}
-    tdp_w, tj_c, env_src = _gpu_envelope(soma)
+    envelope = _machine_envelope(soma)
     m_t = {
         "pressure_load": pm.get("pressure_load"),
         "cohesion": pm.get("cohesion"),
@@ -154,9 +191,7 @@ def cycle(bundle: dict[str, Any]) -> dict[str, Any]:
         "corroboration": round(corroboration, 4),
         "angst": _DEGRADED_RUN,
         "channels": {k: round(v, 4) for k, v in ch.items()},
-        "capacity": {"gpu_tdp_w": tdp_w, "gpu_tjmax_c": tj_c,
-                     "cycle_budget_s": _cycle_budget_s(),
-                     "source": env_src},
+        "capacity": envelope,
         "window": len(_COHERENCE),
         "note": "métricas de textura de regime — proxy metastability-lite, "
                 "não índice de Kelso",
