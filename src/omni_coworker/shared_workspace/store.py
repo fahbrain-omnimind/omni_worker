@@ -28,6 +28,7 @@ import os
 import sqlite3
 import threading
 import time
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -87,8 +88,19 @@ def _provenance(topic: str, payload: Any) -> dict:
                 "quarantined": False, "reasons": ["guard_error"]}
 
 
+def coerce_ts(ts: Any) -> float:
+    """Normalize ts to epoch float (ISO-8601 strings parsed; else now())."""
+    if isinstance(ts, (int, float)) and not isinstance(ts, bool):
+        return float(ts)
+    try:
+        return datetime.fromisoformat(str(ts)).timestamp()
+    except (ValueError, TypeError, OverflowError):
+        return time.time()
+
+
 def put(ts: float, topic: str, payload: Any) -> None:
     """Persist one event (called by bus.publish on the write path)."""
+    ts = coerce_ts(ts)
     prov = _provenance(topic, payload)
     with _LOCK:
         _con().execute(

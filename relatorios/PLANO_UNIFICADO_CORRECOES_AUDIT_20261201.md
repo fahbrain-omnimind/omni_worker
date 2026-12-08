@@ -3,6 +3,13 @@
 - **Itens únicos com falha/risco real extraídos:** `87`
 - **Relatórios pendentes:** `nenhum (100% completo)`
 
+## Status de execução (atualizado 2026-12-08, Devin)
+
+- **Item 50 — `kernel_hooks/compute.py` (AUDIT_CRITICAL_HERMES_PART2, item 001 `affect_state`)**: ✅ **RESOLVIDO** no commit `3c85434` — `except (RuntimeError, OSError, ValueError, TypeError)` + `logger.exception` (fatia FFI exata recomendada pelo Hermes). Linha atual: `compute.py:39-43`.
+- **Item 28 — `d.py:202` (AUDIT_CRITICAL_HERMES_PART2)**: ✅ **RESOLVIDO** — mesma correção do item 001 do relatório Hermes (ver item 50); a linha extraída era a síntese do relatório, não um defecto separado.
+- **Novo (2026-12-08, fora dos 87)**: tipagem mista `events.ts` em `shared_workspace.sqlite` → `coerce_ts()` em `store.py`/`bus.publish` + migração de 998 linhas ISO→epoch. Ver `docs/results/OMNI_WORKER_FULL_AUDIT_ROADMAP_20261208.md` §5.
+- **Demais 85 itens**: ⬜ permanecem ABERTOS conforme tabela abaixo.
+
 | # | Severidade | Arquivo:Linha | Relatório | Trecho |
 |---:|---|---|---|---|
 | 1 | `MOCK_SIMULATED` | `agency/affect_tracer.py:177` | `AUDIT_MOCK_SIMULATED_KILO.md` | ¦ 2 ¦ `agency/affect_tracer.py:177` ¦ hardcoded-metric-dict ¦ `"score": 0.5` ¦ **SIMULAÇÃO** ¦ Fallback hardcoded para `kind="suspect"` quando detecta flattery+ |

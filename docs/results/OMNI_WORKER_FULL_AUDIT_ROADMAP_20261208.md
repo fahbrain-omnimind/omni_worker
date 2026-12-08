@@ -97,11 +97,36 @@
 
 ## 4. Roadmap de Execução Priorizado `[PRÓXIMO PASSO]`
 
-| Prioridade | Frente | Ação Concreta | Critério de Pronto |
-|---|---|---|---|
-| **P0** | **Higiene Git & Artefatos** | Decidir sobre os 64 `.npz` deletados em `data/monitor/activation_vectors/` (git rm ou restore) e revisar os 3 PNGs modificados em `docs/figures/`. | `git status` limpo sem deleções pendentes não intencionais. |
-| **P0** | **Cosmo Post-Fix 10K Closure** | Gerar `docs/results/cosmo_postfix_10k_pooled_20261208.json` deduplicado (`N=10,000`, `keep-last`) e anotar em `cosmo_postfix_10k_progress.md` a anomalia de `batch_02` (`673` vs `500`). | JSON pooled oficial + nota de deduplicação sincronizados no git/HF. |
-| **P1** | **Normalização SQLite (`shared_workspace` & `node.db`)** | Padronizar `events.ts` para epoch float (ou view ISO/epoch consistente), investigar parada de `kernel.workspace.ignition` (`09:32Z`), auditar `CodeAgent` (`trust=0.1`) e remover arquivos 0 KB (`node.sqlite`, `data_sanitized/*.sqlite`). | Queries temporais consistentes entre `integration_loop`, `shared_workspace` e `somatic_probes`. |
-| **P1** | **Pendências P7 de `PENDING_ROADMAP.md`** | (1) Formalizar separação `P` vs `O` (Síntese Quântico-Termodinâmica); (2) Concluir fiação `OMNI_LACK_BRIDGE` + `StateEnvelope v1` (`P1–P8`: Schmitt, Oja/R² sob Banach `||W||_2 <= 0.85`). | Testes herméticos passando + validação runtime documentada. |
-| **P2** | **Governança Docs (`OW-AUD-023`)** | Consolidar/arquivar relatórios fase-a-fase de `docs/results/` e `docs/audit/` para `data/review_batches/` visando reduzir `docs/` de `445` para `<= 100` `.md` canônicos. | `docs/` enxuto com `DOCS_INDEX.md` 100% íntegro. |
-| **P2** | **Port Kernel & Limpeza de Disco** | Avaliar arquivamento/remoção da cópia local descompactada `gemelo_retired_20261206/...sqlite` (`7.2 GiB`, já no HF `omnimind-retired-bodies`) e avançar o port das crates faltantes de `Doxihewu-OmniMind-Kernel` (`sovereign_daemon`). | +7.2 GiB livres em disco e paridade documentada com `fd691837`. |
+| Prioridade | Frente | Ação Concreta | Critério de Pronto | Status (2026-12-08) |
+|---|---|---|---|---|
+| **P0** | **Higiene Git & Artefatos** | Decidir sobre os 64 `.npz` deletados em `data/monitor/activation_vectors/` (git rm ou restore) e revisar os 3 PNGs modificados em `docs/figures/`. | `git status` limpo sem deleções pendentes não intencionais. | ✅ **FEITO** — 128 `.npz` deletados confirmados como movidos para `data/monitor/archive_npz/` (gitignored via `*.npz`); commit `eadadb4` + `9560e3b`, push GitHub+GitLab. |
+| **P0** | **Cosmo Post-Fix 10K Closure** | Gerar `docs/results/cosmo_postfix_10k_pooled_20261208.json` deduplicado (`N=10,000`, `keep-last`) e anotar em `cosmo_postfix_10k_progress.md` a anomalia de `batch_02` (`673` vs `500`). | JSON pooled oficial + nota de deduplicação sincronizados no git/HF. | ✅ **FEITO** — `cosmo_postfix_10k_pooled_20261208.json` commitado em `0da71a2`. |
+| **P1** | **Normalização SQLite (`shared_workspace` & `node.db`)** | Padronizar `events.ts` para epoch float (ou view ISO/epoch consistente), investigar parada de `kernel.workspace.ignition` (`09:32Z`), auditar `CodeAgent` (`trust=0.1`) e remover arquivos 0 KB (`node.sqlite`, `data_sanitized/*.sqlite`). | Queries temporais consistentes entre `integration_loop`, `shared_workspace` e `somatic_probes`. | ✅ **FEITO** — ver §5 abaixo. |
+| **P1** | **Pendências P7 de `PENDING_ROADMAP.md`** | (1) Formalizar separação `P` vs `O` (Síntese Quântico-Termodinâmica); (2) Concluir fiação `OMNI_LACK_BRIDGE` + `StateEnvelope v1` (`P1–P8`: Schmitt, Oja/R² sob Banach `||W||_2 <= 0.85`). | Testes herméticos passando + validação runtime documentada. | ⬜ **ABERTO**. |
+| **P2** | **Governança Docs (`OW-AUD-023`)** | Consolidar/arquivar relatórios fase-a-fase de `docs/results/` e `docs/audit/` para `data/review_batches/` visando reduzir `docs/` de `445` para `<= 100` `.md` canônicos. | `docs/` enxuto com `DOCS_INDEX.md` 100% íntegro. | ⬜ **ABERTO**. |
+| **P2** | **Port Kernel & Limpeza de Disco** | Avaliar arquivamento/remoção da cópia local descompactada `gemelo_retired_20261206/...sqlite` (`7.2 GiB`, já no HF `omnimind-retired-bodies`) e avançar o port das crates faltantes de `Doxihewu-OmniMind-Kernel` (`sovereign_daemon`). | +7.2 GiB livres em disco e paridade documentada com `fd691837`. | ⬜ **ABERTO**. |
+
+---
+
+## 5. Execução P1 — Normalização SQLite & node.db (Devin, 2026-12-08T19:4xZ)
+
+### 5.1 `events.ts` misto → **CORRIGIDO** `[DADO]`
+
+- **Causa raiz identificada**: produtor externo `scripts/vm_activity_logger.py` (não rastreado no git; encerrou ~`09:45Z` após evento `grade=CONTENDED` de psi_mem/psi_io) inseria `ts` ISO-8601 direto no SQLite, bypassando `bus.publish` (que sempre emite `time.time()` float). Todas as **998** linhas `typeof(ts)='text'` eram `soma.vm_proprioception` (`2026-12-07T16:57Z` → `2026-12-08T09:38Z`).
+- **Migração aplicada**: 998/998 linhas convertidas para epoch float via `datetime.fromisoformat` (backup consistente prévio em `data/backups/shared_workspace_pre_ts_norm_20261208.sqlite`, 437 MB, `Connection.backup`). Restam `0` linhas text.
+- **Hardening de código**: `shared_workspace/store.py::coerce_ts()` normaliza ISO-8601/lixo → epoch (fallback `time.time()`); chamado em `store.put` e em `bus.publish` para `ts` não-numérico. Regressão: `tests/test_shared_workspace.py::test_ts_coercion_mixed_types` (9/9 PASS, ruff clean).
+
+### 5.2 `kernel.workspace.ignition` gap → **NÃO-DEFECT (regime real)** `[DADO]`/`[INTERPRETAÇÃO]`
+
+- Última ignição `09:32:25Z`; o fix `b0c18cc` (`09:43:53Z`) passou a alimentar o gate com `coherence_now` real — antes `coherence_t` (chave inexistente no payload de `metastability`) era `None` e o gate era vacuoso (`coherence is None → ignited`).
+- Estado real [DADO]: `coherence_now = 1 − 2·pstdev(canais)` ≈ `0.22–0.40` desde ~`10:00Z` (< `THETA_COHERENCE=0.5`), porque os canais estão heterogêneos (`vram_ratio≈0.84`, `cpu≈0.2–0.6`, `psi_*≈0`). Ignição honesta: **o sistema está em regime sub-threshold**, não há bug de emissão (`kernel.workspace` segue publicando 1/ciclo).
+
+### 5.3 `node.db` audit → **NÃO-DEFECT + 2 notas** `[DADO]`
+
+- **`CodeAgent trust=0.1`**: score honesto — `60×review_dissent` (−0.2, judge/audit rejeitaram iterações) vs `10×tests_passed` (+0.1), clamp [0,1]. Último evento `2026-12-07T10:23Z`. Não é corrupção.
+- **`artifacts` `verdict=''`**: semântica esperada — `verdict` não é usado para `kind='witness'` (conteúdo está em `content`). Nota: ~120 das 210 linhas são writes de teste/smoke (`type: alpha|beta|gamma|test|audit.test.event`) que vazaram para o `node.db` de produção — hermeticidade de scripts, não defeito de schema. Linhas preservadas (mirror de auditoria append-only).
+- **`circuit_breakers`/`missions` = 0 linhas**: tabelas provisionadas mas não wireadas (breakers persistem em JSON próprio; orchestrator não usa `missions`). Débito de design, não corrupção.
+
+### 5.4 Arquivos 0 KB → **REMOVIDOS** `[DADO]`
+
+- `data/node.sqlite` (0 B, sem nenhuma referência no código), `data_sanitized/embodied_psychodiagnostic_bank.sqlite` (0 B) e `data_sanitized/v10_colab_benchmark.sqlite` (0 B) removidos. `hawking.sqlite` (16 KB, schema `evap_history`/`knowledge` criado mas 0 rows) **mantido** — engine wireada em `psychology/hawking_motivation.py` e mapeada em `store/hypergraph_query.py`, apenas nunca populada.

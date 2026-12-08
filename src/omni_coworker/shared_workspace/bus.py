@@ -50,6 +50,9 @@ def publish(topic: str, payload: Any, ts: float | None = None) -> dict:
     pt-BR: retorna o evento persistido `{ts, topic, payload}`.
     """
     validate(topic, payload)
+    if ts is not None and not isinstance(ts, (int, float)):
+        from .store import coerce_ts
+        ts = coerce_ts(ts)
     evt = {"ts": ts or time.time(), "topic": topic, "payload": payload}
     with _lock:
         _hot.setdefault(topic, deque(maxlen=HOT_MAX)).append(evt)

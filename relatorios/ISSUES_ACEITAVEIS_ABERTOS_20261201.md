@@ -2,7 +2,7 @@
 
 > Mantidos abertos para observabilidade futura, refinamento de regras ou endurecimento gradual (`logger.debug` / fail-closed opcional).
 
-- **Total de issues abertos (únicos):** `189`
+- **Total de issues abertos (únicos):** `188` (189 originais; 1 fechado em 2026-12-08 — `kernel_hooks/compute.py:106`, ver linha marcada `[x]`)
 - **Relatórios pendentes:** `nenhum (100% completo)`
 
 - [ ] **[CRITICAL]** `activation_beta/attractor.py:81` (AUDIT_CRITICAL_KILO_1A.md) — | activation_beta/attractor.py:81 | `rehydrate()` — `json.loads(line)` de cada linha do log JSONL | VÁLIDO | Linhas malformadas no tail são esperadas (truncamen
@@ -50,7 +50,7 @@
 - [ ] **[CRITICAL]** `integration_loop/loop.py:247` (AUDIT_CRITICAL_KILO_1C.md) — | integration_loop/loop.py:247 | `detect_quilting_point(*_narrative_history())` — detecção de ponto de costura narrativa | **VÁLIDO** | Falha aberta (fail-open)
 - [ ] **[CRITICAL]** `integration_loop/loop.py:255` (AUDIT_CRITICAL_KILO_1C.md) — | integration_loop/loop.py:255 | `_phylo_signature().ingest_from_activation_windows()` — assinatura filogenética | **VÁLIDO** | Fail-open explícito no docstring
 - [ ] **[CRITICAL]** `integration_loop/quilting.py:98` (AUDIT_CRITICAL_KILO_1C.md) — | integration_loop/quilting.py:98 | `cosine_similarity(arr[i], arr[i+1])` via `kernel_hooks.compute` — similaridade de cosseno entre ativações consecutivas | **
-- [ ] **[CRITICAL]** `kernel_hooks/compute.py:106` (AUDIT_CRITICAL_HERMES_PART2.md) — - **VÁLIDO**: o `except Exception` é (a) a mecânica de fallback intencional (kernel→Python), (b) isolamento de canal suplementar/canário cuja falha não altera o
+- [x] **[CRITICAL]** `kernel_hooks/compute.py:106` (AUDIT_CRITICAL_HERMES_PART2.md) — ✅ **CORRIGIDO 2026-12-08** (commit `3c85434`; era o único item NÃO VÁLIDO do relatório — `affect_state` agora usa `except (RuntimeError, OSError, ValueError, TypeError)` + `logger.exception`, linha atual `compute.py:39-43`). Texto original: - **VÁLIDO**: o `except Exception` é (a) a mecânica de fallback intencional (kernel→Python), (b) isolamento de canal suplementar/canário cuja falha não altera o
 - [ ] **[CRITICAL]** `kernel_hooks/compute.py:52` (AUDIT_CRITICAL_KILO_1C.md) — | kernel_hooks/compute.py:52 | `omnimind_kernel_compute.compute_maat_balance(...)` — Ma'at balance via kernel Rust | **VÁLIDO** | Fallback Python idêntico nas l
 - [ ] **[CRITICAL]** `kernel_hooks/compute.py:92` (AUDIT_CRITICAL_KILO_1C.md) — | kernel_hooks/compute.py:92 | `omnimind_kernel_compute.calculate_shadow_phi(...)` — Shadow Phi via kernel Rust | **VÁLIDO** | Fallback Python na linha 94 (`log
 - [ ] **[HIGH]** `_.py` (AUDIT_HIGH_KILO_1B.md) — | 31-36 | 12,19,26,33,40,47 | unlogged-broad-except | **ACEITÁVEL** | Seis blocos `try: import omnimind_* except Exception: *_AVAILABLE = False`. Padrão canônic

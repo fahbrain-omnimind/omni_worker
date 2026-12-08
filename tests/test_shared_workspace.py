@@ -54,6 +54,19 @@ def test_write_through_to_sqlite(tmp_path):
     assert "soma.probe" in store.latest_per_topic()
 
 
+def test_ts_coercion_mixed_types():
+    """ISO-8601 / garbage ts must persist as epoch float (mixed-type bug)."""
+    evt = bus.publish("soma.probe", {"cpu": 1}, ts="2026-12-08T09:38:53.098969+00:00")
+    assert isinstance(evt["ts"], float) and evt["ts"] > 1_700_000_000
+    store.put("2026-12-08T10:00:00+00:00", "soma.probe", {"cpu": 2})
+    store.put("not-a-date", "soma.probe", {"cpu": 3})
+    store.put(None, "soma.probe", {"cpu": 4})
+    rows = store.history("soma.probe", 10)
+    assert all(isinstance(r["ts"], float) for r in rows)
+    assert store.coerce_ts(1796728089.5) == 1796728089.5
+    assert store.coerce_ts(True) > 1_700_000_000  # bool is not a timestamp
+
+
 def test_prune_retention():
     store.put(1.0, "soul.phi", {"v": 0})
     store.put(2.0, "soul.phi", {"v": 1})
