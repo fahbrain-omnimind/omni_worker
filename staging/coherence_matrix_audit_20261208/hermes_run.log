@@ -1,0 +1,45 @@
+Relatório gerado e verificado. Resumo do que foi encontrado:
+
+---
+
+## RESUMO — Auditoria de Coerência (2026-12-08)
+
+**Arquivo:** `staging/coherence_matrix_audit_20261208/HERMES_RESULT.md`
+
+### Achados principais
+
+**1. A "coerência" mede duas coisas diferentes:**
+- `coherence_now` (kernel.metastability): **SOMÁTICA** — dispersão de pressão de hardware (cpu, mem, vram, temperatura). É uma métrica de recurso, não de malha.
+- `kuramoto_r_triad` (kernel.sovereign_kuramoto): **MALHA** — parâmetro de ordem de fase R∈[0,1]. R≈0.97 (alta sincronia).
+- `phi_meta.integration` (kernel.phi_meta): **INFORMACIONAL** — MI pairwise de flags de subsistema. Media≈0.004 (próximo zero).
+
+**2. Matriz de correlação (n=72 ciclos, Spearman):**
+- `coherence_now × kuramoto_r_triad: r=+0.463` — moderada positiva (pressão e fase co-variam)
+- `coherence_now × phi_meta_integration: r=-0.080` — nenhuma
+- `coherence_now × synergy_proxy: r=+0.000` — nenhuma
+- `kuramoto_r_pair × kuramoto_r_triad: r=+0.959` — quase idênticos
+
+**3. Gate de ignição:**
+- Usa `coherence_now` (somática) com limiar 0.5
+- Actual `coherence_now`: 0.31–0.43 (abaixo do limiar)
+- `synergy_proxy` (intencionalmente GWT-lite) está **zero em 500/500 ignition events** — broken
+- Veredito: regime real (VRAM pressionado) + métrica informacional quebrada
+
+**4. Campos saturados/determinísticos:**
+- `synergy_proxy` → sempre 0 em ignição
+- `phi_meta.integration` → média 0.004 (max 0.013)
+- `feedback_meaning_score` → constante 0.7887
+- `feedback_arousal` → constante ≈0.984
+- `kuramoto_r_pair/r_triad` → near-constant
+- `vram_ratio` → constante 0.838
+- `distinct_prefixes` → saturado em 5 (97% dos ciclos)
+
+**5. Neutrosophic triples:**
+- Fórmula SVNS correta (T+I+F não soma 1, normalize é clamp)
+- **NÃO PERSISTIDO no DB**: T, I, F = None em todos os records
+- F=0 permanente: válido em SVNS, mas não se pode distinguir regime de defeito sem acesso ao Rust crate
+
+**6. Ciclo não-fechado:**
+- `feedback.loop.pred_err` e `meaning_score` não alimentam coerência
+- `agency.desire` e `lack_graph` não alimentam coerência  
+- Coerência somática medida mas não consumida por decisões de malha
