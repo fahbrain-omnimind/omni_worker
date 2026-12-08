@@ -230,3 +230,17 @@ def test_quantum_zz_from_real_qpu_pack(tmp_path):
         os.environ.pop("OMNI_QUANTUM_PACK", None)
         lack_bridge._quantum_real_zz_stream.cache_clear()
         lack_bridge._ZZ_OFFSET = 0
+
+
+def test_nucleus_phases_from_kuramoto_seats():
+    """Fases reais do Kuramoto soberano modulam pair_phase por núcleo."""
+    tel = telemetry_from_bundle({
+        "sovereign_kuramoto": {"initial_phases": [0.1, 0.2, 0.3, 0.4, 0.5,
+                                                  0.6, 0.7, 0.8, 0.9, 1.0]}
+    })
+    assert tel.nucleus_phases == {
+        "freud": 0.5, "ferenczi": 0.2, "klein": 0.8, "winnicott": 0.7,
+        "lacan": 0.4, "groddeck": 0.1, "dolto": 0.9, "nasio": 0.6,
+    }
+    tel2 = telemetry_from_bundle({"sovereign_kuramoto": {}})
+    assert tel2.nucleus_phases is None

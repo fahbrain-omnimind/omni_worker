@@ -157,6 +157,31 @@ def _live_brain_activations() -> list[dict[str, Any]]:
     return out
 
 
+def _borromean_ref() -> dict[str, float] | None:
+    """Referência real do nó borromeano (QPU IBM, i5) — âncora de leitura."""
+    from pathlib import Path
+    path = Path(os.getenv("OMNI_QUANTUM_PACK", "reference/quantum_real_pack.npz"))
+    if not path.is_file():
+        return None
+    try:
+        import numpy as np
+
+        z = np.load(path, allow_pickle=False)
+        b = z.get("ibm_borromean_rsi")
+        if b is None or not len(b):
+            return None
+        return {
+            "parity_R_mean": round(float(b[:, 0].mean()), 4),
+            "parity_S_mean": round(float(b[:, 1].mean()), 4),
+            "parity_I_mean": round(float(b[:, 2].mean()), 4),
+            "c3_mean": round(float(b[:, 3].mean()), 4),
+            "n_runs": int(b.shape[0]),
+            "source": "ibm_real QPU (i5 pack)",
+        }
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def _couple_sinthome(td: dict[str, Any], bundle: dict[str, Any]) -> None:
     """Acopla sinthome a omega (teleologia) + psi (produção psíquica).
 
@@ -189,12 +214,18 @@ def _couple_sinthome(td: dict[str, Any], bundle: dict[str, Any]) -> None:
     wsum = sum(w for w, _ in parts)
     coupled = sum(w * v for w, v in parts) / wsum
     houses["sinthome"] = round(max(0.0, min(1.0, coupled)), 4)
-    td["sinthome_detail"] = {
+    detail = {
         "base": round(float(base), 4),
         "omega": round(om, 4) if om is not None else None,
         "psi": round(ps, 4) if ps is not None else None,
         "formula": "clip01((0.5*base + 0.3*omega + 0.2*psi)/w_present) [DERIVADO]",
     }
+    ref = _borromean_ref()
+    if ref:
+        # âncora [DADO i5]: C3 tripartite real ~0.34 << paridades ~0.8 —
+        # lembrar que coerência de fase ≠ entrelaçamento borromeano
+        detail["borromean_ref"] = ref
+    td["sinthome_detail"] = detail
 
 
 def _per_model_mps() -> dict[str, dict[str, Any]]:

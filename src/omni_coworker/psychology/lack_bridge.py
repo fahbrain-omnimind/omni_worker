@@ -240,6 +240,30 @@ def observables_from_bundle(bundle: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+# Sede freud10d de cada núcleo (ordem canônica state_10d/initial_phases:
+# phi psi omega theta upsilon xi zeta eta kappa lambda) — fases reais do
+# Kuramoto soberano modulam pair_phase no resolver [DERIVADO documentado].
+NUCLEUS_PHASE_SEAT: dict[str, int] = {
+    "freud": 4,      # upsilon — inconsciente/repressão topográfica
+    "ferenczi": 1,   # psi — memória cindida (trauma)
+    "klein": 7,      # eta — superego perseguidor (cisão do objeto)
+    "winnicott": 6,  # zeta — ego (self verdadeiro/falso)
+    "lacan": 3,      # theta — pré-consciente (divisão $ significante)
+    "groddeck": 0,   # phi — percepção (sintoma somático)
+    "dolto": 8,      # kappa — transferência (imagem do corpo na relação)
+    "nasio": 5,      # xi — pulsão (dor/ruptura pulsional)
+}
+
+
+def _nucleus_phases(kura: dict[str, Any]) -> dict[str, float] | None:
+    phases = kura.get("initial_phases")
+    if not isinstance(phases, list) or not phases:
+        return None
+    out = {name: float(phases[i]) for name, i in NUCLEUS_PHASE_SEAT.items()
+           if i < len(phases) and isinstance(phases[i], (int, float))}
+    return out or None
+
+
 def _dendritic_fields(bundle: dict[str, Any]) -> dict[str, Any]:
     """Campos morfológicos: seção `dendritic` direta; fallback = média sobre
     modelos em body_vector.dendritic_morphology (mesma origem, per-model)."""
@@ -277,6 +301,7 @@ def telemetry_from_bundle(bundle: dict[str, Any]) -> BioNeuroTelemetry:
             "contract_drift": dend.get("contract_drift"),
             "kuramoto_r": kura.get("kuramoto_r_pair"),
             "freud10d_kuramoto_triad": kura.get("kuramoto_r_triad"),
+            "nucleus_phases": _nucleus_phases(kura),
             "allen_ri_gain": _allen_ri_gain(),
             # payload explícito > stream QPU real (pack) > ruído LHC real
             "quantum_zz": (bundle.get("quantum_zz")
