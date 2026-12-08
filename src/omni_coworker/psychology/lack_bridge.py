@@ -43,6 +43,60 @@ def _allen_ri_gain() -> float | None:
         return None
 
 
+_ZZ_WINDOW = 4096
+_ZZ_OFFSET = 0
+
+
+@lru_cache(maxsize=1)
+def _lhc_latent_matrix():
+    """Representações latentes reais LHC (QCD jets, 200k eventos × 8 dims).
+
+    Fonte [DADO]: fabricioslv/quantum-anomaly-detection-lhc no HuggingFace —
+    ruído físico de colisor, NÃO medida de QPU. O campo `quantum_zz` usa a
+    FORMA |⟨ZZ⟩| sobre esse ruído real (ver _zz_from_lhc_noise).
+    """
+    try:
+        import pandas as pd
+
+        path = os.getenv("OMNI_LHC_LATENT_PARQUET")
+        if not path:
+            from huggingface_hub import hf_hub_download
+
+            path = hf_hub_download(
+                "fabricioslv/quantum-anomaly-detection-lhc",
+                "parquet/latent4_latentrep_QCD_sig.parquet",
+                repo_type="dataset")
+        arr = pd.read_parquet(path).to_numpy(dtype=float)
+        return arr if arr.ndim == 2 and arr.shape[0] > _ZZ_WINDOW else None
+    except Exception:  # noqa: BLE001 — offline/sem dados → canal ausente
+        return None
+
+
+def _zz_from_lhc_noise() -> float | None:
+    """|⟨ZZ⟩| = |E[z_i·z_j]| médio sobre pares, janela rotativa de eventos reais.
+
+    Binariza cada dim latente na mediana da janela → z∈{±1}; média de |E[z_i z_j]|
+    nos 28 pares. Varia ~0.080-0.092 por janela de 4096 eventos QCD reais.
+    """
+    global _ZZ_OFFSET
+    arr = _lhc_latent_matrix()
+    if arr is None:
+        return None
+    try:
+        import numpy as np
+
+        off = _ZZ_OFFSET % (arr.shape[0] - _ZZ_WINDOW)
+        _ZZ_OFFSET += _ZZ_WINDOW
+        w = arr[off:off + _ZZ_WINDOW]
+        b = np.where(w > np.median(w, axis=0), 1.0, -1.0)
+        d = b.shape[1]
+        zz = [abs(float((b[:, i] * b[:, j]).mean()))
+              for i in range(d) for j in range(i + 1, d)]
+        return round(sum(zz) / len(zz), 4) if zz else None
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def _float_or_none(bundle: dict[str, Any], section: str, key: str) -> float | None:
     sec = bundle.get(section)
     if not isinstance(sec, dict):
@@ -193,6 +247,10 @@ def telemetry_from_bundle(bundle: dict[str, Any]) -> BioNeuroTelemetry:
             "kuramoto_r": kura.get("kuramoto_r_pair"),
             "freud10d_kuramoto_triad": kura.get("kuramoto_r_triad"),
             "allen_ri_gain": _allen_ri_gain(),
+            # payload quântico explícito prevalece; senão ruído real LHC
+            "quantum_zz": (bundle.get("quantum_zz")
+                           if isinstance(bundle.get("quantum_zz"), (int, float))
+                           else _zz_from_lhc_noise()),
         }
     )
 

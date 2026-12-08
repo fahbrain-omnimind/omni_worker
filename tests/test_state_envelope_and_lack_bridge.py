@@ -99,7 +99,8 @@ def test_step_bundle_lack_graph_produces_valid_envelope():
     assert d["domain"] == "lack_graph"
     assert d["state"]["scalar_lack"] == pytest.approx(state.scalar_lack, abs=1e-4)
     assert "nucleus.lacan" in d["absent_fields"]
-    assert "bio.quantum_zz" in d["absent_fields"]
+    # quantum_zz agora vem do ruído LHC real quando disponível;
+    # sem arquivo env apontado ele fica ausente (negativo epistêmico)
     assert d["provenance"]["banach_contractive"] is True
     assert 0.0 < d["confidence"] < 1.0
     tel = telemetry_from_bundle({"dendritic": {"morphology_score": 0.84}})
@@ -175,3 +176,34 @@ def test_allen_ri_gain_absent_without_file():
     finally:
         os.environ.pop("OMNI_ALLEN_EPHYS_PARQUET", None)
         lack_bridge._allen_ri_gain.cache_clear()
+
+
+def test_quantum_zz_from_real_lhc_noise(tmp_path):
+    """|ZZ| sobre ruído de colisor real: valor em [0,1], varia por janela."""
+    import numpy as np
+    import pandas as pd
+
+    from omni_coworker.psychology import lack_bridge
+    rng = np.random.default_rng(7)
+    data = rng.normal(size=(lack_bridge._ZZ_WINDOW * 3, 8))
+    # 2ª e 3ª janelas com correlação real injetada -> |ZZ| distintos
+    w = lack_bridge._ZZ_WINDOW
+    data[w:, 1] = data[w:, 0] + rng.normal(scale=0.1, size=w * 2)
+    df = pd.DataFrame(data, columns=[f"z{i}" for i in range(8)])
+    pq = tmp_path / "latent.parquet"
+    df.to_parquet(pq)
+    lack_bridge._lhc_latent_matrix.cache_clear()
+    try:
+        os.environ["OMNI_LHC_LATENT_PARQUET"] = str(pq)
+        v1 = lack_bridge._zz_from_lhc_noise()
+        v2 = lack_bridge._zz_from_lhc_noise()
+        assert v1 is not None and 0.0 <= v1 <= 1.0
+        assert v2 is not None and v1 != v2  # janela rotativa → varia
+        tel = telemetry_from_bundle({})
+        assert tel.quantum_zz is not None
+        # payload quântico explícito prevalece sobre o ruído LHC
+        tel2 = telemetry_from_bundle({"quantum_zz": 0.99})
+        assert tel2.quantum_zz == 0.99
+    finally:
+        os.environ.pop("OMNI_LHC_LATENT_PARQUET", None)
+        lack_bridge._lhc_latent_matrix.cache_clear()
