@@ -171,6 +171,7 @@ def main() -> int:
     ap.add_argument("--out-dir", default="/content/private_music_study/unified_battery_results")
     ap.add_argument("--alpha", type=float, default=0.008)
     ap.add_argument("--max-tokens", type=int, default=512)
+    ap.add_argument("--timeout", type=int, default=600)
     args = ap.parse_args()
 
     out_dir = Path(args.out_dir)
@@ -220,13 +221,21 @@ def main() -> int:
                 if f"{tid}::{pid}" in done_keys:
                     continue
                 t0 = time.time()
-                resp = _http_json(f"{args.url}/v1/chat/completions", {
-                    "messages": [{"role": "user", "content": prompt}],
-                    "max_tokens": args.max_tokens,
-                    "temperature": 0.2,
-                    "mode": f"unified_{tid}",
-                    "task": pid,
-                })
+                try:
+                    resp = _http_json(
+                        f"{args.url}/v1/chat/completions",
+                        {
+                            "messages": [{"role": "user", "content": prompt}],
+                            "max_tokens": args.max_tokens,
+                            "temperature": 0.2,
+                            "mode": f"unified_{tid}",
+                            "task": pid,
+                        },
+                        timeout=args.timeout,
+                    )
+                except Exception as exc:
+                    print(f"[ERR] {tid}::{pid}: {exc}", flush=True)
+                    continue
                 dt = round(time.time() - t0, 2)
                 text = resp["choices"][0]["message"]["content"]
                 telem = resp.get("telemetry") or {}
