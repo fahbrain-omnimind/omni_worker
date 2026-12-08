@@ -13,8 +13,10 @@ from .desire_engine import (
     DesireEngine,
     get_desire_engine,
 )
+from .lack_bridge import observables_from_bundle, step_bundle_lack_graph, telemetry_from_bundle
 from .lack_graph import DimensionalLackGraph, LackGraphState
 from .scars import TraumaIntegration, get_scars
+from .state_envelope import SCHEMA_V1, StateEnvelope, wrap_lack_graph_state
 
 __all__ = [
     "BioNeuroTelemetry",
@@ -25,9 +27,15 @@ __all__ = [
     "DesireEngine",
     "DimensionalLackGraph",
     "LackGraphState",
+    "SCHEMA_V1",
     "SchmittHysteresisGate",
+    "StateEnvelope",
     "TraumaIntegration",
     "get_desire_engine",
     "get_scars",
+    "observables_from_bundle",
     "parse_quantum_zz_correlation",
+    "step_bundle_lack_graph",
+    "telemetry_from_bundle",
+    "wrap_lack_graph_state",
 ]
