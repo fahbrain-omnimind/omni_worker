@@ -25,6 +25,86 @@ from typing import Any
 
 logger = logging.getLogger(__name__)
 
+BODY_VECTOR_CONTRACT_VERSION = "body_vector.v1"
+DODECATIAD_AXIS_FAMILY = "transcendent_dodecatiad/D12+D13+D15+D27+Q19"
+TRANSCENDENT_SECTOR_MAP_VERSION = "transcendent_houses_v1"
+TRANSCENDENT_SECTOR_MAP_V1 = (
+    "phi", "psi", "sigma", "epsilon", "lambda", "ax", "c_plit", "aleph",
+    "maat", "omega", "gamma", "zeta", "sinthome", "isfet", "rekh", "seshet",
+)
+BODY_VECTOR_PRODUCER = "omni_worker.agency.body_vector"
+RUST_DODECATIAD_PRODUCER = "omnimind_kernel_compute.compute_transcendent_dodecatiad"
+UNAVAILABLE_DODECATIAD_PRODUCER = "omni_worker.agency.body_vector:unavailable_dodecatiad"
+DIMENSIONLESS_SCALE = "dimensionless normalized scores unless units override"
+
+BODY_VECTOR_UNITS = {
+    "chassis.cpu_load_frac": "load fraction (may exceed 1)",
+    "chassis.gpu_util": "fraction[0,1]",
+    "chassis.mem_used_frac": "fraction[0,1]",
+    "chassis.vram_used_frac": "fraction[0,1]",
+    "chassis.temp_celsius": "degC",
+    "chassis.psi_cpu": "percent",
+    "chassis.psi_io": "percent",
+    "chassis.psi_mem": "percent",
+    "chassis.swap_total_gb": "GiB",
+    "dodecatiad.phi_coupled_nats": "nats",
+    "dodecatiad.vectors": "dimensionless",
+    "dodecatiad.houses": "dimensionless",
+    "per_model_mps.chi_eff_mean": "effective bond dimension (dimensionless)",
+    "per_model_mps.pr_traj": "participation ratio (dimensionless)",
+    "per_model_mps.svd_entropy_mean": "nats",
+    "per_model_mps.contract_drift": "dimensionless",
+}
+DODECATIAD_UNITS = {
+    "phi_coupled_nats": "nats",
+    "phi_norm": "dimensionless",
+    "d12_vec": "dimensionless",
+    "d13_vec": "dimensionless",
+    "d15_vec": "dimensionless",
+    "d27_vec": "dimensionless",
+    "q19_vec": "dimensionless",
+    "svns_T": "dimensionless",
+    "svns_I": "dimensionless",
+    "svns_F": "dimensionless",
+    "eta_furo": "dimensionless",
+    "cross_version_discordance": "dimensionless",
+    "negative_structuredness": "dimensionless",
+    "houses": "dimensionless",
+}
+
+
+def _body_vector_contract() -> dict[str, Any]:
+    return {
+        "contract_version": BODY_VECTOR_CONTRACT_VERSION,
+        "axis_family": DODECATIAD_AXIS_FAMILY,
+        "sector_map_version": TRANSCENDENT_SECTOR_MAP_VERSION,
+        "sector_map": list(TRANSCENDENT_SECTOR_MAP_V1),
+        "units": dict(BODY_VECTOR_UNITS),
+        "scale": DIMENSIONLESS_SCALE,
+        "producer": BODY_VECTOR_PRODUCER,
+    }
+
+
+def _dodecatiad_contract(producer: str) -> dict[str, Any]:
+    return {
+        "axis_family": DODECATIAD_AXIS_FAMILY,
+        "sector_map_version": TRANSCENDENT_SECTOR_MAP_VERSION,
+        "sector_map": list(TRANSCENDENT_SECTOR_MAP_V1),
+        "units": dict(DODECATIAD_UNITS),
+        "scale": DIMENSIONLESS_SCALE,
+        "producer": producer,
+    }
+
+
+def _validate_sector_map(td: dict[str, Any]) -> None:
+    houses = td.get("houses")
+    if isinstance(houses, dict) and tuple(houses.keys()) != TRANSCENDENT_SECTOR_MAP_V1:
+        logger.warning(
+            "transcendent dodecatiad sector map mismatch: expected=%s actual=%s",
+            TRANSCENDENT_SECTOR_MAP_V1, tuple(houses.keys()),
+        )
+
+
 _ACTIVATIONS_LOG = Path(os.getenv(
     "ERIKA_ACTIVATIONS_LOG",
     "data/monitor/erika_torch_activations.jsonl",
@@ -71,7 +151,8 @@ def _live_brain_activations() -> list[dict[str, Any]]:
                 rows = r.json()
                 if isinstance(rows, list):
                     out.extend(x for x in rows if isinstance(x, dict))
-        except Exception:  # noqa: BLE001
+        except Exception:
+            logger.debug("live brain activations read failed", exc_info=True)
             continue
     return out
 
@@ -94,7 +175,7 @@ def current_body_vector(bundle: dict | None = None) -> dict[str, Any]:
     """Assemble the live body vector (chassis + Dodecatíade + dendritic)."""
     b = bundle or {}
     chassis: dict[str, Any] = {}
-    td: dict[str, Any] = {}
+    td: dict[str, Any] = _dodecatiad_contract(UNAVAILABLE_DODECATIAD_PRODUCER)
     try:
         import omnimind_kernel_compute as kc
 
@@ -104,7 +185,7 @@ def current_body_vector(bundle: dict | None = None) -> dict[str, Any]:
         mps = _mps_fields(last)
         phi_star = float((b.get("phi_iit") or {}).get("phi")
                          or (b.get("soul") or {}).get("phi") or 0.0)
-        td = dict(kc.compute_transcendent_dodecatiad(
+        raw_td = dict(kc.compute_transcendent_dodecatiad(
             phi_star,
             float(mps.get("pr_traj", 0.0) or 0.0),
             float(mps.get("chi_eff_mean", 0.0) or 0.0),
@@ -114,7 +195,10 @@ def current_body_vector(bundle: dict | None = None) -> dict[str, Any]:
             float(chassis.get("vram_used_frac", 0.0) or 0.0),
             float(chassis.get("temp_celsius", 0.0) or 0.0),
         ))
+        td = raw_td
+        td.update(_dodecatiad_contract(RUST_DODECATIAD_PRODUCER))
         td["chassis"] = chassis
+        _validate_sector_map(td)
     except Exception:
         logger.warning("body_vector kernel read failed", exc_info=True)
 
@@ -128,6 +212,7 @@ def current_body_vector(bundle: dict | None = None) -> dict[str, Any]:
 
     return {
         "ts": time.time(),
+        **_body_vector_contract(),
         "chassis": chassis,
         "dodecatiad": td,
         "dendritic_morphology": dendritic,

@@ -27,6 +27,7 @@ separa orquestração, arquitetura e princípios (analogia marcada).
 
 from __future__ import annotations
 
+import hashlib
 import os
 from typing import Any
 
@@ -36,6 +37,25 @@ from .schema import ModuleState
 
 DIM = 64
 GAMMA = 0.85
+QUALIA_PROJECTION_SEED = 20261208
+QUALIA_PROJECTION_VERSION = "qualia_projection.v1"
+
+
+def qualia_projection_matrix(
+    seed: int = QUALIA_PROJECTION_SEED,
+    version: str = QUALIA_PROJECTION_VERSION,
+) -> np.ndarray:
+    """Frozen qualia projection indexed by explicit seed + contract version."""
+    digest = hashlib.sha256(f"{version}:{seed}".encode()).digest()
+    seed_u64 = int.from_bytes(digest[:8], "little", signed=False)
+    rng = np.random.default_rng(seed_u64)
+    return rng.normal(0, 1.0 / np.sqrt(DIM + 12), size=(DIM, DIM + 12))
+
+
+_W_QUALIA = qualia_projection_matrix()
+QUALIA_PROJECTION_SHA256 = hashlib.sha256(
+    np.ascontiguousarray(_W_QUALIA, dtype="<f8").tobytes()
+).hexdigest()[:16]
 
 
 def _bucket(vals: list[float], n: int) -> np.ndarray:
@@ -93,7 +113,6 @@ def sensory_input(ctx: dict[str, Any]) -> ModuleState:
 def qualia(ctx: dict[str, Any], x: np.ndarray) -> ModuleState:
     """Affective anchoring: q = tanh(W_q·[x; affect; soul])."""
     bundle = ctx.get("bundle") or {}
-    rng = ctx["rng"]
     affect = bundle.get("affect") or {}
     avals = [v for r in ("analyst", "executor")
              for k in ("attention_entropy_mean", "hidden_norm_mean")
@@ -102,14 +121,16 @@ def qualia(ctx: dict[str, Any], x: np.ndarray) -> ModuleState:
     svec = np.array([soul.get("phi") or 0.0, soul.get("psi") or 0.0,
                      soul.get("sigma") or 0.0, soul.get("epsilon") or 0.0])
     avec = _bucket(avals, 8)
-    W = rng.normal(0, 1.0 / np.sqrt(DIM + 12), size=(DIM, DIM + 12))
-    q = np.tanh(W @ np.concatenate([x, avec, svec]))
+    q = np.tanh(_W_QUALIA @ np.concatenate([x, avec, svec]))
     arousal = float(np.clip(np.linalg.norm(q) / np.sqrt(DIM), 0, 1))
     valence = float(np.clip(np.mean(np.tanh(svec - 0.5)) * 0.5 +
                             np.mean(q) * 0.5, -1, 1))
     return ModuleState("qualia", embedding=[round(float(v), 6) for v in q],
                        metadata={"valence": round(valence, 4),
-                                 "arousal": round(arousal, 4)})
+                                 "arousal": round(arousal, 4),
+                                 "projection_seed": QUALIA_PROJECTION_SEED,
+                                 "projection_version": QUALIA_PROJECTION_VERSION,
+                                 "projection_sha256": QUALIA_PROJECTION_SHA256})
 
 
 _W_NARRATIVE = np.random.default_rng(20261102).normal(

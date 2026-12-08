@@ -27,6 +27,7 @@ pt-BR: Φ-meta por ciclo — entropia/MI/MIP sobre flags de subsistemas.
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from typing import Any
 
 WINDOW = 40          # estados na janela de análise
@@ -147,6 +148,22 @@ def _entropy_tuples(sigs: tuple[tuple[bool, ...], ...]) -> float:
     return -sum((c / n) * math.log2(c / n) for c in counts.values())
 
 
+def _pairwise_mi(series_a: Sequence[bool], series_b: Sequence[bool]) -> float:
+    """Mutual information between two binary element series (bits).
+
+    The joint entropy must be the entropy of the pair `(a, b)`, not the
+    entropy of the whole system vector: using H(system) here undercounts
+    pair MI whenever any third element carries entropy.
+    """
+    pairs = tuple((bool(a), bool(b)) for a, b in zip(series_a, series_b))
+    if len(pairs) < 2:
+        return 0.0
+    ha = _entropy_tuples(tuple((a,) for a, _ in pairs))
+    hb = _entropy_tuples(tuple((b,) for _, b in pairs))
+    hab = _entropy_tuples(pairs)
+    return max(0.0, ha + hb - hab)
+
+
 _MIP_CACHE: dict[tuple[tuple[str, ...], tuple[tuple[bool, ...], ...]], tuple[float, list, list]] = {}
 _MIP_CACHE_MAX = 64
 
@@ -207,14 +224,9 @@ def update(bundle: dict[str, Any]) -> dict[str, Any]:
     # integration: mean pairwise MI over adjacent element pairs
     elems = sorted(states[0]) if states else []
     if len(elems) > 1:
-        sigs = tuple(tuple(bool(s[e]) for e in elems) for s in states)
-        h_sys_mi = _entropy_tuples(sigs)
-        mis = []
-        for i in range(len(elems)):
-            for j in range(i + 1, len(elems)):
-                hi = _entropy_tuples(tuple((row[i],) for row in sigs))
-                hj = _entropy_tuples(tuple((row[j],) for row in sigs))
-                mis.append(max(0.0, hi + hj - h_sys_mi))
+        series = {e: [bool(s[e]) for s in states] for e in elems}
+        mis = [_pairwise_mi(series[a], series[b])
+               for i, a in enumerate(elems) for b in elems[i + 1:]]
     else:
         mis = [0.0]
     keys = sorted(states[0]) if states else []

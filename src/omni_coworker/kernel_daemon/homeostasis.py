@@ -31,10 +31,13 @@ pelo kernel_daemon; publica kernel.homeostasis na malha.
 
 from __future__ import annotations
 
+import logging
 import time
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 
 class ResourceState(str, Enum):
@@ -100,6 +103,41 @@ class ResourceMetrics:
                 "state": self.get_host_state().value}
 
 
+def _parse_resource_state(value: Any) -> ResourceState | None:
+    if isinstance(value, ResourceState):
+        return value
+    try:
+        return ResourceState(str(value).lower())
+    except (TypeError, ValueError):
+        return None
+
+
+def _gpu_throttle_payload(gpu_state: ResourceState) -> dict[str, Any]:
+    """GPU actuation contract: recommendation only, never hidden actuation.
+
+    Homeostasis deliberately does not sedate or evict GPU work by itself;
+    the swap scheduler/executor controls actuation. Keeping `actual` explicit
+    prevents consumers from mistaking this telemetry for an active throttle.
+    """
+    if gpu_state == ResourceState.EMERGENCY:
+        recommendation = "pause_or_evict_gpu_executor"
+    elif gpu_state == ResourceState.CRITICAL:
+        recommendation = "reduce_gpu_executor_load"
+    elif gpu_state == ResourceState.WARNING:
+        recommendation = "watch_gpu_pressure"
+    else:
+        recommendation = "none"
+    return {
+        "recommended": gpu_state in (
+            ResourceState.WARNING, ResourceState.CRITICAL,
+            ResourceState.EMERGENCY),
+        "recommendation": recommendation,
+        "actual": False,
+        "actuator": "swap_scheduler",
+        "producer": "kernel_daemon.homeostasis",
+    }
+
+
 class HomeostaticController:
     """State machine; the kernel daemon drives the cadence."""
 
@@ -136,7 +174,26 @@ class HomeostaticController:
             vram_percent=(used / total * 100.0) if total else 0.0,
         )
 
-    def regulate(self, soma: dict[str, Any]) -> dict[str, Any]:
+    @staticmethod
+    def _rust_homeostasis_state(metrics: ResourceMetrics) -> dict[str, Any] | None:
+        """Optional Rust state adapter; None when the extension lacks the API."""
+        try:
+            import omnimind_kernel_compute as kc
+        except Exception:  # noqa: BLE001
+            return None
+        fn = getattr(kc, "compute_homeostasis", None)
+        if not callable(fn):
+            return None
+        try:
+            out = fn(metrics.to_dict())
+        except Exception:
+            logger.warning("rust homeostasis compute failed; using python fallback",
+                           exc_info=True)
+            return None
+        return out if isinstance(out, dict) else None
+
+    def regulate(self, soma: dict[str, Any],
+                 rust_state: dict[str, Any] | None = None) -> dict[str, Any]:
         """One regulation step; returns action dict for the daemon."""
         m = self.metrics_from_soma(soma or {})
         self._metrics = m
@@ -144,6 +201,15 @@ class HomeostaticController:
         self._history = self._history[-100:]
         state = m.get_host_state()
         gpu_state = m.get_gpu_state()
+        compute_backend = "python_fallback"
+        rust = rust_state if rust_state is not None else self._rust_homeostasis_state(m)
+        if rust:
+            rust_host = _parse_resource_state(rust.get("host_state") or rust.get("state"))
+            rust_gpu = _parse_resource_state(rust.get("gpu_state"))
+            if rust_host is not None or rust_gpu is not None:
+                state = rust_host or state
+                gpu_state = rust_gpu or gpu_state
+                compute_backend = "rust"
         action = "monitor"
         sublimated = False
 
@@ -172,11 +238,21 @@ class HomeostaticController:
                "gpu_pressure": gpu_state in (
                    ResourceState.WARNING, ResourceState.CRITICAL,
                    ResourceState.EMERGENCY),
+               "gpu_throttle": _gpu_throttle_payload(gpu_state),
+               "throttle_recommendation": action in (
+                   "reduce_load", "emergency_throttle"),
+               "throttle_actual": self._throttled,
+               "compute_backend": compute_backend,
                "action": action, "state_changed": changed,
                "sublimated": sublimated}
         self._regulation_history.append(rec)
         self._regulation_history = self._regulation_history[-200:]
         return {**rec, "metrics": m.to_dict(), "throttled": self._throttled}
+
+    def compute(self, soma: dict[str, Any],
+                rust_state: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Compatibility alias for callers that use compute() nomenclature."""
+        return self.regulate(soma, rust_state=rust_state)
 
     def should_execute_task(self, priority: TaskPriority) -> bool:
         if not self._metrics:
