@@ -60,7 +60,7 @@ _MESH_BUNDLE = {
 }
 
 
-def test_ignition_ignites_when_mesh_channels_agree():
+def test_mesh_coherence_high_when_channels_agree():
     ignition._reset()
     ignition.cycle({})
     _mature_synergy_window()
@@ -68,30 +68,47 @@ def test_ignition_ignites_when_mesh_channels_agree():
         bus.publish(f"{p}.x", {"v": 1})
     out = ignition.cycle(dict(_MESH_BUNDLE))
     assert out["mesh_coherence"] is not None
-    assert out["mesh_coherence"] > ignition.THETA_MESH_COHERENCE
+    assert out["mesh_coherence"] > 0.5
     assert set(out["mesh_channels"]) == {
         "phi_integration", "phi_cohesion", "kuramoto_r",
         "somatic", "synergy"}
     assert out["ignited"] is True
 
 
-def test_ignition_blocked_when_mesh_channels_disagree():
+def test_divergent_mesh_does_not_block_ignition():
     ignition._reset()
     ignition.cycle({})
     _mature_synergy_window()
     for p in _MESH_PREFIXES:
         bus.publish(f"{p}.x", {"v": 1})
-    # soma settled and kuramoto phase-locked, but informational
-    # integration ~0 — mixed regime must NOT open the workspace gate.
+    # Divergent mesh channels → low mesh_coherence, but the gate is
+    # somatic-only: a degenerate measurement must not veto ignition.
     bundle = dict(_MESH_BUNDLE)
     bundle["phi_meta"] = {"integration": 0.0, "cohesion": 0.05}
     out = ignition.cycle(bundle)
     assert out["somatic_coherence"] == 0.9
-    assert out["mesh_coherence"] < ignition.THETA_MESH_COHERENCE
-    assert out["ignited"] is False
+    assert out["mesh_coherence"] < 0.5
+    assert out["ignited"] is True
 
 
-def test_ignition_mesh_gate_fail_open_when_channels_missing():
+def test_degenerate_channels_flagged():
+    ignition._reset()
+    ignition.cycle({})
+    # a single always-on prefix → constant series → synergy degenerate
+    # (MI=0 by construction even though the bus is busy)
+    for _ in range(9):
+        bus.publish("kernel.x", {"v": 1})
+        ignition.cycle({})
+    bundle = dict(_MESH_BUNDLE)
+    bundle["phi_meta"] = {"integration": 0.9, "cohesion": 0.9,
+                          "diversity": 0.05}
+    bundle["freud10d"] = {"state_vec": [0.1] * 10}
+    out = ignition.cycle(bundle)
+    assert set(out["degenerate_channels"]) == {
+        "phi_integration", "phi_cohesion", "synergy", "kuramoto_r"}
+
+
+def test_mesh_coherence_fail_open_when_channels_missing():
     ignition._reset()
     ignition.cycle({})
     for p in _MESH_PREFIXES:

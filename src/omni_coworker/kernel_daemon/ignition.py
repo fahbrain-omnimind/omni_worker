@@ -14,9 +14,15 @@ bus and, once per kernel cycle, measures broadcast diversity:
 - `mesh_coherence` — cross-channel coherence (1 − 2·pstdev, same form
   as metastability) over the *informational* channels: phi_meta
   integration/cohesion, sovereign_kuramoto r_triad, synergy_proxy and
-  somatic coherence_now. Ignition requires the soma settled
-  (coherence_now > θ) AND the mesh agreeing (mesh_coherence > θ) —
-  hardware pressure alone no longer opens the workspace gate.
+  somatic coherence_now. Emitted for observability only — the 2026-12-08
+  audit showed most informational channels are *measurement-degenerate*
+  in this regime (phi_meta flags: 2 distinct states/40 cycles → MI=0 by
+  construction; prefix series constant → synergy=0 by construction;
+  near-constant state_vec → kuramoto r≈1 trivially), so a low
+  mesh_coherence reads "channels disagree" when it often reads
+  "channels degenerate". `degenerate_channels` lists which channels
+  are known-degenerate this cycle; until the metrics are fixed, the
+  ignition gate stays on the somatic channel only.
 - `scale` field per OW-MATH-001 scale_stack convention.
 
 Not consciousness, not Φ — a falsifiable broadcast-texture metric.
@@ -37,8 +43,7 @@ logger = logging.getLogger(__name__)
 WINDOW = 40                # cycles of prefix-activation history
 K_MIN_DISTINCT = 3         # minimum distinct sources for an ignition event
 THETA_COHERENCE = 0.5      # somatic channel-settle gate (metastability)
-THETA_MESH_COHERENCE = 0.5 # informational/mesh coherence gate
-MIN_MESH_CHANNELS = 3      # channels required before mesh gate applies
+MIN_MESH_CHANNELS = 3      # channels required before mesh_coherence is emitted
 
 _CYCLE_PREFIXES: set[str] = set()
 _HISTORY: deque = deque(maxlen=WINDOW)
@@ -115,6 +120,42 @@ def _channel_coherence(ch: dict[str, float]) -> float | None:
     return max(0.0, min(1.0, 1.0 - 2.0 * statistics.pstdev(list(ch.values()))))
 
 
+def _degenerate_channels(bundle: dict[str, Any],
+                         all_prefixes: list[str]) -> list[str]:
+    """Flag mesh channels that are measurement-degenerate this cycle.
+
+    Known degeneracy modes (2026-12-08 audit):
+    - phi_integration/phi_cohesion: binary element flags almost never
+      change (phi_meta.diversity < 0.3 → entropy ~0 → MI ~0 by
+      construction, not by absent integration).
+    - synergy: a prefix-activation series that is constant over the
+      window yields MI=0 by construction (busy mesh + constant prefix
+      reads identically to a dead one).
+    - kuramoto_r: near-constant freud10d state_vec → initial phases in a
+      narrow band → r≈1 trivially after the fixed 10-step solve.
+    """
+    out: list[str] = []
+    pm = bundle.get("phi_meta") or {}
+    diversity = pm.get("diversity")
+    if (isinstance(diversity, (int, float))
+            and not isinstance(diversity, bool) and diversity < 0.3):
+        out += ["phi_integration", "phi_cohesion"]
+    if len(all_prefixes) < 2:
+        out.append("synergy")
+    else:
+        series_active = sum(
+            1 for p in all_prefixes
+            if 0 < sum(int(p in win) for win in _HISTORY) < len(_HISTORY))
+        if series_active < 2:
+            out.append("synergy")
+    sv = (bundle.get("freud10d") or {}).get("state_vec")
+    if isinstance(sv, list) and len(sv) >= 10:
+        vals = [float(x) for x in sv[:10] if isinstance(x, (int, float))]
+        if len(vals) == 10 and statistics.pstdev(vals) < 0.05:
+            out.append("kuramoto_r")
+    return out
+
+
 def cycle(bundle: dict[str, Any]) -> dict[str, Any]:
     """One ignition/synergy measurement per kernel cycle."""
     _hook()
@@ -137,10 +178,9 @@ def cycle(bundle: dict[str, Any]) -> dict[str, Any]:
         somatic = _meta.get("coherence_now")
     mesh_ch = _mesh_channels(bundle, synergy, somatic)
     mesh_coherence = _channel_coherence(mesh_ch)
+    degenerate = _degenerate_channels(bundle, all_prefixes)
     ignited = (distinct >= K_MIN_DISTINCT
-               and (somatic is None or somatic > THETA_COHERENCE)
-               and (mesh_coherence is None
-                    or mesh_coherence > THETA_MESH_COHERENCE))
+               and (somatic is None or somatic > THETA_COHERENCE))
     return {
         "distinct_prefixes": distinct,
         "prefixes": sorted(prefixes),
@@ -151,6 +191,7 @@ def cycle(bundle: dict[str, Any]) -> dict[str, Any]:
         "mesh_coherence": (round(mesh_coherence, 4)
                            if mesh_coherence is not None else None),
         "mesh_channels": {k: round(v, 4) for k, v in mesh_ch.items()},
+        "degenerate_channels": degenerate,
         "ignited": bool(ignited),
         "window": len(_HISTORY),
         "scale": "prefix-count + bits [TXT/PRX]",
