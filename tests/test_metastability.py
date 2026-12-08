@@ -136,3 +136,35 @@ def test_missing_homeo_freezes_angst_not_resets():
     out = mt.cycle({"soma": {}, "homeostasis": {}, "duration_s": 1.0})
     assert out["angst"] == 3 and out["m_t"]["homeo_state"] is None
     mt._reset()
+
+
+def test_angst_tonic_never_zero_when_alive():
+    """Vida sem angústia não existe: tônico >0 com telemetria viva; None=flatline."""
+    from omni_coworker.kernel_daemon import metastability as mt
+    mt._reset()
+    out = mt.cycle(_bundle(homeo="optimal", cpu=5.0, psi=1.0))
+    assert out["angst"] == 0                     # run episódico zerado (saúde)
+    assert out["angst_tonic"] is not None
+    assert out["angst_tonic"] >= 0.03            # basal vital
+    mt._reset()
+    # pole saturado eleva o tônico
+    out2 = mt.cycle(_bundle(homeo="optimal", cpu=95.0, psi=90.0))
+    assert out2["angst_tonic"] > out["angst_tonic"]
+    mt._reset()
+    # sem nenhuma telemetria → flatline honesto
+    out3 = mt.cycle({"soma": {}, "duration_s": 1.0})
+    assert out3["angst_tonic"] is None
+    mt._reset()
+
+
+def test_angst_tonic_accumulates_run_term():
+    """Run degradado alimenta o tônico como termo, não como todo."""
+    from omni_coworker.kernel_daemon import metastability as mt
+    mt._reset()
+    mt.cycle(_bundle(homeo="optimal", cpu=50.0))
+    base = mt.cycle(_bundle(homeo="optimal", cpu=50.0))["angst_tonic"]
+    for _ in range(5):
+        mt.cycle(_bundle(homeo="critical", cpu=50.0))
+    stressed = mt.cycle(_bundle(homeo="critical", cpu=50.0))["angst_tonic"]
+    assert stressed > base
+    mt._reset()

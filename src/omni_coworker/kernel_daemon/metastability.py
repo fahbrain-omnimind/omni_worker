@@ -188,6 +188,24 @@ def cycle(bundle: dict[str, Any]) -> dict[str, Any]:
         "producing": bool(bundle.get("producing")),
         "homeo_state": homeo,
     }
+    # angst tônico: quantum de excitação circulante (Freud: energia que pode
+    # transbordar). NUNCA zera num sistema vivo — basal vital + saturação dos
+    # polos como pesos. O contador _DEGRADED_RUN vira um termo, não o todo.
+    # Só é None (flatline) quando NÃO há nenhuma telemetria viva.
+    run_term = min(1.0, _DEGRADED_RUN / 10.0)
+    sat_max = max(ch.values()) if ch else None
+    sat_mean = (sum(ch.values()) / len(ch)) if ch else None
+    pressure = pm.get("pressure_load")
+    if sat_max is None and pressure is None and homeo is None:
+        angst_tonic: float | None = None
+    else:
+        basal = 0.03  # excitação basal — vida sem angústia não existe
+        angst_tonic = max(0.0, min(1.0,
+            basal
+            + 0.45 * (sat_max or 0.0)
+            + 0.20 * (sat_mean or 0.0)
+            + 0.10 * (float(pressure) if pressure is not None else 0.0)
+            + 0.25 * run_term))
     return {
         "s_meta": round(s_meta, 4) if s_meta is not None else None,
         "coherence_now": round(coh, 4) if coh is not None else None,
@@ -195,6 +213,8 @@ def cycle(bundle: dict[str, Any]) -> dict[str, Any]:
         "c_soma": _c_soma(soma, bundle.get("duration_s")),
         "corroboration": round(corroboration, 4),
         "angst": _DEGRADED_RUN,
+        "angst_run": _DEGRADED_RUN,
+        "angst_tonic": round(angst_tonic, 4) if angst_tonic is not None else None,
         "channels": {k: round(v, 4) for k, v in ch.items()},
         "capacity": envelope,
         "window": len(_COHERENCE),
