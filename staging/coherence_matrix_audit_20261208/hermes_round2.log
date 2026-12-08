@@ -1,0 +1,20 @@
+Relatório salvo em 450 linhas. Aqui está o resumo executivo das descobertas:
+
+---
+
+## Descobertas principais
+
+**P1 — Flags de phi_meta:** As 7 flags **não são persistidas no DB** (apenas as métricas computadas). O que dá para inferir: `n_distinct_states=2` em janela 40 (diversity=0,05), `integration=0,0`, `complexity≈1,0 bit`. A hipótese de entropia degenerada é **confirmada (derivada)**: o sistema tem ~1 bit de variabilidade real sobre 7 elementos que poderiam codificar 7 bits. A partição MIP isola apenas `activations` — as outras 6 flags são quase-idênticas nos dois estados.
+
+**P2 — Synergy_proxy:** É **degenerescência de medição, não incoerência**. O bus está saturado (57 Hz, 1366 evt/hora), mas os 5 prefixes aparecem em 39/40 ciclos — série binária constante → MI=0 por construção (`ignition.py:73`: retorna 0 quando p∈{0,1}). Synergy mede "variação de ativação de prefixes", não "coerência de malha". Em regime de bus com prefixos constantes, a medida é estaticamente degenerada.
+
+**P3 — mesh_coherence = 1−2·pstdev:** Composição **não defensável** como coerência unidimensional. Mistura canais em {0,0 (degenerados), 1,0/0,97 (saturados), ~0,7 (distribuído)} — a alta dispersão é artefato de escalas incompatíveis, não sinal de incoerência. Alternativas da bibliografia: ordem parcial ⪯ do neutrosophic_book (cap.1.7.2, linha 863), média geométrica, soft-min, LZ complexity, representação (T,I,F) tripla.
+
+**P4 — Kuramoto r_triad≈0,97:** **Degenerado.** O state_10d deriva de perception quase-estacionário → fases iniciais em [0.3π, 0.7π] (faixa estreita) → 10 passos com dt=0.05 e seed fixo converge para r≈1 trivialmente. O contraste com `hopf_regime="chaotic"` é revelador. Para confirmar empiricamente: serializar `state_10d` e `initial_phases` no payload.
+
+**P5 — Correções priorizadas:**
+- **Nível 1** (1-5 linhas, sem arquitetura nova): persistir flags brutas no payload; sinalizar anti-saturação quando diversity<0.3; serializar state_10d no kuramoto; detectar estagnação de prefixes.
+- **Nível 2**: substituir MI por Lempel-Ziv; usar série de conteúdo do bus (contagem) em vez de binária; composição alternativa para mesh_coherence; Kuramoto com mais passos+noise.
+- **Nível 3**: flags multi-nível (float [0,1] em vez de bool); janela temporal em vez de ciclos; representação neutrosophic (T,I,F) por canal.
+
+Todos os dados têm SQL reproduzível incluído no relatório.
