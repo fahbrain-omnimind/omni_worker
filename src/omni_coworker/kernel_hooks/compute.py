@@ -273,7 +273,8 @@ def freud10d_cycle(perception: Sequence[float] | None = None) -> dict[str, Any] 
             inrc_vec = list(_FREUD_APPARATUS.inrc_identity())
         topographic = dict(_FREUD_APPARATUS.topographic_flow())
         structural = dict(_FREUD_APPARATUS.structural_conflict())
-        neutrosophic = dict(_FREUD_APPARATUS.neutrosophic_state())
+        neutrosophic = _neutrosophic_signed(dict(
+            _FREUD_APPARATUS.neutrosophic_state()), state_vec)
         tension = float(sum(abs(float(v)) for v in state_vec))
         pleasure = None
         tw = list(_FREUD_APPARATUS.tension_window(32))
@@ -302,6 +303,35 @@ def freud10d_cycle(perception: Sequence[float] | None = None) -> dict[str, Any] 
 
 def _clip01(value: float) -> float:
     return max(0.0, min(1.0, float(value)))
+
+
+# (T,I,F) por elemento freud10d — correção da convenção intuicionista
+# (audit solar R4: crate emite F≡0, I=1−T — a soma-1 que o formalismo
+# proíbe). state_vec é todo-positivo, então F vem da direção temporal:
+# queda recente do elemento é evidência CONTRA "elemento ativo" —
+# família independente do nível. I = 1−T (ausência de evidência de
+# nível, declarado). T+I+F = 1+F — soma livre, conflito visível.
+_NEUTRO_LAST_STATE: list[float] | None = None
+_NEUTRO_F_SCALE = 0.10  # p90 do |Δ| observado ~0.04, max ~0.14
+
+
+def _neutrosophic_signed(crate: dict[str, Any],
+                         state_vec: Sequence[float]) -> dict[str, Any]:
+    global _NEUTRO_LAST_STATE
+    names = list(crate)
+    prev = _NEUTRO_LAST_STATE
+    _NEUTRO_LAST_STATE = [float(v) for v in state_vec[:len(names)]]
+    out: dict[str, Any] = {}
+    for i, name in enumerate(names):
+        s = float(state_vec[i]) if i < len(state_vec) else 0.0
+        t = min(1.0, abs(s))
+        delta = 0.0
+        if prev is not None and i < len(prev):
+            delta = s - float(prev[i])
+        f = _clip01(max(0.0, -delta) / _NEUTRO_F_SCALE)
+        out[name] = {"T": round(t, 4), "I": round(1.0 - t, 4),
+                     "F": round(f, 4)}
+    return out
 
 
 def _shadow_result(value: float, source: str, fallback_used: bool) -> dict[str, Any]:

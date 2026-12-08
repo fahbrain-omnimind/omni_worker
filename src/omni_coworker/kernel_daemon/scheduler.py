@@ -517,6 +517,16 @@ def _run_cycle() -> dict[str, Any]:
             _publish("kernel.workspace", ig)
         except Exception:
             logger.exception("ignition.cycle failed")
+        # neutrosophic_mesh: (T,I,F) por canal — todas as fontes já
+        # estão no bundle neste ponto (metastability, phi_meta,
+        # kuramoto, workspace, lack_envelope).
+        try:
+            from . import neutrosophic_mesh
+            nc = neutrosophic_mesh.channel_neutrosophic(bundle)
+            bundle["neutrosophic_channels"] = nc
+            _publish("kernel.neutrosophic_channels", nc)
+        except Exception:
+            logger.debug("neutrosophic_mesh skipped", exc_info=True)
         bundle["published_topics"] = publish_feedback(bundle)
         try:
             _snap = _build_coupling_snapshot(bundle, t0)
