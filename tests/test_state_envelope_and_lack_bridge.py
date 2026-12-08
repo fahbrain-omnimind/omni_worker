@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+
 import pytest
 
 from omni_coworker.psychology.lack_bridge import (
@@ -139,3 +141,37 @@ def test_angst_zero_is_present_zero_not_absent():
     assert obs["ferenczi_trauma_load"] == 0.0
     obs = observables_from_bundle({"metastability": {"angst": 15}})
     assert obs["ferenczi_trauma_load"] == pytest.approx(1.0)
+
+
+def test_allen_ri_gain_from_real_baseline(tmp_path):
+    """RI real do Allen baseline alimenta allen_ri_gain (54..310 -> [0.5,1.5])."""
+    import pandas as pd
+
+    from omni_coworker.psychology import lack_bridge
+    df = pd.DataFrame({"ri": [100.0, 118.125, 200.0]})
+    pq = tmp_path / "ephys.parquet"
+    df.to_parquet(pq)
+    lack_bridge._allen_ri_gain.cache_clear()
+    try:
+        os.environ["OMNI_ALLEN_EPHYS_PARQUET"] = str(pq)
+        gain = lack_bridge._allen_ri_gain()
+        # mediana 118.125 -> 0.5 + 64.125/256 = 0.7505
+        assert gain == pytest.approx(0.7505, abs=1e-3)
+        tel = telemetry_from_bundle({})
+        assert tel.allen_ri_gain == pytest.approx(0.7505, abs=1e-3)
+    finally:
+        os.environ.pop("OMNI_ALLEN_EPHYS_PARQUET", None)
+        lack_bridge._allen_ri_gain.cache_clear()
+
+
+def test_allen_ri_gain_absent_without_file():
+    import os
+
+    from omni_coworker.psychology import lack_bridge
+    lack_bridge._allen_ri_gain.cache_clear()
+    os.environ["OMNI_ALLEN_EPHYS_PARQUET"] = "/nonexistent/x.parquet"
+    try:
+        assert lack_bridge._allen_ri_gain() is None
+    finally:
+        os.environ.pop("OMNI_ALLEN_EPHYS_PARQUET", None)
+        lack_bridge._allen_ri_gain.cache_clear()

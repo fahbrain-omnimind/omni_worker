@@ -6,11 +6,41 @@ Extrai apenas observáveis realmente presentes no bundle, preservando `None`
 
 from __future__ import annotations
 
+import os
+from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 from .bio_neuro_weights import BioNeuroTelemetry
 from .lack_graph import DimensionalLackGraph, LackGraphState
 from .state_envelope import StateEnvelope, wrap_lack_graph_state
+
+
+@lru_cache(maxsize=1)
+def _allen_ri_gain() -> float | None:
+    """Ganho RI a partir do Allen Cell Types human baseline REAL local.
+
+    Fonte [DADO]: data/bio_neuro_battery/raw/omnimind-allen-cell-types-
+    human-baseline/allen_ephys_features_human.parquet (413 células, col `ri`
+    MΩ). Normalização documentada: RI 54..310 MΩ -> [0.5, 1.5] linear.
+    Mediana real da VM: 118.125 MΩ -> ~0.7505.
+    """
+    path = Path(os.getenv(
+        "OMNI_ALLEN_EPHYS_PARQUET",
+        "data/bio_neuro_battery/raw/omnimind-allen-cell-types-human-baseline/"
+        "allen_ephys_features_human.parquet"))
+    if not path.is_file():
+        return None
+    try:
+        import pandas as pd
+
+        ri = pd.read_parquet(path, columns=["ri"])["ri"].dropna()
+        if ri.empty:
+            return None
+        med = float(ri.median())
+        return max(0.5, min(1.5, 0.5 + (med - 54.0) / (310.0 - 54.0)))
+    except Exception:  # noqa: BLE001 — falta do parquet/lib não pode matar o step
+        return None
 
 
 def _float_or_none(bundle: dict[str, Any], section: str, key: str) -> float | None:
@@ -162,6 +192,7 @@ def telemetry_from_bundle(bundle: dict[str, Any]) -> BioNeuroTelemetry:
             "contract_drift": dend.get("contract_drift"),
             "kuramoto_r": kura.get("kuramoto_r_pair"),
             "freud10d_kuramoto_triad": kura.get("kuramoto_r_triad"),
+            "allen_ri_gain": _allen_ri_gain(),
         }
     )
 
