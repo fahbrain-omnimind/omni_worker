@@ -102,3 +102,32 @@ def test_step_bundle_lack_graph_produces_valid_envelope():
     assert 0.0 < d["confidence"] < 1.0
     tel = telemetry_from_bundle({"dendritic": {"morphology_score": 0.84}})
     assert tel.morphology_score == 0.84
+
+
+def test_dendritic_fallback_via_body_vector_mean():
+    """Sem seção `dendritic`, usa média sobre modelos em body_vector.dendritic_morphology."""
+    bundle = {
+        "body_vector": {
+            "dendritic_morphology": {
+                "modelA": {"dendritic_depth": 4.0, "morphology_score": 0.6, "ipr_dim_mean": 0.5,
+                           "eff_dim_ratio_mean": 0.002, "contract_drift": 0.8},
+                "modelB": {"dendritic_depth": 6.0, "morphology_score": 0.8, "ipr_dim_mean": 0.3,
+                           "eff_dim_ratio_mean": 0.004, "contract_drift": 0.6},
+            }
+        }
+    }
+    tel = telemetry_from_bundle(bundle)
+    assert tel.dendritic_depth == pytest.approx(5.0)
+    assert tel.morphology_score == pytest.approx(0.7)
+    assert tel.ipr_dim_mean == pytest.approx(0.4)
+    assert tel.eff_dim_ratio_mean == pytest.approx(0.003)
+    assert tel.contract_drift == pytest.approx(0.7)
+
+
+def test_dendritic_section_takes_precedence_over_body_vector():
+    bundle = {
+        "dendritic": {"dendritic_depth": 9.9, "morphology_score": 0.11},
+        "body_vector": {"dendritic_morphology": {"m": {"dendritic_depth": 1.0}}},
+    }
+    tel = telemetry_from_bundle(bundle)
+    assert tel.dendritic_depth == pytest.approx(9.9)

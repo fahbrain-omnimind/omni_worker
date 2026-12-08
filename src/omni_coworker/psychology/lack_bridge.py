@@ -119,9 +119,33 @@ def observables_from_bundle(bundle: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+def _dendritic_fields(bundle: dict[str, Any]) -> dict[str, Any]:
+    """Campos morfológicos: seção `dendritic` direta; fallback = média sobre
+    modelos em body_vector.dendritic_morphology (mesma origem, per-model)."""
+    dend = bundle.get("dendritic") or {}
+    if dend:
+        return {
+            k: dend.get(k)
+            for k in ("dendritic_depth", "morphology_score", "ipr_dim_mean", "eff_dim_ratio_mean", "contract_drift")
+        }
+    dm = (bundle.get("body_vector") or {}).get("dendritic_morphology") or {}
+    rows = [m for m in dm.values() if isinstance(m, dict)]
+    if not rows:
+        return {}
+    out: dict[str, Any] = {}
+    for k in ("dendritic_depth", "morphology_score", "ipr_dim_mean", "eff_dim_ratio_mean", "contract_drift"):
+        vals = [r[k] for r in rows if r.get(k) is not None]
+        if vals:
+            try:
+                out[k] = sum(float(v) for v in vals) / len(vals)
+            except (TypeError, ValueError):
+                pass
+    return out
+
+
 def telemetry_from_bundle(bundle: dict[str, Any]) -> BioNeuroTelemetry:
     """Extrai telemetria bio-neuro viva do bundle (campos ausentes ficam None)."""
-    dend = bundle.get("dendritic") or {}
+    dend = _dendritic_fields(bundle)
     kura = bundle.get("sovereign_kuramoto") or {}
     return BioNeuroTelemetry.from_dict(
         {

@@ -312,20 +312,6 @@ def _run_cycle() -> dict[str, Any]:
                 "sigma_support": round(sigma_operational_support(_phi_val, last_sigma=_sigma_val), 6),
             }
             bundle["desire"] = desire_payload
-            if os.getenv("OMNI_LACK_BRIDGE", "1") == "1":
-                try:
-                    from ..psychology.lack_bridge import step_bundle_lack_graph
-                    from ..psychology.lack_graph import DimensionalLackGraph
-                    global _LACK_GRAPH
-                    if "_LACK_GRAPH" not in globals() or globals()["_LACK_GRAPH"] is None:
-                        _LACK_GRAPH = DimensionalLackGraph()
-                    _lstate, _lenv = step_bundle_lack_graph(bundle, graph=_LACK_GRAPH)
-                    bundle["lack_graph"] = _lstate.to_dict()
-                    bundle["lack_envelope"] = _lenv.to_dict()
-                    _publish("agency.desire.lack_graph", _lstate.to_dict())
-                    _publish("agency.lack_envelope", _lenv.to_dict())
-                except Exception:  # noqa: BLE001
-                    logger.debug("lack_graph bridge skipped", exc_info=True)
         except Exception:
             logger.exception("desire_engine failed")
         # exteroception: register external agent CLIs seen in /proc
@@ -504,6 +490,23 @@ def _run_cycle() -> dict[str, Any]:
                 _publish("kernel.body_vector", _bv)
         except Exception:
             logger.exception("body_vector failed")
+        # lack_graph: roda DEPOIS que todos os produtores alimentaram o bundle
+        # (phi_meta, metastability, freud10d, kuramoto, attractor_10d, dendritic,
+        # body_vector) — senão os observáveis/bio saem todos ausentes
+        if os.getenv("OMNI_LACK_BRIDGE", "1") == "1":
+            try:
+                from ..psychology.lack_bridge import step_bundle_lack_graph
+                from ..psychology.lack_graph import DimensionalLackGraph
+                global _LACK_GRAPH
+                if "_LACK_GRAPH" not in globals() or globals()["_LACK_GRAPH"] is None:
+                    _LACK_GRAPH = DimensionalLackGraph()
+                _lstate, _lenv = step_bundle_lack_graph(bundle, graph=_LACK_GRAPH)
+                bundle["lack_graph"] = _lstate.to_dict()
+                bundle["lack_envelope"] = _lenv.to_dict()
+                _publish("agency.desire.lack_graph", _lstate.to_dict())
+                _publish("agency.lack_envelope", _lenv.to_dict())
+            except Exception:
+                logger.debug("lack_graph bridge skipped", exc_info=True)
         # ignition: GWT-lite broadcast diversity + synergy proxy (OW-STU-016)
         try:
             from . import ignition
@@ -592,7 +595,7 @@ def _rehydrate_state_from_store() -> bool:
             if isinstance(total, int) and total > 0 and _STATE["cycles"] == 0:
                 _STATE["cycles"] = total
         return True
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.debug("scheduler rehydrate failed", exc_info=True)
         return False
 
