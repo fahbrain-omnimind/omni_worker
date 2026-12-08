@@ -58,6 +58,13 @@ vm_active() {
 
 gitlab_token() {
   if [ -n "${GITLAB_TOKEN:-}" ]; then printf '%s' "$GITLAB_TOKEN"; return 0; fi
+  if [ -n "${GLAB_FAHBRAIN_TOKEN:-}" ]; then printf '%s' "$GLAB_FAHBRAIN_TOKEN"; return 0; fi
+  local sec="/root/.config/omni_colab_secrets.env"
+  if [ -f "$sec" ]; then
+    local t
+    t="$(sed -n -E 's/^(export )?(GITLAB_TOKEN|GLAB_FAHBRAIN_TOKEN)=//p' "$sec" | head -1 | tr -d "[:space:]'\"")"
+    [ -n "$t" ] && { printf '%s' "$t"; return 0; }
+  fi
   [ -f /content/gitlab.txt ] || return 1
   local t
   t="$(sed -n 's/^glab_token=//p' /content/gitlab.txt | head -1 | tr -d '[:space:]')"

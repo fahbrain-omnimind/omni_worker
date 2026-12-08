@@ -29,6 +29,18 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 echo "[restore_env] escopo='${SCOPE}'"
 
+# --- 0. Colab Secrets persistidos (via célula do notebook, chmod 600) ------
+SECRETS_ENV_FILE="${OMNI_SECRETS_ENV_FILE:-/root/.config/omni_colab_secrets.env}"
+if [ -f "$SECRETS_ENV_FILE" ]; then
+  set -a
+  # shellcheck disable=SC1090
+  source "$SECRETS_ENV_FILE"
+  set +a
+  echo "[restore_env] carregado $SECRETS_ENV_FILE (Colab Secrets)"
+fi
+[ -z "${GITLAB_TOKEN:-}" ] && [ -n "${GLAB_FAHBRAIN_TOKEN:-}" ] && export GITLAB_TOKEN="$GLAB_FAHBRAIN_TOKEN"
+[ -z "${OPENROUTER_API_KEY:-}" ] && [ -n "${OPENROUTER_TOKEN:-}" ] && export OPENROUTER_API_KEY="$OPENROUTER_TOKEN"
+
 # --- 1. GitLab: rebusca variáveis fixas via API ---------------------------
 if [ -n "${GITLAB_TOKEN:-}" ] || [ -f /content/gitlab.txt ]; then
   GITLAB_TOKEN="${GITLAB_TOKEN:-$(python3 -c "print(open('/content/gitlab.txt').read().strip().split('=',1)[1].strip())" 2>/dev/null || true)}"
