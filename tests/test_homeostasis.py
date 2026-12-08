@@ -99,6 +99,11 @@ def test_phi_meta_window(tmp_path, monkeypatch):
         out = phi_meta.update(bundle)
     assert out["phi_meta"] >= 0 and out["window"] == 6
     assert "activations" in out["elements"]
+    assert out["element_states"]["extero_coupling"] == 0
+    # external CLIs → extero_coupling level
+    b3 = dict(bundle); b3["external_clis"] = [{"cli": "devin"},
+                                             {"cli": "kilo"}]
+    assert phi_meta.elements_from_bundle(b3)["extero_coupling"] == 2
     # bit/Landauer layer: real power → real bit flow + integrated rate
     assert float(out["bit_flow_real_bits_s"]) > 0
     assert float(out["phi_bit_flow_rate_bits_s"]) >= 0

@@ -328,6 +328,14 @@ def _run_cycle() -> dict[str, Any]:
                     logger.debug("lack_graph bridge skipped", exc_info=True)
         except Exception:
             logger.exception("desire_engine failed")
+        # exteroception: register external agent CLIs seen in /proc
+        # (mesh.cli.* heartbeats) so coupling enters phi_meta/workspace
+        try:
+            from ..agency.cli_mesh import scan_register_active as _scan_clis
+
+            bundle["external_clis"] = _scan_clis()
+        except Exception:
+            logger.exception("cli_mesh scan failed")
         # phi_meta: IIT-simplified over subsystem activity flags
         try:
             from .phi_meta import update as _phi_update

@@ -65,11 +65,11 @@ def _on_publish(topic: str, _evt: Any) -> None:
 def _hook() -> None:
     """Subscribe once to all canonical prefixes (lazy, fail-open)."""
     global _HOOKED
-    if _HOOKED:
-        return
     try:
         from ..shared_workspace import bus
         from ..shared_workspace.schema import CANONICAL_PREFIXES
+        if _HOOKED and bus.subscribed(_on_publish):
+            return
         for p in CANONICAL_PREFIXES:
             bus.subscribe(p, _on_publish)
         _HOOKED = True

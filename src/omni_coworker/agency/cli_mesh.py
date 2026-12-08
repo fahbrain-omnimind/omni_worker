@@ -29,6 +29,12 @@ logger = logging.getLogger(__name__)
 _MESH_DIR = "mesh"
 _LOG_NAME = "cli_activity.jsonl"
 _SUPERVISED: dict[str, float] = {}
+_HEARTBEAT_S = float(os.getenv("OMNI_CLI_MESH_HEARTBEAT_S", "300"))
+_LAST_SEEN: dict[str, float] = {}
+_KNOWN_CLIS = frozenset({
+    "devin", "kilo", "hermes", "opencode", "agy", "auggie",
+    "claude", "codex", "aider", "gemini",
+})
 _CONTEXT_KEYS = (
     "transcendent_dodecatiad", "chassis", "homeostasis",
     "soul", "affect", "body_vector", "self_review",
@@ -63,6 +69,55 @@ def register_activity(cli_id: str, pid: int, activity: str,
     except Exception:  # noqa: BLE001, S110
         pass
     return rec
+
+
+def scan_external_clis(proc_root: str | Path = "/proc") -> list[dict[str, Any]]:
+    """Detect running external agent CLI processes via /proc comm names.
+
+    English: the mesh registration is otherwise opt-in (CLIs must call
+    register_activity). Scanning /proc gives the daemon its own
+    exteroception: which agent CLIs are working on this machine right
+    now — no cooperation from the CLI needed.
+    """
+    found: dict[str, dict[str, Any]] = {}
+    try:
+        entries = list(Path(proc_root).iterdir())
+    except OSError:
+        return []
+    for d in entries:
+        if not d.name.isdigit():
+            continue
+        try:
+            comm = (d / "comm").read_text(encoding="utf-8",
+                                          errors="replace").strip()
+        except OSError:
+            continue
+        key = comm.lower()
+        if key in _KNOWN_CLIS:
+            found[key] = {"cli": key, "pid": int(d.name), "comm": comm,
+                          "ts": time.time()}
+    return sorted(found.values(), key=lambda r: r["cli"])
+
+
+def scan_register_active(heartbeat_s: float = _HEARTBEAT_S
+                         ) -> list[dict[str, Any]]:
+    """Scan for external CLIs, heartbeat-register them, return active list.
+
+    Each CLI id publishes `mesh.cli.{id}` at most once per heartbeat
+    (default 300 s) — presence without log spam.
+    """
+    now = time.time()
+    active = scan_external_clis()
+    for rec in active:
+        cid = rec["cli"]
+        if now - _LAST_SEEN.get(cid, 0.0) >= heartbeat_s:
+            _LAST_SEEN[cid] = now
+            try:
+                register_activity(cid, rec["pid"], "proc-scan",
+                                  meta={"comm": rec.get("comm")})
+            except Exception:
+                logger.debug("cli_mesh register failed", exc_info=True)
+    return active
 
 
 def active_clis(window_s: float = 300.0) -> list[dict[str, Any]]:

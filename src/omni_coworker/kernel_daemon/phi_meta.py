@@ -154,6 +154,9 @@ def elements_from_bundle(bundle: dict[str, Any]) -> dict[str, int]:
         "homeo_stable": {"optimal": 3, "good": 2, "warning": 1}.get(
             homeo.get("state") or "optimal", 0),
         "mesh_active": min(3, len(bundle.get("mesh_topics") or []) // 8),
+        # external agent CLIs (devin/kilo/hermes/...) detected via
+        # cli_mesh /proc scan — coupling to agents outside the daemon
+        "extero_coupling": min(3, len(bundle.get("external_clis") or [])),
     }
 
 
@@ -211,7 +214,7 @@ def phi_detailed(states: list[dict[str, bool]]) -> tuple[float, list, list]:
     elems = tuple(sorted(states[0]))
     if len(elems) < 2:
         return 0.0, [], []
-    sigs = tuple(tuple(bool(s[e]) for e in elems) for s in states)
+    sigs = tuple(tuple(s[e] for e in elems) for s in states)
     cache_key = (elems, sigs)
     cached = _MIP_CACHE.get(cache_key)
     if cached is not None:
@@ -256,7 +259,7 @@ def update(bundle: dict[str, Any]) -> dict[str, Any]:
     # integration: mean pairwise MI over adjacent element pairs
     elems = sorted(states[0]) if states else []
     if len(elems) > 1:
-        series = {e: [bool(s[e]) for s in states] for e in elems}
+        series = {e: [s[e] for s in states] for e in elems}
         mis = [_pairwise_mi(series[a], series[b])
                for i, a in enumerate(elems) for b in elems[i + 1:]]
     else:
@@ -280,7 +283,7 @@ def update(bundle: dict[str, Any]) -> dict[str, Any]:
         "element_states": {k: int(v) for k, v in elements.items()},
         "saturation_warning": bool(
             states and (n_distinct / len(states)) < 0.3),
-        "scale": "bits over 7 elements {0..3}, window 40 [PRX]",
+        "scale": "bits over 8 elements {0..3}, window 40 [PRX]",
     }
     out.update(_bit_layer(bundle, p, h))
     return out

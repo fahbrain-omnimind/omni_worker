@@ -65,8 +65,8 @@ def test_phi_meta_integration_uses_pair_joint_entropy_not_system_entropy():
             }
             out = phi_meta.update(bundle)
         # Only affect_analyst/affect_executor are correlated (MI=1); all other
-        # pairs are independent or constant, so mean over C(7,2)=21 pairs is 1/21.
-        assert out["integration"] == pytest.approx(round(1.0 / 21.0, 4))
+        # pairs are independent or constant, so mean over C(8,2)=28 pairs is 1/28.
+        assert out["integration"] == pytest.approx(round(1.0 / 28.0, 4))
     finally:
         phi_meta._reset()
 

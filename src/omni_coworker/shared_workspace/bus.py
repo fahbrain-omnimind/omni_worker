@@ -76,6 +76,12 @@ def subscribe(prefix: str, cb: Callable[[str, dict], None]) -> None:
         _subs.append((prefix, cb))
 
 
+def subscribed(cb: Callable[[str, dict], None]) -> bool:
+    """True if cb is registered for any prefix (survives flag drift)."""
+    with _lock:
+        return any(existing is cb for _, existing in _subs)
+
+
 def latest(topic: str) -> dict | None:
     """Newest event on topic, or None."""
     with _lock:
