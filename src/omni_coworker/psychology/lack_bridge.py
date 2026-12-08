@@ -72,6 +72,37 @@ def _lhc_latent_matrix():
         return None
 
 
+@lru_cache(maxsize=1)
+def _quantum_real_zz_stream() -> tuple[float, ...] | None:
+    """Stream de |ZZ| de QPU real: QTask Wukong + jobs IBM (reference pack)."""
+    path = Path(os.getenv(
+        "OMNI_QUANTUM_PACK", "reference/quantum_real_pack.npz"))
+    if not path.is_file():
+        return None
+    try:
+        import numpy as np
+
+        z = np.load(path, allow_pickle=False)
+        vals: list[float] = []
+        for key in ("qtask_zz", "ibm_job_zz"):
+            if key in z:
+                vals.extend(float(v) for v in z[key].tolist())
+        return tuple(vals) or None
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _zz_from_real_quantum() -> float | None:
+    """Rotaciona o stream de |ZZ| reais (Wukong QTask + IBM job counts)."""
+    global _ZZ_OFFSET
+    stream = _quantum_real_zz_stream()
+    if not stream:
+        return None
+    v = stream[_ZZ_OFFSET % len(stream)]
+    _ZZ_OFFSET += 1
+    return round(v, 4)
+
+
 def _zz_from_lhc_noise() -> float | None:
     """|⟨ZZ⟩| = |E[z_i·z_j]| médio sobre pares, janela rotativa de eventos reais.
 
@@ -247,10 +278,11 @@ def telemetry_from_bundle(bundle: dict[str, Any]) -> BioNeuroTelemetry:
             "kuramoto_r": kura.get("kuramoto_r_pair"),
             "freud10d_kuramoto_triad": kura.get("kuramoto_r_triad"),
             "allen_ri_gain": _allen_ri_gain(),
-            # payload quântico explícito prevalece; senão ruído real LHC
+            # payload explícito > stream QPU real (pack) > ruído LHC real
             "quantum_zz": (bundle.get("quantum_zz")
                            if isinstance(bundle.get("quantum_zz"), (int, float))
-                           else _zz_from_lhc_noise()),
+                           else (_zz_from_real_quantum()
+                                 or _zz_from_lhc_noise())),
         }
     )
 

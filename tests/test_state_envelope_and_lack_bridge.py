@@ -207,3 +207,26 @@ def test_quantum_zz_from_real_lhc_noise(tmp_path):
     finally:
         os.environ.pop("OMNI_LHC_LATENT_PARQUET", None)
         lack_bridge._lhc_latent_matrix.cache_clear()
+
+
+def test_quantum_zz_from_real_qpu_pack(tmp_path):
+    """Pack público com |ZZ| de QPU real prevalece sobre LHC; rotaciona."""
+    import numpy as np
+
+    from omni_coworker.psychology import lack_bridge
+    pq = tmp_path / "pack.npz"
+    np.savez(pq, qtask_zz=np.array([0.9988, 0.97, 0.5]),
+             ibm_job_zz=np.array([0.93]))
+    lack_bridge._quantum_real_zz_stream.cache_clear()
+    lack_bridge._ZZ_OFFSET = 0
+    try:
+        os.environ["OMNI_QUANTUM_PACK"] = str(pq)
+        v1 = lack_bridge._zz_from_real_quantum()
+        v2 = lack_bridge._zz_from_real_quantum()
+        assert v1 == pytest.approx(0.9988) and v2 == pytest.approx(0.97)
+        tel = telemetry_from_bundle({})
+        assert tel.quantum_zz is not None
+    finally:
+        os.environ.pop("OMNI_QUANTUM_PACK", None)
+        lack_bridge._quantum_real_zz_stream.cache_clear()
+        lack_bridge._ZZ_OFFSET = 0
