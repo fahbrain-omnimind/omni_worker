@@ -312,6 +312,29 @@ def _run_cycle() -> dict[str, Any]:
                 "sigma_support": round(sigma_operational_support(_phi_val, last_sigma=_sigma_val), 6),
             }
             bundle["desire"] = desire_payload
+            if os.getenv("OMNI_LACK_BRIDGE", "1") == "1":
+                try:
+                    from ..psychology.bio_neuro_weights import BioNeuroTelemetry
+                    from ..psychology.lack_graph import DimensionalLackGraph
+                    global _LACK_GRAPH
+                    if "_LACK_GRAPH" not in globals() or globals()["_LACK_GRAPH"] is None:
+                        _LACK_GRAPH = DimensionalLackGraph()
+                    _lg = _LACK_GRAPH
+                    _obs_lg = {
+                        "freud_tension": ((bundle.get("freud10d") or {}).get("tension")),
+                        "regime": str(homeo_out.get("state") or "estavel"),
+                    }
+                    _obs_lg = {k: v for k, v in _obs_lg.items() if v is not None}
+                    _tel_lg = BioNeuroTelemetry.from_dict({
+                        "morphology_score": (bundle.get("dendritic") or {}).get("morphology_score"),
+                        "contract_drift": (bundle.get("dendritic") or {}).get("contract_drift"),
+                        "freud10d_kuramoto_triad": (bundle.get("sovereign_kuramoto") or {}).get("kuramoto_r_triad"),
+                    })
+                    _lstate = _lg.step(_obs_lg, bio_telemetry=_tel_lg)
+                    bundle["lack_graph"] = _lstate.to_dict()
+                    _publish("agency.desire.lack_graph", _lstate.to_dict())
+                except Exception:  # noqa: BLE001
+                    logger.debug("lack_graph bridge skipped", exc_info=True)
         except Exception:
             logger.exception("desire_engine failed")
         # phi_meta: IIT-simplified over subsystem activity flags

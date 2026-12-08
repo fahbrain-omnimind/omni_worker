@@ -145,11 +145,12 @@ class ThermalRainflowFatigue:
 
 
 def _instant_cohesion(temp_c: float) -> float:
-    if temp_c <= 30.0:
+    """Instantaneous thermal cohesion calibrated for L4 sustained inference (40-120 C)."""
+    if temp_c <= 40.0:
         return 1.0
-    if temp_c >= 100.0:
+    if temp_c >= 120.0:
         return 0.0
-    return 1.0 - (temp_c - 30.0) / 70.0
+    return 1.0 - (temp_c - 40.0) / 80.0
 
 
 def _cohesion_regime(cohesion: float) -> str:

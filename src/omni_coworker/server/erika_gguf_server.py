@@ -267,9 +267,10 @@ def _compute_mps_from_vecs(vecs: np.ndarray) -> tuple[list[dict[str, Any]], dict
         if p_sum > 1e-12:
             p_norm = p / p_sum
             p_pos = p_norm[p_norm > 1e-12]
-            svn = float(-(p_pos * np.log(p_pos)).sum())
-            ent_vals.append(svn)
-            chi_vals.append(math.exp(svn))
+            svn_raw = float(-(p_pos * np.log(p_pos)).sum())
+            h_max = math.log(max(1, d1 * d2))
+            ent_vals.append(svn_raw / h_max if h_max > 0 else 0.0)
+            chi_vals.append(math.exp(svn_raw))
         bdims = _bond_dims(v)
         if bdims:
             bond_max_vals.append(max(bdims))
@@ -383,8 +384,11 @@ def _capture_matrices_and_emit(
             npz_path = _vec_dir() / f"{ts_file}_{safe}.npz"
             np.savez_compressed(npz_path, vectors=vecs, model=_CFG["model_id"], ts=ts, task=task)
             files = sorted(_vec_dir().glob(f"*_{safe}.npz"))
-            for old in files[:-_VEC_KEEP]:
-                old.unlink(missing_ok=True)
+            if _VEC_KEEP > 0 and len(files) > _VEC_KEEP:
+                arch_dir = _vec_dir().parent / "archive_npz" / "activation_vectors"
+                arch_dir.mkdir(parents=True, exist_ok=True)
+                for old in files[:-_VEC_KEEP]:
+                    old.replace(arch_dir / old.name)
 
             if token_entropy is not None:
                 attn_ent = token_entropy

@@ -89,7 +89,10 @@ def cycle(bundle: dict[str, Any]) -> dict[str, Any]:
     mis = [_pairwise_mi(series[a], series[b]) for a, b in pairs]
     synergy = sum(mis) / len(mis) if mis else 0.0
 
-    coherence = (bundle.get("metastability") or {}).get("coherence_t")
+    _meta = bundle.get("metastability") or {}
+    coherence = _meta.get("coherence_t")
+    if coherence is None:
+        coherence = _meta.get("coherence_now")
     ignited = (distinct >= K_MIN_DISTINCT
                and (coherence is None or coherence > THETA_COHERENCE))
     return {

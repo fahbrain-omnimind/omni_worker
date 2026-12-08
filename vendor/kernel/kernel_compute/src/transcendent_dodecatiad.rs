@@ -325,6 +325,19 @@ fn read_nvidia_smi() -> (f64, f64, f64) {
     (0.0, 0.0, 0.0)
 }
 
+fn read_cpu_load_frac() -> f64 {
+    let load1 = fs::read_to_string("/proc/loadavg")
+        .ok()
+        .and_then(|s| s.split_whitespace().next().and_then(|v| v.parse::<f64>().ok()))
+        .unwrap_or(0.0);
+    let ncpus = fs::read_to_string("/proc/cpuinfo")
+        .ok()
+        .map(|s| s.lines().filter(|l| l.starts_with("processor")).count())
+        .unwrap_or(1)
+        .max(1) as f64;
+    clip(load1 / ncpus, 0.0, 1.0)
+}
+
 #[pyfunction]
 pub fn read_live_chassis<'py>(py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
     let mem_total = fs::read_to_string("/proc/meminfo")
@@ -385,8 +398,10 @@ pub fn read_live_chassis<'py>(py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
         "normal"
     };
 
+    let cpu_load_frac = read_cpu_load_frac();
     let out = PyDict::new(py);
-    out.set_item("cpu_load_frac", clip(gpu_util, 0.0, 1.0))?;
+    out.set_item("cpu_load_frac", cpu_load_frac)?;
+    out.set_item("gpu_util", clip(gpu_util, 0.0, 1.0))?;
     out.set_item("mem_used_frac", clip(mem_used_frac, 0.0, 1.0))?;
     out.set_item("vram_used_frac", clip(vram_frac, 0.0, 1.0))?;
     out.set_item("temp_celsius", temp_celsius)?;

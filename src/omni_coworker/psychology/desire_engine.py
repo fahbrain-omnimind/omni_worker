@@ -377,13 +377,25 @@ class DesireEngine(DesireAsStructuralImpossibility):
             last.vector = vector
         except Exception:  # noqa: BLE001, S110
             pass
+        rd = None
+        try:
+            from ..kernel_hooks.compute import rust_desire_cycle
+            _sat = max(0.0, 1.0 - float(intensity))
+            _phi = float((current or {}).get("phi", 0.0) or 0.0) if isinstance(current, dict) else 0.0
+            _sh = float((current or {}).get("somatic_heat", 0.0) or 0.0) if isinstance(current, dict) else 0.0
+            rd = rust_desire_cycle(satisfaction_level=_sat, current_phi=_phi, somatic_heat=_sh)
+        except Exception:  # noqa: BLE001, S110
+            rd = None
         _bus_publish(
             "agency.desire",
             {
                 "intensity": intensity,
                 "goals": goals,
+                "vector": vector,
                 "dominant_axis": desire.dominant_axis,
                 "dominant_nucleus": desire.dominant_nucleus,
+                "lack_state": self.last_lack_state.to_dict() if self.last_lack_state else None,
+                "rust_desire": rd,
             },
         )
         return desire
