@@ -1,0 +1,55 @@
+[0m
+> code · nvidia/nemotron-3-ultra-550b-a55b:free
+[0m
+[0m→ [0mRead staging/coherence_matrix_audit_20261208/BRIEF_KILO_R4_COHERENCE.md
+[0m→ [0mRead src/omni_coworker/kernel_daemon/metastability.py
+[0m→ [0mRead src/omni_coworker/kernel_daemon/scheduler.py
+[0m→ [0mRead src/omni_coworker/kernel_daemon/phi_meta.py
+[0m→ [0mRead src/omni_coworker/kernel_daemon/ignition.py
+[0m→ [0mRead src/omni_coworker/kernel_hooks/ablation_modulator.py
+Now let me check the collector and the SQLite database for cadence measurement.
+[0m→ [0mRead src/omni_coworker/kernel_daemon/collector.py
+[0m→ [0mRead src/omni_coworker/soma/probe.py
+[0m
+[0m$ [0msqlite3 /content/omni_worker/data/shared_workspace.sqlite "SELECT ts FROM events WHERE topic = 'kernel.metastability' ORDER BY ts DESC LIMIT 200"
+/bin/bash: line 1: sqlite3: command not found
+[0m
+[0m$ [0mcd /content/omni_worker && python3 -c "
+import sqlite3
+conn = sqlite3.connect('data/shared_workspace.sqlite')
+cursor = conn.cursor()
+cursor.execute(\"SELECT ts FROM events WHERE topic = 'kernel.metastability' ORDER BY ts DESC LIMIT 200\")
+rows = cursor.fetchall()
+ts = [r[0] for r in rows]
+ts = list(reversed(ts))  # chronological order
+if len(ts) >= 2:
+    diffs = [ts[i+1] - ts[i] for i in range(len(ts)-1)]
+    print(f'Count: {len(diffs)}')
+    print(f'Min: {min(diffs):.3f}')
+    print(f'Median: {sorted(diffs)[len(diffs)//2]:.3f}')
+    print(f'Max: {max(diffs):.3f}')
+    print(f'Mean: {sum(diffs)/len(diffs):.3f}')
+else:
+    print('Not enough data')
+conn.close()
+"
+Count: 199
+Min: 3.390
+Median: 61.311
+Max: 106.903
+Mean: 61.587
+[0m
+[0m← [0mWrite staging/coherence_matrix_audit_20261208/KILO_RESULT_R4_COHERENCE.md
+Wrote file successfully.
+[0m
+Now I have all the data. Let me compile the audit results.
+[0m→ [0mRead staging/coherence_matrix_audit_20261208/KILO_RESULT_R4_COHERENCE.md
+Auditoria R4 concluída. Resultado escrito em `staging/coherence_matrix_audit_20261208/KILO_RESULT_R4_COHERENCE.md`.
+
+**Resumo das 5 perguntas obrigatórias:**
+
+1. **Inventário**: 7 canais hardware (PSI I/O/mem/CPU, CPU%, VRAM ratio, GPU util, GPU temp) — **zero canais de malha/feedback** em `_channel_values`
+2. **Fórmula `_coherence`**: `1.0 - 2.0 * pstdev(vals)` clampado `[0,1]`, pré-condição `len(ch)>=3`; usa todos os canais extraídos, nenhum descartado
+3. **Canais não-usados**: 20+ sinais contínuos `[0,1]` disponíveis no bundle (phi_meta, freud10d, sovereign_kuramoto, ignition, metastability, phi_iit, desire, body_vector) — tabelados com file:line e justificativa
+4. **Cadência**: Janela = 40 ciclos; período medido no SQLite: **min 3.39s, mediana 61.31s, max 106.90s** (199 diffs) → ~40 min de memória
+5. **Proposta**: 3 canais adicionais (`phi_cohesion`, `kuramoto_r_triad`, `synergy_proxy`) com expressões exatas e fallback `None`-quando-ausente
