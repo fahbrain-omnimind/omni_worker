@@ -142,10 +142,16 @@ def _mesh_channels(bundle: dict[str, Any], synergy: float,
     """
     ch: dict[str, float] = {}
     pm = bundle.get("phi_meta") or {}
-    for field in ("integration", "cohesion"):
-        v = pm.get(field)
-        if isinstance(v, (int, float)) and not isinstance(v, bool):
-            ch[f"phi_{field}"] = max(0.0, min(1.0, float(v)))
+    # phi_integration: prefer the continuous dCor measure — the discrete
+    # MI path is degenerate by construction in stable regimes (round-4).
+    v = pm.get("integration_dcor")
+    if not isinstance(v, (int, float)) or isinstance(v, bool):
+        v = pm.get("integration")
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        ch["phi_integration"] = max(0.0, min(1.0, float(v)))
+    v = pm.get("cohesion")
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        ch["phi_cohesion"] = max(0.0, min(1.0, float(v)))
     r = (bundle.get("sovereign_kuramoto") or {}).get("kuramoto_r_triad")
     if isinstance(r, (int, float)) and not isinstance(r, bool):
         ch["kuramoto_r"] = max(0.0, min(1.0, float(r)))
@@ -179,8 +185,15 @@ def _degenerate_channels(bundle: dict[str, Any],
     out: list[str] = []
     pm = bundle.get("phi_meta") or {}
     diversity = pm.get("diversity")
+    # phi_* degenerate only when BOTH paths are frozen: quantized-state
+    # diversity AND continuous-signal dispersion (dcor layer, round-4).
+    diversity_cont = pm.get("diversity_cont")
+    cont_frozen = (not isinstance(diversity_cont, (int, float))
+                   or isinstance(diversity_cont, bool)
+                   or diversity_cont < 0.01)
     if (isinstance(diversity, (int, float))
-            and not isinstance(diversity, bool) and diversity < 0.3):
+            and not isinstance(diversity, bool) and diversity < 0.3
+            and cont_frozen):
         out += ["phi_integration", "phi_cohesion"]
     if len(all_prefixes) < 2:
         out.append("synergy")
@@ -236,9 +249,16 @@ def cycle(bundle: dict[str, Any]) -> dict[str, Any]:
     somatic = _meta.get("coherence_t")
     if somatic is None:
         somatic = _meta.get("coherence_now")
-    mesh_ch = _mesh_channels(bundle, max(synergy, synergy_counts), somatic)
-    mesh_coherence = _channel_coherence(mesh_ch)
+    # synergy channel: counts-based MI is the live measure under constant
+    # prefix sets (round-4 audit); synergy_proxy (presence/absence) stays
+    # published as diagnostic — it is 0 by construction in this regime.
+    mesh_ch = _mesh_channels(bundle, synergy_counts, somatic)
     degenerate = _degenerate_channels(bundle, all_prefixes)
+    # filter degenerate channels BEFORE coherence: pstdev over broken
+    # channels measures "metrics disagree", not "channels cohere".
+    valid_ch = {k: v for k, v in mesh_ch.items() if k not in degenerate}
+    mesh_coherence = _channel_coherence(valid_ch)
+    mesh_coherence_raw = _channel_coherence(mesh_ch)
     ignited = (distinct >= K_MIN_DISTINCT
                and (somatic is None or somatic > THETA_COHERENCE))
     return {
@@ -252,6 +272,8 @@ def cycle(bundle: dict[str, Any]) -> dict[str, Any]:
         "somatic_coherence": somatic,
         "mesh_coherence": (round(mesh_coherence, 4)
                            if mesh_coherence is not None else None),
+        "mesh_coherence_raw": (round(mesh_coherence_raw, 4)
+                               if mesh_coherence_raw is not None else None),
         "mesh_channels": {k: round(v, 4) for k, v in mesh_ch.items()},
         "degenerate_channels": degenerate,
         "ignited": bool(ignited),

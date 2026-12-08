@@ -27,6 +27,7 @@ pt-BR: Φ-meta por ciclo — entropia/MI/MIP sobre flags de subsistemas.
 from __future__ import annotations
 
 import math
+import statistics
 from collections.abc import Sequence
 from typing import Any
 
@@ -118,6 +119,120 @@ def _level(v: float, lo: float, hi: float) -> int:
     if hi <= lo:
         return 0
     return max(0, min(3, int((v - lo) / (hi - lo) * 4)))
+
+
+def _clip01(v: float) -> float:
+    return max(0.0, min(1.0, v))
+
+
+def element_signals_from_bundle(bundle: dict[str, Any]) -> dict[str, float]:
+    """Continuous [0,1] element signals — parallel to the quantized
+    `elements_from_bundle` (round-4 audit, nemotron proposal 1).
+
+    English: quantized {0..3} elements collapse to 1-2 distinct states
+    in a stable regime → joint entropy ~0 → MIP/MI degenerate *by
+    construction* (phi_meta ≡ 0 measuring nothing). Continuous signals
+    keep differential entropy >0; dependence is measured with distance
+    correlation (works at n≥10, no binning).
+    Sources mirror the quantized map (R3 audit table).
+    """
+    models = bundle.get("models") or {}
+    affect = bundle.get("affect") or {}
+    soma = bundle.get("soma") or {}
+    soul = bundle.get("soul") or {}
+    homeo = bundle.get("homeostasis") or {}
+
+    def _aff(role: str) -> float:
+        a = affect.get(role)
+        if not a:
+            return 0.0
+        n = a.get("n_activations")
+        if isinstance(n, (int, float)) and n:
+            return _clip01(float(n) / 3.0)
+        return 1.0 / 3.0
+
+    n_rec = sum(int(m.get("n_records") or 0) for m in models.values())
+    return {
+        "activations": _clip01(n_rec / 3.0),
+        "affect_analyst": _aff("analyst"),
+        "affect_executor": _aff("executor"),
+        "soma_ok": _clip01((100.0 - float(soma.get("cpu_percent")
+                                          or 100.0)) / 100.0),
+        "soul_phi": _clip01(float(soul.get("phi") or 0.0)),
+        "homeo_stable": {"optimal": 1.0, "good": 0.67,
+                         "warning": 0.33}.get(homeo.get("state"), 0.0),
+        "mesh_active": _clip01(len(bundle.get("mesh_topics") or [])
+                               / 28.0),
+        "extero_coupling": _clip01(len(bundle.get("external_clis") or [])
+                                   / 3.0),
+    }
+
+
+_SIGNAL_STATES: list[dict[str, float]] = []
+
+
+def _dcorr2(x: object, y: object) -> float:
+    """Squared distance correlation between two (n, d) arrays.
+
+    English: dCor=0 iff independent; >0 for any dependence (linear or
+    not) — the estimator survives quasi-constant regimes that kill
+    discrete MI. Requires numpy; n=WINDOW is O(n²)=1600 ops — cheap.
+    """
+    import numpy as np
+    xa, ya = np.asarray(x, dtype=float), np.asarray(y, dtype=float)
+    n = xa.shape[0]
+    if n < 4:
+        return 0.0
+    a = np.abs(xa[:, None, :] - xa[None, :, :]).sum(axis=-1)
+    b = np.abs(ya[:, None, :] - ya[None, :, :]).sum(axis=-1)
+    a = a - a.mean(0)[None, :] - a.mean(1)[:, None] + a.mean()
+    b = b - b.mean(0)[None, :] - b.mean(1)[:, None] + b.mean()
+    dcov2 = (a * b).mean()
+    dvx = (a * a).mean()
+    dvy = (b * b).mean()
+    if dvx <= 0 or dvy <= 0:
+        return 0.0
+    return max(0.0, dcov2 / math.sqrt(dvx * dvy))
+
+
+def phi_dcor_detailed(
+        sig_states: list[dict[str, float]]
+) -> tuple[float, float, list, list]:
+    """(phi_dcor, integration_dcor, mip_sides, top3) on continuous
+    element signals — same MIP structure as `phi_detailed` but with
+    distance correlation as the dependence measure."""
+    import numpy as np
+    if len(sig_states) < 4:
+        return 0.0, 0.0, [], []
+    elems = sorted(sig_states[0])
+    if len(elems) < 2:
+        return 0.0, 0.0, [], []
+    x = np.array([[s[e] for e in elems] for s in sig_states])
+    n_elems = len(elems)
+    pair_dc = [_dcorr2(x[:, [i]], x[:, [j]])
+               for i in range(n_elems) for j in range(i + 1, n_elems)]
+    integ = sum(pair_dc) / len(pair_dc) if pair_dc else 0.0
+    # lados de variância zero carregam zero informação: cortes triviais
+    # {constante}|{resto} dariam dcor=0 sempre — o MIP mede o piso de
+    # integração entre subconjuntos VIVOS (cada lado com alguma
+    # coluna variável). Sem corte vivo → phi=0 honesto.
+    var0 = (x.max(axis=0) - x.min(axis=0)) <= 1e-12
+    losses = []
+    for mask in range(1, 2 ** (n_elems - 1)):
+        i1 = [j for j in range(n_elems) if mask & (1 << j)]
+        i2 = [j for j in range(n_elems) if not (mask & (1 << j))]
+        if var0[i1].all() or var0[i2].all():
+            continue
+        dc = _dcorr2(x[:, i1], x[:, i2])
+        losses.append((dc, sorted(elems[j] for j in i1),
+                       sorted(elems[j] for j in i2)))
+    if not losses:
+        return 0.0, integ, [], []
+    losses.sort(key=lambda r: r[0])
+    best = losses[0]
+    top3 = [{"loss": round(dc, 4), "side_a": a, "side_b": b}
+            for dc, a, b in losses[:3]]
+    return max(0.0, best[0]), integ, [best[1], best[2]], top3
 
 
 def elements_from_bundle(bundle: dict[str, Any]) -> dict[str, int]:
@@ -266,6 +381,20 @@ def update(bundle: dict[str, Any]) -> dict[str, Any]:
         mis = [0.0]
     keys = sorted(states[0]) if states else []
     n_distinct = len({tuple(s[k] for k in keys) for s in states}) if keys else 0
+    # continuous path (round-4): distance-correlation MIP over [0,1]
+    # element signals — survives quasi-constant windows that collapse
+    # the quantized path (phi_meta ≡ 0 measuring nothing).
+    signals = element_signals_from_bundle(bundle)
+    _SIGNAL_STATES.append(signals)
+    del _SIGNAL_STATES[:-WINDOW]
+    sig_states = _SIGNAL_STATES
+    p_dc, integ_dc, mip_sides_dc, mip_top3_dc = phi_dcor_detailed(
+        sig_states)
+    # max (não média): um único elemento vivo basta para a camada
+    # contínua não estar congelada — elementos constantes são legítimos.
+    diversity_cont = (max(
+        (statistics.pstdev([s[e] for s in sig_states]) for e in signals),
+        default=0.0)) if len(sig_states) >= 2 else 0.0
     out = {
         "phi_meta": round(p, 4),
         "complexity": round(h, 4),
@@ -283,7 +412,16 @@ def update(bundle: dict[str, Any]) -> dict[str, Any]:
         "element_states": {k: int(v) for k, v in elements.items()},
         "saturation_warning": bool(
             states and (n_distinct / len(states)) < 0.3),
-        "scale": "bits over 8 elements {0..3}, window 40 [PRX]",
+        # continuous layer (round-4): dCor MIP survives regimes where
+        # the quantized path is degenerate by construction.
+        "element_signals": {k: round(v, 4) for k, v in signals.items()},
+        "phi_dcor": round(p_dc, 4),
+        "integration_dcor": round(integ_dc, 4),
+        "mip_dcor_side_a": mip_sides_dc[0] if mip_sides_dc else [],
+        "mip_dcor_side_b": mip_sides_dc[1] if len(mip_sides_dc) > 1 else [],
+        "mip_dcor_top3": mip_top3_dc,
+        "diversity_cont": round(diversity_cont, 4),
+        "scale": "bits over 8 elements {0..3} + dcor [0,1], window 40 [PRX]",
     }
     out.update(_bit_layer(bundle, p, h))
     return out
@@ -291,3 +429,4 @@ def update(bundle: dict[str, Any]) -> dict[str, Any]:
 
 def _reset() -> None:
     _STATES.clear()
+    _SIGNAL_STATES.clear()

@@ -138,6 +138,42 @@ def _coherence(ch: dict[str, float]) -> float | None:
     return max(0.0, min(1.0, 1.0 - 2.0 * statistics.pstdev(vals)))
 
 
+def _info_channels(bundle: dict[str, Any]) -> dict[str, float]:
+    """Informational/mesh channels available *at this pipeline point*
+    (metastability runs before kuramoto/ignition/freud10d — those are
+    not readable here). coherence_now measures soma dispersion; this
+    adds the mesh/feedback/neural side the R4 audit found missing.
+    """
+    ch: dict[str, float] = {}
+    pm = bundle.get("phi_meta") or {}
+    v = pm.get("integration_dcor")
+    if not isinstance(v, (int, float)) or isinstance(v, bool):
+        v = pm.get("integration")
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        ch["phi_integration"] = max(0.0, min(1.0, float(v)))
+    v = pm.get("cohesion")
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        ch["phi_cohesion"] = max(0.0, min(1.0, float(v)))
+    iit = (bundle.get("phi_iit") or {}).get("phi")
+    if isinstance(iit, (int, float)) and not isinstance(iit, bool):
+        ch["phi_iit"] = max(0.0, min(1.0, float(iit)))
+    des = (bundle.get("desire") or {}).get("intensity")
+    if isinstance(des, (int, float)) and not isinstance(des, bool):
+        ch["desire_intensity"] = max(0.0, min(1.0, float(des)))
+    homeo = (bundle.get("homeostasis") or {}).get("state")
+    if isinstance(homeo, str):
+        ch["homeo_score"] = {"optimal": 1.0, "good": 0.75,
+                             "warning": 0.5, "critical": 0.25,
+                             "emergency": 0.0}.get(homeo, 0.5)
+    soul = (bundle.get("soul") or {}).get("phi")
+    if isinstance(soul, (int, float)) and not isinstance(soul, bool):
+        ch["soul_phi"] = max(0.0, min(1.0, float(soul)))
+    mt = bundle.get("mesh_topics")
+    if isinstance(mt, list):
+        ch["mesh_active"] = max(0.0, min(1.0, len(mt) / 28.0))
+    return ch
+
+
 def _c_soma(soma: dict[str, Any], duration_s: float | None) -> dict[str, float]:
     """Somatic cost index: power+temp+latency+memory pressure, each [0,1]."""
     parts = {}
@@ -169,6 +205,9 @@ def cycle(bundle: dict[str, Any]) -> dict[str, Any]:
 
     stressed = sum(1 for v in ch.values() if v > 0.5)
     corroboration = stressed / len(ch) if ch else 0.0
+
+    info_ch = _info_channels(bundle)
+    coh_info = _coherence(info_ch)
 
     homeo = (bundle.get("homeostasis") or {}).get("state")
     if homeo is None:
@@ -209,6 +248,9 @@ def cycle(bundle: dict[str, Any]) -> dict[str, Any]:
     return {
         "s_meta": round(s_meta, 4) if s_meta is not None else None,
         "coherence_now": round(coh, 4) if coh is not None else None,
+        "coherence_info": (round(coh_info, 4)
+                           if coh_info is not None else None),
+        "info_channels": {k: round(v, 4) for k, v in info_ch.items()},
         "m_t": m_t,
         "c_soma": _c_soma(soma, bundle.get("duration_s")),
         "corroboration": round(corroboration, 4),
