@@ -6,11 +6,17 @@ bus and, once per kernel cycle, measures broadcast diversity:
 - `distinct_prefixes` — how many canonical sources published this
   cycle. A workspace "ignition" in GWT terms is a non-linear burst of
   global broadcast: here, distinct sources crossing a baseline AND
-  metastability coherence above threshold [TXT].
+  coherence above threshold [TXT].
 - `synergy_proxy` — mean pairwise mutual information between binary
   prefix-activation series over a sliding window (ΦID-lite: is the
   workspace carrying *joint* structure, not just parallel channels?)
   [PRX].
+- `mesh_coherence` — cross-channel coherence (1 − 2·pstdev, same form
+  as metastability) over the *informational* channels: phi_meta
+  integration/cohesion, sovereign_kuramoto r_triad, synergy_proxy and
+  somatic coherence_now. Ignition requires the soma settled
+  (coherence_now > θ) AND the mesh agreeing (mesh_coherence > θ) —
+  hardware pressure alone no longer opens the workspace gate.
 - `scale` field per OW-MATH-001 scale_stack convention.
 
 Not consciousness, not Φ — a falsifiable broadcast-texture metric.
@@ -22,14 +28,17 @@ from __future__ import annotations
 
 import logging
 import math
+import statistics
 from collections import deque
 from typing import Any
 
 logger = logging.getLogger(__name__)
 
-WINDOW = 40            # cycles of prefix-activation history
-K_MIN_DISTINCT = 3     # minimum distinct sources for an ignition event
-THETA_COHERENCE = 0.5  # metastability coherence gate
+WINDOW = 40                # cycles of prefix-activation history
+K_MIN_DISTINCT = 3         # minimum distinct sources for an ignition event
+THETA_COHERENCE = 0.5      # somatic channel-settle gate (metastability)
+THETA_MESH_COHERENCE = 0.5 # informational/mesh coherence gate
+MIN_MESH_CHANNELS = 3      # channels required before mesh gate applies
 
 _CYCLE_PREFIXES: set[str] = set()
 _HISTORY: deque = deque(maxlen=WINDOW)
@@ -73,6 +82,39 @@ def _pairwise_mi(series_a: list[int], series_b: list[int]) -> float:
     return max(0.0, h(pa) + h(pb) - hj)
 
 
+def _mesh_channels(bundle: dict[str, Any], synergy: float,
+                   somatic: float | None) -> dict[str, float]:
+    """Informational/mesh coherence channels; each normalized to [0,1].
+
+    Sources (all already computed this cycle, O(1) reads):
+    phi_meta.integration (subsystem co-variation), phi_meta.cohesion
+    (integrated entropy fraction), sovereign_kuramoto.kuramoto_r_triad
+    (freud10d phase-lock), synergy_proxy (bus joint structure) and the
+    somatic pressure coherence itself — demoted from *the* gate to one
+    channel among the mesh.
+    """
+    ch: dict[str, float] = {}
+    pm = bundle.get("phi_meta") or {}
+    for field in ("integration", "cohesion"):
+        v = pm.get(field)
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            ch[f"phi_{field}"] = max(0.0, min(1.0, float(v)))
+    r = (bundle.get("sovereign_kuramoto") or {}).get("kuramoto_r_triad")
+    if isinstance(r, (int, float)) and not isinstance(r, bool):
+        ch["kuramoto_r"] = max(0.0, min(1.0, float(r)))
+    if isinstance(somatic, (int, float)) and not isinstance(somatic, bool):
+        ch["somatic"] = max(0.0, min(1.0, float(somatic)))
+    ch["synergy"] = max(0.0, min(1.0, float(synergy)))
+    return ch
+
+
+def _channel_coherence(ch: dict[str, float]) -> float | None:
+    """1 − 2·pstdev over channels; None when too few channels (fail-open)."""
+    if len(ch) < MIN_MESH_CHANNELS:
+        return None
+    return max(0.0, min(1.0, 1.0 - 2.0 * statistics.pstdev(list(ch.values()))))
+
+
 def cycle(bundle: dict[str, Any]) -> dict[str, Any]:
     """One ignition/synergy measurement per kernel cycle."""
     _hook()
@@ -90,17 +132,25 @@ def cycle(bundle: dict[str, Any]) -> dict[str, Any]:
     synergy = sum(mis) / len(mis) if mis else 0.0
 
     _meta = bundle.get("metastability") or {}
-    coherence = _meta.get("coherence_t")
-    if coherence is None:
-        coherence = _meta.get("coherence_now")
+    somatic = _meta.get("coherence_t")
+    if somatic is None:
+        somatic = _meta.get("coherence_now")
+    mesh_ch = _mesh_channels(bundle, synergy, somatic)
+    mesh_coherence = _channel_coherence(mesh_ch)
     ignited = (distinct >= K_MIN_DISTINCT
-               and (coherence is None or coherence > THETA_COHERENCE))
+               and (somatic is None or somatic > THETA_COHERENCE)
+               and (mesh_coherence is None
+                    or mesh_coherence > THETA_MESH_COHERENCE))
     return {
         "distinct_prefixes": distinct,
         "prefixes": sorted(prefixes),
         "n_active_prefixes": len(all_prefixes),
         "synergy_proxy": round(synergy, 4),
-        "coherence_t": coherence,
+        "coherence_t": somatic,
+        "somatic_coherence": somatic,
+        "mesh_coherence": (round(mesh_coherence, 4)
+                           if mesh_coherence is not None else None),
+        "mesh_channels": {k: round(v, 4) for k, v in mesh_ch.items()},
         "ignited": bool(ignited),
         "window": len(_HISTORY),
         "scale": "prefix-count + bits [TXT/PRX]",

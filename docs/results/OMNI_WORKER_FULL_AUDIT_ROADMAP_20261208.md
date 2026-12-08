@@ -120,6 +120,7 @@
 
 - Última ignição `09:32:25Z`; o fix `b0c18cc` (`09:43:53Z`) passou a alimentar o gate com `coherence_now` real — antes `coherence_t` (chave inexistente no payload de `metastability`) era `None` e o gate era vacuoso (`coherence is None → ignited`).
 - Estado real [DADO]: `coherence_now = 1 − 2·pstdev(canais)` ≈ `0.22–0.40` desde ~`10:00Z` (< `THETA_COHERENCE=0.5`), porque os canais estão heterogêneos (`vram_ratio≈0.84`, `cpu≈0.2–0.6`, `psi_*≈0`). Ignição honesta: **o sistema está em regime sub-threshold**, não há bug de emissão (`kernel.workspace` segue publicando 1/ciclo).
+- **Fechamento de semântica (2026-12-08, mesmo dia)** `[DADO]`: auditoria Hermes/OpenCode (`staging/coherence_matrix_audit_20261208/`) confirmou que `coherence_now` mede só dispersão de pressão de hardware — não coerência de malha. Implementado `mesh_coherence` em `kernel_daemon/ignition.py`: `1 − 2·pstdev` sobre os canais informacionais `phi_meta.integration`, `phi_meta.cohesion`, `sovereign_kuramoto.kuramoto_r_triad`, `synergy_proxy` + `coherence_now` (rebaixado a um canal). Ignição agora exige soma assentada **E** malha concordando (`THETA_MESH_COHERENCE=0.5`, fail-open com <3 canais). Valor vivo [DADO]: `mesh_coherence≈0.116` (cohesion=1.0/kuramoto=0.97 vs integration=0/synergy=0 — regime genuinamente incoerente).
 
 ### 5.3 `node.db` audit → **NÃO-DEFECT + 2 notas** `[DADO]`
 
