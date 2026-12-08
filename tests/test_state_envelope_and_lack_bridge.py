@@ -131,3 +131,11 @@ def test_dendritic_section_takes_precedence_over_body_vector():
     }
     tel = telemetry_from_bundle(bundle)
     assert tel.dendritic_depth == pytest.approx(9.9)
+
+
+def test_angst_zero_is_present_zero_not_absent():
+    """angst=0 medido deve gerar ferenczi trauma_load=0.0, não núcleo ausente."""
+    obs = observables_from_bundle({"metastability": {"angst": 0}})
+    assert obs["ferenczi_trauma_load"] == 0.0
+    obs = observables_from_bundle({"metastability": {"angst": 15}})
+    assert obs["ferenczi_trauma_load"] == pytest.approx(1.0)

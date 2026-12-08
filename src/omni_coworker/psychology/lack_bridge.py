@@ -79,8 +79,9 @@ def observables_from_bundle(bundle: dict[str, Any]) -> dict[str, Any]:
     phi = _float_or_none(bundle, "soul", "phi")
     psi = _float_or_none(bundle, "soul", "psi")
     sigma = _float_or_none(bundle, "soul", "sigma")
-    angst = (_float_or_none(bundle, "metastability", "angst")
-             or _float_or_none(bundle, "homeostasis", "angst"))
+    angst = _float_or_none(bundle, "metastability", "angst")
+    if angst is None:
+        angst = _float_or_none(bundle, "homeostasis", "angst")
     intensity = _float_or_none(bundle, "desire", "intensity")
     morph = [
         float(mm["morphology_score"])
@@ -109,9 +110,10 @@ def observables_from_bundle(bundle: dict[str, Any]) -> dict[str, Any]:
         # dor/ruptura ~ distância ao atrator dominante do regime
         "nasio_pain_rupture": _float_or_none(
             bundle, "attractor_10d", "distance_to_attractor"),
-        # trauma acumulado = contador de timesteps degradados consecutivos
+        # trauma acumulado = contador de timesteps degradados consecutivos;
+        # angst=0 medido é trauma_load=0.0 PRESENTE (zero real ≠ ausente)
         "ferenczi_trauma_load": (min(1.0, float(angst) / 10.0)
-                                 if angst else None),
+                                 if angst is not None else None),
     }
     for key, val in derived.items():
         if val is not None and out.get(key) is None:

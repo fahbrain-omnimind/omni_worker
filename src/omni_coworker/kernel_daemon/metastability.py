@@ -170,9 +170,14 @@ def cycle(bundle: dict[str, Any]) -> dict[str, Any]:
     stressed = sum(1 for v in ch.values() if v > 0.5)
     corroboration = stressed / len(ch) if ch else 0.0
 
-    homeo = (bundle.get("homeostasis") or {}).get("state") or "optimal"
-    degraded = homeo not in ("optimal", "good")
-    _DEGRADED_RUN = _DEGRADED_RUN + 1 if degraded else 0
+    homeo = (bundle.get("homeostasis") or {}).get("state")
+    if homeo is None:
+        # Telemetria ausente NÃO é saúde: não reseta nem incrementa angst —
+        # angústia forçada a zero por canal morto é flatline mascarado.
+        degraded = None
+    else:
+        degraded = homeo not in ("optimal", "good")
+        _DEGRADED_RUN = _DEGRADED_RUN + 1 if degraded else 0
 
     soma = bundle.get("soma") or {}
     pm = bundle.get("phi_meta") or {}

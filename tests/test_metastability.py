@@ -125,3 +125,14 @@ def test_gpu_util_is_a_channel():
     out = mt.cycle(_bundle_gpu(name="NVIDIA L4", util=28.0))
     assert abs(out["channels"]["gpu_util"] - 0.28) < 0.001
     mt._reset()
+
+
+def test_missing_homeo_freezes_angst_not_resets():
+    """Telemetria de homeostasis ausente ≠ saúde: angst congela, não zera."""
+    from omni_coworker.kernel_daemon import metastability as mt
+    mt._reset()
+    for _ in range(3):
+        mt.cycle(_bundle(homeo="warning"))
+    out = mt.cycle({"soma": {}, "homeostasis": {}, "duration_s": 1.0})
+    assert out["angst"] == 3 and out["m_t"]["homeo_state"] is None
+    mt._reset()

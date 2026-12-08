@@ -157,6 +157,46 @@ def _live_brain_activations() -> list[dict[str, Any]]:
     return out
 
 
+def _couple_sinthome(td: dict[str, Any], bundle: dict[str, Any]) -> None:
+    """Acopla sinthome a omega (teleologia) + psi (produção psíquica).
+
+    A casa sinthome do kernel Rust pesa só a face-custo (svd_entropy,
+    carga térmica/memória — medido por sonda de perturbação 2026-12-08).
+    O sinthome clínico também é criação simbólica: aqui compomos
+    sinthome = clip01(0.5*base + 0.3*omega + 0.2*psi) e guardamos os
+    componentes em td['sinthome_detail'] para auditoria [DERIVADO].
+    """
+    houses = td.get("houses")
+    if not isinstance(houses, dict):
+        return
+    base = houses.get("sinthome")
+    if not isinstance(base, (int, float)):
+        return
+    omega = houses.get("omega")
+    psi = houses.get("psi")
+    if psi is None:
+        psi = ((bundle.get("soul") or {}).get("psi"))
+    try:
+        om = float(omega) if omega is not None else None
+        ps = float(psi) if psi is not None else None
+    except (TypeError, ValueError):
+        om = ps = None
+    parts = [(0.5, float(base))]
+    if om is not None:
+        parts.append((0.3, max(0.0, min(1.0, om))))
+    if ps is not None:
+        parts.append((0.2, max(0.0, min(1.0, ps))))
+    wsum = sum(w for w, _ in parts)
+    coupled = sum(w * v for w, v in parts) / wsum
+    houses["sinthome"] = round(max(0.0, min(1.0, coupled)), 4)
+    td["sinthome_detail"] = {
+        "base": round(float(base), 4),
+        "omega": round(om, 4) if om is not None else None,
+        "psi": round(ps, 4) if ps is not None else None,
+        "formula": "clip01((0.5*base + 0.3*omega + 0.2*psi)/w_present) [DERIVADO]",
+    }
+
+
 def _per_model_mps() -> dict[str, dict[str, Any]]:
     """Latest MPS per model — merges jsonl tail with live brain activations."""
     latest: dict[str, dict[str, Any]] = {}
@@ -198,6 +238,7 @@ def current_body_vector(bundle: dict | None = None) -> dict[str, Any]:
         td = raw_td
         td.update(_dodecatiad_contract(RUST_DODECATIAD_PRODUCER))
         td["chassis"] = chassis
+        _couple_sinthome(td, b)
         _validate_sector_map(td)
     except Exception:
         logger.warning("body_vector kernel read failed", exc_info=True)
