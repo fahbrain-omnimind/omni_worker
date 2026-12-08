@@ -15,11 +15,11 @@ Réplica do experimento de 2026-12-07 (`sovereign_dodecatiad_runtime.sqlite`, i5
 |:---|---:|:---|
 | **Não-comutatividade `qualia ↔ imagination`** (L1 normalizado) | média **`0.6294`**, máx **`0.7474`** | `[Qualia, Imagination] ≠ 0` fortemente: ancorar afeto antes de projetar contrafato muda o embedding em ~63% de massa L1. TV muito maior que os ~4.7% do original porque `qualia` injeta svec afetivo diretamente na projeção (não é rotação próxima da identidade como θ=0.2). |
 | **Não-comutatividade `qualia ↔ narrative`** | média **`0.6925`**, máx **`0.7574`** | Idem para o par afeto×símbolo — ancorar antes da EMA narrativa vs. narrar e depois ancorar produzem vetores essencialmente não-alinhados. |
-| **Deslocamento do Desejo** (`‖Δscalar_lack‖`, replay em `DimensionalLackGraph` novo) | média **`5e-06`**, máx **`3e-05`** | **Degenerado [DADO]**: `observables_from_bundle` extrai apenas `freud_tension`+`regime` do `kernel.cycle`; 7/8 núcleos (ferenczi, lacan, klein, winnicott, dolto, groddeck, nasio) sem bio_telemetry → histerese de Schmitt fixa o vetor. |
-| **`vector_4d` em produção** (120 eventos `agency.desire.lack_graph`) | **std por coluna = 0.0000** | `[0.0, 0.0, 0.0, 0.0]` literal — o grafo em produção emite vetor constante. **Mesma classe de degenerescência das flags binárias do phi_meta**: a métrica existe, mas não carrega informação do estado. |
-| **CKA linear `X_d15` vs `X_lack`** | **`0.0000`** | Declarado degenerado: `y_eff_cols=0` após drop de colunas com var=0 — não é "ausência de alinhamento", é **ausência de variância** no eixo falta. |
-| **CKA linear `X_loop` vs `X_lack`** | **`0.0000`** | Idem (21/64 colunas do qualia também var=0 — embeddings saturados ±1 em regime estável). |
-| **CKA linear `X_d15` vs `X_loop`** | **`0.0201`** | Alinhamento linear baixo mas não-nulo entre dodecatiad (15D) e embeddings qualia (64D) — os subespaços são essencialmente ortogonais nesta VM. |
+| **Deslocamento do Desejo** (`‖Δscalar_lack‖`, replay em `DimensionalLackGraph` novo) | média **`0.0256`**, máx **`0.1599`** | **Corrigido [DADO]**: após o fix, `observables_from_bundle` alimenta 10 campos reais (ver §5); `absent_nuclei` caiu para `[ferenczi]` apenas (angst=0 na janela → negativo epistêmico honesto). |
+| **`vector_4d` em replay** (60 ciclos reais) | std/col ∈ `[0.019, 0.063]` | Após o fix: `{simbolica 0.576, traumatica 0.442, relacional 0.407, corporal 0.438}` variando por ciclo. Em produção (eventos pré-fix) o vetor era constante — confirma que era bug de alimentação, não da malha. |
+| **CKA linear `X_d15` vs `X_lack`** | **`0.0069`** | Agora medido de verdade (4/4 colunas efetivas): alinhamento linear fraco — o grafo é fortemente não-linear (Schmitt + projeção contrativa), coerente com CKA baixo. |
+| **CKA linear `X_loop` vs `X_lack`** | **`0.0130`** | Idem — 43/64 colunas efetivas do qualia × 4 eixos da falta. |
+| **CKA linear `X_d15` vs `X_loop`** | **`0.0483`** | Alinhamento baixo mas não-nulo entre dodecatiad (15D) e embeddings qualia (64D) — subespaços quase ortogonais nesta VM. |
 | **Gate S‖I admissibility** (ledger acumulado) | `n=11033`, veto inicial **38.9%** | Razões dominantes: `pr_traj_drop` (2964), `mps_anomaly` (2714). Último ciclo: `admitted`, `admit`. |
 | **Operador INRC dominante (60 ciclos)** | `N`×53, `I`×7 | Campo em regime coerente → transformações quase só Identidade/Negação. |
 
@@ -51,3 +51,29 @@ Réplica do experimento de 2026-12-07 (`sovereign_dodecatiad_runtime.sqlite`, i5
 2. **`meaning_maker` não entrou na troca de ordem** [LIMITE]: em replay não há `meaning_hit` (code index) → `meaning_score=None`; a medida usa os embeddings dos estágios diretamente.
 3. **`vector_4d` constante é achado de produção, não do experimento** [DADO]: o CKA=0 contra falta é degenerescência declarada (std=0 nas 4 colunas), não evidência de desacoplamento geométrico.
 4. **Ledger do gate é transversal** [DADO]: os 11.033 registros cobrem baterias de geração (braços blind/gated), não o kernel.cycle — a aplicação de admissibilidade ao ciclo vivo ainda é proposta, não medição.
+
+
+---
+
+## 5. Correções aplicadas pós-medição (os módulos agora OPERAM) [DADO]
+
+**Bugs confirmados (mesma classe do audit i5 2026-12-07 A1/M1):**
+1. `_extract_klein` ignorava `klein_schism` — canal morto → agora lido como 3ª medida (`lack_graph.py`).
+2. `_extract_ferenczi` saturava via `bool(cleaved)` — `0.5→1.0` → agora graduado `_clip01(float())`.
+3. **Estrutural**: `observables_from_bundle` lia seções inexistentes (`trauma`, `klein`, `lacan`…) — 7/8 núcleos sem telemetria → `vector_4d` constante `[0,0,0,0]` em produção.
+
+**Mapeamento derivado agora em `lack_bridge.observables_from_bundle` (seções explícitas prevalecem; cada um justificado):**
+
+| obs | fonte real no `kernel.cycle` | leitura teórica |
+|---|---|---|
+| `freud_repressed` | `freud10d.topographic.repression` | repressão topográfica literal |
+| `klein_schism` | `\|soul.phi − soul.psi\|` | cisão φ×ψ (paridade i5) |
+| `winnicott_true_self` | `phi_meta.cohesion` | verdadeiro self ~ fração integrada |
+| `lacan_subject_division` | `1 − soul.sigma` | divisão $ = 1−σ |
+| `groddeck_somatic_symptom` | `phi_meta.pressure_load` | sintoma = carga de pressão corporal |
+| `dolto_body_investment` | `mean body_vector.dendritic_morphology[].morphology_score` | imagem inconsciente do corpo ~ morfologia |
+| `nasio_drive_phase` | `desire.intensity × 3` | fase da pulsão 0–3 |
+| `nasio_pain_rupture` | `attractor_10d.distance_to_attractor` | ruptura ~ distância ao atrator |
+| `ferenczi_trauma_load` | `min(angst/10, 1)` (metastability/homeostasis) | trauma acumulado = degradação consecutiva |
+
+**Resultado pós-fix (replay, N=60):** `absent_nuclei=[ferenczi]` apenas, Δlack 0.0256/0.1599, `vector_4d` variando — CKA×lack agora medido de verdade (0.0069/0.0130).

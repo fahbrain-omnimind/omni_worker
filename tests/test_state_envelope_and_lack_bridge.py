@@ -45,6 +45,45 @@ def test_observables_from_bundle_epistemic_negative():
     assert "lacan_subject_division" not in obs2
 
 
+def test_observables_derived_from_real_bundle_fields():
+    """Núcleos alimentados pelos campos reais do kernel.cycle (VM audit 2026-12-08)."""
+    obs = observables_from_bundle(
+        {
+            "freud10d": {"tension": 1.18,
+                         "topographic": {"repression": 0.30}},
+            "soul": {"phi": 0.41, "psi": 0.59, "sigma": 0.065},
+            "phi_meta": {"cohesion": 0.77, "pressure_load": 0.14},
+            "desire": {"intensity": 0.6},
+            "attractor_10d": {"distance_to_attractor": 0.97},
+            "metastability": {"angst": 4},
+            "body_vector": {"dendritic_morphology":
+                            {"m1": {"morphology_score": 0.68},
+                             "m2": {"morphology_score": 0.72}}},
+        }
+    )
+    assert obs["freud_repressed"] == pytest.approx(0.30)
+    assert obs["klein_schism"] == pytest.approx(0.18)
+    assert obs["winnicott_true_self"] == pytest.approx(0.77)
+    assert obs["lacan_subject_division"] == pytest.approx(0.935)
+    assert obs["groddeck_somatic_symptom"] == pytest.approx(0.14)
+    assert obs["dolto_body_investment"] == pytest.approx(0.70)
+    assert obs["nasio_drive_phase"] == pytest.approx(1.8)
+    assert obs["nasio_pain_rupture"] == pytest.approx(0.97)
+    assert obs["ferenczi_trauma_load"] == pytest.approx(0.4)
+
+
+def test_extractors_klein_schism_and_ferenczi_graded():
+    """Audit i5 A1/M1: klein_schism era canal morto; ferenczi saturava bool."""
+    from omni_coworker.psychology.lack_graph import _extract_ferenczi, _extract_klein
+    v, present = _extract_klein({"klein_schism": 0.8})
+    assert present and v == pytest.approx(0.8)
+    # cleaved graduado: 0.5 ≠ saturação 1.0
+    v, present = _extract_ferenczi({"ferenczi_is_cleaved": 0.5})
+    assert present and v == pytest.approx(0.5)
+    v, _ = _extract_ferenczi({"ferenczi_is_cleaved": True})
+    assert v == pytest.approx(1.0)
+
+
 def test_step_bundle_lack_graph_produces_valid_envelope():
     state, env = step_bundle_lack_graph(
         {

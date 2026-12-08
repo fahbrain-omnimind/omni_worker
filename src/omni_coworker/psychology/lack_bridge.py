@@ -6,14 +6,14 @@ Extrai apenas observáveis realmente presentes no bundle, preservando `None`
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional, Tuple
+from typing import Any
 
 from .bio_neuro_weights import BioNeuroTelemetry
 from .lack_graph import DimensionalLackGraph, LackGraphState
 from .state_envelope import StateEnvelope, wrap_lack_graph_state
 
 
-def _float_or_none(bundle: Dict[str, Any], section: str, key: str) -> Optional[float]:
+def _float_or_none(bundle: dict[str, Any], section: str, key: str) -> float | None:
     sec = bundle.get(section)
     if not isinstance(sec, dict):
         return None
@@ -26,7 +26,7 @@ def _float_or_none(bundle: Dict[str, Any], section: str, key: str) -> Optional[f
         return None
 
 
-def _bool_or_none(bundle: Dict[str, Any], section: str, key: str) -> Optional[bool]:
+def _bool_or_none(bundle: dict[str, Any], section: str, key: str) -> bool | None:
     sec = bundle.get(section)
     if not isinstance(sec, dict):
         return None
@@ -34,9 +34,29 @@ def _bool_or_none(bundle: Dict[str, Any], section: str, key: str) -> Optional[bo
     return None if val is None else bool(val)
 
 
-def observables_from_bundle(bundle: Dict[str, Any]) -> Dict[str, Any]:
-    """Mapeia bundle do kernel -> observáveis dos 8 núcleos, omitindo ausentes."""
-    raw_map: Dict[str, Any] = {
+def _nested_float(bundle: dict[str, Any], *path: str) -> float | None:
+    cur: Any = bundle
+    for key in path:
+        if not isinstance(cur, dict):
+            return None
+        cur = cur.get(key)
+    if cur is None:
+        return None
+    try:
+        return float(cur)
+    except (TypeError, ValueError):
+        return None
+
+
+def observables_from_bundle(bundle: dict[str, Any]) -> dict[str, Any]:
+    """Mapeia bundle do kernel -> observáveis dos 8 núcleos, omitindo ausentes.
+
+    As seções explícitas (trauma/klein/lacan/...) permanecem; quando ausentes,
+    os observáveis são derivados dos campos REAIS que o kernel.cycle carrega —
+    sem isso 7/8 núcleos ficavam sem telemetria e o vector_4d saía constante
+    (audit VM 2026-12-08). Seções explícitas prevalecem sobre as derivadas.
+    """
+    raw_map: dict[str, Any] = {
         "freud_tension": _float_or_none(bundle, "freud10d", "tension"),
         "freud_repressed": _float_or_none(bundle, "freud10d", "repressed"),
         "ferenczi_is_cleaved": _bool_or_none(bundle, "trauma", "cleaved"),
@@ -53,10 +73,53 @@ def observables_from_bundle(bundle: Dict[str, Any]) -> Dict[str, Any]:
         if isinstance(bundle.get("homeostasis"), dict)
         else bundle.get("regime_state"),
     }
-    return {k: v for k, v in raw_map.items() if v is not None}
+    out = {k: v for k, v in raw_map.items() if v is not None}
+
+    # --- derivados dos campos reais do kernel.cycle (preenchem só ausentes) ---
+    phi = _float_or_none(bundle, "soul", "phi")
+    psi = _float_or_none(bundle, "soul", "psi")
+    sigma = _float_or_none(bundle, "soul", "sigma")
+    angst = (_float_or_none(bundle, "metastability", "angst")
+             or _float_or_none(bundle, "homeostasis", "angst"))
+    intensity = _float_or_none(bundle, "desire", "intensity")
+    morph = [
+        float(mm["morphology_score"])
+        for mm in ((bundle.get("body_vector") or {})
+                   .get("dendritic_morphology") or {}).values()
+        if isinstance(mm, dict) and isinstance(mm.get("morphology_score"), (int, float))
+    ]
+    derived = {
+        # repressão topográfica real (freud10d.topographic.repression)
+        "freud_repressed": _nested_float(
+            bundle, "freud10d", "topographic", "repression"),
+        # cisão φ×ψ — mesmo mapeamento |phi-psi| do experimento i5
+        "klein_schism": (abs(phi - psi)
+                         if phi is not None and psi is not None else None),
+        # verdadeiro self ~ fração integrada do sistema (holding interno)
+        "winnicott_true_self": _float_or_none(bundle, "phi_meta", "cohesion"),
+        # divisão do sujeito $ = 1 − sigma (satisfação simbólica) — i5
+        "lacan_subject_division": (1.0 - sigma if sigma is not None else None),
+        # sintoma somático = carga de pressão corporal efetiva
+        "groddeck_somatic_symptom": _float_or_none(
+            bundle, "phi_meta", "pressure_load"),
+        # investimento na imagem inconsciente do corpo ~ morfologia dendrítica
+        "dolto_body_investment": (sum(morph) / len(morph) if morph else None),
+        # fase da pulsão (0..3): intensidade do desejo escalada
+        "nasio_drive_phase": (intensity * 3.0 if intensity is not None else None),
+        # dor/ruptura ~ distância ao atrator dominante do regime
+        "nasio_pain_rupture": _float_or_none(
+            bundle, "attractor_10d", "distance_to_attractor"),
+        # trauma acumulado = contador de timesteps degradados consecutivos
+        "ferenczi_trauma_load": (min(1.0, float(angst) / 10.0)
+                                 if angst else None),
+    }
+    for key, val in derived.items():
+        if val is not None and out.get(key) is None:
+            out[key] = val
+    return out
 
 
-def telemetry_from_bundle(bundle: Dict[str, Any]) -> BioNeuroTelemetry:
+def telemetry_from_bundle(bundle: dict[str, Any]) -> BioNeuroTelemetry:
     """Extrai telemetria bio-neuro viva do bundle (campos ausentes ficam None)."""
     dend = bundle.get("dendritic") or {}
     kura = bundle.get("sovereign_kuramoto") or {}
@@ -74,9 +137,9 @@ def telemetry_from_bundle(bundle: Dict[str, Any]) -> BioNeuroTelemetry:
 
 
 def step_bundle_lack_graph(
-    bundle: Dict[str, Any],
-    graph: Optional[DimensionalLackGraph] = None,
-) -> Tuple[LackGraphState, StateEnvelope]:
+    bundle: dict[str, Any],
+    graph: DimensionalLackGraph | None = None,
+) -> tuple[LackGraphState, StateEnvelope]:
     """Executa passagem completa do DimensionalLackGraph + empacotamento StateEnvelope v1."""
     g = graph or DimensionalLackGraph()
     obs = observables_from_bundle(bundle)

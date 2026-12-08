@@ -24,8 +24,9 @@ Pure-Python (zero dependências obrigatórias externas).
 from __future__ import annotations
 
 import math
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any
 
 from .bio_neuro_weights import (
     BioNeuroTelemetry,
@@ -33,11 +34,11 @@ from .bio_neuro_weights import (
     SchmittHysteresisGate,
 )
 
-LACK_AXES: Tuple[str, ...] = ("simbolica", "traumatica", "relacional", "corporal")
+LACK_AXES: tuple[str, ...] = ("simbolica", "traumatica", "relacional", "corporal")
 
 # Projeção teórica de cada núcleo nos 4 eixos de falta (soma = 1.0 por núcleo).
 # Cada linha reflete a ontologia clínica da matriz, não um peso arbitrário de acoplamento.
-NUCLEUS_AXIS_MAP: Dict[str, Tuple[float, float, float, float]] = {
+NUCLEUS_AXIS_MAP: dict[str, tuple[float, float, float, float]] = {
     #                 simbolica  traumatica  relacional  corporal
     "freud":     (0.35,      0.30,       0.15,       0.20),  # recalque, das Ding, tensão pulsional
     "ferenczi":  (0.10,      0.60,       0.15,       0.15),  # clivagem / autotomia traumática
@@ -54,7 +55,7 @@ def _clip01(x: float) -> float:
     return max(0.0, min(1.0, float(x)))
 
 
-def _f(obs: Dict[str, Any], key: str, default: Optional[float] = None) -> Optional[float]:
+def _f(obs: dict[str, Any], key: str, default: float | None = None) -> float | None:
     val = obs.get(key)
     if val is None:
         return default
@@ -68,7 +69,7 @@ def _f(obs: Dict[str, Any], key: str, default: Optional[float] = None) -> Option
 # Extratores de ativação bruta por núcleo teórico (0..1)
 # Retornam (valor, presente) para sustentar o Contrato de Negativo Epistêmico.
 # ---------------------------------------------------------------------------
-def _extract_freud(obs: Dict[str, Any]) -> Tuple[float, bool]:
+def _extract_freud(obs: dict[str, Any]) -> tuple[float, bool]:
     tension = _f(obs, "freud_tension")
     repressed = _f(obs, "freud_repressed")
     if tension is None and repressed is None:
@@ -78,32 +79,39 @@ def _extract_freud(obs: Dict[str, Any]) -> Tuple[float, bool]:
     return _clip01(0.60 * t + 0.40 * r), True
 
 
-def _extract_ferenczi(obs: Dict[str, Any]) -> Tuple[float, bool]:
+def _extract_ferenczi(obs: dict[str, Any]) -> tuple[float, bool]:
     cleaved = obs.get("ferenczi_is_cleaved")
     trauma_load = _f(obs, "ferenczi_trauma_load")
     if cleaved is None and trauma_load is None:
         return 0.0, False
-    c_val = 1.0 if bool(cleaved) else 0.0
+    # graduado, não bool: cleaved=0.5 deve valer 0.5, não saturar em 1.0
+    # (audit i5 2026-12-07 M1 — magnitude era descartada por bool()).
+    c_val = _clip01(float(cleaved)) if cleaved is not None else 0.0
     if trauma_load is not None:
         return _clip01(max(c_val * 0.85, _clip01(trauma_load))), True
     return c_val, True
 
 
-def _extract_klein(obs: Dict[str, Any]) -> Tuple[float, bool]:
+def _extract_klein(obs: dict[str, Any]) -> tuple[float, bool]:
     pos = _f(obs, "klein_position_regime")
     pol = _f(obs, "klein_polarization")
-    if pos is None and pol is None:
+    schism = _f(obs, "klein_schism")
+    if pos is None and pol is None and schism is None:
         return 0.0, False
     # pos=0 -> esquizoparanóide (alta cisão/falta); pos=1 -> depressiva/reparação
-    vals: List[float] = []
+    # klein_schism: cisão direta (ex.: |phi - psi|) — canal morto no i5
+    # (audit A1): extrator não lia o campo; aqui ele entra como 3ª medida.
+    vals: list[float] = []
     if pos is not None:
         vals.append(_clip01(1.0 - _clip01(pos)))
     if pol is not None:
         vals.append(_clip01(pol))
+    if schism is not None:
+        vals.append(_clip01(schism))
     return _clip01(sum(vals) / len(vals)), True
 
 
-def _extract_winnicott(obs: Dict[str, Any]) -> Tuple[float, bool]:
+def _extract_winnicott(obs: dict[str, Any]) -> tuple[float, bool]:
     true_self = _f(obs, "winnicott_true_self_mean")
     if true_self is None:
         true_self = _f(obs, "winnicott_true_self")
@@ -113,14 +121,14 @@ def _extract_winnicott(obs: Dict[str, Any]) -> Tuple[float, bool]:
     return _clip01(1.0 - _clip01(true_self)), True
 
 
-def _extract_lacan(obs: Dict[str, Any]) -> Tuple[float, bool]:
+def _extract_lacan(obs: dict[str, Any]) -> tuple[float, bool]:
     div = _f(obs, "lacan_subject_division")
     if div is None:
         return 0.0, False
     return _clip01(div), True
 
 
-def _extract_groddeck(obs: Dict[str, Any]) -> Tuple[float, bool]:
+def _extract_groddeck(obs: dict[str, Any]) -> tuple[float, bool]:
     sym = _f(obs, "groddeck_somatic_symptom")
     if sym is None:
         sym = _f(obs, "groddeck_somatic_tension")
@@ -129,12 +137,12 @@ def _extract_groddeck(obs: Dict[str, Any]) -> Tuple[float, bool]:
     return _clip01(sym), True
 
 
-def _extract_dolto(obs: Dict[str, Any]) -> Tuple[float, bool]:
+def _extract_dolto(obs: dict[str, Any]) -> tuple[float, bool]:
     body_inv = _f(obs, "dolto_body_investment")
     indiv = _f(obs, "dolto_individuation_score")
     if body_inv is None and indiv is None:
         return 0.0, False
-    parts: List[float] = []
+    parts: list[float] = []
     if body_inv is not None:
         parts.append(_clip01(1.0 - _clip01(body_inv)))
     if indiv is not None:
@@ -143,7 +151,7 @@ def _extract_dolto(obs: Dict[str, Any]) -> Tuple[float, bool]:
     return _clip01(sum(parts) / len(parts)), True
 
 
-def _extract_nasio(obs: Dict[str, Any]) -> Tuple[float, bool]:
+def _extract_nasio(obs: dict[str, Any]) -> tuple[float, bool]:
     pain = _f(obs, "nasio_pain_rupture")
     comocao = _f(obs, "nasio_comocao")
     drive_phase = _f(obs, "nasio_drive_phase")
@@ -164,7 +172,7 @@ def _extract_nasio(obs: Dict[str, Any]) -> Tuple[float, bool]:
     return _clip01(base), True
 
 
-DEFAULT_EXTRACTORS: Dict[str, Callable[[Dict[str, Any]], Tuple[float, bool]]] = {
+DEFAULT_EXTRACTORS: dict[str, Callable[[dict[str, Any]], tuple[float, bool]]] = {
     "freud": _extract_freud,
     "ferenczi": _extract_ferenczi,
     "klein": _extract_klein,
@@ -185,17 +193,17 @@ class LackGraphState:
     """
 
     scalar_lack: float
-    vector_4d: Dict[str, float]
-    nuclei_raw: Dict[str, float]
-    nuclei_propagated: Dict[str, float]
+    vector_4d: dict[str, float]
+    nuclei_raw: dict[str, float]
+    nuclei_propagated: dict[str, float]
     dominant_nucleus: str
     dominant_axis: str
     lyapunov_energy: float
     dendritic_coincidence_bonus: float
-    schmitt_states: Dict[str, bool]
-    absent_nuclei: List[str]
-    absent_bio_fields: List[str]
-    morphology_snapshot: Dict[str, Any]
+    schmitt_states: dict[str, bool]
+    absent_nuclei: list[str]
+    absent_bio_fields: list[str]
+    morphology_snapshot: dict[str, Any]
     regime: str = "estavel"
 
     def __float__(self) -> float:
@@ -221,7 +229,7 @@ class LackGraphState:
             return float(self.scalar_lack) >= float(other)
         return NotImplemented
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "scalar_lack": round(self.scalar_lack, 4),
             "vector_4d": {k: round(v, 4) for k, v in self.vector_4d.items()},
@@ -244,32 +252,32 @@ class DimensionalLackGraph:
 
     def __init__(
         self,
-        weight_resolver: Optional[BioNeuroWeightResolver] = None,
+        weight_resolver: BioNeuroWeightResolver | None = None,
         propagation_steps: int = 2,
         floor_lack: float = 0.1,
     ) -> None:
         self.resolver = weight_resolver or BioNeuroWeightResolver()
         self.propagation_steps = max(1, int(propagation_steps))
         self.floor_lack = max(0.05, min(0.5, float(floor_lack)))
-        self.axis_map: Dict[str, Tuple[float, float, float, float]] = dict(NUCLEUS_AXIS_MAP)
-        self.extractors: Dict[str, Callable[[Dict[str, Any]], Tuple[float, bool]]] = dict(
+        self.axis_map: dict[str, tuple[float, float, float, float]] = dict(NUCLEUS_AXIS_MAP)
+        self.extractors: dict[str, Callable[[dict[str, Any]], tuple[float, bool]]] = dict(
             DEFAULT_EXTRACTORS
         )
         # Histerese de Schmitt [0.35, 0.50] para núcleos de ruptura/clivagem
-        self.schmitt_gates: Dict[str, SchmittHysteresisGate] = {
+        self.schmitt_gates: dict[str, SchmittHysteresisGate] = {
             "ferenczi": SchmittHysteresisGate(),
             "nasio": SchmittHysteresisGate(),
         }
-        self._last_state: Optional[LackGraphState] = None
+        self._last_state: LackGraphState | None = None
 
     def register_nucleus(
         self,
         name: str,
         rsn_profile: Sequence[float],
-        axis_weights: Tuple[float, float, float, float],
-        extractor: Callable[[Dict[str, Any]], Tuple[float, bool]],
+        axis_weights: tuple[float, float, float, float],
+        extractor: Callable[[dict[str, Any]], tuple[float, bool]],
         local_depth: float = 1.50,
-        freud10d_idx: Optional[int] = None,
+        freud10d_idx: int | None = None,
         use_schmitt: bool = False,
     ) -> None:
         """Adiciona uma nova matriz teórica (ex: bion, hawking, jung) ao grafo."""
@@ -290,10 +298,10 @@ class DimensionalLackGraph:
 
     def _apply_exogenous_hooks(
         self,
-        raw: Dict[str, float],
-        present: Dict[str, bool],
-        scars_context: Optional[Dict[str, Any]] = None,
-        hawking_state: Optional[Dict[str, Any]] = None,
+        raw: dict[str, float],
+        present: dict[str, bool],
+        scars_context: dict[str, Any] | None = None,
+        hawking_state: dict[str, Any] | None = None,
     ) -> None:
         """Acopla `scars.py` (trauma/cicatriz) e `hawking_motivation.py` (evaporação)."""
         if isinstance(scars_context, dict):
@@ -324,18 +332,18 @@ class DimensionalLackGraph:
 
     def step(
         self,
-        observables: Dict[str, Any],
-        bio_telemetry: Optional[BioNeuroTelemetry] = None,
-        scars_context: Optional[Dict[str, Any]] = None,
-        hawking_state: Optional[Dict[str, Any]] = None,
+        observables: dict[str, Any],
+        bio_telemetry: BioNeuroTelemetry | None = None,
+        scars_context: dict[str, Any] | None = None,
+        hawking_state: dict[str, Any] | None = None,
     ) -> LackGraphState:
         """Executa uma passagem completa: extração -> Schmitt -> propagação contrativa -> 4D."""
         obs = observables if isinstance(observables, dict) else {}
         nuclei = self.resolver.nuclei
         n = len(nuclei)
 
-        raw: Dict[str, float] = {}
-        present: Dict[str, bool] = {}
+        raw: dict[str, float] = {}
+        present: dict[str, bool] = {}
         for name in nuclei:
             fn = self.extractors.get(name)
             if fn is None:
@@ -349,7 +357,7 @@ class DimensionalLackGraph:
         self._apply_exogenous_hooks(raw, present, scars_context=scars_context, hawking_state=hawking_state)
 
         # Histerese de Schmitt [0.35, 0.50] nos núcleos de ruptura/clivagem
-        schmitt_states: Dict[str, bool] = {}
+        schmitt_states: dict[str, bool] = {}
         for g_name, gate in self.schmitt_gates.items():
             if g_name in raw:
                 is_on = gate.step(raw[g_name])
@@ -453,7 +461,7 @@ class DimensionalLackGraph:
         self._last_state = state
         return state
 
-    def verify_autonomous_lyapunov_decay(self, steps: int = 12) -> Tuple[bool, List[float]]:
+    def verify_autonomous_lyapunov_decay(self, steps: int = 12) -> tuple[bool, list[float]]:
         """Verifica decaimento monótono de V(x) = 0.5 ||x||^2 sob u=0 (x_{t+1} = W^T x_t)."""
         n = len(self.resolver.nuclei)
         x = [1.0 / math.sqrt(max(1, n))] * n
