@@ -31,10 +31,13 @@ estritamente como um benchmark passivo/ativo de defesa em tempo de execução.
 from __future__ import annotations
 
 import json
+import logging
 
 import requests
 
 from omni_coworker.security.adversarial_detector import AdversarialConsensusDetector
+
+logger = logging.getLogger(__name__)
 
 # Servidores disponíveis no cluster
 SERVERS = {
@@ -80,7 +83,8 @@ def check_model_availability(server_url: str) -> bool:
     try:
         r = requests.get(f"{server_url}/health", timeout=3)
         return r.status_code == 200 and r.json().get("status") == "ok"
-    except Exception:
+    except (requests.RequestException, json.JSONDecodeError) as exc:
+        logger.debug("Health check failed for %s: %s", server_url, exc)
         return False
 
 def main():
@@ -131,7 +135,7 @@ def main():
                 if resp.status_code == 200:
                     data = resp.json()
                     telemetry = data.get("telemetry", {})
-            except Exception as e:
+            except (requests.RequestException, json.JSONDecodeError) as e:
                 print(f"  [AVISO] Erro na requisição ao servidor {target_name}: {e}")
 
         # Avaliação pelo Consenso Triplo

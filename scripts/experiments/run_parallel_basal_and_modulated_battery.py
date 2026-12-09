@@ -22,10 +22,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import math
 import sqlite3
 import threading
 import time
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
@@ -41,6 +43,8 @@ from omni_coworker.kernel_hooks.ablation_modulator import (
     compute_sovereign_kuramoto_step,
 )
 from omni_coworker.kernel_hooks.host_state import build_host_state
+
+logger = logging.getLogger(__name__)
 
 ROOT = Path("/content/omni_worker")
 PAYLOAD_DIR = ROOT / "data" / "hf_gemma4" / "payloads"
@@ -510,7 +514,7 @@ def run_model_track(model_tag: str, port: int, base_role: str, plan: list[dict[s
                     top_p=scales["top_p"],
                     mode="basal_assistant" if not intervention_enabled else sub_arm,
                 )
-            except Exception as exc:
+            except (urllib.error.URLError, json.JSONDecodeError, OSError) as exc:
                 print(f"  [WARN {model_tag}] Turn {turn_global_idx} error: {exc}", flush=True)
                 time.sleep(2)
                 continue

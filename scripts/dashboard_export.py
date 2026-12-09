@@ -7,9 +7,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import socket
 import sqlite3
 import sys
+import urllib.error
 import urllib.request
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -20,11 +22,14 @@ for _p in (str(SRC), str(ROOT)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
+logger = logging.getLogger(__name__)
+
 
 def _read_json(path: Path):
     try:
         return json.loads(path.read_text())
-    except Exception:  # noqa: BLE001
+    except (OSError, json.JSONDecodeError) as exc:
+        logger.debug("Failed to read JSON from %s: %s", path, exc)
         return None
 
 
@@ -38,7 +43,8 @@ def _read_jsonl(path: Path):
             continue
         try:
             out.append(json.loads(line))
-        except Exception:  # noqa: BLE001, S112
+        except json.JSONDecodeError as exc:
+            logger.debug("Failed to parse JSONL line in %s: %s", path, exc)
             continue
     return out
 
@@ -52,7 +58,8 @@ def _sqlite_rows(db: Path, query: str, params=()):
         rows = [dict(r) for r in conn.execute(query, params).fetchall()]
         conn.close()
         return rows
-    except Exception:  # noqa: BLE001
+    except sqlite3.Error as exc:
+        logger.debug("SQLite query failed on %s: %s", db, exc)
         return []
 
 
@@ -75,7 +82,8 @@ def _http_ok(port: int, path: str, host: str = "127.0.0.1", timeout: float = 2.5
     try:
         with urllib.request.urlopen(f"http://{host}:{port}{path}", timeout=timeout) as r:
             return 200 <= r.status < 400
-    except Exception:  # noqa: BLE001
+    except (urllib.error.URLError, OSError) as exc:
+        logger.debug("HTTP check failed for %s:%d%s: %s", host, port, path, exc)
         return False
 
 
@@ -85,14 +93,16 @@ def _health_model(port: int, host: str = "127.0.0.1", timeout: float = 2.5) -> s
         with urllib.request.urlopen(f"http://{host}:{port}/health", timeout=timeout) as r:
             data = json.loads(r.read().decode("utf-8", "replace"))
         return data.get("model") if isinstance(data, dict) else None
-    except Exception:  # noqa: BLE001
+    except (urllib.error.URLError, json.JSONDecodeError, OSError) as exc:
+        logger.debug("Health model check failed for %s:%d: %s", host, port, exc)
         return None
 
 
 def _pid_alive(pid_file: Path) -> int | None:
     try:
         pid = int(pid_file.read_text().strip())
-    except Exception:  # noqa: BLE001
+    except (OSError, ValueError) as exc:
+        logger.debug("Failed to read PID from %s: %s", pid_file, exc)
         return None
     try:
         Path(f"/proc/{pid}").stat()
@@ -118,7 +128,8 @@ def _regime_shift_str(data: Path) -> str:
         last = events[-1]
         return (f"SHIFT {str(last.get('direction', '?')).upper()}: "
                 f"{last.get('signal', '?')} (ph={last.get('ph_stat')})")
-    except Exception:  # noqa: BLE001
+    except (sqlite3.Error, json.JSONDecodeError, KeyError, AttributeError) as exc:
+        logger.debug("Failed to get regime shift status: %s", exc)
         return "INDISPONÍVEL"
 
 
@@ -393,14 +404,16 @@ def export(root: Path = ROOT) -> dict:
     try:
         from omni_coworker.kernel_daemon import scheduler
         live_bundle = scheduler.run_cycle() or {}
-    except Exception:  # noqa: BLE001
+    except (ImportError, AttributeError, TypeError, ValueError) as exc:
+        logger.debug("kernel_daemon scheduler unavailable: %s", exc)
         live_bundle = {}
 
     live_soul = {}
     try:
         from omni_coworker.soul.api import _compute_state
         live_soul = _compute_state() or {}
-    except Exception:  # noqa: BLE001
+    except (ImportError, AttributeError, TypeError, ValueError) as exc:
+        logger.debug("soul.api _compute_state unavailable: %s", exc)
         live_soul = {}
 
     live_soma = live_soul.get("soma") or {}
@@ -408,7 +421,8 @@ def export(root: Path = ROOT) -> dict:
         try:
             from omni_coworker.soma.probe import probe_recorded
             live_soma = probe_recorded() or {}
-        except Exception:  # noqa: BLE001
+        except (ImportError, AttributeError, TypeError, ValueError) as exc:
+            logger.debug("soma.probe probe_recorded unavailable: %s", exc)
             live_soma = {}
 
     omega_val = None
@@ -419,7 +433,8 @@ def export(root: Path = ROOT) -> dict:
         )
         missions = generate_missions({"cpu_high": (live_soma.get("cpu_percent") or 0) > 80, "soma": live_soma})
         omega_val = compute_omega_teleology({"missions": missions})
-    except Exception:  # noqa: BLE001
+    except (ImportError, AttributeError, TypeError, ValueError) as exc:
+        logger.debug("agency.teleology unavailable: %s", exc)
         omega_val = None
 
     # Fallback/supplement from somatic_probes.sqlite
@@ -428,7 +443,8 @@ def export(root: Path = ROOT) -> dict:
     extra = {}
     try:
         extra = json.loads(p.get("extra_json") or "{}")
-    except Exception:  # noqa: BLE001
+    except json.JSONDecodeError as exc:
+        logger.debug("Failed to parse extra_json: %s", exc)
         extra = {}
 
     gpus = ((live_soma.get("gpu") or extra.get("gpu") or {}).get("gpus")) or []
@@ -455,8 +471,9 @@ def export(root: Path = ROOT) -> dict:
     ):
         try:
             latest_topics[row["topic"]] = json.loads(row["payload_json"])
-        except Exception:  # noqa: BLE001, S110
-            pass
+        except (json.JSONDecodeError, KeyError) as exc:
+            logger.debug("Failed to parse payload_json for topic: %s", exc)
+            continue
 
     if not pm_block:
         pm_block = latest_topics.get("kernel.phi_meta") or {}
@@ -640,7 +657,8 @@ def export(root: Path = ROOT) -> dict:
                     mk: {"n_records": len(mv) if isinstance(mv, list) else 1}
                     for mk, mv in payload_obj["models"].items()
                 }
-        except Exception:  # noqa: BLE001
+        except (json.JSONDecodeError, KeyError, TypeError) as exc:
+            logger.debug("Failed to parse mesh event payload: %s", exc)
             payload_obj = e.get("payload_json")
         mesh.append({
             "ts": e.get("ts"),
@@ -753,7 +771,8 @@ def export(root: Path = ROOT) -> dict:
             "step_sidecars_count": len(list(step_dir.glob("*.npz"))) if step_dir.exists() else 0,
             "models": spec_feats,
         }
-    except Exception:  # noqa: BLE001
+    except (ImportError, AttributeError, TypeError, ValueError, OSError) as exc:
+        logger.debug("activation_beta.hidden_spectral unavailable: %s", exc)
         spectral = None
 
     # activations jsonl
@@ -802,8 +821,8 @@ def export(root: Path = ROOT) -> dict:
         soma["vagus_gpu_throttle"] = round(
             float(_vagus_gpu_throttle(datetime.now(UTC).timestamp() - 3600)), 4
         )
-    except Exception:  # noqa: BLE001
-        pass
+    except (ImportError, AttributeError, TypeError, ValueError) as exc:
+        logger.debug("kernel_hooks.host_state._vagus_gpu_throttle unavailable: %s", exc)
 
     out = {
         "exported_at": datetime.now(UTC).isoformat(),

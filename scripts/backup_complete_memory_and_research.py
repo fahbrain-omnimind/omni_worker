@@ -11,10 +11,13 @@ Cada archive é acompanhado de sidecars .manifest.json e .sha256.
 """
 import hashlib
 import json
+import logging
 import os
 import subprocess
 import tarfile
 from datetime import datetime
+
+logger = logging.getLogger(__name__)
 
 DRIVE_DIR = "/content/drive/MyDrive/omni_worker_backups"
 
@@ -26,7 +29,7 @@ def compute_sha256(filepath: str) -> str:
     return h.hexdigest()
 
 def create_provenance(tarball: str, title: str, description: str, boundary_notes: str):
-    ts = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+    ts = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")  # noqa: DTZ003 — timestamp naive intencional (campo created_utc em string)
     file_hash = compute_sha256(tarball)
     
     entries = 0
@@ -36,8 +39,8 @@ def create_provenance(tarball: str, title: str, description: str, boundary_notes
             for m in t:
                 entries += 1
                 top_level.add(m.name.split("/", 1)[0])
-    except Exception as e:
-        print(f"  [AVISO] Erro lendo membros do tarball {tarball}: {e}")
+    except (tarfile.TarError, OSError) as e:
+        logger.warning("Erro lendo membros do tarball %s: %s", tarball, e)
 
     manifest = {
         "title": title,
@@ -71,7 +74,7 @@ def create_provenance(tarball: str, title: str, description: str, boundary_notes
 
 def main():
     os.makedirs(DRIVE_DIR, exist_ok=True)
-    ts = datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")
+    ts = datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")  # noqa: DTZ003 — timestamp naive intencional (só nome de arquivo)
     
     # ---------------------------------------------------------
     # 1. Preservação das Memórias dos Agentes & Subagentes
@@ -84,7 +87,7 @@ def main():
         "--exclude=*.key", "--exclude=*credential*",
         "-C", "/root/.gemini/antigravity-cli", "brain"
     ]
-    res_mem = subprocess.run(cmd_mem)
+    res_mem = subprocess.run(cmd_mem, check=False)  # falha tratada por returncode abaixo
     if res_mem.returncode == 0 and os.path.exists(mem_tar):
         create_provenance(
             mem_tar,
@@ -105,7 +108,7 @@ def main():
         "--exclude=target", "--exclude=*.env", "--exclude=*token*",
         "-C", "/content", "omnimind-kernel"
     ]
-    res_kernel = subprocess.run(cmd_kernel)
+    res_kernel = subprocess.run(cmd_kernel, check=False)  # falha tratada por returncode abaixo
     if res_kernel.returncode == 0 and os.path.exists(kernel_tar):
         create_provenance(
             kernel_tar,
@@ -142,7 +145,7 @@ def main():
         "--exclude=*.env", "--exclude=*token*",
         "-C", "/root/quantum_work",
     ] + quantum_members
-    res_q = subprocess.run(cmd_q)
+    res_q = subprocess.run(cmd_q, check=False)  # falha tratada por returncode abaixo
     if res_q.returncode == 0 and os.path.exists(quantum_tar):
         create_provenance(
             quantum_tar,

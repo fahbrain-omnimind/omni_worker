@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import glob
 import json
+import logging
 import math
 import os
 import re
@@ -27,6 +28,8 @@ import numpy as np
 import omnimind_kernel_compute as kc
 from scipy.stats import mannwhitneyu
 from sentence_transformers import SentenceTransformer
+
+logger = logging.getLogger(__name__)
 
 ROOT = Path("/content/omni_worker")
 OUT_PUBLIC = ROOT / "docs" / "results" / "cli_vs_normal_dodecatiad_study_20261206.json"
@@ -71,8 +74,8 @@ def read_live_vm_chassis() -> dict[str, Any]:
         total = meminfo.get("MemTotal", 1.0)
         avail = meminfo.get("MemAvailable", total * 0.5)
         mem_used_frac = max(0.0, min(1.0, 1.0 - avail / total))
-    except Exception:
-        pass
+    except (OSError, ValueError) as exc:
+        logger.debug("Failed to read /proc/meminfo: %s", exc)
     vram_used_frac, temp_c = 0.85, 55.0
     try:
         out = subprocess.check_output(
@@ -82,8 +85,8 @@ def read_live_vm_chassis() -> dict[str, Any]:
         u, t, temp = [float(x.strip()) for x in out.split(",")]
         vram_used_frac = u / max(1.0, t)
         temp_c = temp
-    except Exception:
-        pass
+    except (subprocess.SubprocessError, OSError, ValueError, IndexError) as exc:
+        logger.debug("nvidia-smi failed: %s", exc)
 
     chassis = kc.compute_transcendent_dodecatiad(
         phi_star_nats=6.5,
@@ -125,7 +128,8 @@ def extract_agy_pairs() -> tuple[list[tuple[str, str]], list[tuple[str, str]], d
                 continue
             try:
                 obj = json.loads(line)
-            except Exception:
+            except json.JSONDecodeError as exc:
+                logger.debug("Failed to parse JSONL line in %s: %s", p, exc)
                 continue
             t = obj.get("type")
             s = obj.get("source")
@@ -198,7 +202,8 @@ def extract_kilo_pairs_native(max_m2m_sessions: int = 35) -> tuple[list[tuple[st
             timeout=20,
         )
         sessions = json.loads(raw)
-    except Exception:
+    except (subprocess.SubprocessError, json.JSONDecodeError, OSError) as exc:
+        logger.debug("Failed to list kilo sessions: %s", exc)
         return human_pairs, m2m_pairs, meta
 
     named = [s for s in sessions if not str(s.get("title") or "").startswith("New session -")]
@@ -222,7 +227,8 @@ def extract_kilo_pairs_native(max_m2m_sessions: int = 35) -> tuple[list[tuple[st
             if ps:
                 meta["human_sessions"] += 1
                 human_pairs.extend(ps)
-        except Exception:
+        except (subprocess.SubprocessError, json.JSONDecodeError, OSError) as exc:
+            logger.debug("Failed to export kilo session %s: %s", sid, exc)
             continue
 
     for s in auto[:max_m2m_sessions]:
@@ -242,7 +248,8 @@ def extract_kilo_pairs_native(max_m2m_sessions: int = 35) -> tuple[list[tuple[st
             if ps:
                 meta["m2m_sessions_exported"] += 1
                 m2m_pairs.extend(ps)
-        except Exception:
+        except (subprocess.SubprocessError, json.JSONDecodeError, OSError) as exc:
+            logger.debug("Failed to export kilo session %s: %s", sid, exc)
             continue
 
     return human_pairs, m2m_pairs, meta
@@ -253,8 +260,10 @@ def extract_devin_pairs() -> list[tuple[str, str]]:
     pairs: list[tuple[str, str]] = []
     for p in sorted(glob.glob("/root/.local/share/devin/cli/transcripts/*.json")):
         try:
-            d = json.load(open(p, encoding="utf-8"))
-        except Exception:
+            with open(p, encoding="utf-8") as fh:
+                d = json.load(fh)
+        except (OSError, json.JSONDecodeError) as exc:
+            logger.debug("Failed to read Devin transcript %s: %s", p, exc)
             continue
         steps = d.get("steps") if isinstance(d, dict) else []
         cur_u: str | None = None

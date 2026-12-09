@@ -15,8 +15,10 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import logging
 import shutil
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -27,6 +29,8 @@ CANONICAL = ROOT / "vendor" / "benchmarks" / "embodied_v10_unified_battery.py"
 if not CANONICAL.exists():
     CANONICAL = Path("/content/omnimind-kilombo-sovereign/scripts/benchmarks/embodied_v10_unified_battery.py")
 
+logger = logging.getLogger(__name__)
+
 
 def _http_json(url: str, payload: dict[str, Any] | None = None, timeout: int = 180) -> dict[str, Any]:
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
@@ -36,8 +40,12 @@ def _http_json(url: str, payload: dict[str, Any] | None = None, timeout: int = 1
         headers={"Content-Type": "application/json"},
         method="POST" if payload is not None else "GET",
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, json.JSONDecodeError, OSError) as exc:
+        logger.error("HTTP request to %s failed: %s", url, exc)
+        raise
 
 
 def _load_canonical_stroop():
@@ -172,8 +180,8 @@ def main() -> None:
     finally:
         try:
             _http_json(f"{args.url}/erika/music/stop", {})
-        except Exception:
-            pass
+        except (urllib.error.URLError, json.JSONDecodeError, OSError) as exc:
+            logger.debug("Failed to stop music: %s", exc)
 
     summary = {"model": health.get("model"), "n_trials": len(results), "results": results}
     (out_dir / "smoke_summary.json").write_text(json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8")

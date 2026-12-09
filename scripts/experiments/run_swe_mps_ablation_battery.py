@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import glob
 import json
+import logging
 import os
 import re
 import sqlite3
@@ -36,6 +37,8 @@ sys.path.insert(0, "/content/omni_worker/src")
 from omni_coworker.activation_beta.dendritic_scan import scan_latest
 from omni_coworker.kernel_hooks.ablation_modulator import AblationModulator
 from omni_coworker.kernel_hooks.host_state import build_host_state
+
+logger = logging.getLogger(__name__)
 
 OOD45_DIR = Path("/root/competition/ood45")
 ACT_STEPS_DIR = Path("/content/omni_worker/data/monitor/activation_steps")
@@ -186,13 +189,19 @@ def apply_search_replace_or_snippet(
             text=True,
             cwd=str(snapshot_root),
             capture_output=True,
+            check=False,  # p.returncode é verificado em p.returncode == 0
         )
         if p.returncode == 0:
             try:
                 compile(full_path.read_text(encoding="utf-8"), rel_path, "exec")
                 return True, "applied_git_diff"
             except SyntaxError as exc:
-                subprocess.run(["git", "checkout", "--", rel_path], cwd=str(snapshot_root))
+                # rollback best-effort: não deve mascarar o SyntaxError original
+                subprocess.run(
+                    ["git", "checkout", "--", rel_path],
+                    cwd=str(snapshot_root),
+                    check=False,
+                )
                 return False, f"SyntaxError after diff: {exc}"
 
     return False, "No matching SEARCH/REPLACE block found in LLM output"
@@ -216,11 +225,13 @@ def verify_snapshot(snapshot_root: Path, task: dict[str, Any]) -> dict[str, Any]
             capture_output=True,
             text=True,
             timeout=15,
+            check=False,  # sucesso definido por stdout ("EXPECTED: True"), não por returncode
         )
         repro_out = (r.stdout or "") + "\n" + (r.stderr or "")
         repro_expected = "EXPECTED: True" in repro_out
-    except Exception as exc:
+    except (subprocess.SubprocessError, OSError, TimeoutError) as exc:
         repro_out = f"repro exception: {exc}"
+        logger.debug("Repro script failed for %s: %s", iid, exc)
 
     # 2. Apply test_patch to a temporary copy or in-place, run pytest, then revert test_patch
     subprocess.run(
@@ -229,6 +240,7 @@ def verify_snapshot(snapshot_root: Path, task: dict[str, Any]) -> dict[str, Any]
         text=True,
         cwd=str(snapshot_root),
         capture_output=True,
+        check=True,  # test_patch deve aplicar; senão a verificação seria inválida
     )
     f2p_list = list(task.get("FAIL_TO_PASS") or [])
     p2p_list = list(task.get("PASS_TO_PASS") or [])[:15]
@@ -245,6 +257,7 @@ def verify_snapshot(snapshot_root: Path, task: dict[str, Any]) -> dict[str, Any]
                 capture_output=True,
                 text=True,
                 timeout=25,
+                check=False,  # returncode verificado em pf.returncode == 0
             )
             f2p_passed = pf.returncode == 0
             pytest_out += (pf.stdout or "") + "\n" + (pf.stderr or "")
@@ -256,20 +269,24 @@ def verify_snapshot(snapshot_root: Path, task: dict[str, Any]) -> dict[str, Any]
                 capture_output=True,
                 text=True,
                 timeout=25,
+                check=False,  # returncode verificado em pp.returncode == 0
             )
             p2p_passed = pp.returncode == 0
             if not p2p_passed:
                 pytest_out += "\n[P2P FAIL]\n" + (pp.stdout or "") + (pp.stderr or "")
-    except Exception as exc:
+    except (subprocess.SubprocessError, OSError, TimeoutError) as exc:
         pytest_out += f"\npytest exception: {exc}"
+        logger.debug("Pytest verification failed for %s: %s", iid, exc)
 
     # Revert test_patch so turn 2 starts from clean test files
+    # revert best-effort; o snapshot é temporário e descartado após a tarefa
     subprocess.run(
         ["git", "apply", "-R"],
         input=task["test_patch"],
         text=True,
         cwd=str(snapshot_root),
         capture_output=True,
+        check=False,
     )
 
     resolved = bool(repro_expected and f2p_passed and p2p_passed)
@@ -288,7 +305,11 @@ def latest_npz_info(before_files: set[str]) -> tuple[str, str, dict[str, Any]]:
     ACT_STEPS_DIR.mkdir(parents=True, exist_ok=True)
     current_files = set(glob.glob(str(ACT_STEPS_DIR / "*.npz")))
     new_files = sorted(current_files - before_files, key=os.path.getmtime)
-    target_npz = new_files[-1] if new_files else (sorted(current_files, key=os.path.getmtime)[-1] if current_files else "")
+    target_npz = (
+        max(new_files, key=os.path.getmtime)
+        if new_files
+        else (max(current_files, key=os.path.getmtime) if current_files else "")
+    )
     d_metrics = scan_latest(ACT_STEPS_DIR) or {}
     shape_str = ""
     if target_npz and os.path.exists(target_npz):
@@ -338,7 +359,13 @@ def run_ablation() -> None:
 
                 for turn_idx in range(MAX_TURNS):
                     # Reset target file before each turn so turn 1 applies cleanly against base file
-                    subprocess.run(["git", "checkout", "--", rel_path], cwd=str(snap_root), capture_output=True)
+                    # reset antes de cada turno; falha invalidaria o turno (tree sujo)
+                    subprocess.run(
+                        ["git", "checkout", "--", rel_path],
+                        cwd=str(snap_root),
+                        capture_output=True,
+                        check=True,
+                    )
 
                     hs = build_host_state()
                     if dendritic_last:
@@ -393,8 +420,9 @@ def run_ablation() -> None:
                         )
                         resp.raise_for_status()
                         llm_text = resp.json()["choices"][0]["message"]["content"]
-                    except Exception as exc:
+                    except (requests.RequestException, json.JSONDecodeError, KeyError) as exc:
                         llm_text = f"LLM Error: {exc}"
+                        logger.debug("LLM API call failed for %s: %s", iid, exc)
                     latency_s = round(time.time() - t0, 3)
 
                     npz_name, npz_shape, d_metrics = latest_npz_info(before_npz)

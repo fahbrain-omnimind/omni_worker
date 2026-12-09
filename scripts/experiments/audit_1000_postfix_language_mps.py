@@ -8,7 +8,9 @@ to separate genuine model errors from automated-rubric false negatives.
 from __future__ import annotations
 
 import json
+import logging
 import re
+import urllib.error
 import urllib.request
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -18,6 +20,8 @@ from typing import Any
 
 import numpy as np
 from scipy.stats import spearmanr
+
+logger = logging.getLogger(__name__)
 
 REPO = Path(__file__).resolve().parents[2]
 OUT_DIR = REPO / "data" / "review_batches" / "cosmo_1000_postfix_deep_audit_20261207"
@@ -73,7 +77,8 @@ def _call_openrouter(key: str, prompt: str) -> tuple[str, str]:
             txt = str(((d.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
             if txt:
                 return model, txt
-        except Exception:
+        except (urllib.error.URLError, json.JSONDecodeError, OSError) as exc:
+            logger.debug("OpenRouter call to %s failed: %s", model, exc)
             continue
     return "unavailable", ""
 

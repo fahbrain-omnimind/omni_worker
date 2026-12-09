@@ -201,8 +201,8 @@ def _run_c2_vector_steering_15d(embedder: SentenceTransformer) -> dict[str, Any]
         v_real = [float(r[metric]) for r in arm_records["real_15d"] if r[metric] is not None]
         v_perm = [float(r[metric]) for r in arm_records["sham_permute_faces"] if r[metric] is not None]
         v_base = [float(r[metric]) for r in arm_records["baseline"] if r[metric] is not None]
-        u_rp, p_rp = mannwhitneyu(v_real, v_perm, alternative="two-sided")
-        u_rb, p_rb = mannwhitneyu(v_real, v_base, alternative="two-sided")
+        _u_rp, p_rp = mannwhitneyu(v_real, v_perm, alternative="two-sided")
+        _u_rb, p_rb = mannwhitneyu(v_real, v_base, alternative="two-sided")
         tests[metric] = {
             "real_vs_permute_p": round(float(p_rp), 5),
             "real_vs_baseline_p": round(float(p_rb), 5),

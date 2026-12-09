@@ -43,16 +43,20 @@ if _KERNEL_SITE not in _sys.path:
 
 import argparse
 import json
+import logging
 import os
 import sqlite3
 import statistics
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 from datetime import UTC, datetime
 from itertools import groupby
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 # --------------------------------------------------------------------------- #
 # 1. CONEXÕES E CONEXÃO COM O PILOTO DE MODELOS                                #
@@ -80,17 +84,17 @@ try:
     import omnimind_metrics as _mt  # noqa: F401
     import omnimind_sovereign_kuramoto as _kur  # noqa: F401
     KERNEL_AVAILABLE = True
-except Exception as exc:  # pragma: no cover
+except ImportError as exc:  # pragma: no cover
     KERNEL_AVAILABLE = False
-    print(f"[WARN] crates Rust não disponíveis: {exc}", file=sys.stderr)
+    logger.warning("crates Rust não disponíveis: %s", exc)
 
 try:
     from omnimind_sovereign_kuramoto import SovereignKuramotoSolver
-except Exception:  # pragma: no cover
+except ImportError:  # pragma: no cover
     SovereignKuramotoSolver = None  # type: ignore
 try:
     from omnimind_freud10d import Freud10DApparatus
-except Exception:  # pragma: no cover
+except ImportError:  # pragma: no cover
     Freud10DApparatus = None  # type: ignore
 try:
     from omnimind_kernel_compute import (
@@ -101,7 +105,7 @@ try:
         compute_maat_balance,
         normalize_phi,
     )
-except Exception:  # pragma: no cover
+except ImportError:  # pragma: no cover
     calculate_psi_gaussian = None
     compute_epsilon_axes = None
     compute_maat_balance = None
@@ -116,7 +120,7 @@ try:
         normalize_l2,
         quadruple_topsis,
     )
-except Exception:  # pragma: no cover
+except ImportError:  # pragma: no cover
     cosine_similarity = None
     normalize_l2 = None
     quadruple_topsis = None
@@ -129,7 +133,7 @@ def healthy(port: int, path: str = "/health") -> dict | None:
             f"http://127.0.0.1:{port}{path}", timeout=5
         ) as r:
             return json.loads(r.read().decode("utf-8"))
-    except Exception:
+    except (urllib.error.URLError, json.JSONDecodeError, OSError):
         return None
 
 
@@ -175,7 +179,7 @@ def capture_activations(port: int, run_id: str, role: str, turn: str) -> dict:
                 out["norm_q3"] = round(norms[(3 * m) // 4], 4)
             out["norm_last"] = round(norms[-1], 4) if norms else None
             out["top_norm"] = round(max(norms), 4) if norms else None
-    except Exception as exc:
+    except (urllib.error.URLError, json.JSONDecodeError, OSError, ValueError, KeyError) as exc:
         out["err"] = str(exc)
     out["_meta"] = {"run_id": run_id, "role": role, "turn": turn}
     return out
@@ -192,7 +196,7 @@ def capture_model_telemetry(port: int, messages: list[dict], **kw) -> dict:
             timeout=kw.get("timeout", 300),
         )
         print(f"AFTER_POST_OK_{port}", flush=True)
-    except Exception as exc:
+    except (urllib.error.URLError, json.JSONDecodeError, OSError) as exc:
         print(f"POST_ERR_{port}_{type(exc).__name__}", flush=True)
         return {"error": str(exc), "latency_s": None, "content": ""}
     lat = time.time() - t0
@@ -224,7 +228,8 @@ def kernel_28d(host_state: dict) -> dict:
         return {"err": "kernel unavailable"}
     try:
         return _kc.compute_affect_vector_28d(host_state or {})
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 — kernel boundary, Rust crate may raise anything
+        logger.debug("kernel_28d failed: %s", exc)
         return {"err": str(exc)}
 
 
@@ -233,7 +238,7 @@ def kernel_psi_gaussian(phi_raw: float) -> float:
         return None
     try:
         return float(calculate_psi_gaussian(max(0.0, float(phi_raw))))
-    except Exception:
+    except Exception:  # noqa: BLE001 — kernel boundary
         return None
 
 
@@ -242,7 +247,7 @@ def kernel_maat(phi_anchor: float, psi: float, epsilon: float) -> float:
         return None
     try:
         return float(compute_maat_balance(phi_anchor, psi, epsilon))
-    except Exception:
+    except Exception:  # noqa: BLE001 — kernel boundary
         return None
 
 
@@ -253,7 +258,7 @@ def kernel_shadow_phi(**kw) -> float:
         return float(
             calculate_shadow_phi(**{k: float(v) for k, v in kw.items()})
         )
-    except Exception:
+    except Exception:  # noqa: BLE001 — kernel boundary
         return None
 
 
@@ -266,7 +271,8 @@ def kernel_epsilon_axes(**kw) -> dict:
         de = DesireEngine()
         de.update_lack(0.5)
         return _kc.compute_epsilon_axes(de, **kw)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 — kernel boundary
+        logger.debug("kernel_epsilon_axes failed: %s", exc)
         return {"err": str(exc), "keys": []}
 
 
@@ -321,7 +327,7 @@ def freud10d_run(perception_vector, n_neurons=128) -> dict:
         app = Freud10DApparatus(n_neurons_per_dim=n_neurons)
         perception = list(perception_vector) + [0.0] * max(0, n_neurons - len(perception_vector))
         perception = perception[:n_neurons]
-        cons, state = app.forward(perception)
+        cons, _state = app.forward(perception)
         sdict = app.state_dict()
         return {
             "consciousness": round(float(cons), 5),
@@ -330,7 +336,8 @@ def freud10d_run(perception_vector, n_neurons=128) -> dict:
             "structural_conflict": app.structural_conflict().get("dict", {}),
             "tension": app.get_10d_metrics().get("tension", 0.0),
         }
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 — kernel boundary
+        logger.debug("freud10d_run failed: %s", exc)
         return {"err": str(exc)}
 
 
@@ -468,7 +475,7 @@ def _mps_val(mps, key, default=0.0):
     try:
         v = mps.get(key)
         return float(v) if v is not None else default
-    except Exception:
+    except (TypeError, ValueError):
         return default
 
 
@@ -570,19 +577,17 @@ def run_arm(arm: str, con, task_spec: dict, run_id: str, verbose: bool = True):
             f"OMNI_ACT_RUN_ID={run_id}\nOMNI_ACT_TURN={task_spec['task_id']}\n"
             f"OMNI_ACT_TASK={axis}\n", encoding="utf-8"
         )
-    except Exception:
-        pass
+    except OSError as exc:
+        logger.debug("Failed to write capture.env: %s", exc)
 
     # --- pre-kernel telemetry snapshot -------------------------------------
     pre_act = capture_activations(port, run_id, role, "pre")
-    pre_kernel = kernel_28d({"text": prompt, "task": axis}) if KERNEL_AVAILABLE else {}
 
     # --- generate ---------------------------------------------------------
     t0 = time.time()
     resp = capture_model_telemetry(
-        port, messages, temperature=0.3, max_tokens=1200 if axis == "coding" else 1200
+        port, messages, temperature=0.3, max_tokens=1200
     )
-    dt = time.time() - t0
     out["latency_s"] = resp.get("latency_s")
     out["tokens"] = resp.get("completion_tokens", 0)
     out["content"] = resp.get("content", "")
@@ -685,7 +690,8 @@ def run_arm(arm: str, con, task_spec: dict, run_id: str, verbose: bool = True):
         )
         _alpha = round(min(0.85, max(0.25, 0.30 + 0.40 * _rp_v + 0.15 * _psi_v)), 3)
         kres["iit3"] = compute_iit3_from_blanket(alpha=_alpha, state=_b_state, k=200, seed=42)
-    except Exception as _exc:  # noqa: BLE001
+    except (ImportError, AttributeError, TypeError, ValueError) as _exc:
+        logger.debug("IIT3 computation failed: %s", _exc)
         kres["iit3"] = {"err": str(_exc)}
     try:
         from omni_coworker.psychoanalysis.cmc_hypergraph import compute_cmc_metrics
@@ -693,7 +699,8 @@ def run_arm(arm: str, con, task_spec: dict, run_id: str, verbose: bool = True):
         _rp_c = float(out.get("r_pair") or 0.0)
         _drift_c = float((out["metrics"] or {}).get("contract_drift") or 0.75)
         kres["cmc"] = compute_cmc_metrics(_rp_c, _rt_v, structural_entropy=_drift_c, gamma=0.15)
-    except Exception as _exc:  # noqa: BLE001
+    except (ImportError, AttributeError, TypeError, ValueError) as _exc:
+        logger.debug("CMC computation failed: %s", _exc)
         kres["cmc"] = {"err": str(_exc)}
     out["kernel_shadow_json"] = json.dumps(kres, default=str)[:4000]
     out["activations_json"] = json.dumps({"pre": pre_act, "post": post_act}, default=str)[:4000]
@@ -742,11 +749,12 @@ def run_existing_battery(script: Path, *args) -> dict:
     try:
         proc = subprocess.run(
             [sys.executable, str(script), *args],
-            capture_output=True, text=True, timeout=1800, env=env,
+            check=False, capture_output=True, text=True, timeout=1800, env=env,
         )
         tail = (proc.stdout or "").strip().splitlines()
         return {"rc": proc.returncode, "last_lines": tail[-6:], "stderr_tail": (proc.stderr or "")[-500:]}
-    except Exception as exc:
+    except (subprocess.SubprocessError, OSError, TimeoutError) as exc:
+        logger.warning("Legacy battery %s failed: %s", script, exc)
         return {"rc": -1, "error": str(exc)}
 
 

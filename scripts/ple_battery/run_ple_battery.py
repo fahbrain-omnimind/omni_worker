@@ -276,13 +276,6 @@ def run_experiment() -> Path:
         / "templates"
     )
 
-    task_instruction_file = PLE_TASK_DIR / "instruction.md"
-    task_instruction = (
-        task_instruction_file.read_text(encoding="utf-8")
-        if task_instruction_file.exists()
-        else "Deliver Building A2 wind diaphragm shear package."
-    )
-
     # Resumo do prompt técnico de engenharia para o modelo
     prompt_engineering = (
         "Você é o engenheiro estrutural responsável pelo pacote lateral do Edifício A2 (Northern Divide Data Campus).\n"

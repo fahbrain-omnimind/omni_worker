@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import logging
 import re
 import subprocess
 import time
@@ -26,6 +27,8 @@ MANIFEST = Path(__file__).resolve().parent / "liturgical_open_audio_manifest.jso
 CANONICAL = ROOT / "vendor" / "benchmarks" / "embodied_v10_unified_battery.py"
 if not CANONICAL.exists():
     CANONICAL = Path("/content/omnimind-kilombo-sovereign/scripts/benchmarks/embodied_v10_unified_battery.py")
+
+logger = logging.getLogger(__name__)
 
 KNOWN_AUTHORS = [
     ("Adoniran Barbosa", "Adoniran Barbosa"),
@@ -49,8 +52,12 @@ def _http_json(url: str, payload: dict[str, Any] | None = None, timeout: int = 2
         headers={"Content-Type": "application/json"},
         method="POST" if payload is not None else "GET",
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except (urllib.error.URLError, json.JSONDecodeError, OSError) as exc:
+        logger.error("HTTP request to %s failed: %s", url, exc)
+        raise
 
 
 def _ffprobe_tags(path: Path) -> dict[str, str]:
@@ -60,7 +67,8 @@ def _ffprobe_tags(path: Path) -> dict[str, str]:
             timeout=10,
         )
         return (json.loads(out.decode()).get("format") or {}).get("tags") or {}
-    except Exception:
+    except (subprocess.SubprocessError, json.JSONDecodeError, OSError) as exc:
+        logger.debug("ffprobe failed for %s: %s", path, exc)
         return {}
 
 
@@ -233,8 +241,9 @@ def main() -> int:
                         },
                         timeout=args.timeout,
                     )
-                except Exception as exc:
+                except (urllib.error.URLError, json.JSONDecodeError, OSError) as exc:
                     print(f"[ERR] {tid}::{pid}: {exc}", flush=True)
+                    logger.warning("HTTP request failed for %s::%s: %s", tid, pid, exc)
                     continue
                 dt = round(time.time() - t0, 2)
                 text = resp["choices"][0]["message"]["content"]
@@ -268,8 +277,8 @@ def main() -> int:
     finally:
         try:
             _http_json(f"{args.url}/erika/music/stop", {})
-        except Exception:
-            pass
+        except (urllib.error.URLError, json.JSONDecodeError, OSError) as exc:
+            logger.debug("Failed to stop music: %s", exc)
     return 0
 
 

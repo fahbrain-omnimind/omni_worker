@@ -96,7 +96,7 @@ def test_ablation_arms():
 def test_ablation_drift_gate():
     host = {"coherence_score": 0.7}
     m = AblationModulator(arm="B3")
-    out_low = m.step(host, turn_idx=1, dendritic_metrics={"contract_drift": 0.1})
+    m.step(host, turn_idx=1, dendritic_metrics={"contract_drift": 0.1})  # avança estado para o turno 2
     out_high = m.step(host, turn_idx=2, dendritic_metrics={"contract_drift": 0.5})
     assert "contract_drift" in out_high
 

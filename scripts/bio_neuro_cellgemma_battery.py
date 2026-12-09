@@ -13,10 +13,12 @@ and always reloads :8099 in a finally block.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
@@ -26,6 +28,8 @@ import numpy as np
 import pandas as pd
 from huggingface_hub import hf_hub_download
 from scipy.stats import mannwhitneyu
+
+logger = logging.getLogger(__name__)
 
 REPO = Path(__file__).resolve().parents[1]
 RAW_DIR = REPO / "data" / "bio_neuro_battery" / "raw"
@@ -289,8 +293,8 @@ def run_model_battery(
     finally:
         try:
             _http_json(f"{endpoint_base}/erika/steer", method="DELETE")
-        except Exception:
-            pass
+        except (urllib.error.URLError, json.JSONDecodeError, OSError) as exc:
+            logger.debug("Failed to delete steer config at %s: %s", endpoint_base, exc)
 
 
 def summarize_records(rows: list[dict[str, Any]]) -> dict[str, Any]:
@@ -373,21 +377,22 @@ def main() -> int:
             "OMNI_SERVER_MPS_BIN": "/tmp/omni_llama_mps_8101.bin",
             "OMNI_SERVER_STEER_BIN": "/tmp/omni_llama_steer_8101.bin",
         }
-        cg_log = open(REPO / "logs" / "cellgemma_8101.log", "w", encoding="utf-8")
-        cg_proc = subprocess.Popen(
-            [
-                sys.executable, "-m", "omni_coworker.server.erika_gguf_server",
-                "--model-path", cg_path,
-                "--model-id", "galinilin/cellgemma-e4b-GGUF",
-                "--port", "8101",
-                "--llama-port", "18101",
-                "--n-gpu-layers", "99",
-                "--ctx-size", "8192",
-            ],
-            env=env,
-            stdout=cg_log,
-            stderr=subprocess.STDOUT,
-        )
+        with open(REPO / "logs" / "cellgemma_8101.log", "w", encoding="utf-8") as cg_log:
+            # O filho herda o descritor; fechar aqui não interrompe a escrita do processo.
+            cg_proc = subprocess.Popen(
+                [
+                    sys.executable, "-m", "omni_coworker.server.erika_gguf_server",
+                    "--model-path", cg_path,
+                    "--model-id", "galinilin/cellgemma-e4b-GGUF",
+                    "--port", "8101",
+                    "--llama-port", "18101",
+                    "--n-gpu-layers", "99",
+                    "--ctx-size", "8192",
+                ],
+                env=env,
+                stdout=cg_log,
+                stderr=subprocess.STDOUT,
+            )
         # Wait for :8101 health
         healthy = False
         for _ in range(40):
@@ -396,8 +401,8 @@ def main() -> int:
                 if h.get("model_loaded"):
                     healthy = True
                     break
-            except Exception:
-                pass
+            except (urllib.error.URLError, json.JSONDecodeError, OSError) as exc:
+                logger.debug("CellGemma :8101 health check failed: %s", exc)
             time.sleep(3)
         if not healthy:
             raise RuntimeError("CellGemma :8101 failed to become healthy")
@@ -416,8 +421,8 @@ def main() -> int:
     finally:
         try:
             _http_json("http://127.0.0.1:8101/erika/unload", {}, method="POST", timeout=15)
-        except Exception:
-            pass
+        except (urllib.error.URLError, json.JSONDecodeError, OSError) as exc:
+            logger.debug("Failed to unload CellGemma at :8101: %s", exc)
         if cg_proc is not None:
             cg_proc.terminate()
             try:
@@ -428,8 +433,8 @@ def main() -> int:
         print("[bio_battery] reloading :8099 Gemma-4-E4B executor...", flush=True)
         try:
             _http_json("http://127.0.0.1:8099/erika/reload", {}, method="POST", timeout=120)
-        except Exception as exc:
-            print(f"[bio_battery] reload warning: {exc}", flush=True)
+        except (urllib.error.URLError, json.JSONDecodeError, OSError) as exc:
+            logger.warning("Reload of :8099 failed: %s", exc)
 
     summary = summarize_records(all_rows)
     out_payload = {

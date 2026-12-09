@@ -667,7 +667,7 @@ def build_symbolic_hypergraph(
                 routes.append(rid)
 
         rel_parts = list(Path(rel).with_suffix("").parts)
-        pkg_parts = rel_parts[:-1] if rel_parts and rel_parts[-1] != "__init__" else rel_parts[:-1]
+        pkg_parts = rel_parts[:-1]
 
         for node in ast.walk(tree):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):

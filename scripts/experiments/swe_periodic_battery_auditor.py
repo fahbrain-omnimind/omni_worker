@@ -8,6 +8,7 @@ showing how Sovereign Scales (Psi, Kuramoto, Freud10D, INRC, temperature/top_p d
 """
 from __future__ import annotations
 
+import logging
 import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
@@ -18,6 +19,8 @@ ROOT = Path("/content/omni_worker")
 SQLITE_PATH = ROOT / "data" / "basal_vs_modulated_280turns_20261105.sqlite"
 REPORT_PATH = ROOT / "docs" / "AUDITORIA_CONTINUA_BASAL_MODULADO_20261105.md"
 STEPS_DIR = ROOT / "data" / "monitor" / "activation_steps"
+
+logger = logging.getLogger(__name__)
 
 
 def _backfill_ipr_from_npz(conn: sqlite3.Connection) -> None:
@@ -43,8 +46,8 @@ def _backfill_ipr_from_npz(conn: sqlite3.Connection) -> None:
                 "UPDATE battery_turns SET mps_ipr_mean=?, mps_morphology_score=? WHERE id=?",
                 (ipr_val, morph_val, row_id),
             )
-        except Exception:
-            pass
+        except (OSError, ValueError, KeyError, ImportError) as exc:
+            logger.debug("Failed to process NPZ %s: %s", fname, exc)
     conn.commit()
 
 

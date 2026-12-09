@@ -97,9 +97,9 @@ def _copy_state_tree_safe(src_root: Path, stage_state: Path) -> None:
         dst_db = stage_state / rel
         dst_db.parent.mkdir(parents=True, exist_ok=True)
         try:
-            with sqlite3.connect(f"file:{src_db}?mode=ro", uri=True) as src_con:
-                with sqlite3.connect(str(dst_db)) as dst_con:
-                    src_con.backup(dst_con)
+            with (sqlite3.connect(f"file:{src_db}?mode=ro", uri=True) as src_con,
+                  sqlite3.connect(str(dst_db)) as dst_con):
+                src_con.backup(dst_con)
         except sqlite3.Error:
             pass
 

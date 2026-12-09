@@ -22,10 +22,9 @@ import json
 import re
 import sys
 from collections import Counter, defaultdict
+from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Iterable
-
 
 SEVERITY_ORDER = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
 
@@ -93,7 +92,7 @@ def _numeric_value(node: ast.AST) -> float | int | None:
     return None
 
 
-def _is_trivial_number(val: float | int | None) -> bool:
+def _is_trivial_number(val: float | None) -> bool:
     return val in (0, 1, -1, 0.0, 1.0, -1.0)
 
 

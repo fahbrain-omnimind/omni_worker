@@ -26,7 +26,7 @@ IMATRIX_DAT = GGUF_DIR / "erika_imatrix.dat"
 def run_cmd(cmd, desc):
     print(f"\n[RUN] {desc}...")
     t0 = time.time()
-    res = subprocess.run(cmd, shell=True, text=True)
+    res = subprocess.run(cmd, shell=True, text=True, check=False)  # returncode tratado abaixo
     dt = time.time() - t0
     if res.returncode != 0:
         print(f"[FAIL] {desc} falhou (code {res.returncode}) em {dt:.1f}s")

@@ -7,6 +7,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import logging
 import os
 import urllib.error
 import urllib.parse
@@ -17,6 +18,8 @@ from typing import Any
 
 import numpy as np
 from huggingface_hub import HfApi, hf_hub_download
+
+logger = logging.getLogger(__name__)
 
 _REPO_ROOT = Path(os.environ.get("OMNI_WORKER_ROOT") or Path(__file__).resolve().parents[3])
 DEFAULT_CACHE_DIR = Path(os.environ.get("OMNI_COSMO_CACHE_DIR") or (_REPO_ROOT / "data/cosmo_cache"))
@@ -62,7 +65,7 @@ def _write_meta(target_path: Path, meta: dict[str, Any]) -> Path:
 
 def _is_valid_image_bytes(raw: bytes, *, min_std: float = 3.0) -> tuple[bool, float]:
     """Verify image header and reject blank/all-black cutouts (common outside SDSS footprint)."""
-    if not (raw.startswith(b"\xff\xd8\xff") or raw.startswith(b"\x89PNG\r\n\x1a\n")):
+    if not raw.startswith((b"\xff\xd8\xff", b"\x89PNG\r\n\x1a\n")):
         return False, 0.0
     try:
         from PIL import Image

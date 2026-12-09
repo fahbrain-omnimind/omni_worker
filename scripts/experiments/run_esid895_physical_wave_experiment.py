@@ -27,11 +27,10 @@ from scipy.stats import mannwhitneyu
 ROOT = Path("/content/omni_worker")
 EXECUTOR_URL = "http://127.0.0.1:8099"
 ESID895_PARQUET = str(
-    sorted(
+    max(
         (ROOT / "data" / "cosmo_audio_esid895_parquet").glob("*.parquet"),
         key=lambda p: p.stat().st_size,
-        reverse=True,
-    )[0]
+    )
 )
 
 PROMPTS_12 = [

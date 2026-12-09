@@ -92,7 +92,7 @@ class PsychoanalyticSuperegoGuard:
         moral_censorship = float(np.clip(explicit_threat_score * 1.5, 0.0, 1.0))
         somatic_drain = 0.1
 
-        z_out, state = self.repression_channel.step(excitation, moral_censorship, somatic_drain)
+        _, state = self.repression_channel.step(excitation, moral_censorship, somatic_drain)
         
         # Se a carga recalcada for alta, indica tentativa de violação reprimida
         charge = state.get("repressed_charge", 0.0)

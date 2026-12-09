@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import logging
 import math
 from datetime import UTC, datetime
 from pathlib import Path
@@ -33,6 +34,8 @@ import pandas as pd
 import pyarrow.parquet as pq
 from huggingface_hub import HfApi, HfFileSystem
 from scipy.stats import ks_2samp, mannwhitneyu
+
+logger = logging.getLogger(__name__)
 
 ENGINE_VERSION = "1.1.0-phase2"
 CONTRACT_VERSION = "dodecatiad_translation_contract_v1"
@@ -345,7 +348,8 @@ def scan_repo_streaming(
                         **sig,
                     })
                     print(f"  [OK] {repo_id}/{fpath} [rg={rg_idx}] (rows={num_rows}, sampled={mat.shape[0]}, PR={sig['pr_effective']:.2f}, H={sig['spectral_entropy']:.3f})", flush=True)
-        except Exception as exc:
+        except (OSError, json.JSONDecodeError, KeyError, ValueError) as exc:
+            logger.warning("Failed to process %s/%s: %s", repo_id, fpath, exc)
             print(f"  [WARN] {repo_id}/{fpath}: {exc}", flush=True)
     return rows_out
 

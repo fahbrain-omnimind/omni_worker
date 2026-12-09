@@ -61,7 +61,8 @@ def pct(n: int, d: int) -> str:
 
 def analyze(b: int) -> dict:
     rp = results_path(b)
-    d = json.load(open(rp))
+    with open(rp) as fh:
+        d = json.load(fh)
     recs = d["records"]
     n = len(recs)
     passed = sum(1 for r in recs if r.get("passed"))

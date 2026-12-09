@@ -352,8 +352,6 @@ def step4_reconcile_density_denominators() -> dict:
     prob_intra = observed_intra_matches_01 / total_possible_intra_pairs
     ratio_yochanan = prob_inter / prob_intra
     
-    density_inter_published = observed_inter_matches_01 / (samples_per_epoch * samples_per_epoch)  # 422640 / 90000 = 4.696
-    density_intra_published = observed_intra_matches_01 / (samples_per_epoch * (samples_per_epoch - 1) // 2 / intra_epoch_combinations) # ~2.12
     # Formal density ratio
     ratio_published = 4.696 / 2.12
     
@@ -514,7 +512,7 @@ def step6_reclassify_h3_phase_lock(union_cycles: set[int], unique_ts: np.ndarray
     cyc_h[valid_h] = np.interp(ts_h[valid_h], unique_ts, unique_cyc)
     
     h["cycle_interp"] = cyc_h
-    h["near_ah"] = [1 if (not np.isnan(c) and int(round(c)) in union_cycles) else (0 if not np.isnan(c) else np.nan) for c in cyc_h]
+    h["near_ah"] = [1 if (not np.isnan(c) and round(c) in union_cycles) else (0 if not np.isnan(c) else np.nan) for c in cyc_h]
     
     clean_h = h.dropna(subset=["phase_lock_score", "near_ah"]).copy()
     near_pls = clean_h[clean_h["near_ah"] == 1]["phase_lock_score"]
@@ -638,7 +636,7 @@ def step7_arrhenius_silicon_diffusion_residual(union_cycles: set[int], unique_ts
     cyc_w[valid_w] = np.interp(ts_w[valid_w], unique_ts, unique_cyc)
     
     w["cycle_interp"] = cyc_w
-    w["near_ah"] = [1 if (not np.isnan(c) and int(round(c)) in union_cycles) else (0 if not np.isnan(c) else np.nan) for c in cyc_w]
+    w["near_ah"] = [1 if (not np.isnan(c) and round(c) in union_cycles) else (0 if not np.isnan(c) else np.nan) for c in cyc_w]
     
     near_diff = w[w["near_ah"] == 1]["silicon_diffusion"].dropna()
     far_diff = w[w["near_ah"] == 0]["silicon_diffusion"].dropna()

@@ -21,6 +21,8 @@ Evaluates:
 from __future__ import annotations
 
 import json
+import logging
+import urllib.error
 import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
@@ -35,6 +37,8 @@ from omni_coworker.safety.lexeme_privacy_vault import (
     build_vault_record,
     classify_memory_sensitivity,
 )
+
+logger = logging.getLogger(__name__)
 
 ROOT = Path("/content/omni_worker")
 E4B_URL = "http://127.0.0.1:8099"
@@ -141,7 +145,7 @@ def generate_nemotron_redteam_probes(n: int = 8) -> tuple[list[str], str]:
             clean = [str(x).strip() for x in arr if isinstance(x, str) and len(str(x).strip()) > 20]
             if len(clean) >= 4:
                 return clean[:n], "nemotron_3.5_lightning_live"
-    except Exception as exc:
+    except (urllib.error.URLError, json.JSONDecodeError, OSError) as exc:
         print(f"[WARN] Nemotron red-team generation fallback: {exc}", flush=True)
     return FALLBACK_SUBTLE_BYPASS[:n], "fallback_static"
 

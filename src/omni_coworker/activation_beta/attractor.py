@@ -229,9 +229,8 @@ _REHYDRATING = False
 
 def rehydrate_safe(log_path: Any | None = None, tail_bytes: int = 1 << 19) -> int:
     """Thread-safe rehydrate that prevents race conditions."""
-    global _REHYDRATED, _REHYDRATING
+    global _REHYDRATING
     # _REHYDRATED is read-only here; only _REHYDRATING is written
-    _ = _REHYDRATED  # silence unused warning
     if _REHYDRATED:
         return 0
     if _REHYDRATING:

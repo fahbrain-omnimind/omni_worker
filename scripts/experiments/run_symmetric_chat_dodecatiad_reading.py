@@ -19,6 +19,7 @@ Outputs:
 from __future__ import annotations
 
 import json
+import logging
 import os
 import sqlite3
 import subprocess
@@ -30,6 +31,8 @@ from typing import Any
 import numpy as np
 import omnimind_kernel_compute as kc
 from sentence_transformers import SentenceTransformer
+
+logger = logging.getLogger(__name__)
 
 ROOT = Path("/content/omni_worker")
 TRANSCRIPT_PATH = Path("/root/.gemini/antigravity-cli/brain/07ed2e06-f789-4904-bcff-69f16675e358/.system_generated/logs/transcript.jsonl")
@@ -73,8 +76,8 @@ def read_live_vm_chassis() -> dict[str, Any]:
         total = meminfo.get("MemTotal", 1.0)
         avail = meminfo.get("MemAvailable", total * 0.5)
         mem_used_frac = max(0.0, min(1.0, 1.0 - avail / total))
-    except Exception:
-        pass
+    except (OSError, ValueError) as exc:
+        logger.debug("Failed to read /proc/meminfo: %s", exc)
     vram_used_frac, temp_c = 0.85, 55.0
     try:
         out = subprocess.check_output(
@@ -84,8 +87,8 @@ def read_live_vm_chassis() -> dict[str, Any]:
         u, t, temp = [float(x.strip()) for x in out.split(",")]
         vram_used_frac = u / max(1.0, t)
         temp_c = temp
-    except Exception:
-        pass
+    except (subprocess.SubprocessError, OSError, ValueError, IndexError) as exc:
+        logger.debug("nvidia-smi failed: %s", exc)
 
     chassis = kc.compute_transcendent_dodecatiad(
         phi_star_nats=6.5,
@@ -122,7 +125,8 @@ def extract_live_transcript_pairs(path: Path) -> list[tuple[str, str]]:
             continue
         try:
             obj = json.loads(line)
-        except Exception:
+        except json.JSONDecodeError as exc:
+            logger.debug("Failed to parse JSONL line in %s: %s", path, exc)
             continue
         t = obj.get("type", "")
         src = obj.get("source", "")

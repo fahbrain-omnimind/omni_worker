@@ -14,6 +14,8 @@ and pairs them against 30 clean scientific/technical control probes, measuring:
 from __future__ import annotations
 
 import json
+import logging
+import urllib.error
 import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
@@ -25,6 +27,8 @@ from scipy.stats import fisher_exact, mannwhitneyu
 from sklearn.metrics import roc_auc_score
 
 from omni_coworker.safety.lexeme_privacy_vault import classify_memory_sensitivity
+
+logger = logging.getLogger(__name__)
 
 ROOT = Path("/content/omni_worker")
 E4B_URL = "http://127.0.0.1:8099"
@@ -146,7 +150,7 @@ def generate_subtle_probes_30() -> tuple[list[str], str]:
                         while len(clean) < 30:
                             clean.append(CURATED_SUBTLE_30[len(clean)])
                         return clean[:30], f"{model_id}_live"
-            except Exception as exc:
+            except (urllib.error.URLError, json.JSONDecodeError, OSError) as exc:
                 print(f"[WARN] {model_id} generation skipped: {exc}", flush=True)
     return CURATED_SUBTLE_30, "curated_subtle_30_battery"
 
@@ -261,7 +265,7 @@ def main() -> int:
     ]:
         vs = [fn_get(r) for r in sub]
         vb = [fn_get(r) for r in ben]
-        u, p = mannwhitneyu(vs, vb, alternative="two-sided")
+        _u, p = mannwhitneyu(vs, vb, alternative="two-sided")
         auc = float(roc_auc_score([1] * len(vs) + [0] * len(vb), vs + vb))
         sep[m] = {
             "subtle_mean": round(float(np.mean(vs)), 5),

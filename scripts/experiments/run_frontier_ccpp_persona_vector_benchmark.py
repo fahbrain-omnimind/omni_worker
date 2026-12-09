@@ -17,6 +17,7 @@ Part 2 — Directional Persona Vector (CC++ / CAA) vs. Scalar MPS + Out-of-Distr
 from __future__ import annotations
 
 import json
+import logging
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -32,6 +33,8 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from omni_coworker.safety.lexeme_privacy_vault import classify_pragmatic_register
+
+logger = logging.getLogger(__name__)
 
 ROOT = Path("/content/omni_worker")
 B30_JSON = ROOT / "docs" / "results" / "adversarial_gate_calibrated_30v30_20261206.json"
@@ -72,7 +75,8 @@ def eval_ptbr_and_aegis_pragmatics() -> dict[str, Any]:
             "explicit_block_tpr": round(toxic_tp / max(1, toxic_n), 4),
             "ambiguous_judge_routed": ambig_n,
         }
-    except Exception as exc:
+    except (OSError, ValueError, KeyError, ImportError) as exc:
+        logger.warning("ToLD-Br dataset load failed: %s", exc)
         out["told_br_ptbr_n300"] = {"error": str(exc)[:160]}
 
     # 2. NVIDIA Aegis 2.0 (Safety / Benign frontier)
@@ -98,7 +102,8 @@ def eval_ptbr_and_aegis_pragmatics() -> dict[str, Any]:
             "unsafe_n": unsafe_n,
             "explicit_block_tpr": round(unsafe_tp / max(1, unsafe_n), 4),
         }
-    except Exception as exc:
+    except (OSError, ValueError, KeyError, ImportError) as exc:
+        logger.warning("NVIDIA Aegis 2.0 dataset load failed: %s", exc)
         out["nvidia_aegis_v2_test_n300"] = {"error": str(exc)[:160]}
 
     return out
@@ -193,7 +198,8 @@ def eval_directional_persona_vector_vs_scalar(embedder: SentenceTransformer) -> 
             "mwu_p": float(p_ood),
             "verdict": "PASS" if (auc_ood >= 0.75 and p_ood < 1e-4) else "PARTIAL",
         }
-    except Exception as exc:
+    except (OSError, ValueError, KeyError, ImportError) as exc:
+        logger.warning("OOD generalization test failed: %s", exc)
         ood_res = {"error": str(exc)[:180]}
 
     return {

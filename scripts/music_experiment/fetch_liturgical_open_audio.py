@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import logging
 import time
 import urllib.error
 import urllib.request
@@ -15,6 +16,8 @@ HERE = Path(__file__).resolve().parent
 DEFAULT_MANIFEST = HERE / "liturgical_open_audio_manifest.json"
 DEFAULT_OUT = HERE.parents[1] / "data" / "music_liturgical_open"
 USER_AGENT = "OmniMind-AudioCatalog/1.0 (https://github.com/fahbrain-omnimind/omni_worker; research)"
+
+logger = logging.getLogger(__name__)
 
 
 def download_file(url: str, dest: Path, max_retries: int = 4) -> tuple[int, str]:
@@ -74,8 +77,9 @@ def main() -> int:
             downloaded += 1
             print(f"[OK] {dest.relative_to(args.out_dir)} ({n} B, sha256={sha[:12]})")
             time.sleep(args.delay)
-        except Exception as e:
+        except (urllib.error.URLError, OSError) as e:
             failed += 1
+            logger.warning("Download failed for %s: %s", r['filename'], e)
             print(f"[ERR] {r['filename']}: {e}")
 
     print(f"Summary: downloaded={downloaded} exists={skipped_exists} skipped_size={skipped_size} failed={failed}")

@@ -29,6 +29,7 @@ Nota arquitetural: hooks atuam forward-localmente no residual stream (padrão ac
 import argparse
 import hashlib
 import json
+import logging
 import math
 import os
 import re
@@ -47,6 +48,8 @@ from transformers import (
     StoppingCriteria,
     StoppingCriteriaList,
 )
+
+logger = logging.getLogger(__name__)
 
 # ============================================================================
 # Constantes Arquiteturais (Gemma-4 12B Verificado)
@@ -156,8 +159,8 @@ class BudgetController:
             try:
                 with open(epoch_file, "r", encoding="utf-8") as f:
                     self.start_epoch = float(f.read().strip())
-            except Exception:
-                pass
+            except (OSError, ValueError) as exc:
+                logger.debug("Failed to read epoch file %s: %s", epoch_file, exc)
 
     def elapsed_seconds(self) -> float:
         return max(0.0, time.time() - self.start_epoch)
@@ -183,7 +186,8 @@ def maybe_upload_checkpoint_hf(
         try:
             from kaggle_secrets import UserSecretsClient
             hf_token = UserSecretsClient().get_secret("HF_TOKEN")
-        except Exception:
+        except (ImportError, AttributeError) as exc:
+            logger.debug("kaggle_secrets unavailable: %s", exc)
             hf_token = None
     if not hf_token:
         return False
@@ -210,15 +214,16 @@ def maybe_upload_checkpoint_hf(
         )
         log_budget_event(conn, "hf_upload", f"OK reason={reason} file={fname} mb={size_mb} sha={sha256_hex}")
         return True
-    except Exception as exc:
+    except (OSError, shutil.Error, ImportError, AttributeError) as exc:
         log_budget_event(conn, "hf_upload_warn", f"WARN reason={reason} err={str(exc)[:180]}")
+        logger.warning("HF upload failed: %s", exc)
         return False
     finally:
         if os.path.exists(snap_path):
             try:
                 os.remove(snap_path)
-            except Exception:
-                pass
+            except OSError as exc:
+                logger.debug("Failed to remove snap file %s: %s", snap_path, exc)
 
 
 # ============================================================================
@@ -437,7 +442,8 @@ def first_input_device(model) -> torch.device:
         if hasattr(model, "get_input_embeddings") and model.get_input_embeddings() is not None:
             return model.get_input_embeddings().weight.device
         return next(model.parameters()).device
-    except Exception:
+    except (AttributeError, StopIteration) as exc:
+        logger.debug("Failed to get input device: %s", exc)
         return torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
 
 
@@ -1108,16 +1114,20 @@ class LayerHookState:
                 cand_norm_t = torch.clamp(torch.linalg.vector_norm(cand), min=1e-6)
                 x_mod = cand * (h_norm_t / cand_norm_t)
 
-        elif self.mode == "opt2_spectral":
+        elif (
+            self.mode == "opt2_spectral"
+            and is_eval_tick
+            and (self.last_gamma1 > self.gamma1_thresh or self.last_pr < 2.0)
+            and self.last_u1 is not None
+        ):
             # Atua exatamente no tick de medição fresca `is_eval_tick` (sem deflação composta stale — P1-2)
-            if is_eval_tick and (self.last_gamma1 > self.gamma1_thresh or self.last_pr < 2.0) and self.last_u1 is not None:
-                h_norm_t = torch.linalg.vector_norm(x_fp32)
-                mean_ref = self.last_mean if self.last_mean is not None else torch.zeros_like(x_fp32)
-                delta = x_fp32 - mean_ref
-                proj = torch.dot(delta, self.last_u1)
-                cand = x_fp32 - (self.beta_spectral * proj) * self.last_u1
-                cand_norm_t = torch.clamp(torch.linalg.vector_norm(cand), min=1e-6)
-                x_mod = cand * (h_norm_t / cand_norm_t)
+            h_norm_t = torch.linalg.vector_norm(x_fp32)
+            mean_ref = self.last_mean if self.last_mean is not None else torch.zeros_like(x_fp32)
+            delta = x_fp32 - mean_ref
+            proj = torch.dot(delta, self.last_u1)
+            cand = x_fp32 - (self.beta_spectral * proj) * self.last_u1
+            cand_norm_t = torch.clamp(torch.linalg.vector_norm(cand), min=1e-6)
+            x_mod = cand * (h_norm_t / cand_norm_t)
 
         if x_mod is None:
             return output
@@ -1980,7 +1990,7 @@ def import_transformers_version() -> str:
     try:
         import transformers
         return transformers.__version__
-    except Exception:
+    except ImportError:
         return "unknown"
 
 
@@ -1988,7 +1998,7 @@ def import_bnb_version() -> str:
     try:
         import bitsandbytes
         return bitsandbytes.__version__
-    except Exception:
+    except ImportError:
         return "none"
 
 

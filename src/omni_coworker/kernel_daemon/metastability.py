@@ -90,6 +90,18 @@ def _machine_envelope(soma: dict[str, Any]) -> dict[str, Any]:
     else:
         tier = "tier3_datacenter"
     virt = soma.get("virt") or {}
+    ncpu = soma.get("cpu_count")
+    load = soma.get("load_avg")
+    load1 = load[0] if isinstance(load, (list, tuple)) and load else None
+    # propriocepção de compute: núcleos livres = capacidade de expandir
+    # processamento (threads) sem tocar GPU/RAM — o sistema lê "pesado"
+    # mas também precisa ler "tenho núcleo sobrando para escalar".
+    expandable = (max(0, int(ncpu) - int(load1 + 0.999999))
+                  if isinstance(ncpu, (int, float)) and isinstance(load1, (int, float))
+                  else None)
+    headroom = (max(0.0, min(1.0, 1.0 - float(load1) / float(ncpu)))
+                if isinstance(ncpu, (int, float)) and ncpu
+                and isinstance(load1, (int, float)) else None)
     return {
         "gpu_name": soma.get("gpu_name"),
         "gpu_tdp_w": tdp_w,
@@ -97,6 +109,10 @@ def _machine_envelope(soma: dict[str, Any]) -> dict[str, Any]:
         "gpu_vram_total_gb": vram_tot,
         "cpu_threads": soma.get("cpu_count"),
         "cpu_cores": soma.get("cpu_count_physical"),
+        "cpu_load_avg": load1,
+        "cpu_load_per_core": soma.get("load_per_core"),
+        "cpu_headroom": round(headroom, 4) if headroom is not None else None,
+        "cpu_expandable_cores": expandable,
         "ram_total_gb": soma.get("ram_total_gb"),
         "cycle_budget_s": _cycle_budget_s(),
         "machine_tier": tier,
@@ -120,6 +136,11 @@ def _channel_values(bundle: dict[str, Any]) -> dict[str, float]:
         # memória *alocada* (modelo residente) — contexto de capacidade,
         # não trabalho. O canal de trabalho real é gpu_util.
         ch["vram_ratio"] = max(0.0, min(1.0, used / total))
+    lpc = soma.get("load_per_core")
+    if isinstance(lpc, (int, float)):
+        # pressão de fila por núcleo — mede saturação de threads melhor
+        # que cpu_percent (load>1/core = trabalho enfileirado)
+        ch["cpu_load"] = max(0.0, min(1.0, float(lpc)))
     util = soma.get("gpu_util_percent")
     if isinstance(util, (int, float)):
         ch["gpu_util"] = max(0.0, min(1.0, float(util) / 100.0))
@@ -226,6 +247,8 @@ def cycle(bundle: dict[str, Any]) -> dict[str, Any]:
         "cohesion": pm.get("cohesion"),
         "producing": bool(bundle.get("producing")),
         "homeo_state": homeo,
+        "compute_headroom": envelope.get("cpu_headroom"),
+        "compute_expandable_cores": envelope.get("cpu_expandable_cores"),
     }
     # angst tônico: quantum de excitação circulante (Freud: energia que pode
     # transbordar). NUNCA zera num sistema vivo — basal vital + saturação dos

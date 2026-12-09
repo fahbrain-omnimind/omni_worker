@@ -17,15 +17,19 @@ Proposals & Falsification Criteria). Intervention occurs ONLY on detected loops/
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import sqlite3
 import sys
 import time
+import urllib.error
 import urllib.request
 import zlib
 from datetime import UTC, datetime
 from pathlib import Path
+
+logger = logging.getLogger(__name__)
 
 _KERNEL_SITE = "/usr/local/lib/python3.13/dist-packages"
 if _KERNEL_SITE not in sys.path:
@@ -123,8 +127,8 @@ def load_real_context_packet() -> str:
             parts.append(
                 f"[ACERVO_HYPERGRAPH]: nodes={n_nodes}, edges={n_edges}, sample_areas={[a[0] for a in areas]}"
             )
-        except Exception:
-            pass
+        except (sqlite3.Error, OSError) as exc:
+            logger.debug("Failed to read acervo hypergraph: %s", exc)
     return "\n\n".join(parts)
 
 
@@ -132,7 +136,8 @@ def get_soul_state() -> dict:
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{SOUL_PORT}/soul/state", timeout=3) as r:
             return json.loads(r.read().decode("utf-8"))
-    except Exception:
+    except (urllib.error.URLError, json.JSONDecodeError, OSError) as exc:
+        logger.debug("Failed to get soul state from port %d: %s", SOUL_PORT, exc)
         return {}
 
 
@@ -222,10 +227,9 @@ def run_turn(
             f"OMNI_ACT_TASK=autonomous_study_{phase.lower()}\n",
             encoding="utf-8",
         )
-    except Exception:
-        pass
+    except OSError as exc:
+        logger.debug("Failed to write meta env file %s: %s", META_ENV_PATH, exc)
 
-    pre_act = capture_activations(port, run_id, role, f"c{cycle}_pre")
     resp = capture_model_telemetry(port, messages, temperature=0.45, max_tokens=2048)
     post_act = capture_activations(port, run_id, role, f"c{cycle}_post")
     content = resp.get("content") or ""
@@ -292,7 +296,8 @@ def run_turn(
         iit = compute_iit3_cached(alpha=alpha, state=b_state, k=200, seed=42)
         big_phi_iit3 = iit.get("big_phi_iit3")
         kres["iit3"] = iit
-    except Exception as exc:
+    except (ImportError, AttributeError, TypeError, ValueError) as exc:
+        logger.debug("IIT3 computation failed: %s", exc)
         kres["iit3_err"] = str(exc)
 
     soul = get_soul_state()
