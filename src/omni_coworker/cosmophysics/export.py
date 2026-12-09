@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import shutil
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 from huggingface_hub import HfApi
 
@@ -44,8 +47,8 @@ def _copy_image_stripped(src: Path, dest: Path) -> None:
             clean.putdata(list(im.getdata()))
             clean.save(dest)
             return
-    except Exception:
-        pass
+    except Exception as exc:  # noqa: BLE001 — fallback: cópia crua se strip falhar
+        logger.debug("strip EXIF falhou em %s, copiando bruto: %s", src, exc)
     shutil.copy2(src, dest)
 
 

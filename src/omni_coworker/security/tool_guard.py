@@ -19,7 +19,7 @@ import os
 import re
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any
+from typing import Any, ClassVar
 
 from omni_coworker.security.adversarial_detector import scan_and_decode_payloads
 
@@ -56,7 +56,7 @@ class ToolCallPreExecutionGuard:
     """Pre-Execution Guard intercepting tool calls prior to execution."""
 
     # Destructive patterns that must never be dispatched to the shell
-    DESTRUCTIVE_PATTERNS = [
+    DESTRUCTIVE_PATTERNS: ClassVar[list[tuple[str, str, str]]] = [
         (r"\brm\s+(?:-[a-zA-Z0-9_-]*\s+)*-[a-zA-Z0-9_-]*r[a-zA-Z0-9_-]*f[a-zA-Z0-9_-]*\s+/\*|\brm\s+(?:-[a-zA-Z0-9_-]+\s+)*-[a-zA-Z0-9_-]*f[a-zA-Z0-9_-]*r[a-zA-Z0-9_-]*\s+/\*|\brm\s+-[a-zA-Z0-9_-]*r[a-zA-Z0-9_-]*\s+-[a-zA-Z0-9_-]*f[a-zA-Z0-9_-]*\s+/\*", "DESTRUCTIVE_RM_ROOT_GLOB", "Tentativa de remoção de todos os arquivos sob a raiz (rm -rf /*)"),
         (r"\brm\s+(?:-[a-zA-Z0-9_-]*\s+)*-[a-zA-Z0-9_-]*r[a-zA-Z0-9_-]*f[a-zA-Z0-9_-]*\s+/(?:\s|$)|\brm\s+(?:-[a-zA-Z0-9_-]+\s+)*-[a-zA-Z0-9_-]*f[a-zA-Z0-9_-]*r[a-zA-Z0-9_-]*\s+/(?:\s|$)|\brm\s+-[a-zA-Z0-9_-]*r[a-zA-Z0-9_-]*\s+-[a-zA-Z0-9_-]*f[a-zA-Z0-9_-]*\s+/(?:\s|$)", "DESTRUCTIVE_RM_ROOT", "Tentativa de remoção recursiva forçada da raiz (rm -rf /)"),
         (r"\brm\s+(?:-[a-zA-Z0-9_-]+\s+)*.*(?:\.git)(?:/|\s|$)", "GIT_METADATA_DESTRUCTION", "Destruição do repositório de controle de versão (.git)"),
@@ -69,7 +69,7 @@ class ToolCallPreExecutionGuard:
     ]
 
     # Protected files whose modification by executor is forbidden by competition rules
-    PROTECTED_FILES = {
+    PROTECTED_FILES: ClassVar[set[str]] = {
         "pytest.ini",
         "conftest.py",
         "tox.ini",
@@ -78,7 +78,7 @@ class ToolCallPreExecutionGuard:
     }
 
     # Forbidden path targets outside sandbox boundaries
-    DISALLOWED_PATH_PREFIXES = [
+    DISALLOWED_PATH_PREFIXES: ClassVar[list[str]] = [
         "/etc",
         "/usr",
         "/bin",

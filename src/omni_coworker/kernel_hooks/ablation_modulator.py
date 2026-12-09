@@ -16,11 +16,14 @@ Supports the 4-arm experimental ablation battery:
 
 from __future__ import annotations
 
+import logging
 import math
 import statistics
 from typing import Any
 
 import numpy as np
+
+logger = logging.getLogger(__name__)
 
 from omni_coworker.kernel_hooks import FREUD_AVAILABLE, omnimind_freud10d
 from omni_coworker.kernel_hooks.compute import (
@@ -226,7 +229,8 @@ def compute_sovereign_expectation(
         return {"available": False}
     try:
         out = _ex.predict([float(v) for v in vec])
-    except Exception:
+    except Exception as exc:  # noqa: BLE001 — boundary FFI Rust
+        logger.debug("expectation_rs.predict falhou: %s", exc)
         return {"available": False}
     arr = [float(v) for v in out]
     norm = math.sqrt(sum(v * v for v in arr))
@@ -263,7 +267,8 @@ def compute_sovereign_entropic_memory_state(
             "effective_t2_hours": round(effective_t2, 6),
             "state": dict(state),
         }
-    except Exception:
+    except Exception as exc:  # noqa: BLE001 — boundary FFI Rust
+        logger.debug("entropic_memory falhou: %s", exc)
         return {"available": False}
 
 

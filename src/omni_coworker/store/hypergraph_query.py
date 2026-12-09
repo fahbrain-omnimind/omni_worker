@@ -13,11 +13,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import os
 import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 from .code_index import search_hypergraph
 
@@ -233,8 +236,8 @@ class HypergraphIndex:
                 if fp.is_file():
                     try:
                         out[fname.removesuffix(".json")] = json.loads(fp.read_text(encoding="utf-8"))
-                    except Exception:  # noqa: BLE001
-                        pass
+                    except (json.JSONDecodeError, OSError, UnicodeDecodeError) as exc:
+                        logger.warning("falha ao ler %s: %s", fp, exc)
         return out
 
     def search(self, query: str, k: int = 6) -> list[dict[str, Any]]:

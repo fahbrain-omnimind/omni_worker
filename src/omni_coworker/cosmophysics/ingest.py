@@ -71,7 +71,8 @@ def _is_valid_image_bytes(raw: bytes, *, min_std: float = 3.0) -> tuple[bool, fl
             arr = np.asarray(im.convert("L"), dtype=np.float32)
             std = float(np.std(arr))
             return std >= min_std, round(std, 3)
-    except Exception:
+    except (ImportError, OSError, ValueError) as exc:
+        logger.debug("pixel_std falhou, fallback byte-size: %s", exc)
         # If Pillow is unavailable, fallback to byte-size heuristic (>4 KB for 384x384).
         return len(raw) > 4096, -1.0
 
@@ -240,17 +241,17 @@ def fetch_public_benchmark_pack(
     for name in quasars:
         try:
             pack["positives"].append(fetch_skyview_quasar_image(name, out_dir=base / "positives"))
-        except Exception as exc:
+        except (urllib.error.URLError, OSError, RuntimeError) as exc:
             pack["errors"].append({"target": name, "error": str(exc)})
     for name in controls:
         try:
             pack["controls"].append(fetch_skyview_quasar_image(name, survey="ls-dr10", out_dir=base / "controls"))
-        except Exception as exc:
+        except (urllib.error.URLError, OSError, RuntimeError) as exc:
             pack["errors"].append({"target": name, "error": str(exc)})
     for name in space_weather:
         try:
             pack["space_weather"].append(fetch_public_space_weather_image(name, out_dir=base / "space_weather"))
-        except Exception as exc:
+        except (urllib.error.URLError, OSError, RuntimeError) as exc:
             pack["errors"].append({"target": name, "error": str(exc)})
 
     manifest_path = base / "pack_manifest.json"

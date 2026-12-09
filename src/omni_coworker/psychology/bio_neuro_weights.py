@@ -24,11 +24,14 @@ em modo fail-open quando disponíveis no runtime).
 from __future__ import annotations
 
 import json
+import logging
 import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+
+logger = logging.getLogger(__name__)
 
 # ---------------------------------------------------------------------------
 # 1. Âncoras HCP 7 RSNs (ordem: VIS, SOM, DAN, VAN, LIM, FPN, DMN)
@@ -169,8 +172,8 @@ def load_canonical_freud10d_matrix(apply_shortcuts: bool = False, n_shortcuts: i
         if apply_shortcuts and n_shortcuts > 0:
             w = dm.prune_deep_connections(w, n_shortcuts=n_shortcuts)
         return [[float(x) for x in row] for row in w.tolist()]
-    except Exception:
-        pass
+    except (ImportError, RuntimeError, OSError) as exc:
+        logger.debug("dendritic_morphology indisponível, usando matriz canônica: %s", exc)
 
     # Fallback puro-Python idêntico a dendritic_morphology.load_worker_weight_matrix()
     n = 10
@@ -242,7 +245,8 @@ def parse_quantum_zz_correlation(payload: Any) -> float | None:
             return None
         try:
             payload = json.loads(path.read_text(encoding="utf-8"))
-        except Exception:
+        except (json.JSONDecodeError, OSError, UnicodeDecodeError) as exc:
+            logger.debug("payload quântico inválido em %s: %s", path, exc)
             return None
     if not isinstance(payload, dict):
         return None
@@ -272,7 +276,8 @@ def parse_quantum_zz_correlation(payload: Any) -> float | None:
             return None
         zz = (p00 + p11 - p01 - p10) / total
         return max(0.0, min(1.0, abs(zz)))
-    except Exception:
+    except Exception as exc:  # noqa: BLE001 — telemetria fail-open
+        logger.debug("quantum_zz falhou: %s", exc)
         return None
 
 
@@ -547,7 +552,8 @@ class BioNeuroWeightResolver:
             from ..activation_beta.dendritic_scan import scan_latest  # type: ignore
             latest = scan_latest(step_dir=step_dir)
             return BioNeuroTelemetry.from_dict(latest) if latest else None
-        except Exception:
+        except (ImportError, RuntimeError, OSError) as exc:
+            logger.debug("dendritic_scan.scan_latest indisponível: %s", exc)
             return None
 
     def snapshot(self) -> dict[str, Any]:

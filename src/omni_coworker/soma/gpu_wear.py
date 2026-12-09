@@ -19,7 +19,7 @@ from collections import deque
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from statistics import median
-from typing import Any
+from typing import Any, ClassVar
 
 logger = logging.getLogger(__name__)
 
@@ -163,7 +163,7 @@ def _cohesion_regime(cohesion: float) -> str:
 class GpuWearGate:
     """Hysteretic macro/temporal wear gate (green / yellow / red)."""
 
-    PRESSURE_MAP = {"green": 0.0, "yellow": 0.5, "red": 1.0}
+    PRESSURE_MAP: ClassVar[dict[str, float]] = {"green": 0.0, "yellow": 0.5, "red": 1.0}
 
     def __init__(self) -> None:
         self.state: str = "green"

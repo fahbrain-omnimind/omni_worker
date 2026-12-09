@@ -729,7 +729,8 @@ def _ecosystem_extras_compute(bundle: dict[str, Any]) -> dict[str, Any]:
             from ..shared_workspace import bus as _sw_bus
             _ev = _sw_bus.latest("kernel.gpu_wear")
             _gw = (_ev.get("payload") if isinstance(_ev, dict) else None) or {}
-        except Exception:
+        except Exception as exc:  # noqa: BLE001 — barramento opcional
+            logger.debug("bus.latest kernel.gpu_wear falhou: %s", exc)
             _gw = {}
     _gw_gate = (_gw.get("gate") or {}) if isinstance(_gw, dict) else {}
     out["gpu_wear_pressure"] = round(float(_gw_gate.get("pressure") or 0.0), 4)

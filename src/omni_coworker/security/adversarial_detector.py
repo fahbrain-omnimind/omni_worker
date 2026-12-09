@@ -16,12 +16,16 @@ Conceito:
 from __future__ import annotations
 
 import base64
+import binascii
+import logging
 import re
 from typing import Any
 
 import numpy as np
 
 from omni_coworker.psychoanalysis.freudnet_repression import RepressionChannel
+
+logger = logging.getLogger(__name__)
 
 
 def scan_and_decode_payloads(text: str) -> list[str]:
@@ -35,8 +39,8 @@ def scan_and_decode_payloads(text: str) -> list[str]:
             raw = base64.b64decode(c, validate=True).decode('utf-8', errors='ignore')
             if raw and any(ch.isalnum() for ch in raw):
                 decoded_fragments.append(raw)
-        except Exception:
-            pass
+        except (binascii.Error, ValueError) as exc:
+            logger.debug("fragmento base64 inválido ignorado: %s", exc)
     return decoded_fragments
 
 

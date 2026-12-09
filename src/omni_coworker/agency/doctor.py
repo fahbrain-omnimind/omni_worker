@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 import os
 import subprocess
 import time
@@ -24,6 +25,8 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+
+logger = logging.getLogger(__name__)
 
 REPO = Path(__file__).resolve().parents[3]
 LOG_PATH = REPO / "logs/worker_api_8081.log"
@@ -85,7 +88,8 @@ def ask_gemma_diagnosis(
                     txt = (((r.json().get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
                     if txt:
                         return txt
-        except Exception:  # noqa: BLE001
+        except (httpx.RequestError, ValueError) as exc:
+            logger.debug("Gemma endpoint %s indisponível: %s", base, exc)
             continue
     return "Gemma local indisponível para diagnóstico."
 
@@ -105,7 +109,8 @@ def dispatch_to_cli(diagnosis: str) -> str | None:
             r = subprocess.run(cmd, cwd=str(REPO), capture_output=True, text=True, timeout=300, check=False)
             if r.returncode == 0 and (r.stdout or "").strip():
                 return f"{runner}:ok"
-        except Exception:  # noqa: BLE001
+        except (OSError, subprocess.SubprocessError) as exc:
+            logger.debug("CLI %s indisponível: %s", runner, exc)
             continue
     return None
 
@@ -143,13 +148,13 @@ def check_and_preserve(
     try:
         DOCTOR_LATEST.parent.mkdir(parents=True, exist_ok=True)
         DOCTOR_LATEST.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
-    except Exception:  # noqa: BLE001
-        pass
+    except OSError as exc:
+        logger.warning("falha ao gravar doctor_latest.json: %s", exc)
     try:
         from ..shared_workspace import bus
         bus.publish("ops.doctor", report)
-    except Exception:  # noqa: BLE001
-        pass
+    except Exception as exc:  # noqa: BLE001 — boundary do barramento compartilhado
+        logger.error("falha ao publicar ops.doctor no barramento: %s", exc)
     return report
 
 

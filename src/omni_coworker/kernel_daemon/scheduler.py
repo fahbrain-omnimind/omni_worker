@@ -49,7 +49,8 @@ def _detect_code_version() -> str:
             stderr=subprocess.DEVNULL, timeout=2,
         )
         return out.decode("utf-8", errors="replace").strip() or "unknown"
-    except Exception:
+    except (OSError, subprocess.SubprocessError) as exc:
+        logger.debug("git rev-parse indisponível: %s", exc)
         return "unknown"
 
 
@@ -68,7 +69,8 @@ def _build_coupling_snapshot(bundle: dict[str, Any], ts: float) -> dict[str, Any
         try:
             from ..integration_loop.feedback import latest_modulation
             mod = latest_modulation() or {}
-        except Exception:
+        except Exception as exc:  # noqa: BLE001 — feedback opcional ao ciclo
+            logger.debug("latest_modulation indisponível: %s", exc)
             mod = {}
 
     vram_used = soma.get("gpu_vram_used_gb")
@@ -88,8 +90,8 @@ def _build_coupling_snapshot(bundle: dict[str, Any], ts: float) -> dict[str, Any
         hs = build_host_state(soma, affect, bundle)
         vagus_gpu = hs.get("vagus_gpu_throttle")
         vagus_sed = hs.get("vagus_sedative_modulator")
-    except Exception:
-        pass
+    except Exception as exc:  # noqa: BLE001 — boundary: vagus é opcional ao ciclo
+        logger.warning("build_host_state falhou, vagus_gpu/sed=None: %s", exc)
 
     att_scores: dict[str, Any] = {}
     max_att = 0.0
