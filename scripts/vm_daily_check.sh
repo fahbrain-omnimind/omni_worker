@@ -84,7 +84,7 @@ for topic, maxage in EXPECTED.items():
         p = json.loads(row[1])
         chans = p.get("channels") or {}
         f_live = sum(1 for c in chans.values()
-                     if isinstance(c, dict) and c.get("f", 0) > 0)
+                     if isinstance(c, dict) and (c.get("F") or 0) > 0)
         print(f"  [{'PASS' if f_live >= 2 else 'WARN'}] F vivo em {f_live}/{len(chans)} canais (antes F≡0)")
 PY
 
