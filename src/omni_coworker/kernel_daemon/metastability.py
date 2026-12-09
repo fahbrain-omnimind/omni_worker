@@ -91,17 +91,17 @@ def _machine_envelope(soma: dict[str, Any]) -> dict[str, Any]:
         tier = "tier3_datacenter"
     virt = soma.get("virt") or {}
     ncpu = soma.get("cpu_count")
-    load = soma.get("load_avg")
-    load1 = load[0] if isinstance(load, (list, tuple)) and load else None
+    lpc = soma.get("load_per_core")
     # propriocepção de compute: núcleos livres = capacidade de expandir
     # processamento (threads) sem tocar GPU/RAM — o sistema lê "pesado"
     # mas também precisa ler "tenho núcleo sobrando para escalar".
+    load1 = (float(lpc) * float(ncpu)
+             if isinstance(lpc, (int, float)) and isinstance(ncpu, (int, float))
+             else None)
     expandable = (max(0, int(ncpu) - int(load1 + 0.999999))
-                  if isinstance(ncpu, (int, float)) and isinstance(load1, (int, float))
-                  else None)
-    headroom = (max(0.0, min(1.0, 1.0 - float(load1) / float(ncpu)))
-                if isinstance(ncpu, (int, float)) and ncpu
-                and isinstance(load1, (int, float)) else None)
+                  if load1 is not None else None)
+    headroom = (max(0.0, min(1.0, 1.0 - float(lpc)))
+                if isinstance(lpc, (int, float)) else None)
     return {
         "gpu_name": soma.get("gpu_name"),
         "gpu_tdp_w": tdp_w,
@@ -109,7 +109,7 @@ def _machine_envelope(soma: dict[str, Any]) -> dict[str, Any]:
         "gpu_vram_total_gb": vram_tot,
         "cpu_threads": soma.get("cpu_count"),
         "cpu_cores": soma.get("cpu_count_physical"),
-        "cpu_load_avg": load1,
+        "cpu_load_avg": (round(load1, 2) if load1 is not None else None),
         "cpu_load_per_core": soma.get("load_per_core"),
         "cpu_headroom": round(headroom, 4) if headroom is not None else None,
         "cpu_expandable_cores": expandable,
