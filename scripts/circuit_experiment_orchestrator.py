@@ -588,7 +588,8 @@ def run_arm(arm: str, con, task_spec: dict, run_id: str, verbose: bool = True):
     resp = capture_model_telemetry(
         port, messages, temperature=0.3, max_tokens=1200
     )
-    out["latency_s"] = resp.get("latency_s")
+    # dt local como fallback: resp.latency_s pode vir None em erro parcial
+    out["latency_s"] = resp.get("latency_s") or round(time.time() - t0, 3)
     out["tokens"] = resp.get("completion_tokens", 0)
     out["content"] = resp.get("content", "")
     out["_gen_meta"] = {"t0": t0, "port": port}

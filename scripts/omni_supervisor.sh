@@ -67,6 +67,8 @@ UP_PID_FILE="$PID_DIR/.supervisor_up.pid"
 LAST_UP_FILE="$PID_DIR/.supervisor_last_up"
 FAIL_COUNT_FILE="$PID_DIR/.supervisor_fail_count"
 CIRCUIT_FILE="$PID_DIR/.supervisor_circuit_open"
+DEDUP_FILE="$PID_DIR/.supervisor_incident_dedup"
+DEDUP_S="${SUPERVISOR_INCIDENT_DEDUP_S:-900}"
 
 up_running() { [ -f "$UP_PID_FILE" ] && kill -0 "$(cat "$UP_PID_FILE")" 2>/dev/null; }
 
@@ -148,9 +150,9 @@ check_once() {
 
   local disc_csv; disc_csv=$(IFS=,; echo "${discovered[*]:-}")
   if [ "${#down[@]}" -eq 0 ]; then
-    if [ -s "$FAIL_COUNT_FILE" ] && [ "$(cat "$FAIL_COUNT_FILE")" != "0" ] || [ -f "$CIRCUIT_FILE" ]; then
+    if [ -s "$FAIL_COUNT_FILE" ] && [ "$(cat "$FAIL_COUNT_FILE")" != "0" ] || [ -f "$CIRCUIT_FILE" ] || [ -f "$DEDUP_FILE" ]; then
       echo 0 > "$FAIL_COUNT_FILE"
-      rm -f "$CIRCUIT_FILE"
+      rm -f "$CIRCUIT_FILE" "$DEDUP_FILE"
       log "[OK] topologia recuperada — falhas resetadas" >> "$LOG_DIR/supervisor.log"
       publish_event "recovered" "{}"
     fi
@@ -161,7 +163,22 @@ check_once() {
   local reason; reason=$(IFS=,; echo "${down[*]}")
   log "[DOWN] ${down[*]} (vram ${vram}MiB)" >> "$LOG_DIR/supervisor.log"
   status_json "degraded" "$reason" "$vram" "$disc_csv"
-  publish_event "component_down" "{\"down\": [\"$(IFS=\",\"; echo "${down[*]}")\"]}"
+  # Dedup por assinatura de incidente (padrão soberano vagus): o mesmo
+  # conjunto down não república por DEDUP_S — estado em DISCO porque o
+  # refratário em memória se perde quando o próprio supervisor reinicia
+  # (bug medido no soberano: 1 breach → 5 restarts/5 eventos).
+  local sig last_sig now
+  sig=$(printf '%s' "$reason" | tr ',' '\n' | sort | tr '\n' ',' )
+  now=$(date +%s)
+  last_sig=0
+  [ -f "$DEDUP_FILE" ] && last_sig=$(awk -v s="$sig" -F'\t' '$1==s{print $2}' "$DEDUP_FILE" | tail -1 || echo 0)
+  last_sig="${last_sig:-0}"
+  if [ $((now - last_sig)) -ge "$DEDUP_S" ]; then
+    publish_event "component_down" "{\"down\": [\"$(IFS=\",\"; echo "${down[*]}")\"]}"
+    awk -v s="$sig" -F'\t' '$1!=s' "$DEDUP_FILE" 2>/dev/null > "$DEDUP_FILE.tmp" || true
+    mv "$DEDUP_FILE.tmp" "$DEDUP_FILE" 2>/dev/null || true
+    printf '%s\t%s\n' "$sig" "$now" >> "$DEDUP_FILE"
+  fi
   trigger_up "$reason"
   return 1
 }

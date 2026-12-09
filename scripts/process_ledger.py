@@ -79,24 +79,46 @@ def _is_omni(info: dict) -> bool | None:
 
 
 def _aggregates(cur: dict, prev_jif: dict[int, int], tick_s: float,
-                ncpu: int, spawn_n: int, exit_n: int) -> dict:
+                ncpu: int, basal: dict[str, float]) -> dict:
     """Agregados da janela — contribuição em bits por processo.
 
     cpu_share_p = Δjiffies_p / (tick_s·ncpu·jiffy) — fração da CPU paralela.
-    bits_p = cpu_share_p × bit_flow_proxy — proxy de bits cursados (o
-    bit_flow_real Landauer vive em phi_meta; aqui a share de compute).
+    basal: EMA por comm (~20 ticks ≈ 40s) — a "memória basal" glial:
+    desvio share/basal = candidato a contenção graduada (surveillance→
+    baseline, camadas L0-L1 do estudo glia/vagus).
     """
     import math
     jiffy = os.sysconf("SC_CLK_TCK")
     denom = tick_s * ncpu * jiffy
     rows = []
+    comm_share: dict[str, float] = {}
     for (pid, _st), info in cur.items():
         dj = info["jiffies"] - prev_jif.get(pid, info["jiffies"])
         share = max(0.0, dj / denom) if denom > 0 else 0.0
         if share > 0:
-            rows.append({"pid": pid, "comm": info["comm"],
+            comm = info["comm"]
+            comm_share[comm] = comm_share.get(comm, 0.0) + share
+            rows.append({"pid": pid, "comm": comm,
                          "cpu_share": round(share, 6),
                          "omni": _is_omni(info)})
+    # EMA basal por comm (α=0.05 → horizonte ~20 ticks ≈ 40s)
+    alpha = 0.05
+    dev_max, dev_comm = 0.0, None
+    for comm, share in comm_share.items():
+        b = basal.get(comm)
+        if b is None:
+            basal[comm] = share
+            continue
+        dev = share / b if b > 1e-9 else (1.0 if share < 1e-9 else 20.0)
+        if dev > dev_max:
+            dev_max, dev_comm = dev, comm
+        basal[comm] = alpha * share + (1.0 - alpha) * b
+    # comm some do ensemble → basal decai para não ficar como ghost
+    for comm in list(basal):
+        if comm not in comm_share:
+            basal[comm] *= (1.0 - alpha)
+            if basal[comm] < 1e-6:
+                del basal[comm]
     total = sum(r["cpu_share"] for r in rows)
     n = len(rows)
     ent = 0.0
@@ -111,6 +133,8 @@ def _aggregates(cur: dict, prev_jif: dict[int, int], tick_s: float,
         "proc_foreign_share": round(max(0.0, 1.0 - omni_bits / total - unknown_bits / total), 4) if total > 0 else 0.0,
         "proc_omni_share": round(omni_bits / total, 4) if total > 0 else 0.0,
         "proc_unknown_share": round(unknown_bits / total, 4) if total > 0 else 0.0,
+        "proc_deviation_max": round(dev_max, 3),
+        "proc_deviation_comm": dev_comm,
         "top": sorted(rows, key=lambda r: -r["cpu_share"])[:8],
         "n_active": n,
     }
@@ -142,6 +166,7 @@ def run() -> None:
     ncpu = os.cpu_count() or 1
     state_path = OUT.parent / "proc_soma.json"
     churn_win: list[float] = []  # ts de spawn/exit — taxa móvel 60s
+    basal: dict[str, float] = {}   # EMA por comm — basal glial
     with OUT.open("a", encoding="utf-8") as fh:
         while True:
             _rotate()
@@ -167,7 +192,7 @@ def run() -> None:
             churn_win.extend([now] * (spawn_n + exit_n))
             churn_win[:] = [t for t in churn_win if now - t <= 60.0]
             if prev:
-                agg = _aggregates(cur, prev_jif, TICK_S, ncpu, spawn_n, exit_n)
+                agg = _aggregates(cur, prev_jif, TICK_S, ncpu, basal)
                 agg["proc_churn_per_min"] = len(churn_win)
                 agg["ts"] = now
                 try:

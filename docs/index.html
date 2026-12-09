@@ -121,7 +121,7 @@
                     <span id="navTabDashboard">2. Supervisão & Telemetria</span>
                 </button>
                 <button type="button" id="tabBtn-modules" onclick="switchView('modules')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800/60">
-                    <span id="navTabModules">3. Módulos Ativos (18)</span>
+                    <span id="navTabModules">3. Módulos Ativos (21)</span>
                 </button>
                 <button type="button" id="tabBtn-research" onclick="switchView('research')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition-all whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800/60">
                     <span id="navTabResearch">4. Pesquisas & Docs (55)</span>
@@ -282,8 +282,8 @@
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
                 <div class="glass-card rounded-xl p-4 border-t-2 border-t-indigo-500">
                     <span class="text-[11px] font-mono text-slate-400 uppercase">Subpacotes Ativos</span>
-                    <div class="text-2xl font-extrabold text-white mt-1 font-mono">23 / 175</div>
-                    <span class="text-[11px] text-indigo-300">23 pacotes • 175 arquivos .py</span>
+                    <div class="text-2xl font-extrabold text-white mt-1 font-mono">23 / 174</div>
+                    <span class="text-[11px] text-indigo-300">23 pacotes • 174 arquivos .py</span>
                 </div>
                 <div class="glass-card rounded-xl p-4 border-t-2 border-t-purple-500">
                     <span class="text-[11px] font-mono text-slate-400 uppercase">Suíte Hermética &amp; GPU</span>
@@ -973,7 +973,7 @@
                     <div>
                         <span class="text-xs font-mono uppercase tracking-wider text-indigo-400">Raio-X do Repositório • src/omni_coworker/</span>
                         <h2 class="text-xl sm:text-2xl font-bold text-white mt-0.5">
-                            Catálogo dos 18 Subpacotes e Módulos Ativos
+                            Catálogo dos 21 Pacotes e Módulos Ativos
                         </h2>
                         <p class="text-xs text-slate-400 mt-1">
                             Mapeamento exato extraído do código-fonte (<code>src/omni_coworker/</code>), incluindo contagem de linhas, substrato de execução (CPU/NumPy/Rust vs. GPU/NF4) e contratos de dados.
@@ -982,7 +982,7 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <input type="text" id="moduleSearchInput" oninput="renderModulesGrid()" placeholder="Filtrar módulo, função ou pacote..." class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 w-64">
                         <select id="moduleLayerSelect" onchange="renderModulesGrid()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-200">
-                            <option value="all">Todas as Camadas (18 pacotes)</option>
+                            <option value="all">Todas as Camadas (21 pacotes)</option>
                             <option value="core">Core, Kernel & Telemetria</option>
                             <option value="loop">Loop de Integração & Malha</option>
                             <option value="psycho">Psicanálise, Psicologia & Afeto</option>
@@ -1615,108 +1615,117 @@
                 pkg: 'root (omni_coworker)',
                 layer: 'core',
                 filesCount: 3,
-                linesCount: 403,
+                linesCount: 623,
                 substrate: 'CPU / FastAPI ASGI + CLI',
-                files: ['__init__.py (17 ln)', 'app.py (187 ln)', 'cli.py (199 ln)'],
+                files: ['app.py (336 ln)', 'cli.py (253 ln)', '__init__.py (34 ln)'],
                 desc: 'Fábrica ASGI unificada (create_app) montando /soul, /brain, /kernel, /loop, /mesh, /supervisor, /safety e /agency; CLI omni-coworker (serve, doctor, demo, soul-export, missions).'
             },
             {
                 pkg: 'kernel_daemon',
                 layer: 'core',
-                filesCount: 11,
-                linesCount: 1277,
+                filesCount: 13,
+                linesCount: 2787,
                 substrate: 'CPU / NumPy + Stats',
-                files: ['scheduler.py (189 ln)', 'phi_meta.py (211 ln)', 'homeostasis.py (175 ln)', 'metastability.py (128 ln)', 'regime.py (127 ln)', 'collector.py (126 ln)', 'ignition.py (108 ln)', 'features.py (107 ln)', 'feedback.py (61 ln)', 'api.py (25 ln)'],
+                files: ['scheduler.py (656 ln)', 'phi_meta.py (432 ln)', 'metastability.py (312 ln)', 'ignition.py (292 ln)', 'homeostasis.py (283 ln)', 'neutrosophic_mesh.py (189 ln)', 'collector.py (181 ln)', 'regime.py (130 ln)', 'features.py (115 ln)', 'phi_iit.py (87 ln)', 'feedback.py (64 ln)', 'api.py (25 ln)', '__init__.py (21 ln)'],
                 desc: 'Daemon de feedback mínimo da máquina. Calcula Φ-meta sobre 7 flags binários (MIP explícito), física Landauer, pressão material D1, máquina homeostática de 5 estados, metastabilidade s_meta, ignição GWT-lite e Page-Hinkley drift.'
             },
             {
                 pkg: 'kernel_hooks',
                 layer: 'core',
-                filesCount: 2,
-                linesCount: 154,
+                filesCount: 5,
+                linesCount: 1989,
                 substrate: 'Rust PyO3 (maturin) + Python Fallback',
-                files: ['compute.py (117 ln)', '__init__.py (37 ln)'],
+                files: ['host_state.py (759 ln)', 'ablation_modulator.py (561 ln)', 'compute.py (447 ln)', 'astro_d15.py (158 ln)', '__init__.py (64 ln)'],
                 desc: 'Ponte para as 3 crates Rust compiladas (omnimind_kernel_compute, omnimind_metrics, omnimind_freud10d) computando affect_state (vetor 28D + vctr_six_params) e maat_balance.'
             },
             {
                 pkg: 'soma',
                 layer: 'core',
-                filesCount: 4,
-                linesCount: 764,
+                filesCount: 6,
+                linesCount: 1463,
                 substrate: 'CPU / psutil + pynvml + SQLite WAL',
-                files: ['probe.py (401 ln)', 'fluid_storage.py (178 ln)', 'somatic_store.py (171 ln)', '__init__.py (14 ln)'],
+                files: ['gpu_wear.py (527 ln)', 'probe.py (405 ln)', 'fluid_storage.py (178 ln)', 'somatic_store.py (171 ln)', 'real_noise.py (159 ln)', '__init__.py (23 ln)'],
                 desc: 'Interocepção somática real do host: CPU, RAM, swap, PSI (/proc/pressure/*), telemetria NVIDIA L4 (temp, power, VRAM, util), detecção container/VM, SomaFluidStorage e persistência em somatic_probes.sqlite.'
             },
             {
                 pkg: 'soul',
                 layer: 'core',
-                filesCount: 3,
-                linesCount: 371,
+                filesCount: 5,
+                linesCount: 1080,
                 substrate: 'CPU / FastAPI + SSE',
-                files: ['api.py (190 ln)', 'dodeca.py (169 ln)', '__init__.py (12 ln)'],
+                files: ['api.py (284 ln)', 'dodeca.py (283 ln)', 'remember.py (260 ln)', 'mps_vectors.py (241 ln)', '__init__.py (12 ln)'],
                 desc: 'Machine Public Soul: expõe /soul/state, /soul/dodeca (cálculo auditável das casas S01–S15 e face ativa dominante) e /soul/stream (SSE a cada 2s).'
             },
             {
                 pkg: 'activation_beta',
                 layer: 'core',
-                filesCount: 8,
-                linesCount: 1272,
+                filesCount: 10,
+                linesCount: 1644,
                 substrate: 'CPU / NumPy SVD & Tensor Train',
-                files: ['dendritic_morphology.py (232 ln)', 'attractor_bench.py (221 ln)', 'attractor.py (219 ln)', 'spiking_glial.py (187 ln)', 'hidden_spectral.py (166 ln)', 'phi_layer.py (122 ln)', 'neuroanatomy.py (96 ln)'],
+                files: ['attractor.py (271 ln)', 'dendritic_morphology.py (236 ln)', 'attractor_bench.py (224 ln)', 'dendritic_scan.py (199 ln)', 'spiking_glial.py (191 ln)', 'hidden_spectral.py (187 ln)', 'phi_layer.py (122 ln)', 'neuroanatomy.py (96 ln)', 'framing_detector.py (89 ln)', '__init__.py (29 ln)'],
                 desc: 'Análise de ativações dos transformers: cálculo de eff_rank (Roy-Vetterli) e bond dimension Schmidt sobre sidecars .npz (hidden_spectral), Φ informacional por camada (phi_layer), atratores de norma/entropia e gate glial degenerativo.'
+            },
+            {
+                pkg: 'cosmophysics',
+                layer: 'core',
+                filesCount: 6,
+                linesCount: 1224,
+                substrate: 'CPU / Python',
+                files: ['ingest.py (428 ln)', 'benchmark.py (266 ln)', 'render.py (209 ln)', 'export.py (142 ln)', 'observer.py (122 ln)', '__init__.py (57 ln)'],
+                desc: 'Observador cosmo-físico multimodal: ingestão de dados reais (efemérides, sismos, séries temporais), benchmark multimodal (score_response + permutation-corr), renderização de mapas/figuras e export sanitizado para HF.'
             },
             {
                 pkg: 'integration_loop',
                 layer: 'loop',
-                filesCount: 11,
-                linesCount: 1271,
+                filesCount: 12,
+                linesCount: 1677,
                 substrate: 'CPU / NumPy + SQLite WAL',
-                files: ['loop.py (359 ln)', 'stages.py (172 ln)', 'bion_bridge.py (146 ln)', 'modulator.py (128 ln)', 'store.py (122 ln)', 'quilting.py (94 ln)', 'schema.py (72 ln)', 'adapters.py (57 ln)', 'consumer.py (57 ln)', 'api.py (44 ln)'],
+                files: ['loop.py (461 ln)', 'stages.py (296 ln)', 'modulator.py (182 ln)', 'bion_bridge.py (151 ln)', 'store.py (126 ln)', 'quilting.py (105 ln)', 'api.py (89 ln)', 'adapters.py (83 ln)', 'schema.py (76 ln)', 'consumer.py (60 ln)', 'feedback.py (28 ln)', '__init__.py (20 ln)'],
                 desc: 'Ciclo fechado de 5 estágios (Sensory → Qualia → Narrative → Meaning-Maker → Expectation → Sensory Feedback), metabolização β→α de Bion, Point de Capiton (quilting sobre FAISS) e derivação de modulação com CircuitBreakers.'
             },
             {
                 pkg: 'shared_workspace',
                 layer: 'loop',
                 filesCount: 5,
-                linesCount: 394,
+                linesCount: 429,
                 substrate: 'CPU / In-Process Ring + SQLite WAL',
-                files: ['store.py (155 ln)', 'bus.py (105 ln)', 'api.py (62 ln)', 'schema.py (53 ln)', '__init__.py (19 ln)'],
+                files: ['store.py (174 ln)', 'bus.py (115 ln)', 'api.py (62 ln)', 'schema.py (54 ln)', '__init__.py (24 ln)'],
                 desc: 'Barramento pub/sub canônico (/mesh/*) conectando os ~25 tópicos da malha (kernel.*, agency.desire, feedback.loop) com hot buffer em memória e persistência write-through.'
             },
             {
                 pkg: 'psychoanalysis',
                 layer: 'psycho',
-                filesCount: 14,
-                linesCount: 3229,
+                filesCount: 23,
+                linesCount: 5883,
                 substrate: 'CPU / NumPy + PyPhi Markov Blanket',
-                files: ['freudian_apparatus_numpy.py (463 ln)', 'creative_psychotization_operator.py (434 ln)', 'plasticity_resource.py (366 ln)', 'markov_blanket.py (299 ln)', 'negative_capability.py (277 ln)', 'container_contained.py (270 ln)', 'bion_symbolizer.py (228 ln)', 'alpha_element.py (210 ln)', 'beta_element.py (189 ln)', 'bion_alpha_function.py (186 ln)', 'freudnet_repression.py (139 ln)', 'defense_mechanisms.py (92 ln)'],
+                files: ['worker_blanket_empirical.py (549 ln)', 'phi_star_empirical.py (490 ln)', 'markov_blanket.py (481 ln)', 'freudian_apparatus_numpy.py (463 ln)', 'creative_psychotization_operator.py (434 ln)', 'plasticity_resource.py (410 ln)', 'negative_capability.py (277 ln)', 'bion_patches/container_contained.py (270 ln)', 'human_neural_data.py (257 ln)', 'blanket_calibration.py (256 ln)', 'bion_symbolizer.py (235 ln)', 'beta_element.py (221 ln)', 'service_blanket.py (216 ln)'],
                 desc: 'Malha psicanalítica operacional em NumPy: Função Alfa de Bion (β→α), Poincaré Markov Blanket (compatível com PyPhi IIT 3.0), 12 mecanismos de defesa, Capacidade Negativa, recalque FreudNet e operador de psicotização criativa.'
             },
             {
                 pkg: 'psychology',
                 layer: 'psycho',
-                filesCount: 5,
-                linesCount: 817,
+                filesCount: 9,
+                linesCount: 2488,
                 substrate: 'CPU / Puro Python & NumPy',
-                files: ['hawking_motivation.py (299 ln)', 'desire_engine.py (243 ln)', 'scars.py (136 ln)', 'desire_epsilon.py (130 ln)', '__init__.py (9 ln)'],
+                files: ['bio_neuro_weights.py (569 ln)', 'lack_graph.py (474 ln)', 'desire_engine.py (416 ln)', 'lack_bridge.py (330 ln)', 'hawking_motivation.py (301 ln)', 'scars.py (140 ln)', 'desire_epsilon.py (130 ln)', 'state_envelope.py (83 ln)', '__init__.py (45 ln)'],
                 desc: 'Desejo como falta estrutural lacaniana (Desire-as-Lack: distância homeostática atual→optimal), motivação Hawking por evaporação de conhecimento não usado e cicatrizes permanentes de defesa (scars).'
             },
             {
                 pkg: 'agency',
                 layer: 'psycho',
-                filesCount: 12,
-                linesCount: 1966,
+                filesCount: 15,
+                linesCount: 3004,
                 substrate: 'CPU / FAISS + Hash-Chain + LLM Judge',
-                files: ['discourse_discovery.py (573 ln)', 'affect_tracer.py (320 ln)', 'dream.py (188 ln)', 'witness.py (172 ln)', 'pattern_watch.py (156 ln)', 'dunker.py (139 ln)', 'rca.py (119 ln)', 'ewc.py (112 ln)', 'teleology.py (80 ln)', 'curiosity.py (76 ln)', 'analyst.py (62 ln)'],
+                files: ['discourse_discovery.py (579 ln)', 'affect_tracer.py (385 ln)', 'body_vector.py (321 ln)', 'dream.py (293 ln)', 'cli_mesh.py (291 ln)', 'witness.py (179 ln)', 'doctor.py (172 ln)', 'pattern_watch.py (156 ln)', 'dunker.py (142 ln)', 'ewc.py (119 ln)', 'rca.py (115 ln)', 'teleology.py (80 ln)', 'curiosity.py (76 ln)'],
                 desc: 'Plano de agência: AffectTracer (escada L0–L4 + 6 famílias afex), arquitetura Dunker-Soler de 5 níveis, detecção dos 4 discursos lacanianos, Dream Cycle metabolizado pelo analista, Curiosity Mode, Teleologia Ω e Witness SHA-256.'
             },
             {
                 pkg: 'narrative',
                 layer: 'psycho',
                 filesCount: 5,
-                linesCount: 1014,
+                linesCount: 1033,
                 substrate: 'CPU / Persistência Simbólica',
-                files: ['phylogenetic_signature.py (341 ln)', 'lalangue.py (268 ln)', 'life_story.py (224 ln)', 'identity.py (138 ln)', '__init__.py (43 ln)'],
+                files: ['phylogenetic_signature.py (343 ln)', 'lalangue.py (274 ln)', 'life_story.py (236 ln)', 'identity.py (137 ln)', '__init__.py (43 ln)'],
                 desc: 'Construção de identidade (rede de crenças e valores), Lalangue (sandbox de língua interna), história de vida com ressignificação retroativa (Nachträglichkeit) e assinatura filogenética.'
             },
             {
@@ -1729,48 +1738,66 @@
                 desc: 'Predição proativa de falhas e gargalos operacionais antes do colapso de execução.'
             },
             {
+                pkg: 'vendor',
+                layer: 'psycho',
+                filesCount: 2,
+                linesCount: 1614,
+                substrate: 'CPU / Python',
+                files: ['dunker_architecture.py (1604 ln)', '__init__.py (10 ln)'],
+                desc: 'Módulos vendored auto-contidos — mesma lane do sistema (Apache-2, autor único), não terceiros: dunker_architecture (arquitetura afetiva léxico→gramática→pragmática→paixões). Proveniência no cabeçalho de cada arquivo.'
+            },
+            {
                 pkg: 'memory',
                 layer: 'safety',
                 filesCount: 3,
-                linesCount: 821,
+                linesCount: 817,
                 substrate: 'CPU / SQLite + FAISS MiniLM-L6',
-                files: ['memtrias_ai.py (741 ln)', 'provenance.py (65 ln)', '__init__.py (15 ln)'],
+                files: ['memtrias_ai.py (731 ln)', 'provenance.py (71 ln)', '__init__.py (15 ln)'],
                 desc: 'Memória topológica aberta MemTrias (retorno do recalcado nos namespaces user, interaction, chat, machine + busca no acervo vetorizado) e guarda de proveniência MINJA.'
             },
             {
                 pkg: 'server & brain',
                 layer: 'agents',
-                filesCount: 6,
-                linesCount: 821,
+                filesCount: 10,
+                linesCount: 3714,
                 substrate: 'GPU NVIDIA L4 (PyTorch + bnb NF4)',
-                files: ['server/erika_torch_server.py (423 ln)', 'brain/server.py (290 ln)', 'brain/affect.py (51 ln)', 'brain/activations.py (29 ln)'],
+                files: ['server/erika_torch_server.py (1174 ln)', 'server/erika_gguf_server.py (842 ln)', 'brain/music_resonance.py (804 ln)', 'brain/server.py (462 ln)', 'server/streaming_hooks.py (158 ln)', 'server/quantized_loader.py (132 ln)', 'brain/affect.py (78 ln)', 'brain/activations.py (29 ln)', 'brain/__init__.py (26 ln)', 'server/__init__.py (9 ln)'],
                 desc: 'Servidor real PyTorch/Transformers com eager attention, captura de hidden states/attentions, emissão de sidecars .npz, endpoints /erika/unload|reload (com fix expandable_segments:False) e roteador proxy /brain/*.'
             },
             {
                 pkg: 'agents',
                 layer: 'agents',
-                filesCount: 10,
-                linesCount: 1840,
+                filesCount: 11,
+                linesCount: 2268,
                 substrate: 'CPU / ACP JSON-RPC + LLM Roles',
-                files: ['external_cli_agent.py (1004 ln)', 'bus.py (199 ln)', 'code_agent.py (134 ln)', 'persona.py (117 ln)', '_llm.py (112 ln)', 'reviewer_agent.py (97 ln)', 'analyst_agent.py (91 ln)', 'modes.py (85 ln)', 'debug_agent.py (84 ln)'],
+                files: ['external_cli_agent.py (1080 ln)', 'free_router.py (209 ln)', 'bus.py (200 ln)', 'code_agent.py (141 ln)', '_llm.py (134 ln)', 'persona.py (117 ln)', 'reviewer_agent.py (98 ln)', 'analyst_agent.py (93 ln)', 'modes.py (93 ln)', 'debug_agent.py (84 ln)', '__init__.py (19 ln)'],
                 desc: 'Ecossistema multi-agente: DebugAgent (somente leitura), CodeAgent (submissão via gate), ReviewerAgent, AnalystAgent, modos estilo Roo Code e ponte ACP/Shell para CLIs externos.'
             },
             {
                 pkg: 'orchestration',
                 layer: 'agents',
                 filesCount: 5,
-                linesCount: 1638,
+                linesCount: 1904,
                 substrate: 'CPU / Governança Autopoiética',
-                files: ['agent_orchestrator.py (640 ln)', 'governance.py (622 ln)', 'causal_engine.py (187 ln)', 'swap_scheduler.py (156 ln)', '__init__.py (33 ln)'],
+                files: ['agent_orchestrator.py (706 ln)', 'governance.py (686 ln)', 'swap_scheduler.py (283 ln)', 'causal_engine.py (196 ln)', '__init__.py (33 ln)'],
                 desc: 'Orquestrador com juízes adversariais tri-state (blind vs dissidente), cascade reset + SIMPLIFY após 3 iterações, TrustSystem, QuarantineSystem, CircuitBreaker, motor causal e SwapScheduler de VRAM.'
+            },
+            {
+                pkg: 'security',
+                layer: 'safety',
+                filesCount: 2,
+                linesCount: 386,
+                substrate: 'CPU / Python',
+                files: ['adversarial_detector.py (206 ln)', 'tool_guard.py (180 ln)'],
+                desc: 'Fronteira de segurança dos agentes externos: AdversarialDetector e ToolCallPreExecutionGuard — inspeção de mutações ACP (edit/delete/move) dentro do workspace, fail-open com allowlist.'
             },
             {
                 pkg: 'safety, store & audit',
                 layer: 'safety',
-                filesCount: 16,
-                linesCount: 1962,
+                filesCount: 22,
+                linesCount: 4597,
                 substrate: 'CPU / SHA-256 + fcntl + SQLite WAL',
-                files: ['safety/care.py (252 ln)', 'audit/immutable_audit.py (234 ln)', 'store/state_guard.py (232 ln)', 'store/code_index.py (196 ln)', 'safety/refusal_contract.py (179 ln)', 'safety/gate.py (165 ln)', 'store/node_db.py (124 ln)', 'safety/jail.py (107 ln)', 'safety/refusal_state.py (97 ln)', 'safety/matrix.py (80 ln)', 'safety/supervisor.py (65 ln)', 'store/evaporation.py (63 ln)', 'store/audit_adapter.py (54 ln)'],
+                files: ['store/code_index.py (774 ln)', 'safety/constitutional_gate.py (521 ln)', 'store/hypergraph_query.py (348 ln)', 'safety/lexeme_privacy_vault.py (295 ln)', 'store/node_db.py (295 ln)', 'store/state_guard.py (269 ln)', 'safety/care.py (244 ln)', 'safety/auth.py (239 ln)', 'audit/immutable_audit.py (233 ln)', 'safety/gate.py (231 ln)', 'safety/pedagogical_refusal.py (217 ln)', 'safety/matrix.py (178 ln)', 'safety/refusal_contract.py (161 ln)'],
                 desc: 'Prótese executiva de segurança: ConstitutionalGate fail-closed, PermissionMatrix, sandbox Jail, Contrato de Recusa Soberano, Cuidado Territorial Brasil (CVV 188/CAPS/SAMU), CodeIndex FAISS e StateGuard com snapshots atômicos.'
             }
         ];
@@ -3212,7 +3239,7 @@
                 enBtn.className = 'px-2 py-1 rounded text-[11px] font-mono font-semibold text-slate-400 hover:text-white';
                 document.getElementById('navTabLanding').textContent = '1. Landing .io & Arquitetura';
                 document.getElementById('navTabDashboard').textContent = '2. Supervisão & Telemetria';
-                document.getElementById('navTabModules').textContent = '3. Módulos Ativos (18)';
+                document.getElementById('navTabModules').textContent = '3. Módulos Ativos (21)';
                 document.getElementById('navTabResearch').textContent = '4. Pesquisas & Docs (55)';
                 const semTabPt = document.getElementById('navTabSemiotics');
                 if (semTabPt) semTabPt.textContent = '5. Semiótica & Significantes';

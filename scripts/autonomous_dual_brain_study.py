@@ -230,9 +230,19 @@ def run_turn(
     except OSError as exc:
         logger.debug("Failed to write meta env file %s: %s", META_ENV_PATH, exc)
 
+    pre_act = capture_activations(port, run_id, role, f"c{cycle}_pre")
     resp = capture_model_telemetry(port, messages, temperature=0.45, max_tokens=2048)
     post_act = capture_activations(port, run_id, role, f"c{cycle}_post")
     content = resp.get("content") or ""
+
+    # Delta de ativações pré→psó (lacuna reportada pelo audit Solar:
+    # pre era capturado e descartado). Campos norm_* compartilhados.
+    act_delta = {}
+    for k in ("norm_mean", "norm_first", "norm_q1", "norm_mid",
+              "norm_q3", "norm_last", "top_norm"):
+        a, b = pre_act.get(k), post_act.get(k)
+        if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+            act_delta[k] = round(float(b) - float(a), 4)
 
     # Kernel production (28D + calibrated Kuramoto + Freud10D + IIT3)
     kres = kernel_28d({"text": content, "task": phase, "role": role}) if KERNEL_AVAILABLE else {}
@@ -277,6 +287,8 @@ def run_turn(
             r_triad = kur.get("R_triad")
         kres["freud10d"] = freud10d_run([post_act.get("norm_first") or 0.0] * 128)
         kres["schmitt"] = schmitt_gate(kres.get("psi_norm") or 0.5, r_pair or 0.5)
+    if act_delta:
+        kres["act_delta"] = act_delta
 
     deg, _ = is_degen_or_loop(content, prev_replies)
     metrics = compute_circuit_metrics(resp, kres, deg, f"{phase}_{role}")
@@ -359,6 +371,7 @@ def run_turn(
         "degen": deg,
         "loop_nudge": loop_nudge,
         "thinking_chars": post_act.get("thinking_chars"),
+        "act_delta": act_delta,
         "prompt_preview": messages[-1]["content"][:300],
         "reply": content,
     }

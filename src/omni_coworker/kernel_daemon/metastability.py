@@ -206,6 +206,10 @@ def _info_channels(bundle: dict[str, Any]) -> dict[str, float]:
     if isinstance(churn, (int, float)) and not isinstance(churn, bool):
         # 60 spawn+exit/min ≈ saturação de perturbação do ensemble
         ch["proc_churn"] = max(0.0, min(1.0, float(churn) / 60.0))
+    dev = proc.get("proc_deviation_max")
+    if isinstance(dev, (int, float)) and not isinstance(dev, bool):
+        # desvio share/basal (EMA por comm): 1× = normal, 8× = saturado
+        ch["proc_deviation"] = max(0.0, min(1.0, (float(dev) - 1.0) / 7.0))
     return ch
 
 
