@@ -99,3 +99,28 @@
 | 85 | `MEDIUM` | `e.py` | `AUDIT_MEDIUM_2.md` | ¦ 5 ¦ 26 ¦ `except (TypeError, ValueError):` (em `_f`) ¦ **BUG / RISCO REAL** ¦ Função `_f` usada em **todo o `build_host_state`** para converter campos crítico |
 | 86 | `MEDIUM` | `r.py` | `AUDIT_MEDIUM_2.md` | ¦ 14 ¦ 477 ¦ `"modularity": {"passed": True, "score": 0.9},` ¦ MOCK_SIMULATED ¦ **BUG / RISCO REAL** ¦ **Métrica hardcoded** `0.9` — auditoria real (linhas 465- |
 | 87 | `MEDIUM` | `y.py` | `AUDIT_MEDIUM_2.md` | ¦ 9 ¦ 106 ¦ `except Exception as e:  # noqa: BLE001` (em `_persist`) ¦ **BUG / RISCO REAL** ¦ Persistência **append-only WAL** do SQLite. Falha silenciosa **per |
+
+---
+
+## ENCERRAMENTO — reconciliação 2026-12-09 [DADO]
+
+Auditoria cruzada (Solar/Nous + Devin) reconciliou este plano contra o
+histórico de commits:
+
+- **84 RESOLVIDA · 3 OBSOLETA · 0 PARCIAL · 0 ABERTA** — nenhum defeito do
+  plano sobrevive em HEAD. Commits de fechamento: `3c85434` (maioria),
+  `d12d9fb` (16 módulos restantes), mais a campanha de lint de 2026-12-09
+  (`de781ac` waves 1–7, `b13000c` EXE001, `117397d` manual src/, `e263e0f`
+  scripts+tests, `753943c` vendor/) → `ruff check .` = 0 achados.
+- Itens 10–50 marcados NÃO VÁLIDO foram corrigidos por hardening nos
+  mesmos commits — estado efetivo "resolvido", não reabrir.
+- Item 56 (`integration_loop/api.py:87`): conflito plano×fonte — a fonte
+  classificava como ACEITÁVEL (sanitização CWE-209). Registrado como
+  falso positivo do plano.
+- 9 linhas tinham célula de arquivo corrompida (`e.py`…`y.py`) —
+  reconstruídas por conteúdo no relatório interno de reconciliação.
+- **Ressalva honesta**: o censo 629→0 contém ~400 `noqa: BLE001`, apenas
+  ~22 com justificativa textual — ~237 supressões nuas pendentes de
+  revisão (nova pendência editorial, P1).
+- Mapeamento de módulos sem wiring (70/956 símbolos sem referência
+  externa; 7 mortos sem teste, 33 test-only) registrado internamente.
