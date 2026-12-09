@@ -1,0 +1,75 @@
+{
+  "matrix_version": "v1_20261209",
+  "note": "Replicação NUNCA escreve sobre o original: todo --out-dir aponta para data/replications/<campanha>_<ts>. expected_n é o medido no manifest.json da campanha original.",
+  "campaigns": {
+    "cosmo_queue_10k": {
+      "entry": ".venv/bin/python scripts/cosmo_queue_10k.py",
+      "args": "--init && --run-batch {BATCH}",
+      "per_batch": true,
+      "batches": "1..20",
+      "expected_n": 10000,
+      "rubric_version": "v2_frozen_20261205",
+      "rubric_sha256": "caf3027a31c4417051536e91c85162776b214ad5789f7faf040ef88afe8ef76b",
+      "evidence": "queue_state.json [DADO]"
+    },
+    "cosmo_postfix_10k_20261206": {
+      "entry": "bash scripts/run_cosmo_postfix_10k.sh",
+      "env": {"ERIKA_MODE": "alternating_gate", "START_BATCH": "1", "END_BATCH": "20"},
+      "expected_n": 10173,
+      "rubric_version": "NAO LOCALIZADO (herda benchmark.RUBRIC_VERSION do código da época)",
+      "evidence": "manifest.json gerado + progress.jsonl [DADO]"
+    },
+    "cosmo_queue_erika": {
+      "entry": ".venv/bin/python scripts/cosmo_queue_10k.py",
+      "args": "--erika-mode {MODE} --run-batch {BATCH}",
+      "per_batch": true,
+      "batches": "1..4 (full500_active_gate) + alternating",
+      "expected_n": 160,
+      "rubric_version": "NAO LOCALIZADO",
+      "evidence": "nomes dos dirs batch_0X_full500_active_gate / alternating [DERIVADO]"
+    },
+    "cosmo_postfix_500_20261206": {
+      "entry": ".venv/bin/python scripts/cosmo_queue_10k.py",
+      "args": "--erika-mode cognitive_gate --run-batch 20 --out-dir {OUT}",
+      "expected_n": 500,
+      "rubric_version": "NAO LOCALIZADO",
+      "evidence": "docs/wiki/Replicacao-Pos-Correcoes-20261206.md [DADO]"
+    },
+    "cosmo_postfix_500_steer0003_20261207": {
+      "entry": ".venv/bin/python scripts/cosmo_queue_10k.py",
+      "args": "--erika-mode cognitive_gate --steer-superindex --steer-alpha 0.003 --run-batch 3 --out-dir {OUT}",
+      "expected_n": 500,
+      "rubric_version": "NAO LOCALIZADO",
+      "evidence": "nome do dir (steer0003 = alpha 0.003) [DERIVADO]"
+    },
+    "cosmo_steer_ablation_20261207": {
+      "entry": ".venv/bin/python scripts/cosmo_queue_10k.py",
+      "arms": {
+        "arm1_symbolic_only": "--erika-mode baseline --out-dir {OUT}/arm1_symbolic_only",
+        "arm2_steer_real_0003": "--erika-mode cognitive_gate --steer-superindex --steer-alpha 0.003 --out-dir {OUT}/arm2_steer_real_0003",
+        "arm3_steer_sham_0003": "--erika-mode cognitive_gate --steer-superindex --steer-alpha 0.003 --steer-sham permute_faces --out-dir {OUT}/arm3_steer_sham_0003"
+      },
+      "expected_n": null,
+      "rubric_version": "NAO LOCALIZADO",
+      "evidence": "3 braços no dir [DADO]; flags por nome [DERIVADO]"
+    },
+    "cosmo_pilot_inverted_60_20261207": {
+      "entry": ".venv/bin/python scripts/cosmo_queue_10k.py",
+      "args": "--limit 60 --out-dir {OUT}",
+      "expected_n": 60,
+      "rubric_version": "NAO LOCALIZADO"
+    },
+    "cosmo_pilot_steer_30_20261207": {
+      "entry": ".venv/bin/python scripts/cosmo_queue_10k.py",
+      "args": "--limit 30 --steer-superindex --out-dir {OUT}",
+      "expected_n": 30,
+      "rubric_version": "NAO LOCALIZADO"
+    },
+    "cosmo_benchmark_100": {
+      "entry": ".venv/bin/python scripts/build_cosmo_benchmark_100.py",
+      "args": "--run --out-dir {OUT}",
+      "expected_n": 100,
+      "note": "matriz 40 blind + 30 foil + 30 grounded (SDSS+NOAA+sismico)"
+    }
+  }
+}
