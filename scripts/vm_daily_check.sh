@@ -118,6 +118,40 @@ else
   W "process_ledger.jsonl ausente"
 fi
 
+echo "-- 6c. Backup Drive (arquivo horário) --"
+drv="/content/drive/MyDrive/omni_worker_backups"
+if ! mountpoint -q /content/drive 2>/dev/null; then
+  W "Drive NÃO montado — backup cai em data/backups local"
+elif [ ! -d "$drv" ]; then
+  W "$drv ausente"
+else
+  orphans=$(find "$drv" -maxdepth 1 -name '.*.tmp' 2>/dev/null | wc -l)
+  if [ "$orphans" -gt 0 ]; then
+    osz=$(find "$drv" -maxdepth 1 -name '.*.tmp' -exec stat -c %s {} + 2>/dev/null | awk '{s+=$1} END {printf "%.1fGB", s/1e9}')
+    W "$orphans .tmp órfãos no Drive ($osz de quota — uploads incompletos)"
+  else
+    P "0 .tmp órfãos no Drive"
+  fi
+  newest=$(ls -t "$drv"/omni_worker_*.tar.gz 2>/dev/null | head -1)
+  if [ -n "$newest" ]; then
+    age_s=$(( $(date +%s) - $(date -r "$newest" +%s) ))
+    age_h=$(( age_s / 3600 ))
+    if [ "$age_h" -le 2 ]; then
+      if [ -f "${newest%.tar.gz}.manifest.json" ] && [ -f "${newest%.tar.gz}.sha256" ]; then
+        P "arquivo fresco há ${age_h}h (manifest+sha256 presentes)"
+      elif [ "$age_s" -lt 1800 ]; then
+        P "arquivo há ${age_s}s — proveniência em voo (sha256 8GB via FUSE)"
+      else
+        W "arquivo fresco mas sem sidecars de verificação"
+      fi
+    else
+      W "último arquivo há ${age_h}h — rotação horária parada?"
+    fi
+  else
+    W "nenhum omni_worker_*.tar.gz no Drive"
+  fi
+fi
+
 echo "-- 7. Loops de fundo --"
 pgrep -f "gemma_chat_worker" >/dev/null && P "gemma_chat_worker vivo" \
   || Vv "gemma_chat_worker parado (staging/chat_study)"
