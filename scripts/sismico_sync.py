@@ -18,6 +18,7 @@ import argparse
 import json
 import os
 import sys
+import urllib.error
 from pathlib import Path
 from typing import Any
 
@@ -80,7 +81,7 @@ def main() -> int:
                 snaps["events_90d"], snaps.get("predictions"),
                 out_path=render_dir / "sismico_map.png")
             renders["seismic"] = str(p)
-        except Exception as exc:  # noqa: BLE001
+        except (ValueError, KeyError, OSError, RuntimeError) as exc:
             errors["seismic"] = f"{type(exc).__name__}: {exc}"
     else:
         errors["seismic"] = "missing:events_90d"
@@ -90,7 +91,7 @@ def main() -> int:
                 snaps["orbital_signals"],
                 out_path=render_dir / "orbital_dome.png")
             renders["orbital"] = str(p)
-        except Exception as exc:  # noqa: BLE001
+        except (ValueError, KeyError, OSError, RuntimeError) as exc:
             errors["orbital"] = f"{type(exc).__name__}: {exc}"
     else:
         errors["orbital"] = "missing:orbital_signals"
@@ -100,7 +101,7 @@ def main() -> int:
                 snaps["predictions"],
                 out_path=render_dir / "predictions.png")
             renders["predictions"] = str(p)
-        except Exception as exc:  # noqa: BLE001
+        except (ValueError, KeyError, OSError, RuntimeError) as exc:
             errors["predictions"] = f"{type(exc).__name__}: {exc}"
     else:
         errors["predictions"] = "missing:predictions"
@@ -133,7 +134,7 @@ def main() -> int:
                           "sources": meta.get("sources")},
                 max_tokens=700)
             summary["gemma"] = answer
-        except Exception as exc:  # noqa: BLE001
+        except (urllib.error.URLError, json.JSONDecodeError, OSError, ValueError, RuntimeError) as exc:
             summary["gemma_error"] = f"{type(exc).__name__}: {exc}"
 
     print(json.dumps(summary, indent=2, ensure_ascii=False))

@@ -169,7 +169,12 @@ def collect_cycle(log: Path | None = None) -> dict[str, Any]:
 
 
 def reset_offset(log: Path = ACTIVATIONS_LOG) -> None:
-    """Forget the read offset (next cycle re-reads the whole log)."""
+    """Forget the read offset (next cycle re-reads the whole log).
+
+    Helper de admin/teste — não wireado em produção: só
+    `tests/test_collector.py` (1 referência) chama. Não há endpoint nem
+    consumidor de reset em runtime; o offset é regenerado a cada leitura.
+    """
     try:
         log.with_suffix(log.suffix + ".offset").unlink()
     except OSError:

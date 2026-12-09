@@ -83,7 +83,7 @@ def _run(cmd: list[str], timeout: int = 8) -> str:
     try:
         return subprocess.run(cmd, capture_output=True, text=True,
                               timeout=timeout, check=False).stdout
-    except Exception:  # noqa: BLE001
+    except (subprocess.SubprocessError, OSError):
         return ""
 
 
@@ -106,7 +106,7 @@ def _procs() -> dict[int, dict]:
                 role = next((r for r, pat in ROLE_PATTERNS if pat.search(cmdline)), "other")
             out[int(p.name)] = {"ppid": ppid, "comm": comm,
                                 "cmdline": cmdline[:300], "role": role}
-        except Exception:  # noqa: BLE001, S112
+        except (OSError, ValueError):
             continue
     return out
 
@@ -120,7 +120,7 @@ def _maps_so(pid: int) -> set[str]:
             if m:
                 sos.add(m.group(1))
         return sos
-    except Exception:  # noqa: BLE001
+    except (OSError, ValueError):
         return set()
 
 
@@ -215,7 +215,7 @@ def _sysmodules_probe() -> dict:
         import urllib.request
         with urllib.request.urlopen("http://127.0.0.1:8081/kernel/sysmodules", timeout=3) as r:
             return json.loads(r.read())
-    except Exception as e:  # noqa: BLE001
+    except (urllib.error.URLError, json.JSONDecodeError, ValueError) as e:
         return {"error": str(e)[:120]}
 
 

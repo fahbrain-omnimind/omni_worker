@@ -74,7 +74,7 @@ def _analyst(src: str, filename: str) -> dict | None:
     """12B review tier — returns parsed JSON findings or None on failure."""
     try:
         from omni_coworker.agents._llm import brain_chat_json
-    except Exception:  # noqa: BLE001
+    except ImportError:
         return None
     out = brain_chat_json(
         [{"role": "system", "content": (
@@ -92,7 +92,7 @@ def _executor_fix(src: str, filename: str) -> str | None:
     """E4B fix tier — returns raw model output or None."""
     try:
         from omni_coworker.agents._llm import brain_chat
-    except Exception:  # noqa: BLE001
+    except ImportError:
         return None
     out = brain_chat(
         [{"role": "system", "content": (
@@ -112,7 +112,7 @@ def _smoke(path: Path) -> dict:
             capture_output=True, timeout=60, check=False,
         )
         black_ok = True
-    except Exception:  # noqa: BLE001
+    except (subprocess.SubprocessError, OSError):
         black_ok = False
     try:
         ast.parse(path.read_text(encoding="utf-8"))

@@ -206,7 +206,7 @@ def glial_verdict(window=None, recent_n: int | None = None) -> dict[str, Any]:
     """
     global _REHYDRATED
     if not _REHYDRATED:
-        rehydrate()
+        rehydrate_safe()
         _REHYDRATED = True
     n = recent_n or GLIAL_RECENT_WINDOW
     if window is None:

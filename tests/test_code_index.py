@@ -19,7 +19,7 @@ def _write_store(d, rows, dim=8):
         idx = faiss.IndexFlatIP(dim)
         idx.add(embs)
         faiss.write_index(idx, str(d / "code_index.faiss"))
-    except Exception:  # noqa: BLE001
+    except ImportError:
         np.save(d / "embeddings.npy", embs)
 
 

@@ -150,7 +150,7 @@ def rehydrate(state_dir: Path | None = None, run_dream: bool = True) -> dict[str
             )
             existing_refs.add(snap_ref)
             counts["machine"] += 1
-    except Exception as e:  # noqa: BLE001
+    except (RuntimeError, ValueError, TypeError, OSError) as e:
         print(f"[rehydrate] warn symbolic_hypergraph: {e}", file=sys.stderr)
 
     # 2. Namespace `document`: Local PhilPapers 2026 + A6 prior model reviews + Acervo Vetorizado
@@ -166,7 +166,7 @@ def rehydrate(state_dir: Path | None = None, run_dream: bool = True) -> dict[str
                 continue
             try:
                 head = tf.read_text(encoding="utf-8", errors="replace")[:700]
-            except Exception:  # noqa: BLE001, S112
+            except OSError:
                 continue
             snippet = " ".join(head.split())[:500]
             mem.remember(
@@ -228,7 +228,7 @@ def rehydrate(state_dir: Path | None = None, run_dream: bool = True) -> dict[str
                 )
                 existing_refs.add(ref)
                 counts["document"] += 1
-        except Exception as e:  # noqa: BLE001
+        except (sqlite3.Error, RuntimeError, ValueError, TypeError, OSError) as e:
             print(f"[rehydrate] warn acervo sample: {e}", file=sys.stderr)
 
     # 3. Namespace `instance`: Gemma 4 Analyst (12B) & Executor (E4B) battery ledgers + HF competition DBs
@@ -352,7 +352,7 @@ def rehydrate(state_dir: Path | None = None, run_dream: bool = True) -> dict[str
                 existing_refs.add(ref)
                 counts["instance"] += 1
             con.close()
-        except Exception as e:  # noqa: BLE001
+        except (sqlite3.Error, RuntimeError, ValueError, TypeError, OSError) as e:
             print(f"[rehydrate] warn hf_e4b: {e}", file=sys.stderr)
 
     # 4. Namespace `state`: somatic_probes.sqlite & integration_loop.sqlite
@@ -447,7 +447,7 @@ def rehydrate(state_dir: Path | None = None, run_dream: bool = True) -> dict[str
             res = metabolize()
             if res.get("metabolized", 0) > 0:
                 counts["dream"] += 1
-        except Exception as e:  # noqa: BLE001
+        except (ImportError, RuntimeError, ValueError, TypeError, OSError) as e:
             print(f"[rehydrate] warn dream.metabolize: {e}", file=sys.stderr)
 
     # Final count per namespace

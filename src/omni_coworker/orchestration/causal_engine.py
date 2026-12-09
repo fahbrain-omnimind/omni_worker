@@ -18,6 +18,15 @@ Analogia–homologia (interpretativo):
 Correlação observacional ≈ sombra; intervenção do() ≈ ato.
 
 Linha final pt-BR: correlação não é causa; só intervenção valida.
+
+ESTRATO: experimental — não wireado em produção. Não existe preditor de
+desfecho intervencionado no caminho vivo: `compute_causal_effect` exige
+amostras observacionais E intervencionais (o loop não interage), e
+`validate_intervention_necessity` exige métricas previstas que nenhum
+produtor entrega (prever com o próprio último valor daria diferença ~0 e
+resultado vazio). Wire-up futuro: `agent_orchestrator.feedback_loop` antes
+de trocar de estratégia, com um preditor treinado em ciclos anteriores.
+Ver `PENDENCIAS_P3_INTERNAS.md`.
 """
 
 from __future__ import annotations

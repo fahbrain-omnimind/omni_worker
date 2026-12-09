@@ -257,6 +257,41 @@ def test_acp_handler_allowlist_decisions():
     assert handler._decide(think)["allow"] is True
 
 
+def test_acp_guard_blocks_protected_file_mutation():
+    """OW-P3: mutations also clear ToolCallPreExecutionGuard rules.
+
+    English: a mutating tool call inside the cwd must still be denied when
+    it hits a protected harness file (conftest.py/pytest.ini/...) — the ACP
+    layer previously only checked cwd containment.
+    pt-BR: mutação dentro do cwd ainda é negada em arquivo protegido
+    (conftest.py/pytest.ini/...) — a camada ACP só checava containment de
+    cwd antes do OW-P3.
+    """
+    from types import SimpleNamespace
+
+    from omni_coworker.agents.external_cli_agent import _ACPSessionHandler
+
+    handler = _ACPSessionHandler("/work")
+
+    blocked = SimpleNamespace(kind="edit",
+                              locations=[SimpleNamespace(path="/work/conftest.py")],
+                              content=None)
+    d = handler._decide(blocked)
+    assert d["allow"] is False
+    assert d.get("rule_violated") == "PROTECTED_FILE_MUTATION"
+
+    allowed = SimpleNamespace(kind="edit",
+                             locations=[SimpleNamespace(path="/work/src/app.py")],
+                             content=None)
+    assert handler._decide(allowed)["allow"] is True
+
+    # reads are not gated by the mutation rules (no false deny on conftest.py)
+    read = SimpleNamespace(kind="read",
+                           locations=[SimpleNamespace(path="/work/conftest.py")],
+                           content=None)
+    assert handler._decide(read)["allow"] is True
+
+
 # ── Orchestrator integration ─────────────────────────────────────────────────
 
 

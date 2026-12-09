@@ -54,7 +54,7 @@ def _snapshot_telemetry() -> dict[str, Any]:
             try:
                 r = client.get(f"{BASE_URL}{ep}")
                 snap[key] = r.json() if r.status_code == 200 else {"http_status": r.status_code}
-            except Exception as exc:  # noqa: BLE001
+            except (httpx.HTTPError, httpx.TimeoutException, json.JSONDecodeError, ValueError) as exc:
                 snap[key] = {"error": str(exc)}
     npz_dir = REPO / "data/monitor/activation_vectors"
     snap["npz_count"] = len(list(npz_dir.glob("*.npz"))) if npz_dir.is_dir() else 0
@@ -121,7 +121,7 @@ def _audit_figures() -> list[str]:
                 max_tokens=700,
                 task="vision_audit",
             )
-        except Exception as exc:  # noqa: BLE001
+        except (httpx.HTTPError, httpx.TimeoutException, json.JSONDecodeError, ValueError) as exc:
             ans = f"Erro ao analisar imagem: {exc}"
         sections.append(f"### Figura `{fig.relative_to(REPO)}`\n\n{ans}\n")
         print(f"[vision] {fig.name} ok", flush=True)
@@ -163,7 +163,7 @@ def _audit_io_pages(ctx: str) -> list[str]:
                     max_tokens=800,
                     task="io_page_audit",
                 )
-            except Exception as exc:  # noqa: BLE001
+            except (httpx.HTTPError, httpx.TimeoutException, json.JSONDecodeError, ValueError) as exc:
                 ans = f"Erro ao analisar `{rel}` parte {idx}: {exc}"
             sections.append(f"### `{rel}` (parte {idx}/{len(chunks)})\n\n{ans}\n")
             print(f"[io] {rel} part {idx}/{len(chunks)} ok", flush=True)
@@ -196,7 +196,7 @@ def _crosscheck_with_agent() -> None:
                 )
                 print(f"[crosscheck] {runner} ok", flush=True)
                 return
-        except Exception as exc:  # noqa: BLE001
+        except (subprocess.SubprocessError, OSError) as exc:
             print(f"[crosscheck] {runner} failed: {exc}", flush=True)
 
 

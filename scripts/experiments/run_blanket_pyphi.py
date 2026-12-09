@@ -97,7 +97,7 @@ def run_phi(tpm: np.ndarray, cm: np.ndarray, state: tuple,
                 "from_nodes": [mb.NODES[i] for i in sia.partition.from_nodes],
                 "to_nodes": [mb.NODES[i] for i in sia.partition.to_nodes],
             }
-        except Exception:  # noqa: BLE001
+        except (AttributeError, IndexError, TypeError):
             part = str(sia.partition)
     return {"phi": float(sia.phi), "partition": part}
 

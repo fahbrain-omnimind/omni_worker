@@ -202,7 +202,7 @@ def run_suite(max_tasks: int | None = None, port: int = 8099) -> None:
                     0.0, 0.0, 0.0, 0.0, json.dumps(telem_base), 1
                 ))
             print(f"      Baseline OK: {t_base:.2f}s ({u_base.get('completion_tokens', 0)} tok) | Norma: {m_base.get('motor_hidden_norm', 0.0):.2f} | Drift: {m_base.get('motor_cosine_drift', 0.0):.4f}")
-        except Exception as exc:  # noqa: BLE001
+        except (RuntimeError, ConnectionError, sqlite3.Error, json.JSONDecodeError) as exc:
             print(f"      [FALHA BASELINE] {exc}")
 
         # ── 2. Condição Injetada (Motor Afetivo de Erika) ──
@@ -249,7 +249,7 @@ def run_suite(max_tasks: int | None = None, port: int = 8099) -> None:
                     aff["phi"], aff["psi"], aff["sigma"], aff["epsilon"], json.dumps(telem_inj), 1
                 ))
             print(f"      Injetado OK: {t_inj:.2f}s ({u_inj.get('completion_tokens', 0)} tok) | Norma: {m_inj.get('motor_hidden_norm', 0.0):.2f} | Drift: {m_inj.get('motor_cosine_drift', 0.0):.4f}")
-        except Exception as exc:  # noqa: BLE001
+        except (RuntimeError, ConnectionError, sqlite3.Error, json.JSONDecodeError) as exc:
             print(f"      [FALHA INJETADO] {exc}")
 
         # Atualiza o relatório Markdown contínuo

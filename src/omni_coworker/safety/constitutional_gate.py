@@ -73,24 +73,6 @@ class ChangePayload:
 
 
 @dataclass
-class ScarRecord:
-    """Ontological scar inscribed in SQLite topographic memory."""
-
-    scar_id: str
-    change_id: str
-    change_hash: str
-    neutrosophic: dict[str, float]
-    inrc_operator: str
-    freud_10d: dict[str, float]
-    verdict: str
-    learning: str
-    timestamp_utc: str
-
-    def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
-
-
-@dataclass
 class DeliberationCertificate:
     """Signed immutable certificate of constitutional deliberation."""
 

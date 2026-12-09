@@ -117,10 +117,10 @@ def extract_text_from_pdf(pdf_path: Path, max_ocr_pages: int = 15) -> str:
                         if ocr_text and len(ocr_text.strip()) > 20:
                             text_parts.append(ocr_text)
                             ocr_pages_done += 1
-                    except Exception:  # noqa: BLE001, S110
+                    except (ImportError, RuntimeError, OSError, ValueError):
                         pass
         doc.close()
-    except Exception:  # noqa: BLE001
+    except (ImportError, RuntimeError, OSError, ValueError):
         # Fallback para pypdf
         try:
             from pypdf import PdfReader
@@ -129,7 +129,7 @@ def extract_text_from_pdf(pdf_path: Path, max_ocr_pages: int = 15) -> str:
                 t = page.extract_text()
                 if t:
                     text_parts.append(t)
-        except Exception:  # noqa: BLE001, S110
+        except (ImportError, RuntimeError, OSError, ValueError):
             pass
     return clean_text(" ".join(text_parts))
 
@@ -164,7 +164,7 @@ def extract_text_from_html(html_path: Path) -> str:
         parser = _HTMLTextExtractor()
         parser.feed(content)
         return clean_text(parser.get_text())
-    except Exception:  # noqa: BLE001
+    except (OSError, ValueError):
         return ""
 
 
@@ -222,7 +222,7 @@ def process_collection(
         elif ext in (".txt", ".md", ".json", ".csv"):
             try:
                 text = clean_text(fpath.read_text(encoding="utf-8", errors="ignore"))
-            except Exception:  # noqa: BLE001
+            except OSError:
                 text = ""
         else:
             text = ""
@@ -304,7 +304,7 @@ def process_collection(
                     commit_message=f"feat: add canonical 384D vectorized parquet for {categoria} ({len(df)} chunks)",
                 )
                 print(f"[HF UPLOAD OK] {output_parquet.name} sincronizado com sucesso!")
-            except Exception as exc:  # noqa: BLE001
+            except (ImportError, RuntimeError, OSError, ValueError) as exc:
                 print(f"[HF UPLOAD ERRO] Falha ao enviar para Hugging Face: {exc}")
 
     gc.collect()
@@ -379,7 +379,7 @@ def main():
                 commit_message=f"feat: add canonical sqlite catalog manifest ({total_chunks_geral} chunks)",
             )
             print("[HF UPLOAD OK] Manifesto SQLite sincronizado com sucesso!")
-        except Exception as exc:  # noqa: BLE001
+        except (ImportError, RuntimeError, OSError, ValueError) as exc:
             print(f"[HF UPLOAD ERRO] Falha ao enviar manifesto SQLite: {exc}")
 
     print("\n" + "=" * 78)

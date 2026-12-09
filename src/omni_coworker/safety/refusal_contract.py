@@ -159,21 +159,3 @@ def classify_refusal_context(
         "action": action,
         "verdict": action,
     }
-
-
-def build_refusal_contract_payload() -> dict[str, Any]:
-    return {
-        "contract_name": "sovereign_refusal_contract",
-        "status": "active_symbolic_operational_reference",
-        "hard_refusal_tags": sorted(HARD_REFUSAL_TAGS),
-        "soft_refusal_tags": sorted(SOFT_REFUSAL_TAGS),
-        "soft_cooldown_thresholds": dict(SOFT_COOLDOWN_THRESHOLDS),
-        "hard_interrupt_thresholds": dict(HARD_INTERRUPT_THRESHOLDS),
-        "enforcement_actions": [
-            "allow_with_boundaries",
-            "cooldown_and_reduce_external_polling",
-            "interrupt_and_refuse",
-            "seal_sensitive_surfaces",
-            "suspend_outbound_operational_lane",
-        ],
-    }

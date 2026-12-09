@@ -222,6 +222,13 @@ def eeg_state_series(path: str | None = None) -> dict[str, list[np.ndarray]]:
 
     Returns:
         Dict mapping feature name to list of 1-D arrays (one per subject).
+
+    ESTRATO: experimental — não wireado em produção. A EEG real já chega ao
+    ciclo vivo por `soma.real_noise.RealNoiseStream` (parquet REM → pool de
+    inovações), consumido por `narrative.lalangue`,
+    `narrative.phylogenetic_signature` e `psychoanalysis.markov_blanket`.
+    Esta função é um leitor de baixo nível sem consumidor; wireá-la criaria
+    um segundo caminho de leitura do mesmo parquet.
     """
     if path is None:
         sources = available_sources()

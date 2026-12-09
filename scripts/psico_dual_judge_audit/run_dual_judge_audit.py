@@ -79,7 +79,7 @@ def build_digest() -> dict:
                 ver["match"] += 1
             else:
                 ver["mismatch"] += 1
-    except Exception as exc:  # noqa: BLE001
+    except (json.JSONDecodeError, OSError, KeyError, ValueError) as exc:
         ver["error"] = type(exc).__name__
     d["manifest_sha256_check"] = ver
     d["prior_audit_excerpt"] = (DS / "AUDITORIA_GEMMA4_BATERIA_TOTAL_20261103.md").read_text()[3500:7500]

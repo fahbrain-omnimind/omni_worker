@@ -113,7 +113,3 @@ def register_failure(component: str, cause: str, ts: Any) -> str:
 
 def trace_root_cause(failure_id: str) -> list[str]:
     return _DEFAULT.trace_root_cause(failure_id)
-
-
-def get_dependency_graph() -> dict[str, set[str]]:
-    return _DEFAULT.dependency_graph

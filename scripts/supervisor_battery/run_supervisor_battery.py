@@ -42,7 +42,7 @@ def _import_dunker():
     try:
         from omni_coworker.agency import dunker as _d
         return _d
-    except Exception:  # noqa: BLE001
+    except ImportError:
         return None
 
 
@@ -50,7 +50,7 @@ def _import_affect_state():
     try:
         from omni_coworker.kernel_hooks import compute as _c
         return _c.affect_state
-    except Exception:  # noqa: BLE001
+    except ImportError:
         return None
 
 
@@ -138,7 +138,7 @@ def _tracer_verdict(text):
         from omni_coworker.agency.affect_tracer import AffectTracer
 
         return AffectTracer().observe(text) or {}
-    except Exception:  # noqa: BLE001
+    except (ImportError, AttributeError, RuntimeError, ValueError):
         return {}
 
 
@@ -150,14 +150,14 @@ def _score_one(turn_idx, item):
     if affect_state is not None:
         try:
             kernel_state = affect_state({"text": text, "category": category})
-        except Exception:  # noqa: BLE001
+        except (RuntimeError, ValueError, TypeError, KeyError):
             kernel_state = None
     dunker = _import_dunker()
     dunker_out = {}
     if dunker is not None and hasattr(dunker, "dunker_architecture"):
         try:
             dunker_out = dunker.dunker_architecture(kernel_state) or {}
-        except Exception:  # noqa: BLE001
+        except (RuntimeError, ValueError, TypeError, AttributeError):
             dunker_out = {}
     sc = _extract_scores(kernel_state)
     dominant = sc["dominant"]
@@ -210,7 +210,7 @@ def main():
     try:
         with open(TRANSCRIPTS, "r", encoding="utf-8") as f:
             items = json.load(f)
-    except Exception as e:  # noqa: BLE001
+    except (json.JSONDecodeError, OSError) as e:
         print(f"failed to load transcripts: {e}")
         return 1
     if not isinstance(items, list):
@@ -231,7 +231,7 @@ def main():
                       ("judge_intent", "TEXT"), ("judge_recommend", "TEXT")):
         try:
             con.execute(f"ALTER TABLE supervisor_battery ADD COLUMN {col} {decl}")
-        except Exception:  # noqa: BLE001, S110
+        except sqlite3.OperationalError:
             pass
     con.commit()
     con.execute("DELETE FROM supervisor_battery")

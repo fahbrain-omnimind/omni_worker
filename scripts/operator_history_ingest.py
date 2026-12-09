@@ -121,7 +121,7 @@ def _devin_sessions(root: Path) -> list[dict[str, Any]]:
     for p in sorted(root.glob("*.json")):
         try:
             d = json.loads(p.read_text(encoding="utf-8"))
-        except Exception as exc:  # noqa: BLE001
+        except (json.JSONDecodeError, OSError) as exc:
             logger.warning("devin transcript unreadable %s: %s", p.name, exc)
             continue
         steps = d.get("steps") or []
@@ -175,7 +175,7 @@ def _dodeca_window(start: float | None, end: float | None,
             "SELECT ts, payload_json FROM events "
             "WHERE topic='kernel.cycle' AND ts BETWEEN ? AND ? "
             "ORDER BY ts", (start, end)).fetchall()
-    except Exception:  # noqa: BLE001
+    except sqlite3.Error:
         return {"samples": 0, "note": "shared_workspace indisponível"}
     if len(rows) > cap:
         stride = max(1, len(rows) // cap)
@@ -191,7 +191,7 @@ def _dodeca_window(start: float | None, end: float | None,
             if len(state) < len(soul_sum):
                 continue
             res = compute_dodeca(state=state)
-        except Exception as exc:  # noqa: BLE001
+        except (json.JSONDecodeError, ValueError, TypeError) as exc:
             logger.debug("dodeca sample skipped: %s", exc)
             continue
         used += 1

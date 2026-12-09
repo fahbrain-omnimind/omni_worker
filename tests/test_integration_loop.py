@@ -86,6 +86,49 @@ def test_run_once_persists_and_publishes():
     assert m["recommendation"] in ("analyst", "executor", "balanced")
 
 
+def test_run_once_attaches_pattern_watch():
+    """OW-P3: pattern_watch roda por ciclo e é persistido no payload.
+
+    O resumo é observabilidade (nenhuma atuação); falha no analisador não
+    pode quebrar o ciclo.
+    """
+    _loop._PATTERN_FAILURES.clear()
+    _loop._PATTERN_CYCLES.clear()
+    payload = _loop.run_once()
+    pw = payload["pattern_watch"]
+    assert pw["cycles"] > 0
+    assert pw["stage_failures"] >= 0
+    assert isinstance(pw["repetitive_patterns"], int)
+    assert isinstance(pw["anomalies"], int)
+    assert isinstance(pw["flagged"], bool)
+    # ciclo sintético saudável não é marcado por repetição de falhas
+    assert pw["flagged"] is False
+
+
+def test_pattern_watch_flags_chronic_cycle_failures():
+    """OW-P3: falha crônica de estágio é sinalizada pelo ring de ciclos."""
+    from omni_coworker.integration_loop import stages
+
+    _loop._PATTERN_FAILURES.clear()
+    _loop._PATTERN_CYCLES.clear()
+    original = stages.meaning_maker
+
+    def boom(*a, **k):
+        raise RuntimeError("chronic")
+
+    stages.meaning_maker = boom
+    try:
+        last = None
+        for _ in range(6):
+            last = _loop.run_once()
+    finally:
+        stages.meaning_maker = original
+    assert last is not None
+    assert last["status"] in ("partial", "error")
+    assert last["pattern_watch"]["flagged"] is True
+    assert last["pattern_watch"]["anomalies"] >= 1
+
+
 def test_loop_api():
     from fastapi.testclient import TestClient
 

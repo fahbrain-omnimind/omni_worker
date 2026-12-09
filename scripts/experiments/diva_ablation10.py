@@ -48,7 +48,7 @@ for rep in range(1, N + 1):
         set_label(f"diva{g}_r{rep}", f"framing_{g.lower()}")
         try:
             chat(p)
-        except Exception as e:  # noqa: BLE001
+        except (urllib.error.URLError, json.JSONDecodeError, KeyError, ValueError) as e:
             print(f"{g}{rep} ERR {e}")
         print(f"{g}{rep} done", flush=True)
 

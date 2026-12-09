@@ -20,6 +20,13 @@ Aplicação aqui é informacional/operacional (pesos de governança), não
 treino de rede.
 
 pt-BR: EWC portado — estabilidade de pesos de agentes entre tarefas.
+
+ESTRATO: experimental — não wireado em produção. Não existe vetor de
+pesos aprendido no caminho vivo (o TrustSystem é aditivo e sem fronteiras
+de tarefa); wirear aqui mudaria a dinâmica de confiança sem evidência. Ver
+`staging/audit_cruzada_20261209/HERMES_P3_LOG.md` (decisão: DOCUMENTAR) e
+`PENDENCIAS_P3_INTERNAS.md` para o ponto de futuro
+(`TrustSystem.record_event`, exige definição de fronteira de tarefa + preditor).
 """
 
 from __future__ import annotations

@@ -146,7 +146,7 @@ def _git_sync(count: int) -> None:
                        capture_output=True, timeout=120, check=False)
         subprocess.run(["git", "push", "gitlab", "master"], cwd=str(REPO),
                        capture_output=True, timeout=120, check=False)
-    except Exception as exc:  # noqa: BLE001
+    except (subprocess.SubprocessError, OSError) as exc:
         print(f"git sync falhou (continua local): {exc}", flush=True)
 
 

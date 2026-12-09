@@ -76,7 +76,11 @@ def switch_mode(mode: str) -> dict[str, Any]:
 
 
 def set_role(mode: str, role: str) -> None:
-    """Pin a model role to a mode (sticky model)."""
+    """Pin a model role to a mode (sticky model).
+
+    Helper de admin/teste — não wireado em produção: só `tests/test_modes.py`
+    chama. `switch_mode()` já restaura o role sticky a partir do mesmo estado.
+    """
     if mode not in MODES or role not in ("analyst", "executor", "judge"):
         return
     state = _load_state()

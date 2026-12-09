@@ -576,6 +576,9 @@ class _ACPSessionHandler:
 
     # File-ish tool kinds allowed when every location stays inside cwd.
     _FILE_KINDS = ("read", "edit", "delete", "move", "search")
+    # Mutations additionally go through ToolCallPreExecutionGuard
+    # (protected files: conftest.py/pytest.ini/… and system paths).
+    _MUTATING_KINDS = ("edit", "delete", "move")
 
     def __init__(self, cwd: str) -> None:
         self.cwd = os.path.abspath(cwd)
@@ -584,6 +587,17 @@ class _ACPSessionHandler:
         self._tool_calls: list[dict[str, Any]] = []
         self._denied: list[dict[str, Any]] = []
         self._exit_code = 0
+        # Pre-execution guard (OW): file mutations must also clear the
+        # protected-file / system-path rules, not only the cwd string.
+        # Fail-open (warn + legacy allowlist) so a guard import error can
+        # never take the agent bridge down.
+        self._guard: Any = None
+        try:
+            from ..security.tool_guard import ToolCallPreExecutionGuard
+            self._guard = ToolCallPreExecutionGuard(workspace_root=self.cwd)
+        except Exception:
+            logger.warning("tool_guard unavailable; ACP file checks use cwd allowlist only",
+                           exc_info=True)
 
     # -- ACP Client surface --------------------------------------------------
     def on_connect(self, conn: Any) -> None:
@@ -658,9 +672,20 @@ class _ACPSessionHandler:
         kind = getattr(tool_call, "kind", None)
         paths = self._locations_of(tool_call)
         if kind in self._FILE_KINDS:
-            if paths and all(self._inside_cwd(p) for p in paths):
-                return {"allow": True, "kind": kind, "paths": paths, "reason": "inside_cwd"}
-            return {"allow": False, "kind": kind, "paths": paths, "reason": "outside_cwd"}
+            if not paths or not all(self._inside_cwd(p) for p in paths):
+                return {"allow": False, "kind": kind, "paths": paths, "reason": "outside_cwd"}
+            if kind in self._MUTATING_KINDS and self._guard is not None:
+                for p in paths:
+                    verdict = self._guard.inspect_file_mutation(kind, os.path.abspath(p))
+                    if verdict.is_blocked:
+                        return {
+                            "allow": False,
+                            "kind": kind,
+                            "paths": paths,
+                            "reason": verdict.reason or verdict.rule_violated,
+                            "rule_violated": verdict.rule_violated,
+                        }
+            return {"allow": True, "kind": kind, "paths": paths, "reason": "inside_cwd"}
         if kind == "think":
             return {"allow": True, "kind": kind, "reason": "think_is_safe"}
         return {"allow": False, "kind": kind, "paths": paths, "reason": "deny_by_default"}

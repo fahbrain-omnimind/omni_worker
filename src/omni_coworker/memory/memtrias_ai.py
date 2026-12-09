@@ -156,25 +156,6 @@ def _st_embedder(spec: str) -> Callable[[str], list[float]]:
     return _fn
 
 
-def minilm_embedder(text: str, dim: int = EMBED_DIM) -> list[float]:
-    """Embedder semântico real: all-MiniLM-L6-v2 (mesmo do acervo).
-
-    Carrega lazy; fallback hash_embedder quando ST indisponível —
-    nunca quebra o caminho de memória.
-    """
-    model = _load_st("minilm")
-    if model is None:
-        return hash_embedder(text, dim)
-    emb = model.encode([text or ""])[0]
-    v = np.asarray(emb, dtype=np.float64)
-    if v.size != dim:
-        out = np.zeros(dim)
-        out[:min(dim, v.size)] = v[:min(dim, v.size)]
-        v = out
-    n = float(np.linalg.norm(v))
-    return (v / n).tolist() if n > 0 else v.tolist()
-
-
 def _pick_embedder(spec: str | None) -> tuple[Callable[[str], list[float]], str]:
     """Resolve embedder + nome honesto para marcação por registro.
 

@@ -201,7 +201,13 @@ def build_vault_record(
     passphrase: str | None = None,
     explicit_private: bool = False,
 ) -> VaultRecord:
-    """Build a privacy-safe record: encrypts personal/intimate content, keeps 15D lexeme for mesh."""
+    """Build a privacy-safe record: encrypts personal/intimate content, keeps 15D lexeme for mesh.
+
+ESTRATO: helper — não wireado em produção. Nenhum escritor de VaultRecord
+foi localizado em `src/` (somente testes chamam este construtor); o caminho
+de gravação da memória não usa o cofre de lexema. Wirear exigiria escolher
+o producer real (memtrias/soul) antes de mudar contrato de persistência.
+"""
     if len(lexeme_15d) != 15:
         raise ValueError(f"Expected 15D lexeme vector, got {len(lexeme_15d)}")
     cls = classify_memory_sensitivity(text, explicit_private=explicit_private)

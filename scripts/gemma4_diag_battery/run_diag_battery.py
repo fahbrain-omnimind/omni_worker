@@ -112,7 +112,7 @@ def _hw_tier() -> str:
         return json.loads(
             (ROOT / "runtime_config" / "hw_profile.json").read_text()
         ).get("tier", "std")
-    except Exception:  # noqa: BLE001
+    except (json.JSONDecodeError, OSError):
         return "std"
 
 
@@ -127,7 +127,7 @@ def main() -> int:
         reps = max(1, int(sys.argv[i + 1]))
     try:
         from omni_coworker.agents._llm import brain_chat
-    except Exception as e:  # noqa: BLE001
+    except ImportError as e:
         print("brain backend unavailable:", e)
         return 1
     con = sqlite3.connect(str(DB))

@@ -68,16 +68,6 @@ class VramPressureInputs:
 
 
 @dataclass(frozen=True)
-class SwapRegimeInputs:
-    """Marcadores do regime de swap de modelo."""
-
-    unloaded_minutes: float = 0.0
-    evict_threshold: float = 0.9
-    reload_threshold: float = 0.75
-    external_unload: bool = False   # descarga externa (bateria/CI) detectada
-
-
-@dataclass(frozen=True)
 class AttentionEntropyInputs:
     """Entropia de atenção média na janela (0..1 normalizada)."""
 
@@ -174,38 +164,6 @@ def assess_vram_pressure(inputs: VramPressureInputs) -> ResourceAssessment:
             else "monitorar headroom — operação normal"
         ),
         reasons=reasons or ["headroom adequado"],
-    )
-
-
-def assess_swap_regime(inputs: SwapRegimeInputs) -> ResourceAssessment:
-    """Regime de swap → postura de reload/espera."""
-    reasons: list[str] = []
-    if inputs.external_unload:
-        reasons.append("descarga externa detectada — não recarregar ainda")
-    elif inputs.unloaded_minutes > 0 and inputs.unloaded_minutes >= 30:
-        reasons.append(f"modelo descarregado {inputs.unloaded_minutes:.0f}min — "
-                       "janela timed-reload aberta")
-    if inputs.unloaded_minutes == 0:
-        reasons.append("modelo residente — sem ação de swap")
-
-    if inputs.external_unload:
-        posture = ResourcePosture.CONTEXT_REQUIRED
-    elif inputs.unloaded_minutes >= 30:
-        posture = ResourcePosture.READY_TO_PROTOTYPE
-    else:
-        posture = ResourcePosture.STUDY_REQUIRED
-
-    return ResourceAssessment(
-        lane=ResourceLane.MODEL_SWAP_REGIME,
-        posture=posture,
-        confidence=round(_clip01(inputs.unloaded_minutes / 60.0), 4),
-        primary_axis="unload_window_external_observation",
-        recommended_action=(
-            "respeitar descarga externa — adiar reload"
-            if posture == ResourcePosture.CONTEXT_REQUIRED
-            else "reload seguro liberado"
-        ),
-        reasons=reasons or ["swap inativo"],
     )
 
 

@@ -111,7 +111,7 @@ def replay_directory(steps_dir: Path) -> dict[str, Any]:
             arr = z["trajectory"] if "trajectory" in z else z["vectors"]
             metrics = analyze_trajectory_vacilo(arr)
             records.append({"file": f.name, **metrics})
-        except Exception as e:  # noqa: BLE001
+        except (OSError, KeyError, ValueError, np.linalg.LinAlgError) as e:
             records.append({"file": f.name, "error": str(e)})
     return {"status": "DADO", "dir": str(steps_dir), "n_files": len(files), "records": records}
 

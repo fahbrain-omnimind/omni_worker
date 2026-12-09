@@ -256,7 +256,12 @@ def restore_into(sandbox: LalangueSandbox,
 
 
 def store_stats(db_path: Path | str | None = None) -> dict[str, Any]:
-    """Contagens do store (observabilidade)."""
+    """Contagens do store (observabilidade).
+
+    Helper de diagnóstico/teste — não wireado em produção: só testes o
+    chamam (3 referências). Não há endpoint que exponha as contagens; o
+    dashboard consome `latest.json`, não este store.
+    """
     path = Path(db_path) if db_path else _db_path()
     if not path.exists():
         return {"present": False, "words_n": 0, "dialogues_n": 0, "messages_n": 0}

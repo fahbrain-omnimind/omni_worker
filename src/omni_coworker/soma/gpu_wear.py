@@ -525,9 +525,3 @@ def get_tracker() -> GpuWearTracker:
         if _TRACKER is None:
             _TRACKER = GpuWearTracker()
         return _TRACKER
-
-
-def reset_tracker() -> None:
-    global _TRACKER
-    with _TRACKER_LOCK:
-        _TRACKER = None

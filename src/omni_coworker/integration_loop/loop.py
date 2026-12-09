@@ -23,6 +23,7 @@ import logging
 import os
 import threading
 import time
+from collections import deque
 from typing import Any
 
 import numpy as np
@@ -190,6 +191,68 @@ def _sensory_history(n: int = 8) -> list[list[float]]:
     return out
 
 
+_PATTERN_FAILURES: deque[str] = deque(maxlen=40)
+_PATTERN_CYCLES: deque[dict[str, Any]] = deque(maxlen=40)
+
+
+def _stage_operations(stage_states: dict[str, Any]) -> list[dict[str, Any]]:
+    """One operation per executed stage (success=False when skipped)."""
+    ops = []
+    for name, st in stage_states.items():
+        meta = getattr(st, "metadata", None) or {}
+        ops.append({
+            "tool_name": name,
+            "agent": "integration_loop",
+            "success": not bool(meta.get("skipped")),
+        })
+    return ops
+
+
+def _analyse_patterns(stage_states: dict[str, Any]) -> dict[str, Any]:
+    """Per-cycle pattern watch over the bounded stage-operation ring.
+
+    English: runs the pure heuristics in `agency/pattern_watch` over two
+    bounded rings: (a) failing stage names, for repetition of a failure
+    sequence; (b) one operation per cycle, for the recent failure rate
+    (the healthy stage order is structurally repetitive and would flag
+    every cycle; per-stage durations are not available in the cycle).
+    The summary is persisted in the cycle payload; a failure here must
+    never affect the cycle (fail-open, no actuation).
+    pt-BR: roda as heurísticas puras de `agency/pattern_watch` em dois
+    rings limitados: (a) nomes de estágio que falharam, para repetição de
+    sequência de falha; (b) uma operação por ciclo, para a taxa de falha
+    recente (a ordem saudável de estágios é estrutural e marcaria todo
+    ciclo; duração por estágio não está disponível no ciclo). O resumo é
+    persistido no payload do ciclo; falha aqui nunca afeta o ciclo
+    (fail-open, sem atuação).
+    """
+    from ..agency.pattern_watch import (
+        detect_anomalies,
+        detect_repetitive_behavior,
+    )
+
+    current = _stage_operations(stage_states)
+    failed_names = [op["tool_name"] for op in current if not op["success"]]
+    _PATTERN_FAILURES.extend(failed_names)
+    _PATTERN_CYCLES.append({"tool_name": "cycle", "agent": "integration_loop",
+                           "success": not failed_names})
+
+    repetitive = (detect_repetitive_behavior(
+        [{"tool_name": n} for n in _PATTERN_FAILURES])
+        if len(_PATTERN_FAILURES) >= 3 else {"total_patterns": 0})
+    anomalies = detect_anomalies(list(_PATTERN_CYCLES))
+    n_rep = int(repetitive.get("total_patterns", 0) or 0)
+    n_anom = int(anomalies.get("total_anomalies", 0) or 0)
+    return {
+        "cycles": len(_PATTERN_CYCLES),
+        "failed_cycles": sum(1 for op in _PATTERN_CYCLES if not op["success"]),
+        "stage_failures": len(failed_names),
+        "repetitive_patterns": n_rep,
+        "anomalies": n_anom,
+        "flagged": bool(n_rep or n_anom),
+    }
+
+
 def _narrative_history(n: int = 8) -> tuple[list[list[float]], list[str]]:
     """Last n narrative embeddings + aligned topic hints (quilting input)."""
     embs, hints = [], []
@@ -313,6 +376,16 @@ def run_once(bundle: dict[str, Any] | None = None) -> dict[str, Any]:
     cycle = CycleResult(cycle_id=cid, ts=t0, stage_states=stage_states,
                         duration_s=round(dur, 3), status=status, error=err)
     payload = cycle.to_dict()
+    # Observability experimental: pattern watch sobre o ring de estágios.
+    # Sem atuação (breakers/quarentena já respondem a falha); fail-open.
+    try:
+        payload["pattern_watch"] = _analyse_patterns(stage_states)
+        if payload["pattern_watch"].get("flagged"):
+            logger.warning("pattern_watch flagged cycle %s: %s",
+                           cid, payload["pattern_watch"])
+    except Exception:
+        logger.warning("pattern_watch skipped", exc_info=True)
+        payload["pattern_watch"] = {"error": "unavailable"}
     # posturas de recurso (fail-open: import/avaliação nunca bloqueia o ciclo)
     resource_postures: list[Any] = []
     try:

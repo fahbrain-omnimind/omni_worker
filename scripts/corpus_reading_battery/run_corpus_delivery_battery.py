@@ -38,6 +38,8 @@ from typing import Any
 REPO = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(REPO / "src"))
 
+import numpy as np
+
 from omni_coworker.activation_beta.hidden_spectral import spectral_features
 from omni_coworker.agents._llm import brain_chat, brain_chat_json
 from omni_coworker.agents.external_cli_agent import list_available
@@ -166,7 +168,7 @@ def _capture_brain_layer_mps_state(role: str) -> dict[str, Any]:
                     "norm_mean": round(sum(norms) / len(norms), 3) if norms else None,
                 }
             )
-    except Exception as e:  # noqa: BLE001
+    except (urllib.error.URLError, json.JSONDecodeError, ValueError, KeyError) as e:
         act_summary["activations_err"] = str(e)
 
     try:
@@ -181,7 +183,7 @@ def _capture_brain_layer_mps_state(role: str) -> dict[str, Any]:
             "hidden_dim": spec.get("hidden_dim"),
             "n_files": spec.get("n_files"),
         }
-    except Exception as e:  # noqa: BLE001
+    except (OSError, ValueError, KeyError, np.linalg.LinAlgError) as e:
         act_summary["spectral_err"] = str(e)
     return act_summary
 

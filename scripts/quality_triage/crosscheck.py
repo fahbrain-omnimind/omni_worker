@@ -77,7 +77,7 @@ def _extract_json(text: str) -> dict | None:
         return None
     try:
         return json.loads(text[start:end + 1])
-    except Exception:  # noqa: BLE001
+    except json.JSONDecodeError:
         return None
 
 

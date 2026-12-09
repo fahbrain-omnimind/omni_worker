@@ -89,7 +89,7 @@ def _call_tool(name: str, args: dict[str, Any]) -> dict[str, Any]:
             return _text_result(json.dumps(res, indent=2,
                                            ensure_ascii=False))
         return _text_result(f"tool desconhecida: {name}", True)
-    except (RouterError, Exception) as exc:  # noqa: BLE001
+    except (RouterError, Exception) as exc:  # noqa: BLE001 — RPC handler boundary: catch-all to return structured error response
         return _text_result(f"{type(exc).__name__}: {exc}", True)
 
 

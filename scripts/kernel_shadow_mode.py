@@ -36,7 +36,7 @@ def main() -> None:
             try:
                 resp = client.get(url)
                 payload = resp.json() if resp.status_code == 200 else {"http_status": resp.status_code}
-            except Exception as exc:  # noqa: BLE001
+            except (httpx.HTTPError, httpx.TimeoutException, json.JSONDecodeError, ValueError) as exc:
                 payload = {"error": str(exc)}
 
             phi = float(payload.get("phi", 0.5) or 0.5)
