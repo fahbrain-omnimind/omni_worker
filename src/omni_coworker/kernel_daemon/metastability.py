@@ -192,6 +192,20 @@ def _info_channels(bundle: dict[str, Any]) -> dict[str, float]:
     mt = bundle.get("mesh_topics")
     if isinstance(mt, list):
         ch["mesh_active"] = max(0.0, min(1.0, len(mt) / 28.0))
+    # proc soma (process_ledger): textura do ensemble de processos —
+    # bits queimados por processos estranhos = contra-evidência física
+    # de integração (o integration_level soberano invertido)
+    proc = bundle.get("proc") or {}
+    fs = proc.get("proc_foreign_share")
+    if isinstance(fs, (int, float)) and not isinstance(fs, bool):
+        ch["proc_foreign_share"] = max(0.0, min(1.0, float(fs)))
+    be = proc.get("proc_bit_entropy")
+    if isinstance(be, (int, float)) and not isinstance(be, bool):
+        ch["proc_bit_entropy"] = max(0.0, min(1.0, float(be)))
+    churn = proc.get("proc_churn_per_min")
+    if isinstance(churn, (int, float)) and not isinstance(churn, bool):
+        # 60 spawn+exit/min ≈ saturação de perturbação do ensemble
+        ch["proc_churn"] = max(0.0, min(1.0, float(churn) / 60.0))
     return ch
 
 

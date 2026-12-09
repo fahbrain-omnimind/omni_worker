@@ -76,9 +76,10 @@ def test_governance_circuit_breaker_read_store_logs_corrupt_json(tmp_path, monke
 # ── 2. orchestration/swap_scheduler.py ───────────────────────────────────────
 
 
-def test_swap_scheduler_logs_modulation_health_and_post_failures(monkeypatch, caplog):
+def test_swap_scheduler_logs_modulation_health_and_post_failures(monkeypatch, caplog, tmp_path):
     from omni_coworker.orchestration import swap_scheduler as ss
 
+    monkeypatch.setenv("OMNI_STATE_DIR", str(tmp_path))
     # Make latest_modulation raise and _executor_activations raise
     fake_consumer = types.SimpleNamespace(
         latest_modulation=lambda: (_ for _ in ()).throw(RuntimeError("mod boom"))

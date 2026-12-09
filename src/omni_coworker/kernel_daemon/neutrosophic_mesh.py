@@ -162,6 +162,23 @@ def channel_neutrosophic(bundle: dict[str, Any]) -> dict[str, Any]:
             "f_source": "pstdev(vector_4d)/0.10 (axis discordance)",
         }
 
+    # proc_self — proposição: "o trabalho da máquina é trabalho do sistema".
+    # T=share omni, F=share de processos estranhos (contra-evidência física
+    # real — bits queimados fora do sistema), I=share sem cmdline legível
+    # (kernel threads/permissão — incerteza, não falsidade).
+    pr = bundle.get("proc") or {}
+    omni_sh = _num(pr.get("proc_omni_share"))
+    if omni_sh is not None:
+        rows["proc_self"] = {
+            "proposition": "the machine's compute is the system's own",
+            "T": round(_c01(omni_sh), 4),
+            "I": round(_c01(_num(pr.get("proc_unknown_share")) or 0.0), 4),
+            "F": round(_c01(_num(pr.get("proc_foreign_share")) or 0.0), 4),
+            "t_source": "process_ledger cpu_share (utime+stime Δ)",
+            "f_source": "foreign processes' bit share — physical "
+                        "counter-evidence of integration",
+        }
+
     return {
         "channels": rows,
         "n_channels": len(rows),

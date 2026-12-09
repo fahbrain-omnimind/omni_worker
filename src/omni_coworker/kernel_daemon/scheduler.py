@@ -364,6 +364,18 @@ def _run_cycle() -> dict[str, Any]:
                 _publish("kernel.regime_shift", reg)
         except Exception:
             logger.warning("regime.cycle failed", exc_info=True)
+        # proc soma: agregados do process_ledger (utime/stime → cpu_share
+        # por pid) — bits_p, entropia do ensemble, share estranha, churn
+        try:
+            import json as _json
+            from pathlib import Path as _Path
+            _proc_path = _Path(os.getenv("OMNI_STATE_DIR", "data")) / "proc_soma.json"
+            if _proc_path.exists():
+                _proc = _json.loads(_proc_path.read_text(encoding="utf-8"))
+                if time.time() - float(_proc.get("ts", 0)) < 30.0:
+                    bundle["proc"] = _proc
+        except Exception:
+            logger.warning("proc_soma read failed", exc_info=True)
         # metastability: textura do regime — s_meta/m_t/c_soma/angst (D6)
         try:
             from . import metastability

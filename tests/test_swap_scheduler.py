@@ -2,7 +2,16 @@
 
 from __future__ import annotations
 
+import pytest
+
 from omni_coworker.orchestration import swap_scheduler as ss
+
+
+@pytest.fixture(autouse=True)
+def _isolated_state_dir(monkeypatch, tmp_path):
+    # sem isso o SwapScheduler lê o estado persistido do daemon vivo
+    # (last_reload recente → cooldown → evict suprimido em teste)
+    monkeypatch.setenv("OMNI_STATE_DIR", str(tmp_path))
 
 
 class _FakeResp:

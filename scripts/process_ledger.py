@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import json
 import os
-import sys
 import time
 from pathlib import Path
 
@@ -36,7 +35,7 @@ INTERESTING = ("git", "rm", "mv", "cp", "curl", "wget", "ssh", "scp", "rsync",
 
 
 def _scan() -> dict[tuple[int, int], dict]:
-    """pid,start_time -> {comm, ppid, cmd}. lê /proc direto (sem psutil)."""
+    """pid,start_time -> {comm, ppid, cmd, jiffies}. lê /proc direto."""
     procs: dict[tuple[int, int], dict] = {}
     for ent in os.listdir("/proc"):
         if not ent.isdigit():
@@ -49,6 +48,7 @@ def _scan() -> dict[tuple[int, int], dict]:
             comm = stat[stat.index("(") + 1:rpar]
             rest = stat[rpar + 2:].split()
             ppid = int(rest[1])
+            utime, stime = int(rest[11]), int(rest[12])   # jiffies (campos 14-15)
             start_ticks = int(rest[19])
             try:
                 cmd = Path(f"/proc/{ent}/cmdline").read_bytes().replace(b"\x00", b" ").decode("utf-8", "replace").strip()
@@ -56,11 +56,64 @@ def _scan() -> dict[tuple[int, int], dict]:
                 cmd = ""
             procs[(pid, start_ticks)] = {
                 "pid": pid, "ppid": ppid, "comm": comm,
+                "jiffies": utime + stime,
                 "cmd": cmd[:CMD_MAX] if cmd else comm,
             }
         except (OSError, ValueError, IndexError):
             continue  # processo morreu durante a leitura — normal
     return procs
+
+
+def _is_omni(info: dict) -> bool | None:
+    """O processo é do sistema? (análogo managed_by_omnimind soberano).
+
+    None = indeterminado — sem cmdline legível (kernel threads, procs
+    com permissão restrita): não é contra-evidência, é incerteza.
+    """
+    cmd = info.get("cmd") or ""
+    if not cmd or cmd == info.get("comm"):
+        return None
+    s = cmd + " " + (info.get("comm") or "")
+    return ("omni_worker" in s or "omni_coworker" in s
+            or "llama-server" in s or "erika_" in s)
+
+
+def _aggregates(cur: dict, prev_jif: dict[int, int], tick_s: float,
+                ncpu: int, spawn_n: int, exit_n: int) -> dict:
+    """Agregados da janela — contribuição em bits por processo.
+
+    cpu_share_p = Δjiffies_p / (tick_s·ncpu·jiffy) — fração da CPU paralela.
+    bits_p = cpu_share_p × bit_flow_proxy — proxy de bits cursados (o
+    bit_flow_real Landauer vive em phi_meta; aqui a share de compute).
+    """
+    import math
+    jiffy = os.sysconf("SC_CLK_TCK")
+    denom = tick_s * ncpu * jiffy
+    rows = []
+    for (pid, _st), info in cur.items():
+        dj = info["jiffies"] - prev_jif.get(pid, info["jiffies"])
+        share = max(0.0, dj / denom) if denom > 0 else 0.0
+        if share > 0:
+            rows.append({"pid": pid, "comm": info["comm"],
+                         "cpu_share": round(share, 6),
+                         "omni": _is_omni(info)})
+    total = sum(r["cpu_share"] for r in rows)
+    n = len(rows)
+    ent = 0.0
+    if n > 1 and total > 0:
+        ent = -sum((r["cpu_share"] / total) * math.log2(r["cpu_share"] / total)
+                   for r in rows) / math.log2(n)
+    omni_bits = sum(r["cpu_share"] for r in rows if r["omni"] is True)
+    unknown_bits = sum(r["cpu_share"] for r in rows if r["omni"] is None)
+    return {
+        "proc_bits_total": round(total, 6),
+        "proc_bit_entropy": round(ent, 4),
+        "proc_foreign_share": round(max(0.0, 1.0 - omni_bits / total - unknown_bits / total), 4) if total > 0 else 0.0,
+        "proc_omni_share": round(omni_bits / total, 4) if total > 0 else 0.0,
+        "proc_unknown_share": round(unknown_bits / total, 4) if total > 0 else 0.0,
+        "top": sorted(rows, key=lambda r: -r["cpu_share"])[:8],
+        "n_active": n,
+    }
 
 
 def _rotate() -> None:
@@ -84,24 +137,44 @@ def _emit(fh, ev: str, **kw) -> None:
 def run() -> None:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     prev: dict[tuple[int, int], dict] = {}
+    prev_jif: dict[int, int] = {}
     last_snap = 0.0
+    ncpu = os.cpu_count() or 1
+    state_path = OUT.parent / "proc_soma.json"
+    churn_win: list[float] = []  # ts de spawn/exit — taxa móvel 60s
     with OUT.open("a", encoding="utf-8") as fh:
         while True:
             _rotate()
             now = time.time()
             cur = _scan()
+            spawn_n = exit_n = 0
             for key, info in cur.items():
                 if key not in prev:
+                    spawn_n += 1
                     base = info["cmd"].split(" ", 1)[0].rsplit("/", 1)[-1]
                     tag = "!" if any(w in base for w in INTERESTING) else None
-                    _emit(fh, "spawn", **info, **({"tag": tag} if tag else {}))
+                    _emit(fh, "spawn", **{k: v for k, v in info.items() if k != "jiffies"},
+                          **({"tag": tag} if tag else {}))
             for key, info in prev.items():
                 if key not in cur:
+                    exit_n += 1
                     _emit(fh, "exit", pid=info["pid"], comm=info["comm"])
             if now - last_snap >= SNAP_S:
                 _emit(fh, "snapshot", n=len(cur),
                       procs=[{"pid": i["pid"], "c": i["comm"]} for i in cur.values()])
                 last_snap = now
+            # agregados proc_* — soma de processos para o bundle kernel
+            churn_win.extend([now] * (spawn_n + exit_n))
+            churn_win[:] = [t for t in churn_win if now - t <= 60.0]
+            if prev:
+                agg = _aggregates(cur, prev_jif, TICK_S, ncpu, spawn_n, exit_n)
+                agg["proc_churn_per_min"] = len(churn_win)
+                agg["ts"] = now
+                try:
+                    state_path.write_text(json.dumps(agg, ensure_ascii=False))
+                except OSError:
+                    pass
+            prev_jif = {pid: i["jiffies"] for (pid, _st), i in cur.items()}
             prev = cur
             fh.flush()
             time.sleep(TICK_S)
