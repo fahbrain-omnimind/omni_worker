@@ -16,7 +16,7 @@ echo "=== vm_daily_check $(date -u +%FT%TZ) ==="
 
 echo "-- 1. Serviços (runtime_config/pids) --"
 for s in worker_api brain_analyst brain_executor state_guard swap_scheduler \
-         archive_loop pulse_sync omni_supervisor; do
+         archive_loop pulse_sync omni_supervisor process_ledger; do
   p="runtime_config/pids/$s.pid"
   if [ -f "$p" ] && kill -0 "$(cat "$p")" 2>/dev/null; then
     P "$s vivo (PID $(cat "$p"))"
@@ -107,6 +107,16 @@ else
 fi
 unpushed=$(git log origin/master..HEAD --oneline 2>/dev/null | wc -l)
 [ "$unpushed" -gt 0 ] && W "$unpushed commits não pusheados" || P "git sync origin"
+
+echo "-- 6b. Process ledger (forense soberano) --"
+led="data/process_ledger.jsonl"
+if [ -f "$led" ]; then
+  age=$(( $(date +%s) - $(date -r "$led" +%s) ))
+  [ "$age" -lt 10 ] && P "ledger fresco (último evento há ${age}s)" \
+                    || W "ledger velho (${age}s) — daemon parado?"
+else
+  W "process_ledger.jsonl ausente"
+fi
 
 echo "-- 7. Loops de fundo --"
 pgrep -f "gemma_chat_worker" >/dev/null && P "gemma_chat_worker vivo" \

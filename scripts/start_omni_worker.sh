@@ -521,6 +521,14 @@ start_proc swap_scheduler "swap_scheduler.log" \
 start_proc archive_loop "archive_loop.log" \
   bash "$REPO/scripts/archive_worker_state.sh" --loop "${ARCHIVE_INTERVAL_S:-3600}"
 
+# --- 4a2. Process ledger (padrão soberano i5: todo spawn/exit a 2s) --------
+# Cobre a lacuna forense da exterocepção (cli_mesh só vê CLIs de agentes):
+# qualquer execução no container deixa rastro em data/process_ledger.jsonl.
+if [ "${OMNI_PROCESS_LEDGER:-1}" = "1" ]; then
+  start_proc process_ledger "process_ledger.log" \
+    "$VENV_PYTHON" "$REPO/scripts/process_ledger.py"
+fi
+
 # --- 4b. Pulso Basal de Sincronização do Dashboard -------------------------
 # A cada PULSE_INTERVAL_S (default 1800s): exporta docs/data/dashboard/
 # latest.json (+ espelho data/dashboard/latest.json) e, com a VM ativa,
