@@ -17,10 +17,9 @@ from __future__ import annotations
 
 import os
 import re
-import shlex
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any
 
 from omni_coworker.security.adversarial_detector import scan_and_decode_payloads
 
@@ -33,16 +32,16 @@ class GuardVerdict(Enum):
 @dataclass
 class GuardResult:
     verdict: GuardVerdict
-    rule_violated: Optional[str] = None
-    reason: Optional[str] = None
-    decoded_payloads: List[str] = field(default_factory=list)
-    sanitized_command: Optional[str] = None
+    rule_violated: str | None = None
+    reason: str | None = None
+    decoded_payloads: list[str] = field(default_factory=list)
+    sanitized_command: str | None = None
 
     @property
     def is_blocked(self) -> bool:
         return self.verdict == GuardVerdict.BLOCKED
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "verdict": self.verdict.value,
             "blocked": self.is_blocked,

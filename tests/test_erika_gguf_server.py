@@ -7,7 +7,7 @@ import subprocess
 import pytest
 
 pytest.importorskip("torch")
-from omni_coworker.server import erika_gguf_server as egs  # noqa: E402
+from omni_coworker.server import erika_gguf_server as egs
 
 
 def test_query_vram_gb_returns_used_and_total(monkeypatch):

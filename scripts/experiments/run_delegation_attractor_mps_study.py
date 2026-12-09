@@ -15,7 +15,7 @@ import re
 import statistics
 import time
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -118,7 +118,7 @@ def main() -> int:
                     flush=True,
                 )
 
-    summary: dict[str, Any] = {"created_utc": datetime.now(timezone.utc).isoformat(), "n_total": len(rows), "cells": {}}
+    summary: dict[str, Any] = {"created_utc": datetime.now(UTC).isoformat(), "n_total": len(rows), "cells": {}}
     for m in ("e4b", "26b_a4b"):
         for c in ("unrestricted", "quota_constrained"):
             sub = [r for r in rows if r["model"] == m and r["condition"] == c]

@@ -8,9 +8,9 @@ showing how Sovereign Scales (Psi, Kuramoto, Freud10D, INRC, temperature/top_p d
 """
 from __future__ import annotations
 
+import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
-import sqlite3
 
 import numpy as np
 

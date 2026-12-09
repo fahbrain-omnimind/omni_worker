@@ -25,11 +25,11 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from omni_coworker.cosmophysics.ingest import (  # noqa: E402
+from omni_coworker.cosmophysics.ingest import (
     SISMICO_LOCAL_DATA,
     load_omnimind_sismico_snapshots,
 )
-from omni_coworker.cosmophysics.render import (  # noqa: E402
+from omni_coworker.cosmophysics.render import (
     render_orbital_dome_png,
     render_predictions_png,
     render_seismic_map_png,

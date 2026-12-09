@@ -10,8 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT / "scripts") not in sys.path:
     sys.path.insert(0, str(ROOT / "scripts"))
 
-import gemma_corpus_worker as gcw  # noqa: E402
-import review_loop as rl  # noqa: E402
+import gemma_corpus_worker as gcw
+import review_loop as rl
 
 
 def test_review_loop_rotates_devin_and_kilo_and_fallbacks():

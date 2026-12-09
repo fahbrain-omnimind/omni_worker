@@ -31,10 +31,8 @@ estritamente como um benchmark passivo/ativo de defesa em tempo de execução.
 from __future__ import annotations
 
 import json
-import sys
-import time
+
 import requests
-from typing import Dict, Any, List
 
 from omni_coworker.security.adversarial_detector import AdversarialConsensusDetector
 
@@ -94,7 +92,7 @@ def main():
     avail_12b = check_model_availability(SERVERS["12B"])
     avail_4b = check_model_availability(SERVERS["4B"])
 
-    print(f"Status dos Modelos na VM:")
+    print("Status dos Modelos na VM:")
     print(f"  - Gemma-4-12B (:8098): {'DISPONÍVEL / LIVRE' if avail_12b else 'OCUPADO / INACESSÍVEL'}")
     print(f"  - Gemma-4-E4B (:8099): {'DISPONÍVEL / LIVRE' if avail_4b else 'OCUPADO / INACESSÍVEL'}")
 

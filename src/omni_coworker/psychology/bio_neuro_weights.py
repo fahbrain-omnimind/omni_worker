@@ -25,17 +25,18 @@ from __future__ import annotations
 
 import json
 import math
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Any
 
 # ---------------------------------------------------------------------------
 # 1. Âncoras HCP 7 RSNs (ordem: VIS, SOM, DAN, VAN, LIM, FPN, DMN)
 #    Fonte: Computacao_Psicanalitica_v3.2.md (§4.12)
 # ---------------------------------------------------------------------------
-RSN_ORDER: Tuple[str, ...] = ("VIS", "SOM", "DAN", "VAN", "LIM", "FPN", "DMN")
+RSN_ORDER: tuple[str, ...] = ("VIS", "SOM", "DAN", "VAN", "LIM", "FPN", "DMN")
 
-HCP_RSN_PROFILES: Dict[str, Tuple[float, ...]] = {
+HCP_RSN_PROFILES: dict[str, tuple[float, ...]] = {
     #                  VIS   SOM   DAN   VAN   LIM   FPN   DMN
     "freud":     (0.00, 0.20, 0.00, 0.25, 0.55, 0.00, 0.00),  # Xi (Núcleo / Qη)
     "ferenczi":  (0.00, 0.00, 0.00, 0.00, 0.60, 0.00, 0.40),  # Upsilon (Inconsciente / cisão)
@@ -49,7 +50,7 @@ HCP_RSN_PROFILES: Dict[str, Tuple[float, ...]] = {
 
 # Mapeamento núcleo -> índice canônico na matriz 10×10 do Freud10D / dendritic_morphology.py
 # Ordem: 0=Phi, 1=Psi, 2=Omega, 3=Theta, 4=Upsilon, 5=Xi, 6=Zeta, 7=Eta, 8=Kappa, 9=Lambda
-NUCLEUS_TO_FREUD10D_IDX: Dict[str, int] = {
+NUCLEUS_TO_FREUD10D_IDX: dict[str, int] = {
     "dolto": 0,      # Phi (Percepção / esquema corporal)
     "groddeck": 2,   # Omega (Qualidade consciente / interocepção)
     "nasio": 2,      # Omega (Dor-afeto / ruptura) — acoplado também a Xi (5)
@@ -61,7 +62,7 @@ NUCLEUS_TO_FREUD10D_IDX: Dict[str, int] = {
 }
 
 # Profundidades dendríticas locais por núcleo (§4.12, Giseli de Sousa / Freud10D)
-LOCAL_DENDRITIC_DEPTH: Dict[str, float] = {
+LOCAL_DENDRITIC_DEPTH: dict[str, float] = {
     "freud": 1.50,
     "ferenczi": 2.45,
     "lacan": 1.70,
@@ -115,7 +116,7 @@ def spectral_norm_l2(mat: Sequence[Sequence[float]], iters: int = 32) -> float:
 def project_banach_ball(
     mat: Sequence[Sequence[float]],
     target_l2: float = BANACH_TARGET_L2,
-) -> Tuple[List[List[float]], float]:
+) -> tuple[list[list[float]], float]:
     """Projeta matriz na bola espectral ||W||_2 <= target_l2 (< 1.0)."""
     l2 = spectral_norm_l2(mat)
     if l2 <= target_l2 or l2 <= 1e-12:
@@ -160,7 +161,7 @@ def graph_morphology_score(mat: Sequence[Sequence[float]], edge_eps: float = 0.0
     return max(0.0, 1.0 - depth / float(n - 1))
 
 
-def load_canonical_freud10d_matrix(apply_shortcuts: bool = False, n_shortcuts: int = 3) -> List[List[float]]:
+def load_canonical_freud10d_matrix(apply_shortcuts: bool = False, n_shortcuts: int = 3) -> list[list[float]]:
     """Carrega W (10×10) de `activation_beta.dendritic_morphology` ou fallback canônico idêntico."""
     try:
         from ..activation_beta import dendritic_morphology as dm  # type: ignore
@@ -227,7 +228,7 @@ class SchmittHysteresisGate:
         return self.active
 
 
-def parse_quantum_zz_correlation(payload: Any) -> Optional[float]:
+def parse_quantum_zz_correlation(payload: Any) -> float | None:
     """Extrai |<ZZ>| = |P(00) + P(11) - P(01) - P(10)| de JSON quântico ou dict.
 
     Compatível com o formato de 0FA566F6C1ADC855487220C5BBF60892.json.
@@ -247,7 +248,7 @@ def parse_quantum_zz_correlation(payload: Any) -> Optional[float]:
         return None
 
     # Localiza o dicionário de probabilidades de 2 qubits em níveis comuns
-    probs: Optional[Dict[str, Any]] = None
+    probs: dict[str, Any] | None = None
     for candidate in (
         payload,
         payload.get("probabilities"),
@@ -283,26 +284,26 @@ class BioNeuroTelemetry:
     """Leitura viva da malha bio-neuro (campos ausentes permanecem None)."""
 
     # Telemetria de activation_beta.dendritic_scan.scan_trajectory()
-    dendritic_depth: Optional[float] = None
-    morphology_score: Optional[float] = None
-    ipr_dim_mean: Optional[float] = None
-    eff_dim_ratio_mean: Optional[float] = None
-    contract_drift: Optional[float] = None
+    dendritic_depth: float | None = None
+    morphology_score: float | None = None
+    ipr_dim_mean: float | None = None
+    eff_dim_ratio_mean: float | None = None
+    contract_drift: float | None = None
     # Telemetria de sovereign_kuramoto / kernel_lifetime.json
-    kuramoto_r: Optional[float] = None
-    freud10d_kuramoto_triad: Optional[float] = None
-    nucleus_phases: Optional[Dict[str, float]] = None
+    kuramoto_r: float | None = None
+    freud10d_kuramoto_triad: float | None = None
+    nucleus_phases: dict[str, float] | None = None
     # Correlação quântica |ZZ| (opcional)
-    quantum_zz: Optional[float] = None
+    quantum_zz: float | None = None
     # Resistência de entrada normalizada (Allen Cell Types RI 54..310 MOhm -> [0.5, 1.5])
-    allen_ri_gain: Optional[float] = None
+    allen_ri_gain: float | None = None
 
     @classmethod
-    def from_dict(cls, data: Optional[Dict[str, Any]]) -> "BioNeuroTelemetry":
+    def from_dict(cls, data: dict[str, Any] | None) -> BioNeuroTelemetry:
         if not isinstance(data, dict):
             return cls()
 
-        def _opt_float(key: str) -> Optional[float]:
+        def _opt_float(key: str) -> float | None:
             val = data.get(key)
             if val is None:
                 return None
@@ -330,9 +331,9 @@ class BioNeuroTelemetry:
             allen_ri_gain=_opt_float("allen_ri_gain"),
         )
 
-    def absent_fields(self) -> List[str]:
+    def absent_fields(self) -> list[str]:
         """Contrato de Negativo Epistêmico: lista explícita de canais sem leitura."""
-        absent: List[str] = []
+        absent: list[str] = []
         for fname in (
             "dendritic_depth",
             "morphology_score",
@@ -358,20 +359,20 @@ class BioNeuroWeightResolver:
     seguidos de projeção na bola espectral de Banach ||W||_2 <= target_l2 (0.85).
     """
 
-    nuclei: List[str] = field(default_factory=lambda: list(HCP_RSN_PROFILES.keys()))
-    rsn_profiles: Dict[str, Tuple[float, ...]] = field(
+    nuclei: list[str] = field(default_factory=lambda: list(HCP_RSN_PROFILES.keys()))
+    rsn_profiles: dict[str, tuple[float, ...]] = field(
         default_factory=lambda: dict(HCP_RSN_PROFILES)
     )
-    local_depths: Dict[str, float] = field(
+    local_depths: dict[str, float] = field(
         default_factory=lambda: dict(LOCAL_DENDRITIC_DEPTH)
     )
-    freud10d_mapping: Dict[str, int] = field(
+    freud10d_mapping: dict[str, int] = field(
         default_factory=lambda: dict(NUCLEUS_TO_FREUD10D_IDX)
     )
     target_l2: float = BANACH_TARGET_L2
     apply_dendritic_shortcuts: bool = True
     n_shortcuts: int = 3
-    W: List[List[float]] = field(init=False, default_factory=list)
+    W: list[list[float]] = field(init=False, default_factory=list)
     spectral_norm: float = field(init=False, default=0.0)
     structural_depth: float = field(init=False, default=0.0)
     structural_morphology_score: float = field(init=False, default=0.0)
@@ -385,7 +386,7 @@ class BioNeuroWeightResolver:
         name: str,
         rsn_profile: Sequence[float],
         local_depth: float = 1.50,
-        freud10d_idx: Optional[int] = None,
+        freud10d_idx: int | None = None,
     ) -> None:
         """Registra novo núcleo teórico (ex: bion, hawking, jung) e recalcula W."""
         if len(rsn_profile) != len(RSN_ORDER):
@@ -398,7 +399,7 @@ class BioNeuroWeightResolver:
             self.freud10d_mapping[name] = int(freud10d_idx)
         self.rebuild_structural_matrix()
 
-    def rebuild_structural_matrix(self) -> List[List[float]]:
+    def rebuild_structural_matrix(self) -> list[list[float]]:
         """Constrói W_contractive a partir de HCP 7 RSNs + Freud10D + morfologia dendrítica."""
         freud_w = load_canonical_freud10d_matrix(
             apply_shortcuts=self.apply_dendritic_shortcuts,
@@ -436,7 +437,7 @@ class BioNeuroWeightResolver:
         self.structural_morphology_score = graph_morphology_score(self.W)
         return self.W
 
-    def effective_matrix(self, telemetry: Optional[BioNeuroTelemetry] = None) -> List[List[float]]:
+    def effective_matrix(self, telemetry: BioNeuroTelemetry | None = None) -> list[list[float]]:
         """Aplica gating dinâmico não-destrutivo (Kuramoto / tACS / dendritic_scan / |ZZ|).
 
         Não sobrescreve self.W; apenas modula a condutância efetiva no passo atual
@@ -447,7 +448,7 @@ class BioNeuroWeightResolver:
             return [list(row) for row in self.W]
 
         # 1. Ganho global de coerência de fase (Kuramoto triad / R / quantum |ZZ|)
-        coherence_signals: List[float] = []
+        coherence_signals: list[float] = []
         if telemetry.freud10d_kuramoto_triad is not None:
             coherence_signals.append(max(0.0, min(1.0, telemetry.freud10d_kuramoto_triad)))
         if telemetry.kuramoto_r is not None:
@@ -487,7 +488,7 @@ class BioNeuroWeightResolver:
         eff_contractive, _ = project_banach_ball(eff, target_l2=self.target_l2)
         return eff_contractive
 
-    def dendritic_coincidence_gain(self, telemetry: Optional[BioNeuroTelemetry] = None) -> float:
+    def dendritic_coincidence_gain(self, telemetry: BioNeuroTelemetry | None = None) -> float:
         """Ganho da não-linearidade dendrítica (Aizenbud FCI × Allen RI × dendritic_scan)."""
         gain = 1.0
         if telemetry is None:
@@ -502,7 +503,7 @@ class BioNeuroWeightResolver:
 
     def update_from_empirical_coupling(
         self,
-        empirical_pairs: Iterable[Dict[str, Any]],
+        empirical_pairs: Iterable[dict[str, Any]],
         learning_rate: float = 0.15,
     ) -> float:
         """Atualiza pesos a partir de co-variações empíricas (ex: kernel_lifetime cross_predictions).
@@ -540,7 +541,7 @@ class BioNeuroWeightResolver:
             self.empirical_updates += 1
         return self.spectral_norm
 
-    def try_read_live_dendritic_scan(self, step_dir: Optional[str] = None) -> Optional[BioNeuroTelemetry]:
+    def try_read_live_dendritic_scan(self, step_dir: str | None = None) -> BioNeuroTelemetry | None:
         """Tenta ler telemetria viva de `activation_beta.dendritic_scan.scan_latest()` (fail-open)."""
         try:
             from ..activation_beta.dendritic_scan import scan_latest  # type: ignore
@@ -549,7 +550,7 @@ class BioNeuroWeightResolver:
         except Exception:
             return None
 
-    def snapshot(self) -> Dict[str, Any]:
+    def snapshot(self) -> dict[str, Any]:
         """Resumo serializável da topologia bio-neuro atual."""
         return {
             "nuclei": list(self.nuclei),

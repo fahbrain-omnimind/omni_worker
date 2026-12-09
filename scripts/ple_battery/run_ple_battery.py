@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """PLE Physical Engineering Battery — Gemma Hidden State & Affect Study.
 ========================================================================
 
@@ -27,22 +26,16 @@ Regra de Integridade: AGENTS.md (Zero dados simulados, medições reais).
 
 from __future__ import annotations
 
-import argparse
-import io
 import json
-import os
-import re
 import shutil
 import sqlite3
 import sys
 import time
 import urllib.request
 import zipfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
-
-import numpy as np
+from typing import Any
 
 # Raiz do omni_worker e diretório de tarefas
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -363,7 +356,7 @@ def run_experiment() -> Path:
     print(f"    Norma Oculta Motora: {telem_inj.get('motor_layer', {}).get('motor_hidden_norm', 0.0):.2f} | Deriva Cosseno: {telem_inj.get('motor_layer', {}).get('motor_cosine_drift', 0.0):.4f}")
 
     # Persistência no SQLite Ledger
-    ts_now = datetime.now(timezone.utc).isoformat()
+    ts_now = datetime.now(UTC).isoformat()
     with con:
         # Registro Baseline
         con.execute("""
@@ -461,9 +454,9 @@ def generate_markdown_report(
     m_inj = telem_inj.get("motor_layer", {})
     mps_inj = telem_inj.get("mps_layer", {})
 
-    content = f"""# EXP-PLE-001: Avaliação de Dinâmica Latente (Hidden States) e Afeto no Benchmark PLE
+    content = rf"""# EXP-PLE-001: Avaliação de Dinâmica Latente (Hidden States) e Afeto no Benchmark PLE
 
-> **Data**: {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}  
+> **Data**: {datetime.now(UTC).strftime('%Y-%m-%d %H:%M:%S UTC')}  
 > **Tarefa de Engenharia**: `{task_id}` (Building A2 Roof Diaphragm Wind Lateral Package)  
 > **Modelo**: `google/gemma-4-E4B-it` (4-bit NF4, eager-attention, porta :8099)  
 > **Ledger Canônico**: `scripts/ple_battery/ple_battery_results.sqlite`  

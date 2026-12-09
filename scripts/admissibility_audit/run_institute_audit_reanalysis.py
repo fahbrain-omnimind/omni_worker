@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import scipy.stats as stats
+from scipy import stats
 
 HF_BASE_URL = (
     "https://huggingface.co/datasets/fabricioslv-omnimind/"
@@ -55,7 +55,7 @@ def audit_phi_outliers(snap: pd.DataFrame) -> dict:
     phi = pd.to_numeric(snap["phi"], errors="coerce").dropna()
     phi_norm = pd.to_numeric(snap["phi_normalized"], errors="coerce").dropna()
     return {
-        "n_rows": int(len(phi)),
+        "n_rows": len(phi),
         "phi_min": float(phi.min()),
         "phi_median": float(phi.median()),
         "phi_p99": float(np.percentile(phi, 99)),
@@ -209,7 +209,7 @@ def run_event_cluster_permutations(
         "n_ah_events": len(AH_CYCLES),
         "n_merged_episodes": len(episodes),
         "merged_episodes": [list(ep) for ep in episodes],
-        "n_rows": int(len(pls_arr)),
+        "n_rows": len(pls_arr),
         "observed_cohen_d_pooled": round(obs_d, 6),
         "uncontaminated_control_episodes_n": len(ep_means),
         "merged_episode_paired_t": round(float(t_ep), 4),

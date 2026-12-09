@@ -1,5 +1,8 @@
 import numpy as np
 import pytest
+
+from omni_coworker.activation_beta.dendritic_scan import scan_trajectory
+from omni_coworker.kernel_daemon import scheduler
 from omni_coworker.kernel_hooks.ablation_modulator import (
     ATTRACTOR_CENTROIDS,
     FREUD10D_W_FLAT,
@@ -10,8 +13,6 @@ from omni_coworker.kernel_hooks.ablation_modulator import (
     compute_sovereign_kuramoto_step,
     navigate_attractors_10d,
 )
-from omni_coworker.activation_beta.dendritic_scan import scan_trajectory
-from omni_coworker.kernel_daemon import scheduler
 
 
 def test_rust_solver():
@@ -114,8 +115,8 @@ def test_dendritic_transpose():
 def test_scheduler_step_includes_sovereign_kuramoto_and_attractor_10d(tmp_path, monkeypatch):
     """kernel_daemon.scheduler.run_cycle() exposes sovereign_kuramoto and attractor_10d when freud10d is available."""
     monkeypatch.setenv("OMNI_STATE_DIR", str(tmp_path))
-    from omni_coworker.shared_workspace import bus, store
     from omni_coworker.kernel_daemon import features
+    from omni_coworker.shared_workspace import bus, store
 
     store._reset(); bus._reset()
     features._PREV.clear()

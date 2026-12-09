@@ -11,11 +11,10 @@ from __future__ import annotations
 
 import json
 import math
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import numpy as np
-
 import omnimind_kernel_compute as kc
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -113,7 +112,7 @@ def p3_symmetric() -> dict:
 def main() -> None:
     res = {
         "protocol": "Rust_TranscendentKernel_P1_P2_P3_20261206",
-        "generated_utc": datetime.now(timezone.utc).isoformat(),
+        "generated_utc": datetime.now(UTC).isoformat(),
         "P1_q19_numeric_parity": p1_parity(),
         "P2_bounded_phi_anti_explosion": p2_bounded_phi(),
         "P3_symmetric_reading_discrimination": p3_symmetric(),

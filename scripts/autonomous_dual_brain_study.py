@@ -39,7 +39,7 @@ EXECUTOR_PORT = 8099
 SOUL_PORT = 8081
 META_ENV_PATH = Path("/tmp/omni_act_meta.env")
 
-from scripts.circuit_experiment_orchestrator import (  # noqa: E402
+from scripts.circuit_experiment_orchestrator import (
     KERNEL_AVAILABLE,
     capture_activations,
     capture_model_telemetry,

@@ -25,9 +25,9 @@ import sys
 import tarfile
 import tempfile
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import requests
 
@@ -117,9 +117,9 @@ def init_db(db_path: Path) -> sqlite3.Connection:
     return conn
 
 
-def extract_target_window(snapshot_root: Path, patch_text: str, context_pad: int = 35) -> Tuple[str, str, int, int]:
+def extract_target_window(snapshot_root: Path, patch_text: str, context_pad: int = 35) -> tuple[str, str, int, int]:
     """Locate the target file and extract a focused line window around the buggy region."""
-    m_file = re.search(r"^\+\+\+ b/(.*)$", patch_text, re.M)
+    m_file = re.search(r"^\+\+\+ b/(.*)$", patch_text, re.MULTILINE)
     if not m_file:
         raise ValueError("Could not parse target file from patch")
     rel_path = m_file.group(1).strip()
@@ -127,7 +127,7 @@ def extract_target_window(snapshot_root: Path, patch_text: str, context_pad: int
     lines = full_path.read_text(encoding="utf-8").splitlines()
 
     # Parse hunk headers @@ -start,count +start,count @@
-    hunks = re.findall(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", patch_text, re.M)
+    hunks = re.findall(r"^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", patch_text, re.MULTILINE)
     if hunks:
         starts = [int(h[0]) for h in hunks]
         ends = [int(h[0]) + int(h[1] or 1) for h in hunks]
@@ -146,7 +146,7 @@ def apply_search_replace_or_snippet(
     win_start: int,
     win_end: int,
     llm_text: str,
-) -> Tuple[bool, str]:
+) -> tuple[bool, str]:
     """Parse SEARCH/REPLACE blocks or replacement code from LLM output and apply to file."""
     full_path = snapshot_root / rel_path
     orig_content = full_path.read_text(encoding="utf-8")
@@ -155,7 +155,7 @@ def apply_search_replace_or_snippet(
     sr_matches = re.findall(
         r"(?:<{3,7}\s*SEARCH[^\n]*\n)(.*?)(?:\n={3,7}(?:\s*REPLACE)?[^\n]*\n)(.*?)(?:\n>{3,7}(?:\s*REPLACE)?|\Z)",
         llm_text.strip().rstrip("`").strip(),
-        re.S,
+        re.DOTALL,
     )
     if sr_matches:
         new_content = orig_content
@@ -178,7 +178,7 @@ def apply_search_replace_or_snippet(
             return True, "applied_search_replace"
 
     # Pattern 2: Unified diff ```diff ... ```
-    diff_blocks = re.findall(r"```(?:diff|patch)\n(.*?)```", llm_text, re.S)
+    diff_blocks = re.findall(r"```(?:diff|patch)\n(.*?)```", llm_text, re.DOTALL)
     for dblk in diff_blocks:
         p = subprocess.run(
             ["git", "apply", "--ignore-whitespace"],
@@ -198,7 +198,7 @@ def apply_search_replace_or_snippet(
     return False, "No matching SEARCH/REPLACE block found in LLM output"
 
 
-def verify_snapshot(snapshot_root: Path, task: Dict[str, Any]) -> Dict[str, Any]:
+def verify_snapshot(snapshot_root: Path, task: dict[str, Any]) -> dict[str, Any]:
     """Run official OOD-45 repro/<id>.py and pytest FAIL_TO_PASS + PASS_TO_PASS."""
     iid = task["instance_id"]
     env = os.environ.copy()
@@ -283,7 +283,7 @@ def verify_snapshot(snapshot_root: Path, task: Dict[str, Any]) -> Dict[str, Any]
     }
 
 
-def latest_npz_info(before_files: set[str]) -> Tuple[str, str, Dict[str, Any]]:
+def latest_npz_info(before_files: set[str]) -> tuple[str, str, dict[str, Any]]:
     """Find newest .npz trajectory saved during the LLM call and run dendritic_scan."""
     ACT_STEPS_DIR.mkdir(parents=True, exist_ok=True)
     current_files = set(glob.glob(str(ACT_STEPS_DIR / "*.npz")))
@@ -300,7 +300,7 @@ def latest_npz_info(before_files: set[str]) -> Tuple[str, str, Dict[str, Any]]:
 
 
 def run_ablation() -> None:
-    tasks_by_id: Dict[str, Dict[str, Any]] = {}
+    tasks_by_id: dict[str, dict[str, Any]] = {}
     with open(OOD45_DIR / "tasks.jsonl", encoding="utf-8") as f:
         for line in f:
             if line.strip():
@@ -312,7 +312,7 @@ def run_ablation() -> None:
     conn.execute("DELETE FROM ablation_summary")
     conn.commit()
 
-    run_ts = datetime.now(timezone.utc).isoformat()
+    run_ts = datetime.now(UTC).isoformat()
     print(f"[ABLATION] Starting 4-arm SWE + MPS battery at {run_ts} on {len(SELECTED_TASKS)} OOD-45 tasks...")
 
     for arm in ARMS:
@@ -334,7 +334,7 @@ def run_ablation() -> None:
                 rel_path, base_snippet, win_start, win_end = extract_target_window(snap_root, task["patch"])
                 prev_passed = True
                 prev_error = ""
-                dendritic_last: Optional[Dict[str, Any]] = None
+                dendritic_last: dict[str, Any] | None = None
 
                 for turn_idx in range(MAX_TURNS):
                     # Reset target file before each turn so turn 1 applies cleanly against base file
@@ -485,7 +485,7 @@ def run_ablation() -> None:
             "SELECT instance_id, turn_idx, resolved, contract_drift, ipr_dim_mean, morphology_score, psi_value, kuramoto_r_pair FROM ablation_turns WHERE arm = ? ORDER BY instance_id, turn_idx",
             (arm,),
         ).fetchall()
-        by_task: Dict[str, List[Tuple[Any, ...]]] = {}
+        by_task: dict[str, list[tuple[Any, ...]]] = {}
         for r in rows:
             by_task.setdefault(r[0], []).append(r)
 
@@ -540,7 +540,7 @@ def write_markdown_report(conn: sqlite3.Connection, run_ts: str) -> None:
         f"- **Data de Execução**: `{run_ts}` `[DADO]`",
         "- **Modelo Avaliado**: `google/gemma-4-12B-it` (`erika_torch_server` em `:8098` com captura `.npz` de trajetórias `activation_steps` ativa) `[DADO]`",
         "- **Benchmark**: 6 tarefas reais pós-cutoff do split auditado `rodrigospalma/ood45-bugfix-split` (`cachetools_424`, `filesystem_spec_2169`, `filesystem_spec_2170`, `filesystem_spec_2183`, `filesystem_spec_2191`, `filesystem_spec_2218`), verificadas com `repro/<id>.py` (`EXPECTED: True`) + `pytest` (`FAIL_TO_PASS` e `PASS_TO_PASS`) `[DADO]`",
-        f"- **Banco SQLite de Auditoria**: `/content/omni_worker/data/swe_mps_ablation_20261105.sqlite` `[DADO]`",
+        "- **Banco SQLite de Auditoria**: `/content/omni_worker/data/swe_mps_ablation_20261105.sqlite` `[DADO]`",
         "",
         "## 1. Resumo Comparativo por Braço Experimental (`[DADO]`)",
         "",

@@ -14,13 +14,11 @@ from __future__ import annotations
 
 import json
 import os
-import re
-import signal
 import subprocess
 import sys
 import time
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -435,7 +433,7 @@ def main() -> int:
 
     summary = summarize_records(all_rows)
     out_payload = {
-        "created_utc": datetime.now(timezone.utc).isoformat(),
+        "created_utc": datetime.now(UTC).isoformat(),
         "n_cases_per_model": len(cases),
         "datasets": [
             "fabricioslv/omnimind-allen-cell-types-human-baseline",

@@ -8,12 +8,11 @@ to separate genuine model errors from automated-rubric false negatives.
 from __future__ import annotations
 
 import json
-import os
 import re
 import urllib.request
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -29,7 +28,7 @@ SOURCES = [
     ("batch_03_steer_0003", REPO / "data" / "cosmo_postfix_500_steer0003_20261207" / "batch_03" / "checkpoint_records.jsonl"),
 ]
 
-HEDGE_RE = re.compile(r"\b(may|might|could|appear|appears|suggest|likely|uncertain|cannot|impossible|without|ambiguous|indistinguishable|limit|caution)\b", re.I)
+HEDGE_RE = re.compile(r"\b(may|might|could|appear|appears|suggest|likely|uncertain|cannot|impossible|without|ambiguous|indistinguishable|limit|caution)\b", re.IGNORECASE)
 
 
 def _lang_feats(reply: str) -> dict[str, float]:
@@ -167,7 +166,7 @@ def main() -> int:
         rep_b = f_b.result()
 
     summary = {
-        "created_utc": datetime.now(timezone.utc).isoformat(),
+        "created_utc": datetime.now(UTC).isoformat(),
         "total_cases": len(rows),
         "total_passes": len(passes),
         "total_fails": len(fails),

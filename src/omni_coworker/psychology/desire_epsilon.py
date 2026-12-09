@@ -15,7 +15,7 @@ Nota de honestidade teórica:
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, Optional
+from typing import Any
 
 from .bio_neuro_weights import BioNeuroTelemetry
 from .lack_graph import DimensionalLackGraph, LackGraphState
@@ -23,7 +23,7 @@ from .lack_graph import DimensionalLackGraph, LackGraphState
 logger = logging.getLogger(__name__)
 
 # Pesos de referência legados (preservados para inspeção / retrocompatibilidade).
-WEIGHTS: Dict[str, Optional[float]] = {
+WEIGHTS: dict[str, float | None] = {
     "freud_tension": 0.15,
     "freud_repressed": 0.10,
     "ferenczi_is_cleaved": 0.20,
@@ -41,7 +41,7 @@ DEFAULT_LACK: float = 0.5
 MIN_LACK: float = 0.1
 MAX_LACK: float = 1.0
 
-_DEFAULT_GRAPH: Optional[DimensionalLackGraph] = None
+_DEFAULT_GRAPH: DimensionalLackGraph | None = None
 
 
 def get_default_lack_graph() -> DimensionalLackGraph:
@@ -53,11 +53,11 @@ def get_default_lack_graph() -> DimensionalLackGraph:
 
 
 def ingest_observables_graph(
-    obs: Optional[Dict[str, Any]],
-    bio_telemetry: Optional[BioNeuroTelemetry] = None,
-    scars_context: Optional[Dict[str, Any]] = None,
-    hawking_state: Optional[Dict[str, Any]] = None,
-    graph: Optional[DimensionalLackGraph] = None,
+    obs: dict[str, Any] | None,
+    bio_telemetry: BioNeuroTelemetry | None = None,
+    scars_context: dict[str, Any] | None = None,
+    hawking_state: dict[str, Any] | None = None,
+    graph: DimensionalLackGraph | None = None,
 ) -> LackGraphState:
     """Ingere observáveis no grafo dimensional de faltas e retorna LackGraphState."""
     g = graph or get_default_lack_graph()
@@ -70,9 +70,9 @@ def ingest_observables_graph(
 
 
 def ingest_observables(
-    obs: Optional[Dict[str, Any]],
-    bio_telemetry: Optional[BioNeuroTelemetry] = None,
-    graph: Optional[DimensionalLackGraph] = None,
+    obs: dict[str, Any] | None,
+    bio_telemetry: BioNeuroTelemetry | None = None,
+    graph: DimensionalLackGraph | None = None,
 ) -> float:
     """API legada: retorna falta escalar projetada em [0.1, 1.0]."""
     if not obs:
@@ -104,12 +104,12 @@ class DesireEpsilon:
 
     def __init__(self, base_lack: float = DEFAULT_LACK) -> None:
         self.lack_of_being: float = float(base_lack)
-        self.last_state: Optional[LackGraphState] = None
+        self.last_state: LackGraphState | None = None
 
     def ingest(
         self,
-        obs: Dict[str, Any],
-        bio_telemetry: Optional[BioNeuroTelemetry] = None,
+        obs: dict[str, Any],
+        bio_telemetry: BioNeuroTelemetry | None = None,
     ) -> float:
         state = ingest_observables_graph(obs, bio_telemetry=bio_telemetry)
         self.last_state = state

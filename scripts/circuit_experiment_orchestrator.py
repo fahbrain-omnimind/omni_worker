@@ -1,5 +1,4 @@
 #!/usr/bin/env python3
-# -*- coding: utf-8 -*-
 """
 circuit_experiment_orchestrator.py
 =================================
@@ -37,13 +36,13 @@ from __future__ import annotations
 # Kernel bindings: os 6 crates Rust .so ficam instalados em site-packages do
 # interpretador ativo (compilados, não editados). Adiciona caminho de fallback.
 import sys as _sys
+
 _KERNEL_SITE = "/usr/local/lib/python3.13/dist-packages"
 if _KERNEL_SITE not in _sys.path:
     _sys.path.insert(0, _KERNEL_SITE)
 
 import argparse
 import json
-import math
 import os
 import sqlite3
 import statistics
@@ -51,8 +50,8 @@ import subprocess
 import sys
 import time
 import urllib.request
-from itertools import groupby
 from datetime import UTC, datetime
+from itertools import groupby
 from pathlib import Path
 
 # --------------------------------------------------------------------------- #
@@ -74,32 +73,32 @@ METRICS = "omnimind_metrics"
 ENTROPIC = "omnimind_entropic_memory"
 EXPECT = "omnimind_expectation_rs"
 try:
-    import omnimind_kernel_compute as _kc   # noqa: F401
-    import omnimind_freud10d as _frwd      # noqa: F401
+    import omnimind_entropic_memory as _em  # noqa: F401
+    import omnimind_expectation_rs as _exp  # noqa: F401
+    import omnimind_freud10d as _frwd  # noqa: F401
+    import omnimind_kernel_compute as _kc
+    import omnimind_metrics as _mt  # noqa: F401
     import omnimind_sovereign_kuramoto as _kur  # noqa: F401
-    import omnimind_metrics as _mt           # noqa: F401
-    import omnimind_entropic_memory as _em   # noqa: F401
-    import omnimind_expectation_rs as _exp   # noqa: F401
     KERNEL_AVAILABLE = True
 except Exception as exc:  # pragma: no cover
     KERNEL_AVAILABLE = False
     print(f"[WARN] crates Rust não disponíveis: {exc}", file=sys.stderr)
 
 try:
-    from omnimind_sovereign_kuramoto import SovereignKuramotoSolver  # noqa: F401
+    from omnimind_sovereign_kuramoto import SovereignKuramotoSolver
 except Exception:  # pragma: no cover
     SovereignKuramotoSolver = None  # type: ignore
 try:
-    from omnimind_freud10d import Freud10DApparatus  # noqa: F401
+    from omnimind_freud10d import Freud10DApparatus
 except Exception:  # pragma: no cover
     Freud10DApparatus = None  # type: ignore
 try:
-    from omnimind_kernel_compute import (  # noqa: F401
+    from omnimind_kernel_compute import (
         calculate_psi_gaussian,
-        compute_epsilon_axes,
-        compute_maat_balance,
         calculate_shadow_phi,
         clamp_phi_nats,
+        compute_epsilon_axes,
+        compute_maat_balance,
         normalize_phi,
     )
 except Exception:  # pragma: no cover
@@ -111,11 +110,11 @@ except Exception:  # pragma: no cover
     normalize_phi = None
 
 try:
-    from omnimind_metrics import (  # noqa: F401
+    from omnimind_metrics import (
+        calculate_sarannya_entropy,
         cosine_similarity,
         normalize_l2,
         quadruple_topsis,
-        calculate_sarannya_entropy,
     )
 except Exception:  # pragma: no cover
     cosine_similarity = None

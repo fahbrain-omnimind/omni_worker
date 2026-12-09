@@ -28,10 +28,8 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from scipy.stats import mannwhitneyu
-from sentence_transformers import SentenceTransformer
-
 import omnimind_kernel_compute as kc
+from sentence_transformers import SentenceTransformer
 
 ROOT = Path("/content/omni_worker")
 TRANSCRIPT_PATH = Path("/root/.gemini/antigravity-cli/brain/07ed2e06-f789-4904-bcff-69f16675e358/.system_generated/logs/transcript.jsonl")

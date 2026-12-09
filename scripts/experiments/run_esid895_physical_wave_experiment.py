@@ -21,9 +21,8 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from scipy.stats import mannwhitneyu
-
 import omnimind_kernel_compute as kc
+from scipy.stats import mannwhitneyu
 
 ROOT = Path("/content/omni_worker")
 EXECUTOR_URL = "http://127.0.0.1:8099"

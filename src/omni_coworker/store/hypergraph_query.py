@@ -15,7 +15,7 @@ import argparse
 import json
 import os
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -77,7 +77,7 @@ class HypergraphIndex:
         if self.path.is_file():
             st = self.path.stat()
             size = st.st_size
-            mtime = datetime.fromtimestamp(st.st_mtime, tz=timezone.utc).isoformat()
+            mtime = datetime.fromtimestamp(st.st_mtime, tz=UTC).isoformat()
         return {
             "path": str(self.path),
             "exists": self.path.is_file(),

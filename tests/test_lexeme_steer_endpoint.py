@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 pytest.importorskip("torch")
-from omni_coworker.server import erika_gguf_server as srv  # noqa: E402
+from omni_coworker.server import erika_gguf_server as srv
 
 
 def test_lexeme_15d_steer_load_binary_and_shams(tmp_path, monkeypatch):

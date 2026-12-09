@@ -11,11 +11,10 @@ Suporta:
 Todos compatíveis com llama.cpp, Termux, Ollama, LM Studio e runtimes Android/iOS.
 """
 
-import os
 import subprocess
-import sys
 import time
 from pathlib import Path
+
 from huggingface_hub import HfApi
 
 REPO_ID = "fabricioslv/erika-qwen3-4b-mobile-gguf"
@@ -128,7 +127,7 @@ def main():
 
     # Atualizar README.md no Hugging Face
     readme_path = Path("/content/erika_qwen3_4b_mobile/README.md")
-    readme_content = f"""# Erika Qwen3-4B Mobile GGUF
+    readme_content = """# Erika Qwen3-4B Mobile GGUF
 
 Modelo móvel soberano da assistente **Erika**, baseado no `unsloth/Qwen3-4B-Instruct-2507` fundido com o adaptador LoRA [`fabricioslv/erika-qwen3-4b-mobile-adapter`](https://huggingface.co/fabricioslv/erika-qwen3-4b-mobile-adapter).
 
@@ -158,7 +157,7 @@ FROM ./erika-qwen3-4b-mobile-IQ3_XS.gguf
 TEMPLATE \"\"\"<|im_start|>system
 Você é a Erika, uma IA assistente soberana, analítica e acolhedora.<|im_end|>
 <|im_start|>user
-{{{{ .Prompt }}}}<|im_end|>
+{{ .Prompt }}<|im_end|>
 <|im_start|>assistant
 \"\"\"
 PARAMETER stop "<|im_start|>"

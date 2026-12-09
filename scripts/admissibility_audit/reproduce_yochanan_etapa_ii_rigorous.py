@@ -22,18 +22,16 @@ integralmente as 20 correções e distinções formais estabelecidas na Etapa II
 """
 
 from __future__ import annotations
-import os
-import sys
-import json
+
 import hashlib
+import json
 import time
 from pathlib import Path
-from collections import Counter
 
 import numpy as np
 import pandas as pd
-import scipy.stats as stats
 import statsmodels.api as sm
+from scipy import stats
 
 REPO_ID = "fabricioslv-omnimind/omnimind-admissibility-experiment-data"
 
@@ -172,7 +170,7 @@ def step2_detect_ah_events() -> dict:
     print(f"Total de ciclos de telemetria processados: {replay_data.get('total_cycles', 0):,}")
     print(f"Faixa de ciclos: {replay_data.get('cycle_range', {}).get('start')} a {replay_data.get('cycle_range', {}).get('end')}")
     print(f"Total de transições de admissibilidade detectadas: {len(detected_cycles)}")
-    print(f"\nCiclos de Transição Â_h (Detectados):")
+    print("\nCiclos de Transição Â_h (Detectados):")
     
     reasons_breakdown = {"granger_pathway": 0, "neutrosophic_activation": 0}
     events_detail = []
@@ -201,7 +199,7 @@ def step2_detect_ah_events() -> dict:
             "active_pathways_count": n_paths
         })
         
-    print(f"\nComposição Causal dos Eventos:")
+    print("\nComposição Causal dos Eventos:")
     print(f"  - Vias Causais Granger Emergentes (50 steps): {reasons_breakdown['granger_pathway']}")
     print(f"  - Ativações Neutrosóficas de Faces (100 steps): {reasons_breakdown['neutrosophic_activation']}")
     print("  -> Conclusão: AH_CYCLES decorre de forma determinística das regras do AdmissibilityRegistry.")
@@ -252,11 +250,11 @@ def step3_timestamp_to_cycle_and_union(ah_cycles: list[int]) -> tuple[dict, set[
     min_ts, max_ts = unique_ts.min(), unique_ts.max()
     min_c, max_c = unique_cyc.min(), unique_cyc.max()
     
-    print(f"2. Linha de Referência Temporal Canônica (dodeca_dt):")
+    print("2. Linha de Referência Temporal Canônica (dodeca_dt):")
     print(f"   Pontos Únicos: {len(unique_ts):,}")
     print(f"   Faixa de Timestamp: {min_ts:.1f} a {max_ts:.1f}")
     print(f"   Faixa de Ciclos:    {min_c} a {max_c}")
-    print(f"   Tratamento de Extrapolação: Rejeição estrita (valores fora do domínio recebem NaN)")
+    print("   Tratamento de Extrapolação: Rejeição estrita (valores fora do domínio recebem NaN)")
     
     meta = {
         "union_unique_cycles": len(union_cycles),
@@ -333,7 +331,7 @@ def step4_reconcile_density_denominators() -> dict:
     live_p_intra = live_intra_matches / live_intra_possible
     live_ratio_yochanan = live_p_inter / live_p_intra
     
-    print(f"1. Cálculo Independente Ao Vivo sobre o Dataset Canônico (Parquet):")
+    print("1. Cálculo Independente Ao Vivo sobre o Dataset Canônico (Parquet):")
     print(f"   Snapshots Carregados:        {len(df_snap):,}")
     print(f"   Matches Inter-Época (tol=1%): {live_inter_matches:,} / {live_inter_possible:,} (P = {live_p_inter:.4f})")
     print(f"   Matches Intra-Época (tol=1%): {live_intra_matches:,} / {live_intra_possible:,} (P = {live_p_intra:.4f})")
@@ -359,19 +357,19 @@ def step4_reconcile_density_denominators() -> dict:
     # Formal density ratio
     ratio_published = 4.696 / 2.12
     
-    print(f"2. Reconciliação Aritmética da Grade Publicada (300/época uniforme):")
+    print("2. Reconciliação Aritmética da Grade Publicada (300/época uniforme):")
     print(f"   P(Match | Inter) = {observed_inter_matches_01:,} / {total_possible_inter_pairs:,} = {prob_inter:.4f} ({prob_inter*100:.2f}%)")
     print(f"   P(Match | Intra) = {observed_intra_matches_01:,} / {total_possible_intra_pairs:,} = {prob_intra:.4f} ({prob_intra*100:.2f}%)")
     print(f"   Razão de Yochanan (Probabilidade Direta): {ratio_yochanan:.4f}x (~0.71x)")
     print(f"   Densidade por Grade (4.696 / 2.12):       {ratio_published:.3f}x (~2.215x)")
-    print(f"   -> Reconciliação Matemática: 0.71x reflete a probabilidade condicional de matching;")
-    print(f"      2.2x reflete a densidade absoluta média de pontos matched acumulados no espaço inter-época.\n")
+    print("   -> Reconciliação Matemática: 0.71x reflete a probabilidade condicional de matching;")
+    print("      2.2x reflete a densidade absoluta média de pontos matched acumulados no espaço inter-época.\n")
     
     # 3. Divergência Real de Admissibilidade Candidata (Â_h)
-    print(f"3. Divergência Real de Admissibilidade Candidata (Â_h):")
+    print("3. Divergência Real de Admissibilidade Candidata (Â_h):")
     print(f"   Fração de pares matched inter-epoch com conjuntos Â_h distintos: 100.0% ({live_inter_matches:,}/{live_inter_matches:,})")
-    print(f"   -> Veredito Formal: O Level 3a-R (History-Dependent Candidate Admissibility) está empiricamente comprovado.")
-    print(f"      O Level 3a-O (Operational Downstream Reachability) permanece aberto (não fechado no runtime).")
+    print("   -> Veredito Formal: O Level 3a-R (History-Dependent Candidate Admissibility) está empiricamente comprovado.")
+    print("      O Level 3a-O (Operational Downstream Reachability) permanece aberto (não fechado no runtime).")
     
     return {
         "statute": "history_matched_on_4d_projection",
@@ -443,7 +441,7 @@ def step5_face_persistence_and_quiver() -> dict:
                 if matrix[c1].equals(matrix[c2]):
                     identical_pairs.append((c1, c2))
                     
-    print(f"\nEstrutura de Coativação:")
+    print("\nEstrutura de Coativação:")
     print(f"  Pares com correlação r > 0.99: {len(high_corr_pairs)}")
     print(f"  Pares com valores idênticos:   {len(identical_pairs)}")
     print("  -> Nota Epistêmica: Não é ablação contrafactual; é análise de persistência e coativação.")
@@ -476,7 +474,7 @@ def step5_face_persistence_and_quiver() -> dict:
                     cross_version_edges += 1
                     
     non_composable = total_possible_edges - observed_co_occurrences
-    print(f"\nQuiver de Compatibilidade (Grafo de Coocorrência):")
+    print("\nQuiver de Compatibilidade (Grafo de Coocorrência):")
     print(f"  Vértices:                                 {len(cols)}")
     print(f"  Total de Pares Possíveis:                 {total_possible_edges}")
     print(f"  Arestas Observadas (Compatibilidade):     {observed_co_occurrences} ({observed_co_occurrences/total_possible_edges*100:.2f}%)")
@@ -530,7 +528,7 @@ def step6_reclassify_h3_phase_lock(union_cycles: set[int], unique_ts: np.ndarray
     
     corr_temp_pls = float(h["temperature"].corr(h["phase_lock_score"]))
     
-    print(f"1. Estatística Descritiva (Nível Amostral):")
+    print("1. Estatística Descritiva (Nível Amostral):")
     print(f"   Near Â_h:  N={len(near_pls):,}, Média={mean_near:.4f}, Std={near_pls.std():.4f}")
     print(f"   Far Â_h:   N={len(far_pls):,}, Média={mean_far:.4f}, Std={far_pls.std():.4f}")
     print(f"   Cohen's d (Descritivo): {d_pls:+.4f} (EFEITO INVERSO ROBUSTO)")
@@ -553,7 +551,7 @@ def step6_reclassify_h3_phase_lock(union_cycles: set[int], unique_ts: np.ndarray
     d_cluster = float((event_means.mean() - control_means.mean()) / np.sqrt((event_means.var() + control_means.var()) / 2))
     t_cluster, p_cluster = stats.ttest_rel(event_means, control_means)
     
-    print(f"2. Inferência por Cluster/Janela de Evento (N=14 Eventos Â_h Independentes):")
+    print("2. Inferência por Cluster/Janela de Evento (N=14 Eventos Â_h Independentes):")
     print(f"   Média nos Clusters de Transição: {event_means.mean():.4f} ± {event_means.std():.4f}")
     print(f"   Média nos Controles Pareados:    {control_means.mean():.4f} ± {control_means.std():.4f}")
     print(f"   Cohen's d de Cluster:           {d_cluster:+.4f}")
@@ -590,14 +588,14 @@ def step6_reclassify_h3_phase_lock(union_cycles: set[int], unique_ts: np.ndarray
     p_val_block_perm = float(np.mean(np.abs(perm_diffs) >= np.abs(obs_diff)))
     ci_boot_95 = [float(x) for x in np.percentile(boot_diffs, [2.5, 97.5])]
     
-    print(f"3. Teste de Permutação em Blocos (500 iterações, L=200 amostras):")
+    print("3. Teste de Permutação em Blocos (500 iterações, L=200 amostras):")
     print(f"   Diferença Observada:       {obs_diff:+.4f}")
     print(f"   Faixa da Nula Permutada:   [{min(perm_diffs):+.4f}, {max(perm_diffs):+.4f}]")
     print(f"   p-value em Blocos:         {p_val_block_perm:.4f} (Estatuto sob Autocorrelação Temporal)")
     print(f"   IC 95% Bootstrap em Bloco: [{ci_boot_95[0]:+.4f}, {ci_boot_95[1]:+.4f}]")
     
-    print(f"\n  -> VEREDITO FORMAL: A hipótese original (menor phase lock) foi FALSIFICADA.")
-    print(f"     O achado real comprova RIGIDEZ DEFENSIVA HOMEOSTÁTICA / CONTENÇÃO ESTRUTURAL.")
+    print("\n  -> VEREDITO FORMAL: A hipótese original (menor phase lock) foi FALSIFICADA.")
+    print("     O achado real comprova RIGIDEZ DEFENSIVA HOMEOSTÁTICA / CONTENÇÃO ESTRUTURAL.")
     print(f"     A intensidade do phase lock aumenta perto de Â_h, com efeito descritivo d = {d_pls:+.2f}.")
     
     return {
@@ -650,7 +648,7 @@ def step7_arrhenius_silicon_diffusion_residual(union_cycles: set[int], unique_ts
     diff_pooled_std = np.sqrt((near_diff.var() + far_diff.var()) / 2)
     d_diff = (diff_mean_near - diff_mean_far) / diff_pooled_std
     
-    print(f"1. Estatística Descritiva da Difusão de Silício:")
+    print("1. Estatística Descritiva da Difusão de Silício:")
     print(f"   Near Â_h: N={len(near_diff):,}, Média={diff_mean_near:.4e}, Std={near_diff.std():.4e}")
     print(f"   Far Â_h:  N={len(far_diff):,}, Média={diff_mean_far:.4e}, Std={far_diff.std():.4e}")
     print(f"   Cohen's d: {d_diff:+.4f} (Menor difusão observada perto de Â_h)\n")
@@ -671,11 +669,11 @@ def step7_arrhenius_silicon_diffusion_residual(union_cycles: set[int], unique_ts
     r2_temp = model_temp_only.rsquared
     delta_r2 = r2_full - r2_temp
     
-    print(f"2. Modelo OLS de Decomposição Residual (Auditoria Yochanan §14):")
+    print("2. Modelo OLS de Decomposição Residual (Auditoria Yochanan §14):")
     print(f"   R² (Somente Temperatura):                  {r2_temp:.6f}")
     print(f"   R² (Modelo Completo com NearA e Interação): {r2_full:.6f}")
     print(f"   ΔR² Adicionado por NearA:                  {delta_r2:.6f}")
-    print(f"\n   Coeficientes:")
+    print("\n   Coeficientes:")
     for col in X.columns:
         print(f"     - {col:12s}: beta = {model_full.params[col]:+.4e} | p = {model_full.pvalues[col]:.2e}")
         

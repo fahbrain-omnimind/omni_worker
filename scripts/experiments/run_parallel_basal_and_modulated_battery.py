@@ -21,26 +21,24 @@ Executes 140 turns on google/gemma-4-12B-it (:8098) and 140 turns on google/gemm
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime
 import json
 import math
-from pathlib import Path
 import sqlite3
 import threading
 import time
-from typing import Any
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
 
 import numpy as np
 
 from omni_coworker.kernel_hooks.ablation_modulator import (
     AblationModulator,
-    compute_sovereign_affect_modulation,
     compute_sovereign_entropic_memory_state,
     compute_sovereign_expectation,
     compute_sovereign_kuramoto_step,
-    navigate_attractors_10d,
 )
 from omni_coworker.kernel_hooks.host_state import build_host_state
 

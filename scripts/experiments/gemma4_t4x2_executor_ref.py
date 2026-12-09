@@ -26,24 +26,23 @@ Suite Experimental Unificada (Ondas 1 e 2) do Gemma-4 Developer Agent Paper Trac
 Nota arquitetural: hooks atuam forward-localmente no residual stream (padrão activation steering).
 """
 
+import argparse
+import hashlib
+import json
+import math
 import os
 import re
-import sys
-import math
-import time
-import json
 import shutil
-import hashlib
 import sqlite3
-import argparse
-from datetime import datetime, timezone
-from typing import Dict, List, Any, Tuple, Optional
+import time
+from datetime import UTC, datetime
+from typing import Any
 
 import numpy as np
 import torch
 from transformers import (
-    AutoTokenizer,
     AutoModelForCausalLM,
+    AutoTokenizer,
     BitsAndBytesConfig,
     StoppingCriteria,
     StoppingCriteriaList,
@@ -103,10 +102,10 @@ TOOL_CALL_CLEAN_REGEX = re.compile(r"(?:<\|tool_call>|\bcall:[A-Za-z_][A-Za-z0-9
 # Utilitários de Hardware, Sessão e Upload de Sobrevivência
 # ============================================================================
 def utc_now_iso() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
-def get_gpu_memory_snapshots() -> Dict[str, float]:
+def get_gpu_memory_snapshots() -> dict[str, float]:
     """Captura memória alocada e reservada (MB) em cada GPU disponível."""
     snaps = {"gpu0_alloc_mb": 0.0, "gpu0_reserved_mb": 0.0, "gpu1_alloc_mb": 0.0, "gpu1_reserved_mb": 0.0}
     if not torch.cuda.is_available():
@@ -117,7 +116,7 @@ def get_gpu_memory_snapshots() -> Dict[str, float]:
     return snaps
 
 
-def log_memory_snapshot(conn: sqlite3.Connection, phase: str, record_id: Optional[int] = None) -> None:
+def log_memory_snapshot(conn: sqlite3.Connection, phase: str, record_id: int | None = None) -> None:
     snaps = get_gpu_memory_snapshots()
     conn.execute(
         """
@@ -150,7 +149,7 @@ def log_budget_event(conn: sqlite3.Connection, event_type: str, detail: str) -> 
 class BudgetController:
     """Controla o tempo acumulado da sessão Kaggle (margem padrão de 1200s p/ episódios de 3072 tok)."""
 
-    def __init__(self, max_hours: float = 10.8, epoch_file: Optional[str] = None):
+    def __init__(self, max_hours: float = 10.8, epoch_file: str | None = None):
         self.max_seconds = max_hours * 3600.0
         self.start_epoch = time.time()
         if epoch_file and os.path.exists(epoch_file):
@@ -173,7 +172,7 @@ class BudgetController:
 def maybe_upload_checkpoint_hf(
     conn: sqlite3.Connection,
     db_path: str,
-    hf_repo: Optional[str],
+    hf_repo: str | None,
     reason: str,
 ) -> bool:
     """Faz WAL checkpoint passivo, copia snapshot consistente e envia ao Hugging Face Hub."""
@@ -444,7 +443,7 @@ def first_input_device(model) -> torch.device:
 
 def encode_messages_tensor(
     tokenizer,
-    messages: List[Dict[str, str]],
+    messages: list[dict[str, str]],
     use_chat: bool,
     enable_thinking: bool,
     device: torch.device,
@@ -471,8 +470,7 @@ def encode_messages_tensor(
                 add_generation_prompt=True,
             )
             if enable_thinking and "<|think|>" not in rendered:
-                if rendered.endswith("<|channel>thought\n<channel|>"):
-                    rendered = rendered[: -len("<|channel>thought\n<channel|>")]
+                rendered = rendered.removesuffix("<|channel>thought\n<channel|>")
                 bos = tokenizer.bos_token or ""
                 if bos and rendered.startswith(bos):
                     rendered = bos + "<|turn>system\n<|think|>\n<turn|>\n" + rendered[len(bos) :]
@@ -500,7 +498,7 @@ def sanitize_scaffold_text(text: str) -> str:
     return SCAFFOLD_REGEX.sub("\n", text).strip()
 
 
-def compute_token_ur(tokenizer, text: str) -> Tuple[int, Optional[float]]:
+def compute_token_ur(tokenizer, text: str) -> tuple[int, float | None]:
     if not text:
         return 0, None
     ids = tokenizer.encode(text, add_special_tokens=False)
@@ -509,7 +507,7 @@ def compute_token_ur(tokenizer, text: str) -> Tuple[int, Optional[float]]:
     return len(ids), round(len(set(ids)) / float(len(ids)), 4)
 
 
-def parse_gemma4_channels(tokenizer, gen_ids: torch.Tensor) -> Dict[str, Any]:
+def parse_gemma4_channels(tokenizer, gen_ids: torch.Tensor) -> dict[str, Any]:
     """
     Separa com precisão o canal interno `<|channel>thought...<channel|>` da resposta visível,
     preservando métricas desacopladas (`ur_thinking`, `ur_visible`, `ur_sanitized`).
@@ -523,7 +521,7 @@ def parse_gemma4_channels(tokenizer, gen_ids: torch.Tensor) -> Dict[str, Any]:
     thought_matches = list(CHANNEL_THOUGHT_REGEX.finditer(raw_decoded))
     n_open_tags = len(thought_matches)
     n_close_tags = raw_decoded.count("<channel|>")
-    thought_segments: List[str] = []
+    thought_segments: list[str] = []
 
     if n_open_tags > 0:
         for match in thought_matches:
@@ -582,7 +580,7 @@ def parse_gemma4_channels(tokenizer, gen_ids: torch.Tensor) -> Dict[str, Any]:
 # ============================================================================
 # Opção 3 (v2.1): VaciloTriggerV2 O(1) Incremental + Soft (3A) & Hard Cut (3B)
 # ============================================================================
-def has_repeated_ngram(tokens: List[int], n: int = 8, min_repeats: int = 3) -> Optional[int]:
+def has_repeated_ngram(tokens: list[int], n: int = 8, min_repeats: int = 3) -> int | None:
     """
     Detecta se qualquer n-grama de tokens aparece >= min_repeats vezes na janela.
     Retorna o índice relativo do início da 2ª ocorrência (onde o loop começou), ou None.
@@ -590,8 +588,8 @@ def has_repeated_ngram(tokens: List[int], n: int = 8, min_repeats: int = 3) -> O
     L = len(tokens)
     if L < n * min_repeats:
         return None
-    counts: Dict[Tuple[int, ...], int] = {}
-    second_occ_idx: Dict[Tuple[int, ...], int] = {}
+    counts: dict[tuple[int, ...], int] = {}
+    second_occ_idx: dict[tuple[int, ...], int] = {}
     for i in range(L - n + 1):
         ng = tuple(tokens[i : i + n])
         c = counts.get(ng, 0) + 1
@@ -618,13 +616,13 @@ class VaciloTriggerV2(StoppingCriteria):
     def __init__(
         self,
         tokenizer,
-        tool_token_ids: List[int],
+        tool_token_ids: list[int],
         episode_prompt_len: int,
         gross_offset: int,
-        ch_open_id: Optional[int],
-        ch_close_id: Optional[int],
-        tc_open_id: Optional[int] = None,
-        tc_close_id: Optional[int] = None,
+        ch_open_id: int | None,
+        ch_close_id: int | None,
+        tc_open_id: int | None = None,
+        tc_close_id: int | None = None,
         K: int = 160,
         think_budget: int = 1024,
         W: int = 128,
@@ -646,7 +644,7 @@ class VaciloTriggerV2(StoppingCriteria):
         self.ur_min = ur_min
         self.observe_only = observe_only
 
-        self.segment_start_len: Optional[int] = None
+        self.segment_start_len: int | None = None
         self.n_ch_open = 0
         self.n_ch_close = 0
         self.current_thought_age = 0
@@ -656,11 +654,11 @@ class VaciloTriggerV2(StoppingCriteria):
         self.since_progress = 0
         self.step_counter = 0
         self.fired = False
-        self.trigger_type: Optional[str] = None
-        self.loop_rel_start: Optional[int] = None
-        self.would_fire_events: List[Dict[str, Any]] = []
+        self.trigger_type: str | None = None
+        self.loop_rel_start: int | None = None
+        self.would_fire_events: list[dict[str, Any]] = []
 
-    def _init_prefix_state(self, prefix_gen_ids: List[int]) -> None:
+    def _init_prefix_state(self, prefix_gen_ids: list[int]) -> None:
         """Inicializa contadores uma única vez por segmento (evita O(L^2) por token)."""
         for tid in prefix_gen_ids:
             self._advance_token_state(tid)
@@ -721,8 +719,8 @@ class VaciloTriggerV2(StoppingCriteria):
         else:
             self.since_progress = 0
 
-        ttype: Optional[str] = None
-        loop_start: Optional[int] = None
+        ttype: str | None = None
+        loop_start: int | None = None
 
         # 1. Detector de repetição (ativo em qualquer zona a cada 4 passos quando seg_len >= 24)
         if self.step_counter % 4 == 0 and seg_len >= 24:
@@ -774,7 +772,7 @@ class VaciloTriggerV2(StoppingCriteria):
         return True
 
 
-def extract_last_action_symbolic(text: str) -> Tuple[str, str]:
+def extract_last_action_symbolic(text: str) -> tuple[str, str]:
     """
     Extrai o alias simbólico do ato MAIS RECENTE (varredura reversa — P1-18 corrigido,
     sem nunca injetar literal 'diff --git' no frame) e contexto arquivo:linha.
@@ -839,7 +837,7 @@ def resolve_decoder_layers(model) -> torch.nn.ModuleList:
         if ok and isinstance(curr, (torch.nn.ModuleList, list)) and len(curr) >= 24:
             return curr
 
-    indexed: Dict[int, torch.nn.Module] = {}
+    indexed: dict[int, torch.nn.Module] = {}
     for name, mod in model.named_modules():
         m = re.search(r"(?:language_model\.|model\.)?layers\.(\d+)$", name)
         if m:
@@ -851,7 +849,7 @@ def resolve_decoder_layers(model) -> torch.nn.ModuleList:
     raise RuntimeError("Não foi possível localizar `layers` (48 camadas) na estrutura do modelo.")
 
 
-def compute_bipartite_mps_64x60(x_fp32: torch.Tensor) -> Tuple[float, float, float]:
+def compute_bipartite_mps_64x60(x_fp32: torch.Tensor) -> tuple[float, float, float]:
     """
     Bipartição Central Exata do estado oculto h in R^3840 -> M in R^(64 x 60).
     Espectro de Schmidt exato com rank máximo chi_max = 60.
@@ -861,7 +859,7 @@ def compute_bipartite_mps_64x60(x_fp32: torch.Tensor) -> Tuple[float, float, flo
     if D == 3840:
         rows, cols = 64, 60
     else:
-        rows = int(math.isqrt(D))
+        rows = math.isqrt(D)
         while rows > 1 and (D % rows != 0):
             rows -= 1
         cols = D // rows
@@ -888,7 +886,7 @@ def compute_bipartite_mps_64x60(x_fp32: torch.Tensor) -> Tuple[float, float, flo
 def compute_trajectory_gram_metrics(
     buf_fp32: torch.Tensor,
     need_top_vector: bool = False,
-) -> Tuple[float, float, float, Optional[torch.Tensor], Optional[torch.Tensor]]:
+) -> tuple[float, float, float, torch.Tensor | None, torch.Tensor | None]:
     """
     Calcula métricas espectrais da janela temporal centralizada H_tilde in R^(W x D)
     via matriz de Gram simétrica G = H_tilde @ H_tilde^T in R^(W x W).
@@ -943,7 +941,7 @@ class LayerHookState:
         mode: str,
         W: int = 16,
         stride: int = 4,
-        steer_vec_np: Optional[np.ndarray] = None,
+        steer_vec_np: np.ndarray | None = None,
         tau_pr: float = 2.20,
         alpha_steer: float = 0.05,
         beta_spectral: float = 0.50,
@@ -966,9 +964,9 @@ class LayerHookState:
             if steer_vec_np is not None
             else None
         )
-        self.steer_vec_dev: Optional[torch.Tensor] = None
+        self.steer_vec_dev: torch.Tensor | None = None
 
-        self.ring_buf: Optional[torch.Tensor] = None
+        self.ring_buf: torch.Tensor | None = None
         self.ring_count = 0
         self.ring_ptr = 0
         self.decode_steps = 0
@@ -977,19 +975,19 @@ class LayerHookState:
         self.last_pr = float(W)
         self.last_gamma1 = 1.0 / float(W)
         self.last_svd_ent = math.log(W)
-        self.last_u1: Optional[torch.Tensor] = None
-        self.last_mean: Optional[torch.Tensor] = None
-        self.pr_history: List[float] = []
+        self.last_u1: torch.Tensor | None = None
+        self.last_mean: torch.Tensor | None = None
+        self.pr_history: list[float] = []
 
-        self.checkpoints: List[Dict[str, Any]] = []
-        self.calib_pos_sum: Optional[np.ndarray] = None
+        self.checkpoints: list[dict[str, Any]] = []
+        self.calib_pos_sum: np.ndarray | None = None
         self.calib_pos_n = 0
-        self.calib_pos_prs: List[float] = []
-        self.calib_neg_sum: Optional[np.ndarray] = None
+        self.calib_pos_prs: list[float] = []
+        self.calib_neg_sum: np.ndarray | None = None
         self.calib_neg_n = 0
-        self.calib_neg_prs: List[float] = []
-        self.calib_mid_reservoir: List[Tuple[float, np.ndarray]] = []
-        self.last_decode_x_dev: Optional[torch.Tensor] = None
+        self.calib_neg_prs: list[float] = []
+        self.calib_mid_reservoir: list[tuple[float, np.ndarray]] = []
+        self.last_decode_x_dev: torch.Tensor | None = None
 
     def _push_ring(self, x_fp32: torch.Tensor) -> None:
         D = x_fp32.shape[-1]
@@ -1099,7 +1097,7 @@ class LayerHookState:
             return output
 
         # Intervenções 100% em tensores GPU (apenas 1 check isfinite no final)
-        x_mod: Optional[torch.Tensor] = None
+        x_mod: torch.Tensor | None = None
 
         if self.mode == "opt1_steering" and self.steer_vec_cpu is not None:
             if self.last_pr < self.tau_pr:
@@ -1133,7 +1131,7 @@ class LayerHookState:
         h_out[0, -1, :] = x_cast
         return (h_out,) + output[1:] if is_tuple else h_out
 
-    def extract_episode_loto_accumulator(self, hidden_dim: int = 3840) -> Dict[str, Any]:
+    def extract_episode_loto_accumulator(self, hidden_dim: int = 3840) -> dict[str, Any]:
         """Extrai somas suficientes (pos/neg) do episódio p/ persistência transacional SQLite (P0-1a)."""
         pos_sum = self.calib_pos_sum.copy() if self.calib_pos_sum is not None else np.zeros(hidden_dim, dtype=np.float64)
         pos_n = self.calib_pos_n
@@ -1168,7 +1166,7 @@ class LayerHookState:
             "neg_sum_blob": neg_sum.astype(np.float64).tobytes(),
         }
 
-    def finalize_episode_checkpoints(self) -> List[Dict[str, Any]]:
+    def finalize_episode_checkpoints(self) -> list[dict[str, Any]]:
         if self.last_decode_x_dev is not None:
             x_cpu = self.last_decode_x_dev.detach().cpu()
             chi_eff, svn, top1_sch = compute_bipartite_mps_64x60(x_cpu)
@@ -1195,7 +1193,7 @@ class LayerHookState:
 def rebuild_and_persist_loto_from_db(
     conn: sqlite3.Connection,
     run_id: str,
-    layers: Tuple[int, ...] = CANONICAL_48_LAYERS,
+    layers: tuple[int, ...] = CANONICAL_48_LAYERS,
     hidden_dim: int = 3840,
 ) -> int:
     """
@@ -1214,7 +1212,7 @@ def rebuild_and_persist_loto_from_db(
     if not rows:
         return 0
 
-    by_task_layer: Dict[str, Dict[int, Dict[str, Any]]] = {}
+    by_task_layer: dict[str, dict[int, dict[str, Any]]] = {}
     for task_id, l_idx, p_n, p_pr_s, p_blob, n_n, n_pr_s, n_blob in rows:
         p_vec = np.frombuffer(p_blob, dtype=np.float64)
         n_vec = np.frombuffer(n_blob, dtype=np.float64)
@@ -1240,7 +1238,7 @@ def rebuild_and_persist_loto_from_db(
         acc["neg_pr_sum"] += float(n_pr_s)
 
     tasks = sorted(by_task_layer.keys())
-    targets: List[str] = ["__GLOBAL__"]
+    targets: list[str] = ["__GLOBAL__"]
     if len(tasks) >= 2:
         targets = tasks + ["__GLOBAL__"]
     else:
@@ -1320,14 +1318,14 @@ def rebuild_and_persist_loto_from_db(
 def load_steering_for_task(
     conn: sqlite3.Connection,
     task_id: str,
-    layers: Tuple[int, ...] = INTERVENTION_HUB_LAYERS,
+    layers: tuple[int, ...] = INTERVENTION_HUB_LAYERS,
     hidden_dim: int = 3840,
-) -> Tuple[Dict[int, Tuple[np.ndarray, float]], str]:
+) -> tuple[dict[int, tuple[np.ndarray, float]], str]:
     """
     Carrega vetores LOTO estritos (`held_out_task == task_id` com `n_source_tasks >= 1`) do SQLite.
     NÃO faz fallback silencioso para `__GLOBAL__` (elimina circularidade P1-1!).
     """
-    out: Dict[int, Tuple[np.ndarray, float]] = {}
+    out: dict[int, tuple[np.ndarray, float]] = {}
     min_src = 999
     for l_idx in layers:
         row = conn.execute(
@@ -1355,12 +1353,12 @@ def run_episode_v2(
     tokenizer,
     prompt_ids: torch.Tensor,
     arm: str,
-    cfg: Dict[str, Any],
-    decoder_layers: Optional[torch.nn.ModuleList] = None,
-    hook_mode: Optional[str] = None,
-    steering_map: Optional[Dict[int, Tuple[np.ndarray, float]]] = None,
+    cfg: dict[str, Any],
+    decoder_layers: torch.nn.ModuleList | None = None,
+    hook_mode: str | None = None,
+    steering_map: dict[int, tuple[np.ndarray, float]] | None = None,
     collect_calib: bool = False,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     current_ids = prompt_ids
     prompt_len = int(prompt_ids.shape[1])
 
@@ -1378,13 +1376,13 @@ def run_episode_v2(
     gross_generated = 0
     cut_tokens_purged = 0
     restarts = 0
-    events: List[Dict[str, Any]] = []
+    events: list[dict[str, Any]] = []
     temp = cfg["temp"]
     top_p = cfg["top_p"]
     finish_reason = "eos"
 
     handles = []
-    hook_states: Dict[int, LayerHookState] = {}
+    hook_states: dict[int, LayerHookState] = {}
     if decoder_layers is not None and hook_mode in ("passive", "opt1_steering", "opt2_spectral"):
         n_layers_model = len(decoder_layers)
         for l_idx in CANONICAL_48_LAYERS:
@@ -1466,7 +1464,7 @@ def run_episode_v2(
 
             restarts += 1
             n_cut = 0
-            purged_preview: Optional[str] = None
+            purged_preview: str | None = None
 
             # Opção 3B: Hard Context Truncation + registro forense `purged_preview` (P1-7)
             if is_cascade_hard and seg_len > 12:
@@ -1506,7 +1504,7 @@ def run_episode_v2(
             frame_mode = "hard_cut" if is_cascade_hard else "soft"
             frame_text = build_cascade_frame_v2(frame_mode, last_act, ctx_ref, rem_after)
 
-            prefix_close_ids: List[int] = []
+            prefix_close_ids: list[int] = []
             if (
                 ch_open_id is not None
                 and ch_close_id is not None
@@ -1541,8 +1539,8 @@ def run_episode_v2(
         for h in handles:
             h.remove()
 
-    latent_rows: List[Dict[str, Any]] = []
-    loto_acc_rows: List[Dict[str, Any]] = []
+    latent_rows: list[dict[str, Any]] = []
+    loto_acc_rows: list[dict[str, Any]] = []
     total_hook_fires = 0
     for l_idx in sorted(hook_states.keys()):
         st = hook_states[l_idx]
@@ -1577,12 +1575,12 @@ def persist_episode_result(
     task_phase: str,
     rep_idx: int,
     prompt_tokens: int,
-    ep_res: Dict[str, Any],
-    parsed: Dict[str, Any],
+    ep_res: dict[str, Any],
+    parsed: dict[str, Any],
     latency: float,
     seed: int,
     enable_thinking: bool,
-    steering_source: Optional[str] = None,
+    steering_source: str | None = None,
 ) -> int:
     gross_gen = ep_res["gross_generated"]
     tok_s = round(gross_gen / latency, 2) if latency > 0 else 0.0
@@ -1734,15 +1732,15 @@ def run_clinical_control_arms(
     model,
     tokenizer,
     decoder_layers: torch.nn.ModuleList,
-    arms_spec: List[Tuple[str, bool, bool, bool]],
-    scenes: List[Dict[str, Any]],
-    cfg_clinical: Dict[str, Any],
+    arms_spec: list[tuple[str, bool, bool, bool]],
+    scenes: list[dict[str, Any]],
+    cfg_clinical: dict[str, Any],
     run_id: str,
     budget: BudgetController,
     db_path: str,
-    hf_repo: Optional[str],
+    hf_repo: str | None,
     upload_every: int,
-    counter_box: List[int],
+    counter_box: list[int],
 ) -> bool:
     in_dev = first_input_device(model)
     for arm_name, use_chat, enable_thinking, do_profile in arms_spec:
@@ -1751,7 +1749,7 @@ def run_clinical_control_arms(
             task_id = sc.get("id") or sc.get("cena_id", f"cena_{idx+1}")
             f1_prompt = sc.get("fase_1_prompt", "")
             f2_prompt = sc.get("fase_2_prompt", "")
-            f1_visible_cached: Optional[str] = None
+            f1_visible_cached: str | None = None
             f1_attempted = False
 
             for phase_idx, (phase, p_text) in enumerate([("fase_1", f1_prompt), ("fase_2", f2_prompt)]):
@@ -1851,15 +1849,15 @@ def run_swe_arms(
     model,
     tokenizer,
     decoder_layers: torch.nn.ModuleList,
-    arms_spec: List[Dict[str, Any]],
-    swe_tasks: List[Dict[str, Any]],
-    cfg_swe: Dict[str, Any],
+    arms_spec: list[dict[str, Any]],
+    swe_tasks: list[dict[str, Any]],
+    cfg_swe: dict[str, Any],
     run_id: str,
     budget: BudgetController,
     db_path: str,
-    hf_repo: Optional[str],
+    hf_repo: str | None,
     upload_every: int,
-    counter_box: List[int],
+    counter_box: list[int],
 ) -> bool:
     in_dev = first_input_device(model)
     hidden_dim = cfg_swe.get("hidden_dim", 3840)
@@ -2000,15 +1998,15 @@ def count_pending_episodes(
     precision: str,
     reps_swe: int,
     reps_swe_comp: int,
-    scenes: List[Dict[str, Any]],
-    swe_tasks: List[Dict[str, Any]],
-) -> Tuple[int, int]:
+    scenes: list[dict[str, Any]],
+    swe_tasks: list[dict[str, Any]],
+) -> tuple[int, int]:
     """
     Calcula (pending_count, total_expected) consultando `experiment_ledger` ANTES de carregar 12 GB na VRAM.
     Em sessões de continuação (ex.: Sessão 3 onde `full_nf4` já terminou e falta só `control_int8`),
     evita carregar NF4 desnecessariamente!
     """
-    expected: List[Tuple[str, str, str, int]] = []
+    expected: list[tuple[str, str, str, int]] = []
 
     def _add_swe(exp_tag: str, arm_name: str, reps: int) -> None:
         for r in range(1, reps + 1):
@@ -2087,7 +2085,7 @@ def main():
         args.max_tokens_swe = args.max_new_tokens
 
     budget = BudgetController(max_hours=args.time_budget_hours, epoch_file=args.session_epoch_file)
-    run_id = f"run_v21_{args.precision}_{args.experiment}_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
+    run_id = f"run_v21_{args.precision}_{args.experiment}_{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}"
     print(f"=== EXECUTOR T4x2 v2.1 ({args.precision.upper()} | {args.experiment}) | Run: {run_id} ===")
     print(f"Tempo restante do budget de sessão: {round(budget.remaining_seconds() / 3600.0, 2)} h")
 
@@ -2103,7 +2101,7 @@ def main():
     payload_scenes_path = os.path.join(args.payload_dir, "unified_v10_v11_payload.json")
     payload_swe_path = os.path.join(args.payload_dir, "curated_gluzdov_swe_tasks.json")
 
-    scenes: List[Dict[str, Any]] = []
+    scenes: list[dict[str, Any]] = []
     if os.path.exists(payload_scenes_path):
         with open(payload_scenes_path, "r", encoding="utf-8") as f:
             v10_data = json.load(f)
@@ -2111,7 +2109,7 @@ def main():
         if args.limit_tasks is not None:
             scenes = scenes[: args.limit_tasks]
 
-    swe_tasks: List[Dict[str, Any]] = []
+    swe_tasks: list[dict[str, Any]] = []
     if os.path.exists(payload_swe_path):
         with open(payload_swe_path, "r", encoding="utf-8") as f:
             swe_tasks = json.load(f)
@@ -2204,7 +2202,7 @@ def main():
     conn.commit()
     log_memory_snapshot(conn, "post_load")
 
-    def _safe_tok_id(tok_str: str) -> Optional[int]:
+    def _safe_tok_id(tok_str: str) -> int | None:
         tid = tokenizer.convert_tokens_to_ids(tok_str)
         return int(tid) if (tid is not None and tid != tokenizer.unk_token_id) else None
 

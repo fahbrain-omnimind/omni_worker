@@ -64,7 +64,8 @@ def test_node_db_extended(tmp_path):
 
 def test_collect_sensory_hydrates_soma_and_homeostasis_from_store(monkeypatch):
     from omni_coworker.integration_loop import adapters
-    from omni_coworker.shared_workspace import bus, store as sw_store
+    from omni_coworker.shared_workspace import bus
+    from omni_coworker.shared_workspace import store as sw_store
 
     monkeypatch.setattr(bus, "latest", lambda _t: None)
     monkeypatch.setattr(

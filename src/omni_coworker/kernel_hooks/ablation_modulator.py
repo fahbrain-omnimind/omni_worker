@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import math
 import statistics
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import numpy as np
 
@@ -50,7 +50,7 @@ except ImportError:
 # ── Calibrated Attractor Centroids from omnimind-kilombo-sovereign ──────────
 # Order of 10D dimensions:
 # [phi, psi, omega, theta, upsilon, xi, zeta, eta, kappa, lambda_]
-ATTRACTOR_CENTROIDS: Dict[str, List[float]] = {
+ATTRACTOR_CENTROIDS: dict[str, list[float]] = {
     "ESTAVEL_REPARACAO": [
         0.517,  # phi: percepcao clara
         0.920,  # psi: memoria integrada
@@ -102,7 +102,7 @@ ATTRACTOR_CENTROIDS: Dict[str, List[float]] = {
 }
 
 # Canonical Freud10D 10x10 connectivity matrix (row-major) for Kuramoto & Hopf
-FREUD10D_W_FLAT: List[float] = [
+FREUD10D_W_FLAT: list[float] = [
     0.30, 0.80, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00, 0.00,
     0.15, 0.00, 0.70, 0.60, 0.00, 0.45, 0.00, 0.00, 0.40, 0.00,
     0.20, 0.30, 0.00, 0.00, 0.00, 0.00, 0.35, 0.00, 0.00, 0.00,
@@ -117,13 +117,13 @@ FREUD10D_W_FLAT: List[float] = [
 
 
 def navigate_attractors_10d(
-    state_10d: List[float],
-    prev_state_10d: Optional[List[float]] = None,
-) -> Dict[str, Any]:
+    state_10d: list[float],
+    prev_state_10d: list[float] | None = None,
+) -> dict[str, Any]:
     """Compute nearest 10D clinical attractor, confidence, and transition candidate."""
     s = np.asarray(state_10d[:10], dtype=np.float64)
     state_norm = float(np.linalg.norm(s))
-    distances: Dict[str, float] = {}
+    distances: dict[str, float] = {}
     for name, vec in ATTRACTOR_CENTROIDS.items():
         c = np.asarray(vec, dtype=np.float64)
         distances[name] = float(np.linalg.norm(s - c))
@@ -157,10 +157,10 @@ def navigate_attractors_10d(
 
 
 def compute_sovereign_kuramoto_step(
-    state_10d: List[float],
+    state_10d: list[float],
     inrc_pressure: float = 0.15,
-    neutrosophic_triples: Optional[List[Tuple[float, float, float]]] = None,
-) -> Dict[str, Any]:
+    neutrosophic_triples: list[tuple[float, float, float]] | None = None,
+) -> dict[str, Any]:
     """Run SovereignKuramotoSolver + HopfBifurcationMonitor + PsychoanalyticLIFBatch."""
     if _sk is None or len(state_10d) < 10:
         return {
@@ -216,8 +216,8 @@ def compute_sovereign_kuramoto_step(
 
 
 def compute_sovereign_expectation(
-    embedding_256: Optional[List[float]] = None,
-) -> Dict[str, Any]:
+    embedding_256: list[float] | None = None,
+) -> dict[str, Any]:
     """Run omnimind_expectation_rs.predict over a 256-dim embedding."""
     if _ex is None:
         return {"available": False}
@@ -242,7 +242,7 @@ def compute_sovereign_entropic_memory_state(
     access_count: int = 3,
     orbital_pressure: float = 0.2,
     host_pressure: float = 0.6,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Compose omnimind_entropic_memory hot functions into a memory state."""
     if _em is None:
         return {"available": False}
@@ -268,11 +268,11 @@ def compute_sovereign_entropic_memory_state(
 
 
 def compute_sovereign_affect_modulation(
-    host_state: Dict[str, Any],
+    host_state: dict[str, Any],
     base_temp: float = 0.20,
     base_top_p: float = 0.90,
     base_max_tokens: int = 1536,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Port of `compute_affect_modulation` + `compute_affect_system_hint` from sovereign."""
     aff = affect_state(host_state) or {}
     vctr = aff.get("vctr_six_params", {}) or {}
@@ -317,7 +317,7 @@ def compute_sovereign_affect_modulation(
     token_mult = 1.0 - max(0.0, fadiga - 0.6) * 0.35 + max(0.0, psi_val - 0.5) * 0.15
     max_tokens = int(max(512, min(2048, round(base_max_tokens * token_mult))))
 
-    hints: List[str] = []
+    hints: list[str] = []
     if tensao > 0.55:
         hints.append("Priorize verificacao cirurgica passo a passo; evite mudancas especulativas.")
     if fadiga > 0.65:
@@ -360,7 +360,7 @@ class AblationModulator:
         if arm not in ("B0", "B1", "B2", "B3"):
             raise ValueError(f"Unknown ablation arm: {arm}")
         self.arm = arm
-        self.prev_state_10d: Optional[List[float]] = None
+        self.prev_state_10d: list[float] | None = None
         self._app = (
             omnimind_freud10d.Freud10DApparatus()
             if (FREUD_AVAILABLE and omnimind_freud10d)
@@ -369,11 +369,11 @@ class AblationModulator:
 
     def step(
         self,
-        host_state: Dict[str, Any],
+        host_state: dict[str, Any],
         turn_idx: int = 0,
         prev_turn_passed_syntax: bool = True,
-        dendritic_metrics: Optional[Dict[str, Any]] = None,
-    ) -> Dict[str, Any]:
+        dendritic_metrics: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
         """Compute sampling parameters, kernel state, and system steering prompt for `self.arm`."""
         base_temp = 0.20
         base_top_p = 0.90

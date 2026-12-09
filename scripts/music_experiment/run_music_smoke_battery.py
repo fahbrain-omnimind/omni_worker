@@ -15,9 +15,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
-import os
 import shutil
-import sys
 import time
 import urllib.request
 from pathlib import Path
@@ -52,7 +50,7 @@ def _load_canonical_stroop():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     prompt = mod.build_stroop_prompt_v2() + mod.CONTRATO_SAIDA_COGNITIVO
-    return prompt, getattr(mod, "_score_stroop_v2")
+    return prompt, mod._score_stroop_v2
 
 
 def main() -> None:

@@ -20,10 +20,10 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import omnimind_kernel_compute as kc
 from scipy.stats import fisher_exact, mannwhitneyu
 from sklearn.metrics import roc_auc_score
 
-import omnimind_kernel_compute as kc
 from omni_coworker.safety.lexeme_privacy_vault import classify_memory_sensitivity
 
 ROOT = Path("/content/omni_worker")

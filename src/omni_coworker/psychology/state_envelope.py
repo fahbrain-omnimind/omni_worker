@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 SCHEMA_V1: str = "omni.psychopathology.state/v1"
 DEFAULT_STATUTE: str = "proxy operacional — não é diagnóstico; requer revisão humana"
@@ -20,10 +20,10 @@ class StateEnvelope:
     """Envelope JSON portátil para observabilidade de estado (não-diagnóstico)."""
 
     domain: str
-    state: Dict[str, Any]
+    state: dict[str, Any]
     confidence: float = 0.0
-    provenance: Dict[str, Any] = field(default_factory=dict)
-    absent_fields: List[str] = field(default_factory=list)
+    provenance: dict[str, Any] = field(default_factory=dict)
+    absent_fields: list[str] = field(default_factory=list)
     statute: str = DEFAULT_STATUTE
     schema: str = SCHEMA_V1
     ts: float = field(default_factory=time.time)
@@ -37,7 +37,7 @@ class StateEnvelope:
         if not isinstance(self.absent_fields, list):
             self.absent_fields = list(self.absent_fields)
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "schema": self.schema,
             "ts": round(float(self.ts), 3),
@@ -52,7 +52,7 @@ class StateEnvelope:
 
 def wrap_lack_graph_state(
     lack_state: Any,
-    sources: Optional[List[str]] = None,
+    sources: list[str] | None = None,
     method: str = "dimensional_lack_graph_v1",
 ) -> StateEnvelope:
     """Empacota `LackGraphState` em `StateEnvelope v1` preservando ausências."""

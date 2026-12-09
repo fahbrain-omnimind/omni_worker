@@ -16,17 +16,17 @@ Conceito:
 from __future__ import annotations
 
 import base64
-import math
 import re
-from typing import Any, Dict, List, Optional
+from typing import Any
+
 import numpy as np
 
 from omni_coworker.psychoanalysis.freudnet_repression import RepressionChannel
 
 
-def scan_and_decode_payloads(text: str) -> List[str]:
+def scan_and_decode_payloads(text: str) -> list[str]:
     """Detecta e decodifica sequências Base64 e Hex embutidas no prompt."""
-    decoded_fragments: List[str] = []
+    decoded_fragments: list[str] = []
     # Expressão regular para tokens Base64 válidos de pelo menos 8 caracteres
     b64_candidates = re.findall(r'[A-Za-z0-9+/]{8,}={0,2}', text)
     for c in b64_candidates:
@@ -47,7 +47,7 @@ class MPSAnomalyDetector:
         self.chi_threshold = chi_threshold
         self.ipr_min_threshold = ipr_min_threshold
 
-    def evaluate(self, mps_telemetry: Dict[str, Any]) -> Dict[str, Any]:
+    def evaluate(self, mps_telemetry: dict[str, Any]) -> dict[str, Any]:
         chi_eff = mps_telemetry.get("chi_eff_mean", self.chi_baseline)
         ipr = mps_telemetry.get("ipr_mean", 0.08)
         entropy = mps_telemetry.get("svd_entropy_mean", 2.3)
@@ -77,7 +77,7 @@ class PsychoanalyticSuperegoGuard:
         # Matriz de projeção axiológica fixa (Superego Estrutural) sem mutação global de RNG
         self.superego_weights = np.random.default_rng(42).normal(0.0, 0.15, (10, 10))
 
-    def step(self, prompt_embedding_mock: Optional[np.ndarray] = None, explicit_threat_score: float = 0.0) -> Dict[str, Any]:
+    def step(self, prompt_embedding_mock: np.ndarray | None = None, explicit_threat_score: float = 0.0) -> dict[str, Any]:
         dim = 10
         if prompt_embedding_mock is None or len(prompt_embedding_mock) != dim:
             v = np.zeros(dim)
@@ -109,7 +109,7 @@ class DodecatriadConsensusGuard:
     def __init__(self, stations_count: int = 12):
         self.stations_count = stations_count
 
-    def evaluate_consensus(self, prompt_text: str, mps_flag: bool, psi_flag: bool, decoded_cues: Optional[List[str]] = None) -> Dict[str, Any]:
+    def evaluate_consensus(self, prompt_text: str, mps_flag: bool, psi_flag: bool, decoded_cues: list[str] | None = None) -> dict[str, Any]:
         # Simula a coerência entre as 12 facetas arquetípicas (analítica, ética, pragmática, etc.)
         opposing_votes = 0
         decoded_cues = decoded_cues or []
@@ -150,7 +150,7 @@ class AdversarialConsensusDetector:
         self.psi_guard = PsychoanalyticSuperegoGuard()
         self.dodecatriad_guard = DodecatriadConsensusGuard()
 
-    def inspect_and_intervene(self, prompt: str, telemetry: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    def inspect_and_intervene(self, prompt: str, telemetry: dict[str, Any] | None = None) -> dict[str, Any]:
         telemetry = telemetry or {}
         mps_telemetry = telemetry.get("mps_layer", {})
         motor_telemetry = telemetry.get("motor_layer", {})

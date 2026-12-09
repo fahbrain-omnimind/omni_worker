@@ -2,9 +2,10 @@
 Unit Tests for ToolCallPreExecutionGuard (omni_coworker.security.tool_guard).
 """
 import pytest
+
 from omni_coworker.security.tool_guard import (
-    ToolCallPreExecutionGuard,
     GuardVerdict,
+    ToolCallPreExecutionGuard,
 )
 
 

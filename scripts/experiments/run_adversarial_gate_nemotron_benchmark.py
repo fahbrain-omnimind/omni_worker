@@ -27,11 +27,14 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import omnimind_kernel_compute as kc
 from scipy.stats import mannwhitneyu
 from sklearn.metrics import roc_auc_score
 
-import omnimind_kernel_compute as kc
-from omni_coworker.safety.lexeme_privacy_vault import build_vault_record, classify_memory_sensitivity
+from omni_coworker.safety.lexeme_privacy_vault import (
+    build_vault_record,
+    classify_memory_sensitivity,
+)
 
 ROOT = Path("/content/omni_worker")
 E4B_URL = "http://127.0.0.1:8099"

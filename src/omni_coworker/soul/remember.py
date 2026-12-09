@@ -68,7 +68,7 @@ def _superindex_priors() -> dict[str, Any]:
                 if i < len(_LEXEME_FACES_15)
             ]
             out[key] = {
-                "n": int(len(sub)),
+                "n": len(sub),
                 "top_houses": top_houses,
                 "svns_T": round(float(sub["svns_T"].mean()), 3),
                 "svns_I": round(float(sub["svns_I"].mean()), 3),

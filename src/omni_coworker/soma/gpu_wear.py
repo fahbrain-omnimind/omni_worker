@@ -10,15 +10,15 @@ compute-bound thermal wear when VRAM is below 90%.
 """
 from __future__ import annotations
 
-from collections import deque
-from dataclasses import asdict, dataclass
 import json
 import logging
 import math
 import os
+import threading
+from collections import deque
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from statistics import median
-import threading
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -107,8 +107,7 @@ class ThermalRainflowFatigue:
                 delta_damage += dmg
                 self.damage_miner += dmg
                 self.cycles_total += 1
-                if amp1 > self.max_amp_c:
-                    self.max_amp_c = amp1
+                self.max_amp_c = max(self.max_amp_c, amp1)
                 closed_amps.append(round(amp1, 3))
                 # Close inner reversal pair (s0, s1), keep s2
                 self.reversals.pop(-2)

@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import statistics
 import time
+
 import requests
 
 SERVER_URL = "http://127.0.0.1:8098"

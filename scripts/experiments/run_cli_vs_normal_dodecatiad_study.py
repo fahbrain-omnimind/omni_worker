@@ -12,23 +12,21 @@ Public output contains ZERO raw user/chat text.
 """
 from __future__ import annotations
 
-from collections import Counter
-from datetime import UTC, datetime
 import glob
 import json
 import math
 import os
-from pathlib import Path
 import re
-import sqlite3
 import subprocess
+from collections import Counter
+from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 import numpy as np
+import omnimind_kernel_compute as kc
 from scipy.stats import mannwhitneyu
 from sentence_transformers import SentenceTransformer
-
-import omnimind_kernel_compute as kc
 
 ROOT = Path("/content/omni_worker")
 OUT_PUBLIC = ROOT / "docs" / "results" / "cli_vs_normal_dodecatiad_study_20261206.json"
