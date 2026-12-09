@@ -18,6 +18,7 @@
 # Requisitos (não commitados — segredo local):
 #   GITLAB_TOKEN   (Personal Access Token c/ api scope)
 #   GH_TOKEN       (opcional — só se quiser sync do GitHub)
+#   SONAR_TOKEN    (opcional — SonarCloud org token p/ vm_daily_check §6d)
 # Preferência: GitLab primeiro (variáveis masked+protected legíveis via API).
 # ============================================================================
 set -uo pipefail
