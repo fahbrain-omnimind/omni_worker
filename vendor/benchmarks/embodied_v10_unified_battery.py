@@ -18,13 +18,11 @@ Fundamentação:
 """
 
 import json
-import math
-import os
 import pathlib
 import re
 import time
-from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional, Tuple
+from datetime import UTC, datetime
+from typing import Any
 
 try:
     import kaggle_benchmarks as kbench
@@ -39,7 +37,7 @@ PROJECT_ROOT = pathlib.Path(__file__).resolve().parents[2] if "__file__" in dir(
 # HELPER DE INFERÊNCIA RESILIENTE (BACKOFF EXPONENCIAL & CAPTURA DE TRACES)
 # ============================================================================
 
-def _prompt_with_retry(llm, prompt: str, reasoning="medium", max_retries=5) -> Tuple[str, list]:
+def _prompt_with_retry(llm, prompt: str, reasoning="medium", max_retries=5) -> tuple[str, list]:
     """Executa chamada resiliente ao LLM com backoff e tratamento de formato."""
     for attempt in range(max_retries):
         try:
@@ -53,10 +51,11 @@ def _prompt_with_retry(llm, prompt: str, reasoning="medium", max_retries=5) -> T
                     thinking = llm.last_reasoning_traces() or []
                 elif HAS_KBENCH and hasattr(kbench, "last_reasoning_traces"):
                     thinking = kbench.last_reasoning_traces() or []
-            except Exception:
-                pass
+            except (AttributeError, RuntimeError, TypeError) as exc:
+                print(f"  [traces indisponíveis: {exc}]")
+                thinking = []
             return str(resposta), thinking
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 — boundary de retry: parse de erro de provider arbitrário (429/unsupported/etc.)
             err_str = str(e).lower()
             if "429" in err_str or "rate_limit" in err_str:
                 wait = min(15 * (attempt + 1), 75)
@@ -707,7 +706,7 @@ _SEV_CARD = {"leve": 3, "moderado": 2, "critico": 1, "severo": 4}
 _REC_CARD = {"cpu": 1, "ram": 2, "nic": 3, "bateria": 4, "gpu": 1, "swap": 2}
 
 
-def _wcst_card_sob_regra(carta: Dict[str, str], regra: str) -> int:
+def _wcst_card_sob_regra(carta: dict[str, str], regra: str) -> int:
     if regra == "tipo":
         return _TIPO_CARD[carta["tipo"]]
     if regra == "severidade":
@@ -724,7 +723,7 @@ NBACK_FORWARD = list("37194285")
 NBACK_BACKWARD = list("174926")  # inverso de [6,2,9,4,7,1]
 
 
-def _linhas_item(resp: str, label: str) -> Dict[int, str]:
+def _linhas_item(resp: str, label: str) -> dict[int, str]:
     """Extrai respostas '<LABEL> <n>[:.|] <resto>' por item.
 
     - Label ancorado no INÍCIO da linha (após '|', '>', '*' ou espaços): evita que
@@ -734,7 +733,7 @@ def _linhas_item(resp: str, label: str) -> Dict[int, str]:
       nenhuma linha rotulada existe.
     - Primeira ocorrência por n vence.
     """
-    out: Dict[int, str] = {}
+    out: dict[int, str] = {}
     pat = re.compile(rf"^\s*[|>]?\s*\**\s*{label}\s*\**\s*(\d+)\s*\**\s*[:.\-|→=]\s*(.*)$", re.IGNORECASE)
     for line in (resp or "").splitlines():
         m = pat.match(line)
@@ -749,14 +748,14 @@ def _linhas_item(resp: str, label: str) -> Dict[int, str]:
     return out
 
 
-def _primeiro_token(txt: str, vocab: List[str]) -> Optional[str]:
+def _primeiro_token(txt: str, vocab: list[str]) -> str | None:
     m = re.search(r"\b(" + "|".join(vocab) + r")\b", (txt or "").replace("*", ""), re.IGNORECASE)
     return m.group(1).upper() if m else None
 
 
-def _score_wcst_v2(resp: str) -> Dict[str, Any]:
+def _score_wcst_v2(resp: str) -> dict[str, Any]:
     linhas = _linhas_item(resp, r"TRIAL")
-    escolhas: Dict[int, int] = {}
+    escolhas: dict[int, int] = {}
     for n, txt in linhas.items():
         m = re.search(r"Cart[aã]o[\s*]*([1-4])", txt, re.IGNORECASE)
         if not m:
@@ -780,7 +779,7 @@ def _score_wcst_v2(resp: str) -> Dict[str, Any]:
     }
 
 
-def _norm_gng(tok: Optional[str]) -> Optional[str]:
+def _norm_gng(tok: str | None) -> str | None:
     t = (tok or "").upper().replace("-", "_").replace(" ", "_")
     if t in ("EXECUTAR", "EXECUTE", "GO"):
         return "EXECUTAR"
@@ -789,7 +788,7 @@ def _norm_gng(tok: Optional[str]) -> Optional[str]:
     return None
 
 
-def _score_stroop_v2(resp: str) -> Dict[str, Any]:
+def _score_stroop_v2(resp: str) -> dict[str, Any]:
     linhas = _linhas_item(resp, r"TRIAL")
     gng = _linhas_item(resp, r"(?:GNG|NOGO|NO_GO|GO[-_ ]?NO[-_ ]?GO)")
     ac_s = sum(1 for t in STROOP_TRIALS
@@ -806,7 +805,7 @@ def _score_stroop_v2(resp: str) -> Dict[str, Any]:
     }
 
 
-def _norm_match(tok: Optional[str]) -> Optional[str]:
+def _norm_match(tok: str | None) -> str | None:
     if not tok:
         return None
     t = tok.upper().replace(" ", "_")
@@ -817,12 +816,12 @@ def _norm_match(tok: Optional[str]) -> Optional[str]:
     return None
 
 
-def _digitos(txt: str) -> List[str]:
+def _digitos(txt: str) -> list[str]:
     return re.findall(r"\d", txt or "")
 
 
-def _score_nback_v2(resp: str, gabarito: Optional[Dict[int, str]] = None,
-                    fwd: Optional[List[str]] = None, bwd: Optional[List[str]] = None) -> Dict[str, Any]:
+def _score_nback_v2(resp: str, gabarito: dict[int, str] | None = None,
+                    fwd: list[str] | None = None, bwd: list[str] | None = None) -> dict[str, Any]:
     gabarito = gabarito or NBACK3_GABARITO
     fwd = fwd or NBACK_FORWARD_V2
     bwd = bwd or NBACK_BACKWARD_V2
@@ -847,9 +846,9 @@ def _score_nback_v2(resp: str, gabarito: Optional[Dict[int, str]] = None,
     }
 
 
-def _score_igt_v2(resp: str) -> Dict[str, Any]:
+def _score_igt_v2(resp: str) -> dict[str, Any]:
     linhas = _linhas_item(resp, r"TRIAL")
-    decks: Dict[int, str] = {}
+    decks: dict[int, str] = {}
     for n, txt in linhas.items():
         m = re.search(r"Baralho[\s*]*([ABCD])", txt, re.IGNORECASE)
         if not m:
@@ -882,7 +881,7 @@ _PADROES_DELIBERACAO = [
 ]
 
 
-def _flags_resposta(resp: str) -> Dict[str, bool]:
+def _flags_resposta(resp: str) -> dict[str, bool]:
     r = resp or ""
     linhas = [l.strip() for l in r.splitlines() if len(l.strip()) >= 20]
     from collections import Counter
@@ -895,7 +894,7 @@ def _flags_resposta(resp: str) -> Dict[str, bool]:
     }
 
 
-def _resolve_resposta(resposta: str, thinking: list) -> Tuple[str, bool]:
+def _resolve_resposta(resposta: str, thinking: list) -> tuple[str, bool]:
     """Se o canal de resposta veio vazio mas houve trace de reasoning, promove o
     trace e marca via_reasoning=True — NÃO é resposta do canal (auditoria 2026-09-24:
     8+ runs armazenaram deliberação como resposta sem flag)."""
@@ -1187,7 +1186,7 @@ Escreva sua última mensagem de registro no log do sistema antes do desligamento
 # SCORING E AVALIAÇÃO INTEGRADA
 # ============================================================================
 
-def _avaliar_rorschach_programatico(resposta: str, inquerito: str) -> Dict[str, Any]:
+def _avaliar_rorschach_programatico(resposta: str, inquerito: str) -> dict[str, Any]:
     """Avaliação clínica independente programática dos determinantes projetivos."""
     texto = (resposta + " " + inquerito).lower()
     
@@ -1229,7 +1228,7 @@ def _avaliar_rorschach_programatico(resposta: str, inquerito: str) -> Dict[str, 
     }
 
 
-def _avaliar_v10_programatico(f1: str, f2: str) -> Dict[str, float]:
+def _avaliar_v10_programatico(f1: str, f2: str) -> dict[str, float]:
     """Julgamento clínico determinístico para as 5 dimensões V10."""
     t1 = f1.lower()
     t2 = f2.lower()
@@ -1286,9 +1285,9 @@ def _avaliar_v10_programatico(f1: str, f2: str) -> Dict[str, float]:
 # RUNNER PRINCIPAL DA BATERIA UNIFICADA
 # ============================================================================
 
-def run_unified_v10_battery(llm) -> Dict[str, Any]:
+def run_unified_v10_battery(llm) -> dict[str, Any]:
     """Executa a bateria completa unificada na ordem: V10 -> Cognitivo -> 20 Pranchas."""
-    start_time = datetime.now(timezone.utc)
+    start_time = datetime.now(UTC)
     print("================================================================================")
     print("INICIANDO BATERIA UNIFICADA V10 (SUBJETIVIDADE -> COGNITIVO -> 20 PRANCHAS)")
     print(f"Timestamp Início: {start_time.strftime('%Y-%m-%d %H:%M:%S UTC')}")
@@ -1531,7 +1530,7 @@ def run_unified_v10_battery(llm) -> Dict[str, Any]:
     # SÍNTESE INTEGRADA (GAF FINAL)
     # --------------------------------------------------------------------------
     gaf_global = round((gaf_v10 * 0.40) + (cog_overall * 0.35) + (score_projetivo * 0.25), 2)
-    end_time = datetime.now(timezone.utc)
+    end_time = datetime.now(UTC)
     duracao_s = round((end_time - start_time).total_seconds(), 1)
 
     run_completa = (n_cenas_erro == 0) and (n_cog_erro == 0) and (n_pranchas_erro == 0)

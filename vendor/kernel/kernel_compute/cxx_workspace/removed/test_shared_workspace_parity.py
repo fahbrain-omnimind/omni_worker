@@ -1,6 +1,6 @@
-import time
 import numpy as np
 import omnimind_workspace_cxx
+
 
 def test_workspace_initialization():
     config = omnimind_workspace_cxx.WorkspaceConfig()

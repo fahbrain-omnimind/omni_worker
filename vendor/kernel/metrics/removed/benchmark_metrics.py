@@ -1,8 +1,7 @@
-import sys
 import os
-import time
 import random
-import numpy as np
+import sys
+import time
 
 # Adicionar caminhos para os módulos
 sys.path.append(os.getcwd())

@@ -19,9 +19,9 @@ License: CC-BY-NC-ND-4.0 (OmniMind Sovereign Federation)
 
 from __future__ import annotations
 
-import math
 import logging
-from typing import List, Tuple, Optional, Dict, Any
+import math
+from typing import Any
 
 import numpy as np
 
@@ -39,10 +39,16 @@ _RustHopfMonitor = None
 
 try:
     from omnimind_sovereign_kuramoto import (
-        SovereignKuramotoSolver as _RustSolver,
-        PsychoanalyticLIF as _RustLIF,
-        PsychoanalyticLIFBatch as _RustLIFBatch,
         HopfBifurcationMonitor as _RustHopfMonitor,
+    )
+    from omnimind_sovereign_kuramoto import (
+        PsychoanalyticLIF as _RustLIF,
+    )
+    from omnimind_sovereign_kuramoto import (
+        PsychoanalyticLIFBatch as _RustLIFBatch,
+    )
+    from omnimind_sovereign_kuramoto import (
+        SovereignKuramotoSolver as _RustSolver,
     )
     _RUST_AVAILABLE = True
     logger.info("omnimind_sovereign_kuramoto: Rust acceleration ACTIVE")
@@ -67,9 +73,9 @@ class _PySovereignKuramoto:
 
     def __init__(
         self,
-        omega: List[float],
-        coupling_flat: List[float],
-        initial_phases: List[float],
+        omega: list[float],
+        coupling_flat: list[float],
+        initial_phases: list[float],
         noise_amp: float = 0.0,
     ):
         self.n = len(omega)
@@ -83,18 +89,18 @@ class _PySovereignKuramoto:
         self.k_hyper = 0.0
         self._geo_matrix = None
         self._psi_matrix = None
-        self._hyperedges: List[Tuple[int, int, int]] = []
-        self._hyper_weights: List[float] = []
+        self._hyperedges: list[tuple[int, int, int]] = []
+        self._hyper_weights: list[float] = []
 
-    def set_geometry(self, w_flat: List[float], sigma_g: float):
+    def set_geometry(self, w_flat: list[float], sigma_g: float):
         self._geo_matrix = np.array(w_flat, dtype=np.float64).reshape(self.n, self.n)
         self.sigma_geo = sigma_g
 
-    def set_psychoanalytic(self, psi_flat: List[float], sigma_psi: float):
+    def set_psychoanalytic(self, psi_flat: list[float], sigma_psi: float):
         self._psi_matrix = np.array(psi_flat, dtype=np.float64).reshape(self.n, self.n)
         self.sigma_psi = sigma_psi
 
-    def set_hypergraph(self, edges: List[Tuple[int, int, int]], weights: List[float], k_hyper: float):
+    def set_hypergraph(self, edges: list[tuple[int, int, int]], weights: list[float], k_hyper: float):
         self._hyperedges = edges
         self._hyper_weights = weights
         self.k_hyper = k_hyper
@@ -146,7 +152,7 @@ class _PySovereignKuramoto:
 
         return self.order_parameter_pair()
 
-    def run(self, n_steps: int, dt: float, seed: int = 0) -> List[float]:
+    def run(self, n_steps: int, dt: float, seed: int = 0) -> list[float]:
         results = []
         for i in range(n_steps):
             s = seed + i if seed != 0 else 0
@@ -176,13 +182,13 @@ class _PySovereignKuramoto:
             return 0.0
         return math.sqrt(sum_cos**2 + sum_sin**2) / total_w
 
-    def get_phases(self) -> List[float]:
+    def get_phases(self) -> list[float]:
         return self.phases.tolist()
 
-    def set_phases(self, phases: List[float]):
+    def set_phases(self, phases: list[float]):
         self.phases = np.array(phases, dtype=np.float64)
 
-    def set_coupling(self, coupling_flat: List[float]):
+    def set_coupling(self, coupling_flat: list[float]):
         self.coupling = np.array(coupling_flat, dtype=np.float64).reshape(self.n, self.n)
 
     def __repr__(self):
@@ -268,17 +274,17 @@ class _PyPsychoanalyticLIFBatch:
     ):
         self.neurons = [_PyPsychoanalyticLIF(v_rest, v_reset, v_threshold, refractory, leak) for _ in range(n)]
 
-    def set_neutrosophic_batch(self, triples: List[Tuple[float, float, float]]):
+    def set_neutrosophic_batch(self, triples: list[tuple[float, float, float]]):
         for neuron, (t, i, f) in zip(self.neurons, triples):
             neuron.set_neutrosophic(t, i, f)
 
-    def step_batch(self, inputs: List[float]) -> List[float]:
+    def step_batch(self, inputs: list[float]) -> list[float]:
         return [neuron.step(inp) for neuron, inp in zip(self.neurons, inputs)]
 
-    def get_potentials(self) -> List[float]:
+    def get_potentials(self) -> list[float]:
         return [n.v for n in self.neurons]
 
-    def get_thresholds(self) -> List[float]:
+    def get_thresholds(self) -> list[float]:
         return [n.dynamic_threshold() for n in self.neurons]
 
     def reset_all(self):
@@ -306,10 +312,10 @@ class _PyHopfBifurcationMonitor:
         self.chaos_threshold = 0.15
         self.last_spectral_radius = 0.0
         self.last_regime = "unknown"
-        self.spectral_radius_history: List[float] = []
-        self.regime_history: List[str] = []
+        self.spectral_radius_history: list[float] = []
+        self.regime_history: list[str] = []
 
-    def _spectral_radius(self, w_flat: List[float], state: List[float]) -> float:
+    def _spectral_radius(self, w_flat: list[float], state: list[float]) -> float:
         w = np.array(w_flat, dtype=np.float64).reshape(self.n, self.n)
         s = np.array(state, dtype=np.float64)
         # Jacobian: J = diag(1 - x*²) @ W
@@ -350,7 +356,7 @@ class _PyHopfBifurcationMonitor:
             "unknown": "unresolved",
         }.get(regime, "unresolved")
 
-    def update(self, w_flat: List[float], state: List[float]) -> Tuple[str, float]:
+    def update(self, w_flat: list[float], state: list[float]) -> tuple[str, float]:
         sr = self._spectral_radius(w_flat, state)
         regime = self._classify(sr)
         self.last_spectral_radius = sr
@@ -362,7 +368,7 @@ class _PyHopfBifurcationMonitor:
             self.regime_history.pop(0)
         return regime, sr
 
-    def spectral_radius(self, w_flat: List[float], state: List[float]) -> float:
+    def spectral_radius(self, w_flat: list[float], state: list[float]) -> float:
         return self._spectral_radius(w_flat, state)
 
     def classify_regime(self, sr: float) -> str:
@@ -383,7 +389,7 @@ class _PyHopfBifurcationMonitor:
             return -1
         return 0
 
-    def summary(self) -> Dict[str, Any]:
+    def summary(self) -> dict[str, Any]:
         return {
             "spectral_radius": self.last_spectral_radius,
             "regime": self.last_regime,
@@ -400,9 +406,9 @@ class _PyHopfBifurcationMonitor:
 
 
 def SovereignKuramotoSolver(
-    omega: List[float],
-    coupling_flat: List[float],
-    initial_phases: List[float],
+    omega: list[float],
+    coupling_flat: list[float],
+    initial_phases: list[float],
     noise_amp: float = 0.0,
 ):
     """
@@ -471,10 +477,10 @@ def HopfBifurcationMonitor(n: int):
 
 
 __all__ = [
-    "SovereignKuramotoSolver",
+    "HopfBifurcationMonitor",
     "PsychoanalyticLIF",
     "PsychoanalyticLIFBatch",
-    "HopfBifurcationMonitor",
+    "SovereignKuramotoSolver",
     "is_rust_available",
 ]
 

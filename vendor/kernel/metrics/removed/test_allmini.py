@@ -1,8 +1,9 @@
-import pytest
-import sys
 import os
+import sys
 import time
+
 import numpy as np
+import pytest
 
 # Adicionar caminhos para os módulos
 sys.path.append(os.getcwd())

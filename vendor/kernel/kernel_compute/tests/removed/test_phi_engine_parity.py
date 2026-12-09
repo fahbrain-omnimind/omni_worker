@@ -1,5 +1,5 @@
-import math
-import numpy as np
+import sys
+
 
 def python_phi_reference(
     total_processes: int,
@@ -44,7 +44,7 @@ if __name__ == "__main__":
         from omnimind_kernel_compute import phi_engine
     except ImportError:
         print("omnimind_kernel_compute not compiled yet.")
-        exit(1)
+        sys.exit(1)
         
     # Setup test vectors
     p_total = 250
@@ -65,4 +65,4 @@ if __name__ == "__main__":
         print("✅ Parity Test PASSED")
     else:
         print("❌ Parity Test FAILED")
-        exit(1)
+        sys.exit(1)

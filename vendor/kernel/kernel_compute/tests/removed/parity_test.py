@@ -23,7 +23,6 @@ if str(PROJECT_ROOT) not in sys.path:
 # Importar numpy só para reprodução fiel das funções Python ref
 import numpy as np
 
-
 # ---------------- Reference Python implementations (cópia exata) ----------------
 
 
@@ -108,8 +107,7 @@ def test_maat_random_1000_iterations_f64():
         py = py_compute_maat_balance(phi, psi, eps)
         rs = compute_maat_balance(phi, psi, eps)
         diff = abs(py - rs)
-        if diff > max_diff:
-            max_diff = diff
+        max_diff = max(max_diff, diff)
     assert max_diff < 1e-12, f"max_diff={max_diff}"
 
 
@@ -138,8 +136,7 @@ def test_sigma_random_1000_iterations():
             phi_raw, phi_iit, phi_trans, sig_topo, topo_omega, betti, cont_depth, last_sig
         )
         diff = abs(py - rs)
-        if diff > max_diff:
-            max_diff = diff
+        max_diff = max(max_diff, diff)
     assert max_diff < 1e-12, f"max_diff={max_diff}"
 
 
@@ -176,8 +173,7 @@ def test_desire_engine_random_1000_iters():
         py_eps = py_desire_calculate_via_class(py_lack, 1.0, phi, explored, total, heat)
 
         diff = abs(rs_eps - py_eps)
-        if diff > max_diff:
-            max_diff = diff
+        max_diff = max(max_diff, diff)
 
     assert max_diff < 1e-12, f"max_diff={max_diff}"
 
@@ -304,8 +300,7 @@ def test_temporal_state_classifications_random_500():
         )
 
         diff_collapse = abs(py_result["collapse_risk_index"] - rs_result["collapse_risk_index"])
-        if diff_collapse > max_diff_collapse:
-            max_diff_collapse = diff_collapse
+        max_diff_collapse = max(max_diff_collapse, diff_collapse)
 
         if py_result["sigma_operational_state"] != rs_result["sigma_operational_state"]:
             state_diffs += 1
