@@ -179,7 +179,7 @@ archive_once() {
     mkdir -p "$target_dir" 2>/dev/null || {
       echo "[archive] destino indisponível ($target_dir) — skip"; return 1; }
     echo "[archive] Drive não montado — fallback para diretório local: $target_dir"
-  elif [ ! -d "$target_dir" ] && ! mkdir -p "$target_dir" 2>/dev/null; then
+  elif [[ ! -d "$target_dir" ]] && ! mkdir -p "$target_dir" 2>/dev/null; then
     target_dir="$REPO/data/backups"
     mkdir -p "$target_dir" 2>/dev/null || {
       echo "[archive] destino indisponível ($target_dir) — skip"; return 1; }
@@ -195,10 +195,10 @@ archive_once() {
   # MAS os datasets científicos grandes são excluídos: são re-baixáveis do
   # HuggingFace e inflariam cada ciclo horário (decisão 2026-12-02).
   local members=(data logs omni_code_index runtime_config staging)
-  [ -d "$REPO/state" ] && members+=(state)
+  [[ -d "$REPO/state" ]] && members+=(state)
   local db
   for db in "$REPO"/scripts/*/*.sqlite "$REPO"/scripts/*/*.db; do
-    [ -e "$db" ] && members+=("${db#"$REPO"/}")
+    [[ -e "$db" ]] && members+=("${db#"$REPO"/}")
   done
   tar -czf "$target_dir/.$name.tmp" \
     --exclude='*.env' --exclude='*token*' --exclude='*secret*' \
@@ -221,7 +221,7 @@ archive_once() {
     --ignore-failed-read \
     "${members[@]}" \
     2>/dev/null
-  if [ -s "$target_dir/.$name.tmp" ]; then
+  if [[ -s "$target_dir/.$name.tmp" ]]; then
     local base="${name%.tar.gz}"
     mv "$target_dir/.$name.tmp" "$target_dir/$name"
     if ! write_provenance "$target_dir/$name" "$ts" "$target_dir"; then

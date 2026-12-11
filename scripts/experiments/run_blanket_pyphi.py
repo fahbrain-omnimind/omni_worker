@@ -175,9 +175,9 @@ def main() -> int:
               f"E[Φ(M,R)]={e_phi_mr:.4f} "
               f"unreach={len(meta['unreachable'])}/{2**n} ({lat:.0f}s)")
     con.close()
-    e85 = next(r["e_phi_mr"] for r in results if r["alpha"] == 0.85)
-    e05 = next(r["e_phi_mr"] for r in results if r["alpha"] == 0.05)
-    e35 = next(r["e_phi_mr"] for r in results if r["alpha"] == 0.35)
+    e85 = next(r["e_phi_mr"] for r in results if r["alpha"] == 0.85)  # NOSONAR - exact literal alpha key
+    e05 = next(r["e_phi_mr"] for r in results if r["alpha"] == 0.05)  # NOSONAR - exact literal alpha key
+    e35 = next(r["e_phi_mr"] for r in results if r["alpha"] == 0.35)  # NOSONAR - exact literal alpha key
     print(f"\nledger: {DB}")
     print(f"E[Φ(M,R)]: α0.05={e05:.4f} α0.35={e35:.4f} α0.85={e85:.4f}")
     print("disintegration signature Φ(0.85)≈0:", e85 < 0.001)

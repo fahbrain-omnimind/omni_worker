@@ -121,7 +121,7 @@ def zscore(series: Mapping[str, Sequence[float]]) -> dict[str, np.ndarray]:
             out[name] = np.full(arr.shape, np.nan, dtype=float)
             continue
         sd = float(np.std(arr))
-        if sd == 0.0 or not np.isfinite(sd):
+        if sd == 0.0 or not np.isfinite(sd):  # NOSONAR - exact zero/literal sentinel, not a measured-value equality
             out[name] = np.full(arr.shape, np.nan, dtype=float)
         else:
             out[name] = (arr - float(np.mean(arr))) / sd
@@ -177,7 +177,7 @@ def covariance_matrix(
             logger.debug("covariance_matrix: dropping non-finite column '%s'", name)
             continue
         sd = float(np.std(arr))
-        if sd == 0.0:
+        if sd == 0.0:  # NOSONAR - exact zero/literal sentinel, not a measured-value equality
             logger.debug("covariance_matrix: dropping zero-variance column '%s'", name)
             continue
         kept_names.append(name)

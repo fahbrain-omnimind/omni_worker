@@ -16,11 +16,32 @@ __all__ = ["ERIKA_HOST", "ERIKA_PORT", "create_brain_router", "get_brain_client"
 
 ERIKA_HOST = os.getenv("ERIKA_HOST", "127.0.0.1")
 ERIKA_PORT = int(os.getenv("ERIKA_PORT", "8098"))
-ERIKA_BASE_URL = f"http://{ERIKA_HOST}:{ERIKA_PORT}"
 EXECUTOR_PORT = int(os.getenv("ERIKA_EXECUTOR_PORT", "8099"))
-EXECUTOR_BASE_URL = f"http://{ERIKA_HOST}:{EXECUTOR_PORT}"
 JUDGE_PORT = int(os.getenv("ERIKA_JUDGE_PORT", "8100"))
-JUDGE_BASE_URL = f"http://{ERIKA_HOST}:{JUDGE_PORT}"
+
+
+def _base_url(port: int, host: str | None = None, scheme: str | None = None) -> str:
+    """Base URL for a brain role.
+
+    Loopback stays plain HTTP for the local lab daemons; non-loopback hosts
+    default to HTTPS (override with ERIKA_SCHEME=http for a deliberate local
+    proxy).  This avoids cleartext HTTP for remote/upstream hosts (S5332).
+    """
+    host = host or ERIKA_HOST
+    if scheme is None:
+        scheme = os.getenv("ERIKA_SCHEME")
+        if scheme is None:
+            scheme = "https" if host not in {"127.0.0.1", "localhost", "::1"} else "http"
+    return f"{scheme}://{host}:{port}"
+
+
+ERIKA_BASE_URL = _base_url(ERIKA_PORT)
+EXECUTOR_BASE_URL = _base_url(EXECUTOR_PORT)
+JUDGE_BASE_URL = _base_url(JUDGE_PORT)
+
+# Allowlist for HTTP-supplied roles: prevents log injection / unexpected
+# upstream routing from values such as "analyst\nINFO fake" (S5145).
+_ALLOWED_ROLES = frozenset({"analyst", "executor", "basal_executor", "judge", "basal_assistant"})
 
 
 def _base_for_role(role: str) -> str:
@@ -118,6 +139,8 @@ def create_brain_router():
         
         @router.post("/chat")
         async def _chat_impl(payload: dict, role: str = "analyst"):
+            if role not in _ALLOWED_ROLES:
+                raise HTTPException(status_code=400, detail=f"invalid role: {role!r}")
             try:
                 payload = dict(payload or {})
                 # Gates are server-side (env), never client-disableable.

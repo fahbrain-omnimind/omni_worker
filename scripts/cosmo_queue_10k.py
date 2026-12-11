@@ -28,6 +28,7 @@ from omni_coworker.cosmophysics.benchmark import (
     score_response,
 )
 from omni_coworker.cosmophysics.observer import CosmoObserver
+from omni_coworker.security.paths import safe_http_url
 from omni_coworker.security.validators import (
     resolve_image_path,
     validate_batch_id,
@@ -230,6 +231,7 @@ def prepare_batch_manifest(batch_id: int) -> Path:
 
 def _fetch_erika_reflexive_context(api_url: str, timeout: float = 3.0) -> tuple[str | None, dict[str, Any]]:
     """Fetch volatile <omni_state> digest and somatic quadruple from the live worker API (:8081)."""
+    api_url = safe_http_url(api_url)
     base = api_url.rstrip("/")
     digest: str | None = None
     soma_snap: dict[str, Any] = {}
@@ -278,6 +280,7 @@ def _set_superindex_steer(
     timeout: float = 3.0,
 ) -> bool:
     """Toggle real (or sham) D15 superindex steering on erika_gguf_server."""
+    endpoint = safe_http_url(endpoint)
     base = endpoint.split("/v1/")[0].rstrip("/")
     try:
         if active and faces_15d and len(faces_15d) == 15:
@@ -304,6 +307,7 @@ def _set_superindex_steer(
 
 def _fetch_superindex_faces_15d(api_url: str, timeout: float = 3.0) -> list[float] | None:
     """Fetch combined astro+acoustic D15 centroid from /soul/remember (JSON)."""
+    api_url = safe_http_url(api_url)
     base = api_url.rstrip("/")
     try:
         with urllib.request.urlopen(f"{base}/soul/remember?format=json", timeout=timeout) as resp:
@@ -338,6 +342,9 @@ def run_batch(
     steer_sham: str = "none",
 ) -> dict[str, Any]:
     """Run a batch with checkpointing, frozen rubric hash, cb_eval MPS capture, and optional Erika reflexive intervention."""
+    endpoint = safe_http_url(endpoint)
+    api_url = safe_http_url(api_url)
+    analyst_endpoint = safe_http_url(analyst_endpoint)
     batch_id = _validate_batch_id(batch_id)
     erika_mode = _validate_erika_mode(erika_mode)
     out_dir = _validate_out_dir(out_dir)
@@ -706,21 +713,25 @@ def main() -> int:
                 print("No pending batches remaining.")
                 return 0
             bid = pending[0]
-        summary = run_batch(
-            bid,
-            endpoint=args.endpoint,
-            model=args.model,
-            erika_mode=args.erika_mode,
-            toggle_interval=args.toggle_interval,
-            api_url=args.api_url,
-            analyst_endpoint=args.analyst_endpoint,
-            analyst_model=args.analyst_model,
-            out_dir=args.out_dir,
-            limit=args.limit,
-            steer_superindex=args.steer_superindex,
-            steer_alpha=args.steer_alpha,
-            steer_sham=args.steer_sham,
-        )
+        try:
+            summary = run_batch(
+                bid,
+                endpoint=args.endpoint,
+                model=args.model,
+                erika_mode=args.erika_mode,
+                toggle_interval=args.toggle_interval,
+                api_url=args.api_url,
+                analyst_endpoint=args.analyst_endpoint,
+                analyst_model=args.analyst_model,
+                out_dir=args.out_dir,
+                limit=args.limit,
+                steer_superindex=args.steer_superindex,
+                steer_alpha=args.steer_alpha,
+                steer_sham=args.steer_sham,
+            )
+        except ValueError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
         print(json.dumps({
             "batch_id": bid,
             "erika_mode": summary["erika_mode"],

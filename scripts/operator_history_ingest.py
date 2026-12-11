@@ -35,6 +35,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "src"))
 
+from omni_coworker.security.paths import confine_path, open_readonly_sqlite
 from omni_coworker.soul.dodeca import compute_dodeca
 
 logger = logging.getLogger(__name__)
@@ -52,6 +53,9 @@ def _data_dir() -> Path:
     return Path(base) if base else REPO_ROOT / "data"
 
 
+DATA_DIR = _data_dir()
+
+
 def _iso(value: float | str | None) -> str | None:
     if value is None:
         return None
@@ -64,7 +68,7 @@ def _iso(value: float | str | None) -> str | None:
 
 
 def _ro(path: Path) -> sqlite3.Connection:
-    return sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+    return open_readonly_sqlite(path)
 
 
 def _kilo_sessions(db: Path) -> list[dict[str, Any]]:
@@ -357,16 +361,30 @@ def main() -> int:
     ap.add_argument("--kilo-db", default=str(KILO_DB))
     ap.add_argument("--devin-dir", default=str(DEVIN_DIR))
     ap.add_argument("--workspace-db",
-                    default=str(_data_dir() / "shared_workspace.sqlite"))
+                    default=str(DATA_DIR / "shared_workspace.sqlite"))
     ap.add_argument("--out", default=str(
-        _data_dir() / "operator_history" / "sessions.json"))
+        DATA_DIR / "operator_history" / "sessions.json"))
     args = ap.parse_args()
 
-    sessions = _kilo_sessions(Path(args.kilo_db))
+    try:
+        kilo_db = confine_path(Path(args.kilo_db), default=str(KILO_DB))
+        workspace_db = confine_path(
+            Path(args.workspace_db),
+            default=str(DATA_DIR / "shared_workspace.sqlite"),
+        )
+        out = confine_path(
+            Path(args.out),
+            default=str(DATA_DIR / "operator_history" / "sessions.json"),
+        )
+    except ValueError as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        return 2
+
+    sessions = _kilo_sessions(kilo_db)
     sessions += _devin_sessions(Path(args.devin_dir))
     sessions += _agy_sessions()
 
-    ws_path = Path(args.workspace_db)
+    ws_path = workspace_db
     con = _ro(ws_path) if ws_path.is_file() else None
     try:
         for rec in sessions:
@@ -398,7 +416,6 @@ def main() -> int:
              "logs em /tmp são artefatos residuais, não sessões."),
         ],
     }
-    out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
                    encoding="utf-8")

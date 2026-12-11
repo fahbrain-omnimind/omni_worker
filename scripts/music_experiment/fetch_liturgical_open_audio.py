@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import logging
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -15,6 +16,12 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DEFAULT_MANIFEST = HERE / "liturgical_open_audio_manifest.json"
 DEFAULT_OUT = HERE.parents[1] / "data" / "music_liturgical_open"
+REPO_ROOT = HERE.parents[1]
+if str(REPO_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "src"))
+
+from omni_coworker.security.paths import confine_path
+
 USER_AGENT = "OmniMind-AudioCatalog/1.0 (https://github.com/fahbrain-omnimind/omni_worker; research)"
 
 logger = logging.getLogger(__name__)
@@ -55,7 +62,14 @@ def main() -> int:
     parser.add_argument("--delay", type=float, default=3.0, help="Polite delay between requests (seconds)")
     args = parser.parse_args()
 
-    data = json.loads(args.manifest.read_text(encoding="utf-8"))
+    try:
+        manifest = confine_path(args.manifest, default=DEFAULT_MANIFEST)
+        out_dir = confine_path(args.out_dir, default=DEFAULT_OUT)
+    except ValueError as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        return 2
+
+    data = json.loads(manifest.read_text(encoding="utf-8"))
     records = data.get("records", [])
     max_bytes = int(args.max_mb * 1024 * 1024) if args.max_mb > 0 else 0
 
@@ -68,14 +82,14 @@ def main() -> int:
             skipped_size += 1
             print(f"[SKIP >{args.max_mb}MB] {r['filename']} ({size / (1024*1024):.1f} MB)")
             continue
-        dest = args.out_dir / r["matrix"] / r["submatrix"] / r["filename"]
+        dest = out_dir / r["matrix"] / r["submatrix"] / r["filename"]
         if dest.is_file() and dest.stat().st_size == size:
             skipped_exists += 1
             continue
         try:
             n, sha = download_file(r["url"], dest)
             downloaded += 1
-            print(f"[OK] {dest.relative_to(args.out_dir)} ({n} B, sha256={sha[:12]})")
+            print(f"[OK] {dest.relative_to(out_dir)} ({n} B, sha256={sha[:12]})")
             time.sleep(args.delay)
         except (urllib.error.URLError, OSError) as e:
             failed += 1

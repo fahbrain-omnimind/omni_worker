@@ -126,8 +126,14 @@ class PermissionMatrix:
 
 
 def get_matrix():
-    """Return a permission matrix instance."""
-    if PermissionMatrix is None:
+    """Return a permission matrix instance.
+
+    The ``None`` guard is intentional: tests monkeypatch ``PermissionMatrix``
+    to simulate an unavailable optional adapter (see
+    tests/test_audit_fix_hermes_regression.py), so the branch is not dead code
+    even though the class is normally defined at module import time.
+    """
+    if PermissionMatrix is None:  # NOSONAR - guarded for monkeypatched/optional adapter (test contract)
         return None
     return PermissionMatrix()
 

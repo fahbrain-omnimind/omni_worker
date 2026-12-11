@@ -22,6 +22,7 @@ from omni_coworker.agents.free_router import (
     delegate,
     list_free_models,
 )
+from omni_coworker.security.paths import confine_path
 
 SERVER_INFO = {"name": "omni-free-router", "version": "0.1.0"}
 PROTOCOL = "2025-06-18"
@@ -159,7 +160,12 @@ def main() -> int:
                          ensure_ascii=False))
         return 0
     if args.ask_file:
-        args.ask = Path(args.ask_file).read_text(encoding="utf-8")
+        try:
+            ask_file = confine_path(args.ask_file)
+        except ValueError as exc:
+            print(f"Erro: {exc}", file=sys.stderr)
+            return 2
+        args.ask = ask_file.read_text(encoding="utf-8")
     if args.ask:
         try:
             res = delegate(args.ask, task=args.task, provider=args.provider,

@@ -15,10 +15,13 @@ import argparse
 import json
 import logging
 import os
+import re
 import sqlite3
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
+
+from omni_coworker.security.paths import open_readonly_sqlite
 
 logger = logging.getLogger(__name__)
 
@@ -132,17 +135,30 @@ class HypergraphIndex:
                     hits.append({"route": r, "module": h["module"], "subpackage": h.get("subpackage")})
         return hits
 
+    _SAFE_TABLE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
+
     def table(self, name: str) -> dict[str, Any]:
         owners = [h["module"] for h in self.by_table.get(name, [])]
         db_rel = _TABLE_DB_MAP.get(name)
         db_path = (self.state_dir / db_rel) if db_rel else None
         rows: int | None = None
         exists = bool(db_path and db_path.is_file())
-        if exists and db_path is not None:
+        # Allowlist: only tables present in the hypergraph index may be queried.
+        # Table names cannot be bound as SQL parameters, so index membership +
+        # an identifier regex are the sanitizer (S8702 SQL injection via
+        # LLM-supplied table names).
+        if (
+            exists
+            and db_path is not None
+            and name in self.by_table
+            and self._SAFE_TABLE.fullmatch(name)
+        ):
             try:
-                con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
-                rows = int(con.execute(f'SELECT COUNT(*) FROM "{name}"').fetchone()[0])
-                con.close()
+                con = open_readonly_sqlite(db_path)
+                try:
+                    rows = int(con.execute(f'SELECT COUNT(*) FROM "{name}"').fetchone()[0])
+                finally:
+                    con.close()
             except Exception:  # noqa: BLE001
                 rows = None
         return {

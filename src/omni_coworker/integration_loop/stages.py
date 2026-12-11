@@ -257,7 +257,7 @@ def sovereign_logic(
         gate = "open"
         final_pred_err = pe_0
         reduction_ratio = None
-    elif pe_0 == 0.0:
+    elif pe_0 == 0.0:  # NOSONAR - exact zero/literal sentinel, not a measured-value equality
         gate = "pass"
         final_pred_err = 0.0
         reduction_ratio = 1.0

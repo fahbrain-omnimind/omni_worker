@@ -76,7 +76,7 @@ def _extract_files(text: str) -> dict[str, str]:
         files["todo_api.py"] = text
     # strip markdown fences if the model added them
     for k, v in files.items():
-        files[k] = re.sub(r"^```\w*\n?|```\s*$", "", v.strip()) + "\n"
+        files[k] = re.sub(r"(^```\w*\n?)|(```\s*$)", "", v.strip()) + "\n"
     return files
 
 

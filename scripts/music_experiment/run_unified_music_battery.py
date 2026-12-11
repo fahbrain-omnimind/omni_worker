@@ -16,11 +16,14 @@ import logging
 import os
 import re
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
+
+from omni_coworker.security.paths import confine_path, safe_http_url
 
 ROOT = Path(__file__).resolve().parents[2]
 CORPUS = ROOT / "data" / "music_corpus"
@@ -37,6 +40,7 @@ if not CANONICAL.exists():
         "ou mantenha vendor/benchmarks/embodied_v10_unified_battery.py. "
         "O repo privado do i5 nao e referenciado publicamente."
     )
+
 
 logger = logging.getLogger(__name__)
 
@@ -55,6 +59,7 @@ KNOWN_AUTHORS = [
 
 
 def _http_json(url: str, payload: dict[str, Any] | None = None, timeout: int = 240) -> dict[str, Any]:
+    url = safe_http_url(url)
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     req = urllib.request.Request(
         url,
@@ -192,7 +197,19 @@ def main() -> int:
     ap.add_argument("--timeout", type=int, default=600)
     args = ap.parse_args()
 
-    out_dir = Path(args.out_dir)
+    try:
+        safe_http_url(args.url)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        raise SystemExit(2)
+
+    try:
+        out_dir = confine_path(
+            args.out_dir, default="/content/private_music_study/unified_battery_results"
+        )
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        raise SystemExit(2)
     out_dir.mkdir(parents=True, exist_ok=True)
     ckpt_path = out_dir / "unified_trials.jsonl"
 

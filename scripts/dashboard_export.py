@@ -18,9 +18,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "src"
+
+DEFAULT_OUTPUT = ROOT / "docs" / "data" / "dashboard" / "latest.json"
+DEFAULT_MIRROR = ROOT / "data" / "dashboard" / "latest.json"
 for _p in (str(SRC), str(ROOT)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
+
+from omni_coworker.security.paths import confine_path
 
 logger = logging.getLogger(__name__)
 
@@ -78,9 +83,14 @@ def _tcp_open(port: int, host: str = "127.0.0.1", timeout: float = 1.5) -> bool:
         return False
 
 
+def _scheme_for(host: str) -> str:
+    """HTTP for loopback lab daemons, HTTPS for remote hosts (S5332)."""
+    return "https" if host not in {"127.0.0.1", "localhost", "::1"} else "http"
+
+
 def _http_ok(port: int, path: str, host: str = "127.0.0.1", timeout: float = 2.5) -> bool:
     try:
-        with urllib.request.urlopen(f"http://{host}:{port}{path}", timeout=timeout) as r:
+        with urllib.request.urlopen(f"{_scheme_for(host)}://{host}:{port}{path}", timeout=timeout) as r:
             return 200 <= r.status < 400
     except (urllib.error.URLError, OSError) as exc:
         logger.debug("HTTP check failed for %s:%d%s: %s", host, port, path, exc)
@@ -90,7 +100,7 @@ def _http_ok(port: int, path: str, host: str = "127.0.0.1", timeout: float = 2.5
 def _health_model(port: int, host: str = "127.0.0.1", timeout: float = 2.5) -> str | None:
     """Real model id reported by a brain's /health endpoint."""
     try:
-        with urllib.request.urlopen(f"http://{host}:{port}/health", timeout=timeout) as r:
+        with urllib.request.urlopen(f"{_scheme_for(host)}://{host}:{port}/health", timeout=timeout) as r:
             data = json.loads(r.read().decode("utf-8", "replace"))
         return data.get("model") if isinstance(data, dict) else None
     except (urllib.error.URLError, json.JSONDecodeError, OSError) as exc:
@@ -601,7 +611,7 @@ def export(root: Path = ROOT) -> dict:
     if not phi_meta_now:
         phi_meta_now = _latest_nonzero(history["phi_meta"], 0.0)
     s_meta_now = meta_block.get("s_meta")
-    if s_meta_now is None or float(s_meta_now) == 0.0:
+    if s_meta_now is None or float(s_meta_now) == 0.0:  # NOSONAR - exact zero sentinel, not a measured-value equality
         s_meta_now = _latest_nonzero(history["s_meta"], 0.0)
     att_score_now = _unwrap_model_dict(att_block, "attractor_score")
     if not att_score_now:
@@ -857,27 +867,32 @@ def export(root: Path = ROOT) -> dict:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument(
-        "--output", default=str(ROOT / "docs" / "data" / "dashboard" / "latest.json"),
+        "--output", default=DEFAULT_OUTPUT,
         help="primary output (committed, served by Pages)",
     )
     ap.add_argument(
-        "--mirror", default=str(ROOT / "data" / "dashboard" / "latest.json"),
+        "--mirror", default=DEFAULT_MIRROR,
         help="local mirror (gitignored runtime copy)",
     )
     ap.add_argument("--no-mirror", action="store_true")
     args = ap.parse_args()
+    try:
+        out = confine_path(Path(args.output), default=DEFAULT_OUTPUT)
+        mir = None if (args.no_mirror or not args.mirror) else confine_path(
+            Path(args.mirror), default=DEFAULT_MIRROR
+        )
+    except ValueError as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        sys.exit(2)
     result = export(ROOT)
     payload = json.dumps(result, indent=2, default=str)
-    out = Path(args.output)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(payload)
     print(f"wrote {out}")
-    if not args.no_mirror and args.mirror:
-        mir = Path(args.mirror)
-        if mir.resolve() != out.resolve():
-            mir.parent.mkdir(parents=True, exist_ok=True)
-            mir.write_text(payload)
-            print(f"mirrored {mir}")
+    if mir is not None and mir.resolve() != out.resolve():
+        mir.parent.mkdir(parents=True, exist_ok=True)
+        mir.write_text(payload)
+        print(f"mirrored {mir}")
 
 
 if __name__ == "__main__":

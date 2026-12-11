@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Omni-Gemma Lab-Agent Coworker — for Google Competitions (Machine Public Soul & Supervisory Dashboard)</title>
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" crossorigin="anonymous"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
@@ -829,14 +829,16 @@
                                 <input type="checkbox" id="chkMemRecall" checked class="rounded bg-slate-900 border-slate-700 text-indigo-600">
                                 <span>memory_recall=true (MemTrias)</span>
                             </label>
-                            <select id="selectBrainRole" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs font-mono text-indigo-300">
+                            <label for="selectBrainRole" class="sr-only">Papel do brain</label>
+                            <select id="selectBrainRole" aria-label="Papel do brain" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-xs font-mono text-indigo-300">
                                 <option value="analyst">Role: Analyst (12B :8098)</option>
                                 <option value="executor">Role: Executor (E4B :8099)</option>
                             </select>
                         </div>
 
                         <div class="flex gap-2">
-                            <input type="text" id="supervisorChatInput" onkeydown="if(event.key==='Enter') sendSupervisedChat()" placeholder="Digite uma mensagem ou selecione um preset acima para testar o pipeline..." class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
+                            <label for="supervisorChatInput" class="sr-only">Mensagem para o supervisor</label>
+                            <input type="text" id="supervisorChatInput" aria-label="Mensagem para o supervisor" onkeydown="if(event.key==='Enter') sendSupervisedChat()" placeholder="Digite uma mensagem ou selecione um preset acima para testar o pipeline..." class="flex-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500">
                             <button type="button" onclick="sendSupervisedChat()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs transition-all">
                                 Enviar Turno
                             </button>
@@ -881,8 +883,10 @@
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <input type="text" id="moduleSearchInput" oninput="renderModulesGrid()" placeholder="Filtrar módulo, função ou pacote..." class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 w-64">
-                        <select id="moduleLayerSelect" onchange="renderModulesGrid()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-200">
+                        <label for="moduleSearchInput" class="sr-only">Filtrar módulos</label>
+                        <input type="text" id="moduleSearchInput" aria-label="Filtrar módulos" oninput="renderModulesGrid()" placeholder="Filtrar módulo, função ou pacote..." class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-indigo-500 w-64">
+                        <label for="moduleLayerSelect" class="sr-only">Camada do módulo</label>
+                        <select id="moduleLayerSelect" aria-label="Camada do módulo" onchange="renderModulesGrid()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-200">
                             <option value="all">Todas as Camadas (18 pacotes)</option>
                             <option value="core">Core, Kernel & Telemetria</option>
                             <option value="loop">Loop de Integração & Malha</option>
@@ -1006,8 +1010,10 @@
                         </h3>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <input type="text" id="docSearchInput" oninput="renderDocsCatalog()" placeholder="Buscar por doc_id, título ou achado..." class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500 w-64">
-                        <select id="docCatSelect" onchange="renderDocsCatalog()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-200">
+                        <label for="docSearchInput" class="sr-only">Buscar documentos</label>
+                        <input type="text" id="docSearchInput" aria-label="Buscar documentos" oninput="renderDocsCatalog()" placeholder="Buscar por doc_id, título ou achado..." class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500 w-64">
+                        <label for="docCatSelect" class="sr-only">Categoria do documento</label>
+                        <select id="docCatSelect" aria-label="Categoria do documento" onchange="renderDocsCatalog()" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-slate-200">
                             <option value="all">Todas as Categorias (42 indexados / 55 docs)</option>
                             <option value="SYN_AUD">Auditorias &amp; Packs Soberanos (OW-AUD / SYN)</option>
                             <option value="STU">Estudos Científicos &amp; Técnicos (OW-STU)</option>

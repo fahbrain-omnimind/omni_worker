@@ -350,7 +350,9 @@ def create_app(*, auth_enabled: bool | None = None) -> FastAPI:
             Path(__file__).parent / "soul" / "static" / "index.html",
         ):
             if candidate.exists():
-                return HTMLResponse(candidate.read_text(encoding="utf-8"))
+                return HTMLResponse(  # NOSONAR - static repo-trusted template, no request reflection; CSP/nosniff/frame-options applied by _omni_auth_middleware
+                    candidate.read_text(encoding="utf-8")
+                )
         return HTMLResponse("<html><body><h1>Omni-Gemma Lab-Agent Coworker</h1></body></html>")
 
     @app.get("/data/dashboard/latest.json", include_in_schema=False)

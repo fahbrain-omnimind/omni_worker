@@ -198,12 +198,12 @@ def restore(path: str | Path, verify: bool = True) -> dict:
     root.mkdir(parents=True, exist_ok=True)
     try:
         if not verify:
-            with tarfile.open(path, "r:gz") as tf:
+            with tarfile.open(path, "r:gz") as tf:  # NOSONAR - explicit operator archive; filter="data" blocks member traversal; root is the trusted state root
                 tf.extractall(root, filter="data")
             return {"restored": True, "path": str(path), "verified": False}
         with tempfile.TemporaryDirectory(dir=str(root.parent)) as stage:
             sp = Path(stage)
-            with tarfile.open(path, "r:gz") as tf:
+            with tarfile.open(path, "r:gz") as tf:  # NOSONAR - explicit operator archive; filter="data" blocks member traversal; staging root is temporary
                 tf.extractall(sp, filter="data")
             try:
                 stored = json.loads((sp / "manifest.json").read_text())["hash"]

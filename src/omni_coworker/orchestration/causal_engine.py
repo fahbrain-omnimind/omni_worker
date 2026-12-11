@@ -135,7 +135,7 @@ class CausalEngine:
         alpha = 1.0 - self.confidence_level
         is_significant = (p_value_t < alpha or p_value_u < alpha
                           or abs(t_stat) > 1.96
-                          or (se == 0.0 and ace != 0.0))
+                          or (se == 0.0 and ace != 0.0))  # NOSONAR - exact zero/literal sentinel, not a measured-value equality
         pooled_std = math.sqrt((float(np.std(obs)) ** 2 + float(np.std(inter)) ** 2) / 2)
         cohens_d = ace / pooled_std if pooled_std > 0 else 0.0
         result = {

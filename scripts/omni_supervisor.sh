@@ -42,9 +42,9 @@ PID_DIR="$REPO/runtime_config/pids"
 STATUS_JSON="$REPO/runtime_config/supervisor_status.json"
 mkdir -p "$LOG_DIR" "$PID_DIR" "$REPO/runtime_config"
 
-if [ -z "${VENV_PYTHON:-}" ]; then
+if [[ -z "${VENV_PYTHON:-}" ]]; then
   for c in "$REPO/.venv/bin/python" /content/omni_worker/.venv/bin/python; do
-    [ -x "$c" ] && VENV_PYTHON="$c" && break
+    [[ -x "$c" ]] && VENV_PYTHON="$c" && break
   done
 fi
 VENV_PYTHON="${VENV_PYTHON:-python3}"
@@ -61,7 +61,7 @@ JUDGE_PORT="${JUDGE_PORT:-8100}"
 log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) [supervisor] $*"; }
 
 port_open() { curl -s -o /dev/null -m 2 "http://127.0.0.1:$1${2:-/health}"; }
-pid_alive()  { [ -f "$PID_DIR/$1.pid" ] && kill -0 "$(cat "$PID_DIR/$1.pid")" 2>/dev/null; }
+pid_alive()  { [[ -f "$PID_DIR/$1.pid" ]] && kill -0 "$(cat "$PID_DIR/$1.pid")" 2>/dev/null; }
 
 UP_PID_FILE="$PID_DIR/.supervisor_up.pid"
 LAST_UP_FILE="$PID_DIR/.supervisor_last_up"
@@ -70,7 +70,7 @@ CIRCUIT_FILE="$PID_DIR/.supervisor_circuit_open"
 DEDUP_FILE="$PID_DIR/.supervisor_incident_dedup"
 DEDUP_S="${SUPERVISOR_INCIDENT_DEDUP_S:-900}"
 
-up_running() { [ -f "$UP_PID_FILE" ] && kill -0 "$(cat "$UP_PID_FILE")" 2>/dev/null; }
+up_running() { [[ -f "$UP_PID_FILE" ]] && kill -0 "$(cat "$UP_PID_FILE")" 2>/dev/null; }
 
 publish_event() { # event name + payload json
   OMNI_STATE_DIR="$REPO/data" PYTHONPATH="$REPO/src" \
@@ -88,19 +88,19 @@ PY
 trigger_up() { # reason
   local reason="$1" now last fails
   now=$(date +%s)
-  last=0; [ -f "$LAST_UP_FILE" ] && last=$(cat "$LAST_UP_FILE" 2>/dev/null || echo 0)
-  fails=0; [ -f "$FAIL_COUNT_FILE" ] && fails=$(cat "$FAIL_COUNT_FILE" 2>/dev/null || echo 0)
+  last=0; [[ -f "$LAST_UP_FILE" ]] && last=$(cat "$LAST_UP_FILE" 2>/dev/null || echo 0)
+  fails=0; [[ -f "$FAIL_COUNT_FILE" ]] && fails=$(cat "$FAIL_COUNT_FILE" 2>/dev/null || echo 0)
   if up_running; then
     log "[SKIP] up já em andamento (PID $(cat "$UP_PID_FILE"))" >> "$LOG_DIR/supervisor.log"
     return 0
   fi
-  if [ $((now - last)) -lt "$MIN_UP_INTERVAL_S" ]; then
+  if [[ $((now - last)) -lt "$MIN_UP_INTERVAL_S" ]]; then
     log "[RATE] última tentativa há $((now - last))s < ${MIN_UP_INTERVAL_S}s — aguardando" >> "$LOG_DIR/supervisor.log"
     return 0
   fi
-  if [ "$fails" -ge "$MAX_UP_FAILURES" ]; then
+  if [[ "$fails" -ge "$MAX_UP_FAILURES" ]]; then
     log "[ALERTA] $fails falhas consecutivas de up — não tentando mais até recuperar" >> "$LOG_DIR/supervisor.log"
-    if [ ! -f "$CIRCUIT_FILE" ]; then
+    if [[ ! -f "$CIRCUIT_FILE" ]]; then
       touch "$CIRCUIT_FILE"
       publish_event "up_circuit_open" "{\"reason\": \"$reason\", \"failures\": $fails}"
     fi
@@ -128,7 +128,7 @@ check_once() {
   fi
   port_open "$ANALYST_PORT" || down+=("brain_analyst:8098")
   port_open "$EXECUTOR_PORT" || down+=("brain_executor:8099")
-  if [ "${OMNI_HW_TIER:-auto}" = "xl" ] || [ "${OMNI_JUDGE_BRAIN:-0}" = "1" ]; then
+  if [[ "${OMNI_HW_TIER:-auto}" = "xl" ]] || [[ "${OMNI_JUDGE_BRAIN:-0}" = "1" ]]; then
     port_open "$JUDGE_PORT" || down+=("brain_judge:8100")
   fi
   for svc in state_guard swap_scheduler archive_loop pulse_sync; do
@@ -137,7 +137,7 @@ check_once() {
   # Descoberta dinâmica de daemons/timers extras registrados em runtime_config/pids/*.pid
   local pf svc
   for pf in "$PID_DIR"/*.pid; do
-    [ -e "$pf" ] || continue
+    [[ -e "$pf" ]] || continue
     svc=$(basename "$pf" .pid)
     case "$svc" in
       .*|worker_api|brain_analyst|brain_executor|brain_judge|omni_supervisor|state_guard|swap_scheduler|archive_loop|pulse_sync)
@@ -149,8 +149,8 @@ check_once() {
   vram=$(nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits 2>/dev/null | head -1 | tr -d ' ' || echo "n/a")
 
   local disc_csv; disc_csv=$(IFS=,; echo "${discovered[*]:-}")
-  if [ "${#down[@]}" -eq 0 ]; then
-    if [ -s "$FAIL_COUNT_FILE" ] && [ "$(cat "$FAIL_COUNT_FILE")" != "0" ] || [ -f "$CIRCUIT_FILE" ] || [ -f "$DEDUP_FILE" ]; then
+  if [[ "${#down[@]}" -eq 0 ]]; then
+    if [[ -s "$FAIL_COUNT_FILE" ]] && [[ "$(cat "$FAIL_COUNT_FILE")" != "0" ]] || [[ -f "$CIRCUIT_FILE" ]] || [[ -f "$DEDUP_FILE" ]]; then
       echo 0 > "$FAIL_COUNT_FILE"
       rm -f "$CIRCUIT_FILE" "$DEDUP_FILE"
       log "[OK] topologia recuperada — falhas resetadas" >> "$LOG_DIR/supervisor.log"
@@ -171,9 +171,9 @@ check_once() {
   sig=$(printf '%s' "$reason" | tr ',' '\n' | sort | tr '\n' ',' )
   now=$(date +%s)
   last_sig=0
-  [ -f "$DEDUP_FILE" ] && last_sig=$(awk -v s="$sig" -F'\t' '$1==s{print $2}' "$DEDUP_FILE" | tail -1 || echo 0)
+  [[ -f "$DEDUP_FILE" ]] && last_sig=$(awk -v s="$sig" -F'\t' '$1==s{print $2}' "$DEDUP_FILE" | tail -1 || echo 0)
   last_sig="${last_sig:-0}"
-  if [ $((now - last_sig)) -ge "$DEDUP_S" ]; then
+  if [[ $((now - last_sig)) -ge "$DEDUP_S" ]]; then
     publish_event "component_down" "{\"down\": [\"$(IFS=\",\"; echo "${down[*]}")\"]}"
     awk -v s="$sig" -F'\t' '$1!=s' "$DEDUP_FILE" 2>/dev/null > "$DEDUP_FILE.tmp" || true
     mv "$DEDUP_FILE.tmp" "$DEDUP_FILE" 2>/dev/null || true
@@ -200,7 +200,7 @@ PY
 
 case "${1:-loop}" in
   status)
-    [ -f "$STATUS_JSON" ] && cat "$STATUS_JSON" || echo "sem snapshot ainda"
+    [[ -f "$STATUS_JSON" ]] && cat "$STATUS_JSON" || echo "sem snapshot ainda"
     exit 0 ;;
   --once) check_once; exit $? ;;
   --loop)

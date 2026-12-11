@@ -28,8 +28,11 @@ from omni_coworker.psychoanalysis import blanket_snapshot
 from omni_coworker.psychoanalysis.phi_star_empirical import compute_phi_star_report
 from omni_coworker.psychoanalysis.service_blanket import extract_service_series
 from omni_coworker.psychoanalysis.system_blanket import extract_node_series
+from omni_coworker.security.paths import confine_path
 
 logger = logging.getLogger("phi_star_analysis")
+
+DEFAULT_OUT = Path("data/dashboard/blanket_phi_star_analysis.json")
 
 
 def _clean_layer_series(
@@ -138,7 +141,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--out",
         type=Path,
-        default=Path("data/dashboard/blanket_phi_star_analysis.json"),
+        default=DEFAULT_OUT,
         help="Output JSON path (default: data/dashboard/blanket_phi_star_analysis.json)",
     )
     return parser.parse_args(argv)
@@ -150,6 +153,14 @@ def main(argv: list[str] | None = None) -> int:
         format="%(asctime)s %(levelname)s %(name)s: %(message)s",
     )
     args = parse_args(argv)
+    try:
+        out = confine_path(
+            args.out,
+            default=DEFAULT_OUT,
+        )
+    except ValueError as exc:
+        logger.error("saída fora das raízes permitidas: %s", exc)
+        return 2
     if not args.db.exists():
         logger.error("database not found: %s", args.db)
         return 1
@@ -161,9 +172,9 @@ def main(argv: list[str] | None = None) -> int:
         null_k=args.null_k,
     )
 
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(report, indent=2, ensure_ascii=False))
-    logger.info("wrote %s", args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, indent=2, ensure_ascii=False))
+    logger.info("wrote %s", out)
 
     for layer_name, layer_report in report["layers"].items():
         try:

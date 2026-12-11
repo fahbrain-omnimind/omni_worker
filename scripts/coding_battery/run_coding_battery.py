@@ -159,7 +159,7 @@ def _extract_python_code(raw: str) -> str:
     m = re.search(r"```(?:python|py)?\s*\n(.*?)```", txt, flags=re.DOTALL)
     if m:
         return m.group(1).strip()
-    return re.sub(r"^```[a-z]*\n|\n```$", "", txt).strip()
+    return re.sub(r"(^```[a-z]*\n)|\n```$", "", txt).strip()
 
 
 def main() -> int:

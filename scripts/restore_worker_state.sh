@@ -69,7 +69,7 @@ if [[ -z "${BACKUP_SIGNING_PUBLIC_KEY:-}" ]]; then
   fi
 fi
 BACKUP_ALLOW_UNSIGNED="${BACKUP_ALLOW_UNSIGNED:-0}"
-[ "$ALLOW_CLI" = "1" ] && BACKUP_ALLOW_UNSIGNED=1
+[[ "$ALLOW_CLI" = "1" ]] && BACKUP_ALLOW_UNSIGNED=1
 if [[ "$BACKUP_ALLOW_UNSIGNED" = "1" ]] && [[ "$DEST_SET" = "0" ]]; then
   echo "[restore] FALHA: restore sem assinatura exige --dest DIR (staging); use --allow-unsigned --dest DIR" >&2
   exit 6

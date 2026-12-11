@@ -20,12 +20,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 import time
 import urllib.request
-from pathlib import Path
+
+from omni_coworker.security.paths import confine_path, safe_http_url
 
 
 def _get(url: str) -> dict | None:
+    url = safe_http_url(url)
     try:
         with urllib.request.urlopen(url, timeout=4) as r:
             return json.loads(r.read())
@@ -40,7 +43,11 @@ def main() -> int:
     ap.add_argument("--window-s", type=int, default=600)
     args = ap.parse_args()
 
-    out = Path(args.out)
+    try:
+        out = confine_path(args.out, default="state/mps_harvest.jsonl")
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
     out.parent.mkdir(parents=True, exist_ok=True)
     base = f"http://127.0.0.1:{args.port}"
     t0 = time.time()

@@ -187,7 +187,7 @@
         let ageMin = null;
         if (snap && snap.exported_at) {
             const t = Date.parse(snap.exported_at);
-            if (!isNaN(t)) ageMin = Math.max(0, (Date.now() - t) / 60000);
+            if (!Number.isNaN(t)) ageMin = Math.max(0, (Date.now() - t) / 60000);
         }
         const servers = (snap && snap.vm && typeof snap.vm.active_servers === 'number') ? snap.vm.active_servers : 0;
         const online = (ageMin !== null && ageMin <= STALE_MIN && servers > 0);

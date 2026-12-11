@@ -25,6 +25,7 @@ import hashlib
 import json
 import logging
 import math
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -37,10 +38,17 @@ from scipy.stats import ks_2samp, mannwhitneyu
 
 logger = logging.getLogger(__name__)
 
+REPO_ROOT = Path(__file__).resolve().parents[1]
+if str(REPO_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "src"))
+
+from omni_coworker.security.paths import confine_path
+
 ENGINE_VERSION = "1.1.0-phase2"
 CONTRACT_VERSION = "dodecatiad_translation_contract_v1"
 
 DEFAULT_SCHEMA_INV = Path("/content/omni_worker/data/hf_parquet_schemas_20261206.json")
+DEFAULT_OUT_DIR = Path("/content/omni_worker/data/dodecatiad_superindex_pilot")
 
 
 def classify_repo(repo_id: str, cols: list[str]) -> tuple[str, str]:
@@ -445,17 +453,27 @@ def main() -> int:
     ap.add_argument("--layer-depth", type=int, default=1, choices=(1, 2), help="1=file-level, 2=stratified row-groups")
     ap.add_argument("--max-files", type=int, default=4, help="Max Parquet files sampled per repo")
     ap.add_argument("--max-rows", type=int, default=2048, help="Max rows streamed per Parquet file")
-    ap.add_argument("--out-dir", type=Path, default=Path("/content/omni_worker/data/dodecatiad_superindex_pilot"))
+    ap.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     ap.add_argument("--upload-repo", type=str, default="", help="Optional HF dataset repo to publish public super-index")
     args = ap.parse_args()
 
-    args.out_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        out_dir = confine_path(args.out_dir, default=DEFAULT_OUT_DIR)
+    except ValueError as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        return 2
+    out_dir.mkdir(parents=True, exist_ok=True)
     fs = HfFileSystem()
     api = HfApi()
     sketcher = NumpyTensorSketcher(dim=8192, seed=42)
 
     if args.phase2_public:
-        inv = json.loads(args.schema_inv.read_text(encoding="utf-8"))
+        try:
+            schema_inv = confine_path(args.schema_inv, default=DEFAULT_SCHEMA_INV)
+        except ValueError as exc:
+            print(f"Erro: {exc}", file=sys.stderr)
+            return 2
+        inv = json.loads(schema_inv.read_text(encoding="utf-8"))
         targets = []
         for item in inv:
             if item.get("private"):
@@ -482,13 +500,13 @@ def main() -> int:
 
     tests = run_falsifiable_tests(all_records)
     tests_name = "phase2_public_falsifiable_tests_20261206.json" if args.phase2_public else "pilot_falsifiable_tests_20261206.json"
-    tests_path = args.out_dir / tests_name
+    tests_path = out_dir / tests_name
     tests_path.write_text(json.dumps(tests, indent=2, ensure_ascii=False), encoding="utf-8")
 
     # Strip raw numpy sketch before Parquet serialization
     clean_records = [{k: v for k, v in r.items() if k != "_sketch_raw"} for r in all_records]
     df_out = pd.DataFrame(clean_records)
-    pq_path = args.out_dir / "superindex_catalog.parquet"
+    pq_path = out_dir / "superindex_catalog.parquet"
     df_out.to_parquet(pq_path, index=False, compression="zstd")
     print(f"\n[DONE] Saved {len(df_out)} super-index rows across {df_out['repo_id'].nunique()} repos -> {pq_path} ({pq_path.stat().st_size} bytes)")
     print(json.dumps(tests, indent=2))

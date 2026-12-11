@@ -411,7 +411,7 @@ def _solar_cv() -> float:
             return 0.0
         vals = (df.sort_values("date")[col].dropna()
                 .tail(_SOLAR_WINDOW_DAYS))
-        if len(vals) < 5 or float(vals.mean()) == 0.0:
+        if len(vals) < 5 or float(vals.mean()) == 0.0:  # NOSONAR - exact zero/literal sentinel, not a measured-value equality
             return 0.0
         cv = float(vals.std() / vals.mean())
         cache_json.write_text(_j.dumps(

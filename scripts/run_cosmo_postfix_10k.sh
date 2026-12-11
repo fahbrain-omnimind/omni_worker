@@ -33,9 +33,9 @@ for b in $(seq "$START_BATCH" "$END_BATCH"); do
   res="$OUT_DIR/batch_${bpad}/results.json"
 
   # Skip if already completed with >= 500 cases
-  if [ -f "$res" ]; then
+  if [[ -f "$res" ]]; then
     n_done="$("$PY" -c "import json; d=json.load(open('$res')); print(len(d.get('cases', d) if isinstance(d, dict) else d))" 2>/dev/null || echo 0)"
-    if [ "${n_done:-0}" -ge 500 ]; then
+    if [[ "${n_done:-0}" -ge 500 ]]; then
       echo "[cosmo_10k] batch_${bpad} already complete ($n_done cases) — skipping"
       continue
     fi
@@ -43,7 +43,7 @@ for b in $(seq "$START_BATCH" "$END_BATCH"); do
 
   # Thermal guard before starting batch
   temp="$(nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits 2>/dev/null | head -n1 | tr -d ' ')"
-  if [ -n "$temp" ] && [ "$temp" -ge 82 ] 2>/dev/null; then
+  if [[ -n "$temp" ]] && [[ "$temp" -ge 82 ]] 2>/dev/null; then
     echo "[cosmo_10k] GPU temp=${temp}C >= 82C — cooling 60s before batch_${bpad}"
     sleep 60
   fi
@@ -83,7 +83,7 @@ print("[cosmo_10k] progress:", json.dumps(row, ensure_ascii=False))
 PY
 
   # Trigger immediate backup checkpoint so completed 500-case batch is persisted
-  if [ "$rc" -eq 0 ]; then
+  if [[ "$rc" -eq 0 ]]; then
     echo "[cosmo_10k] Triggering archive_worker_state.sh checkpoint after batch_${bpad}..."
     bash "$REPO/scripts/archive_worker_state.sh" || echo "[cosmo_10k] archive warning (non-fatal)"
   fi

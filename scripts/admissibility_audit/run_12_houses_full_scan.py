@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import sys
 import urllib.request
 from pathlib import Path
 
@@ -29,6 +30,12 @@ HF_BASE_URL = (
 )
 DEFAULT_CACHE_DIR = Path.home() / ".cache" / "omnimind_public_repro"
 OUT_JSON = Path(__file__).resolve().parent / "d12_full_houses_empirical_scan_latest.json"
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "src"))
+
+from omni_coworker.security.paths import confine_path
 
 
 def resolve_parquet(filename: str, cache_dir: Path, force_download: bool = False) -> Path:
@@ -121,7 +128,7 @@ def _safe_spearman(x: np.ndarray, y: np.ndarray) -> dict | None:
     return {"rho": round(float(rho), 4), "p": float(f"{p:.3e}"), "n": int(mask.sum())}
 
 
-def main() -> None:
+def main() -> int:
     parser = argparse.ArgumentParser(
         description="Reproducible 12-house empirical scan from public Hugging Face dataset."
     )
@@ -129,7 +136,13 @@ def main() -> None:
     parser.add_argument("--force-download", action="store_true")
     args = parser.parse_args()
 
-    snap_path = resolve_parquet("dodecatiad_snapshots_canon.parquet", args.cache_dir, args.force_download)
+    try:
+        cache_dir = confine_path(args.cache_dir, default=DEFAULT_CACHE_DIR)
+    except ValueError as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        return 2
+
+    snap_path = resolve_parquet("dodecatiad_snapshots_canon.parquet", cache_dir, args.force_download)
     hyst_path = resolve_parquet("hysteresis_full_canon.parquet", args.cache_dir, args.force_download)
     mlh_path = resolve_parquet("multi_lattice_history_canon.parquet", args.cache_dir, args.force_download)
 
@@ -306,4 +319,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

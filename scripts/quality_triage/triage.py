@@ -26,7 +26,12 @@ from __future__ import annotations
 import argparse
 import json
 import sqlite3
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+
+from omni_coworker.security.paths import confine_path, open_readonly_sqlite
 
 PRIORS_DB = Path(__file__).resolve().parents[2] / "data" / "code_quality" / "priors.sqlite"
 AUTO_THRESHOLD = 0.90          # confiança mínima para auto-veredicto
@@ -45,7 +50,7 @@ Responda em UMA linha JSON: {{"verdict": "...", "confidence": 0.0-1.0, "rational
 
 
 def load_priors(db_path: Path) -> dict:
-    db = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+    db = open_readonly_sqlite(db_path)
     rows = db.execute(
         "SELECT rule, verdict, confidence, batch_suppressible, rationale,"
         " total, verdict_dist FROM rule_priors").fetchall()
@@ -128,6 +133,7 @@ def llm_review(finding: dict, prior: dict | None) -> dict:
 
 
 def record(db_path: Path, finding: dict, result: dict) -> None:
+    db_path = confine_path(db_path, default=None)
     db = sqlite3.connect(db_path)
     db.execute("""CREATE TABLE IF NOT EXISTS findings (
         rule TEXT, file TEXT, line INTEGER, severity TEXT,
@@ -147,6 +153,8 @@ def record(db_path: Path, finding: dict, result: dict) -> None:
 
 def run(findings_path: Path, db_path: Path, use_llm: bool = True,
         scope: str = "domestic") -> dict:
+    findings_path = confine_path(findings_path, default=None)
+    db_path = confine_path(db_path, default=None)
     priors = load_priors(db_path)
     stats = {"auto": 0, "llm": 0, "fallback": 0, "gate": 0, "total": 0,
              "public_scope": 0}
@@ -176,7 +184,13 @@ def main() -> None:
                     choices=("domestic", "public"),
                     help="public reclassifica priors domésticos com trilha")
     a = ap.parse_args()
-    print(json.dumps(run(a.findings, a.db, not a.no_llm, a.scope), indent=1))
+    try:
+        findings_path = confine_path(a.findings)
+        db_path = confine_path(a.db, default=PRIORS_DB)
+    except ValueError as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        sys.exit(2)
+    print(json.dumps(run(findings_path, db_path, not a.no_llm, a.scope), indent=1))
 
 
 if __name__ == "__main__":

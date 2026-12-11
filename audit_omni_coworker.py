@@ -26,6 +26,15 @@ from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent
+if str(ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(ROOT / "src"))
+
+from omni_coworker.security.paths import confine_path
+
+DEFAULT_OUT_MD = "audit_report.md"
+DEFAULT_OUT_JSON = "audit_report.json"
+
 SEVERITY_ORDER = {"CRITICAL": 0, "HIGH": 1, "MEDIUM": 2, "LOW": 3}
 
 MOCK_PATTERN = re.compile(
@@ -539,15 +548,22 @@ def main() -> int:
     )
     parser.add_argument(
         "--out-md",
-        default="audit_report.md",
+        default=DEFAULT_OUT_MD,
         help="Arquivo Markdown de saída (padrão: audit_report.md)",
     )
     parser.add_argument(
         "--out-json",
-        default="audit_report.json",
+        default=DEFAULT_OUT_JSON,
         help="Arquivo JSON de saída (padrão: audit_report.json)",
     )
     args = parser.parse_args()
+
+    try:
+        out_md = confine_path(args.out_md, default=DEFAULT_OUT_MD)
+        out_json = confine_path(args.out_json, default=DEFAULT_OUT_JSON)
+    except ValueError as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        return 2
 
     root = Path(args.root).resolve()
     if not root.exists():
@@ -561,8 +577,6 @@ def main() -> int:
 
     findings, files_per_folder = audit_directory(root, selected, excluded)
 
-    out_md = Path(args.out_md)
-    out_json = Path(args.out_json)
     write_markdown_report(out_md, root, findings, files_per_folder)
     out_json.write_text(
         json.dumps(

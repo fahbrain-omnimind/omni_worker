@@ -32,7 +32,7 @@ echo "[restore_env] escopo='${SCOPE}'"
 
 # --- 0. Colab Secrets persistidos (via célula do notebook, chmod 600) ------
 SECRETS_ENV_FILE="${OMNI_SECRETS_ENV_FILE:-/root/.config/omni_colab_secrets.env}"
-if [ -f "$SECRETS_ENV_FILE" ]; then
+if [[ -f "$SECRETS_ENV_FILE" ]]; then
   set -a
   # shellcheck disable=SC1090
   source "$SECRETS_ENV_FILE"
@@ -78,7 +78,7 @@ PYEOF
 import json,sys
 d=json.load(sys.stdin)
 print(next(v['value'] for v in d if v['key']=='HF_TOKEN'))" 2>/dev/null || true)"
-        [ -n "${!_HF_VAR:-}" ] && echo "  -> $_HF_VAR restaurado (mascarado)"
+        [[ -n "${!_HF_VAR:-}" ]] && echo "  -> $_HF_VAR restaurado (mascarado)"
       fi
     fi
 else
@@ -86,7 +86,7 @@ else
 fi
 
 # --- 2. GitHub: (opcional) ------------------------------------------------
-if [ -n "${GH_TOKEN:-}" ]; then
+if [[ -n "${GH_TOKEN:-}" ]]; then
   echo "[restore_env] GitHub: GH_TOKEN presente, mas secrets são write-only —"
   echo "[restore_env] variáveis GitHub não são legíveis via API. Use GitLab."
 fi

@@ -16,6 +16,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from omni_coworker.psychoanalysis.blanket_snapshot import record_report, scan_dashboard
+from omni_coworker.security.paths import confine_path
 
 
 def main() -> int:
@@ -24,7 +25,12 @@ def main() -> int:
     ap.add_argument("--file", help="record a single JSON report")
     args = ap.parse_args()
     if args.file:
-        report = json.loads(Path(args.file).read_text())
+        try:
+            report_path = confine_path(args.file, default=None)
+        except ValueError as exc:
+            print(f"Erro: {exc}", file=sys.stderr)
+            return 2
+        report = json.loads(report_path.read_text())
         n = record_report(report, layer=Path(args.file).stem, source_file=args.file)
         print(f"recorded {n} rows from {args.file}")
     else:

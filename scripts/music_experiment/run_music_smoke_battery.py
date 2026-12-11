@@ -18,11 +18,14 @@ import json
 import logging
 import os
 import shutil
+import sys
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Any
+
+from omni_coworker.security.paths import confine_path, safe_http_url
 
 ROOT = Path(__file__).resolve().parents[2]
 CORPUS = ROOT / "data" / "music_corpus"
@@ -39,10 +42,12 @@ if not CANONICAL.exists():
         "O repo privado do i5 nao e referenciado publicamente."
     )
 
+
 logger = logging.getLogger(__name__)
 
 
 def _http_json(url: str, payload: dict[str, Any] | None = None, timeout: int = 180) -> dict[str, Any]:
+    url = safe_http_url(url)
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     req = urllib.request.Request(
         url,
@@ -81,7 +86,17 @@ def main() -> None:
     ap.add_argument("--proj-mode", default="pca", choices=["pca", "qr"])
     args = ap.parse_args()
 
-    out_dir = Path(args.out_dir)
+    try:
+        safe_http_url(args.url)
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        raise SystemExit(2)
+
+    try:
+        out_dir = confine_path(args.out_dir, default=str(ROOT / "data" / "music_experiment_v3_smoke"))
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        raise SystemExit(2)
     npz_dir = out_dir / "npz"
     out_dir.mkdir(parents=True, exist_ok=True)
     npz_dir.mkdir(parents=True, exist_ok=True)

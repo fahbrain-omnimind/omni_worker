@@ -67,7 +67,9 @@ def test_unknown_rule_escalates(priors_db):
     assert r["verdict"] == "escalate" and r["via"] == "unknown_rule"
 
 
-def test_record_roundtrip(priors_db, tmp_path):
+def test_record_roundtrip(priors_db, tmp_path, monkeypatch):
+    # Strict confinement: tmp_path must be an allowed root (OMNI_STATE_DIR).
+    monkeypatch.setenv("OMNI_STATE_DIR", str(tmp_path))
     fp = tmp_path / "f.jsonl"
     fp.write_text(json.dumps({"rule": "S8707", "file": "a.py", "line": 1,
                               "severity": "MINOR"}) + "\n")

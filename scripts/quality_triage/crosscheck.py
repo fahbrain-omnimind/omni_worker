@@ -31,6 +31,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import public_scope
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+from omni_coworker.security.paths import confine_path
+
 CLIS = {
     "hermes": ["hermes", "-z", "{prompt}", "--yolo"],
     "kilo": ["kilo", "run", "{prompt}", "--auto"],
@@ -119,16 +122,24 @@ def consensus(maps: dict[str, dict], rules: list[str]) -> dict[str, dict]:
     return out
 
 
+DEFAULT_OUT = Path("/tmp/crosscheck_report.json")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--rules", required=True,
                     help="comma-separated rule ids")
-    ap.add_argument("--out", default="/tmp/crosscheck_report.json", type=Path)
+    ap.add_argument("--out", default=DEFAULT_OUT, type=Path)
     ap.add_argument("--list-clis", action="store_true")
     a = ap.parse_args()
     if a.list_clis:
         print("\n".join(CLIS))
         return
+    try:
+        a.out = confine_path(a.out, default=DEFAULT_OUT)
+    except ValueError as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        sys.exit(2)
     rules = [r.strip() for r in a.rules.split(",") if r.strip()]
     t0 = time.time()
     maps = map_phase(rules)

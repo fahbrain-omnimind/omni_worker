@@ -51,15 +51,15 @@ class NeutrosophicTriplet:
         self.f = float(self.f)
 
     @property
-    def T(self) -> float:
+    def T(self) -> float:  # NOSONAR - public alias of field t; consumers use .T
         return self.t
 
     @property
-    def I(self) -> float:
+    def I(self) -> float:  # NOSONAR - public alias of field i; consumers use .I
         return self.i
 
     @property
-    def F(self) -> float:
+    def F(self) -> float:  # NOSONAR - public alias of field f; consumers use .F
         return self.f
 
     def normalize(self) -> NeutrosophicTriplet:

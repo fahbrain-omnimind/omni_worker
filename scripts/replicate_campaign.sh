@@ -45,7 +45,7 @@ print("\n".join(lines))
 PYEOF
 )"
 
-[ $? -ne 0 ] && { echo "$plan"; exit 2; }
+[[ $? -ne 0 ]] && { echo "$plan"; exit 2; }
 [[ "$plan" == INFO:* ]] && { echo "$plan"; exit 0; }
 
 echo "[replicate] $CAMP → $OUT"

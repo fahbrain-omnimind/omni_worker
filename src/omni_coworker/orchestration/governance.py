@@ -128,7 +128,7 @@ class TrustSystem:
         import threading
 
         self._lock = threading.RLock()
-        self.default_trust = float(default_trust)
+        self.default_trust = float(default_trust)  # NOSONAR - public field name retained for API compatibility; case-insensitive clash with DEFAULT_TRUST is intentional
         self._state_dir = Path(os.getenv("OMNI_STATE_DIR", "data"))
         self._scores_path = self._state_dir / "trust_scores.json"
         self._events_path = self._state_dir / "trust_events.jsonl"

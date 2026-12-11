@@ -15,8 +15,13 @@ from __future__ import annotations
 
 import argparse
 import sqlite3
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+
+from omni_coworker.security.paths import confine_path, open_readonly_sqlite
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS rule_priors (
@@ -38,7 +43,7 @@ CREATE TABLE IF NOT EXISTS meta (
 
 
 def derive(src: Path, out: Path) -> dict:
-    db = sqlite3.connect(f"file:{src}?mode=ro", uri=True)
+    db = open_readonly_sqlite(src)
     db.row_factory = sqlite3.Row
     findings = db.execute(
         "SELECT rule, verdict, rationale FROM findings").fetchall()
@@ -84,13 +89,24 @@ def derive(src: Path, out: Path) -> dict:
             "practices": len(practices)}
 
 
+DEFAULT_OUT = Path("data/code_quality/priors.sqlite")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", required=True, type=Path)
-    ap.add_argument("--out", default=Path("data/code_quality/priors.sqlite"),
+    ap.add_argument("--out", default=DEFAULT_OUT,
                     type=Path)
     a = ap.parse_args()
-    print("priors:", derive(a.src, a.out))
+    try:
+        out = confine_path(
+            a.out,
+            default=DEFAULT_OUT,
+        )
+    except ValueError as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        sys.exit(2)
+    print("priors:", derive(a.src, out))
 
 
 if __name__ == "__main__":

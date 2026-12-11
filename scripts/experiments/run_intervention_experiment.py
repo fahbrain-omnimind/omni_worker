@@ -26,6 +26,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
+from omni_coworker.security.paths import confine_path
+
 ANALYST = 8098
 EXECUTOR = 8099
 API = 8081
@@ -58,13 +60,22 @@ def hits(text: str) -> int:
     return sum(1 for term in INTERV_TERMS if term in t)
 
 
+DEFAULT_OUT = Path("/tmp/intervention_exp.json")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--reps", type=int, default=2)
-    ap.add_argument("--out", type=Path, default=Path("/tmp/intervention_exp.json"))
+    ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--glial", action="store_true",
                     help="usa /brain/chat (API :8081) com with_glial_gate")
     a = ap.parse_args()
+
+    try:
+        a.out = confine_path(a.out, default=DEFAULT_OUT)
+    except ValueError as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        sys.exit(2)
 
     def _run(port: int, prompt: str) -> str:
         if a.glial:

@@ -55,6 +55,8 @@ SRC_DIR = REPO_ROOT / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
+from omni_coworker.security.paths import safe_http_url
+
 
 def init_db(con: sqlite3.Connection) -> None:
     con.execute("PRAGMA journal_mode = WAL;")
@@ -102,6 +104,7 @@ def query_brain(
     temperature: float = 0.3,
 ) -> dict[str, Any]:
     url = f"http://127.0.0.1:{port}/v1/chat/completions"
+    url = safe_http_url(url)
     payload = {
         "messages": messages,
         "max_tokens": max_tokens,

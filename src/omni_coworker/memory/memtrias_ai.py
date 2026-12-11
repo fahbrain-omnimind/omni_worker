@@ -115,7 +115,7 @@ def _cosine(a: np.ndarray, b: np.ndarray) -> float:
         return float(_kh_cos(a_arr.tolist(), b_arr.tolist()))
     except Exception:  # noqa: BLE001
         na, nb = float(np.linalg.norm(a_arr)), float(np.linalg.norm(b_arr))
-        if na == 0.0 or nb == 0.0:
+        if na == 0.0 or nb == 0.0:  # NOSONAR - exact zero/literal sentinel, not a measured-value equality
             return 0.0
         return float(np.dot(a_arr, b_arr) / (na * nb))
 

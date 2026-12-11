@@ -429,7 +429,7 @@ class DimensionalLackGraph:
         # - Quando há núcleos presentes, evita diluição por canais ausentes
         #   combinando RMS dos eixos 4D com RMS dos núcleos efetivamente observados.
         present_vals = [propagated[name] for name in nuclei if present.get(name, False)]
-        if not present_vals and regime_delta == 0.0:
+        if not present_vals and regime_delta == 0.0:  # NOSONAR - exact zero/literal sentinel, not a measured-value equality
             scalar_lack = 0.5
         else:
             rms_4d = math.sqrt(sum(v * v for v in vector_4d.values()) / 4.0)

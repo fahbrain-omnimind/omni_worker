@@ -37,7 +37,7 @@ Baselines são ponto-intempo e devem ser revalidadas antes de publicar. Números
 | Auth | `create_app(auth_enabled=None)` habilita por padrão (respeitando `OMNI_API_AUTH`); prefixes protegidos incluem `/mesh/`, `/brain/basal_assistant`, `/curiosity/`, `/loop/`, `/dream/`, `/soma/`, `/agency/`, `/kernel/`, `/telemetry/`, `/state/` | Testes de alvo 55/55 |
 | restore_env | Token do GitLab via config/stdin (não em argv); checa/ajusta permissão 0600 do arquivo de credenciais, se existir | `bash -n`/revisão |
 
-Hardening operacional registrado: venv default/perfil, `load_secrets.sh` com 0600/LF/uma export por linha, assinatura/sidecar de backup, exclusão de `data/backups`/segredos do archive, pulse reativado. Os testes de assinatura/backup passam 9/9; há 3 testes novos de restore. Suite final: **865 passed/2 skipped** (incl. **24/24** testes do guard); `--all` em 1.267 arquivos limpo. CI valida no push.
+Hardening operacional registrado: venv default/perfil, `load_secrets.sh` com 0600/LF/uma export por linha, assinatura/sidecar de backup, exclusão de `data/backups`/segredos do archive, pulse reativado. Os testes de assinatura/backup passam 9/9; há 3 testes novos de restore. Suite final: **875 passed/2 skipped** (incl. **24/24** testes do guard e **10/10** da nova camada `omni_coworker.security.paths`: `confine_path`/`open_readonly_sqlite`/`safe_http_url`); `--all` em 1.267 arquivos limpo. Lote de contenção 2026-12-11: S8702 allowlist, S8703/S8706/S8707 em ~25 entry points (defaults reais do argparse), S5131/S5145/S5332, S1845/S2583/S3516/S5850/S7773/S1244/S7708 documentados, 18 labels de acessibilidade, SRI no Chart.js, `requirements.txt` fixado e 117 linhas S7688 adicionais (169 no total). CI valida no push.
 
 ---
 
@@ -73,7 +73,7 @@ Hardening operacional registrado: venv default/perfil, `load_secrets.sh` com 060
 
 O repo público recebe este briefing, o plano público e issues sanitizadas. Relatórios brutos (Kilo/Hermes/Sonar JSON), chaves, custos e detalhe interno ficam em storage/repo interno (gitignored) e não são commitados. Issues públicas usam template com escopo, risco, correção, testes, critério de saída, rollout/rollback e limitações; nunca colar segredo, caminho interno, transcript ou linha de DB. Issues internas referenciam a pública e guardam evidência bruta em storage interno.
 
-**Próximos passos:** concluir a higiene pública (117 removidos do índice, 9 em allowlist; histórico/reaudição pendentes), fechar sub-issues conforme commits, tratar P1 em fatias com re-auditoria, e reaudit após cada correção; suite final 865/2 registrada, CI valida no push.
+**Próximos passos:** concluir a higiene pública (117 removidos do índice, 9 em allowlist; histórico/reaudição pendentes), fechar sub-issues conforme commits, tratar P1 em fatias com re-auditoria, e reaudit após cada correção; suite final 875/2 registrada, CI valida no push.
 
 ---
 

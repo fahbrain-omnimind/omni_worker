@@ -35,8 +35,10 @@ import os
 import re
 import shutil
 import sqlite3
+import sys
 import time
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -49,7 +51,15 @@ from transformers import (
     StoppingCriteriaList,
 )
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+
+from omni_coworker.security.paths import confine_path
+
 logger = logging.getLogger(__name__)
+
+OUTPUT_DB_DEFAULT = "/kaggle/working/gemma4_t4x2_v2_results.sqlite"
+PAYLOAD_DIR_DEFAULT = "research/gemma4_paper_track/payloads"
+SESSION_EPOCH_DEFAULT = "/kaggle/working/session_start_epoch.txt"
 
 # ============================================================================
 # Constantes Arquiteturais (Gemma-4 12B Verificado)
@@ -1524,7 +1534,7 @@ def run_episode_v2(
 
             frame_token_list = prefix_close_ids + tokenizer.encode(frame_text, add_special_tokens=False)
             frame_tensor = torch.tensor([frame_token_list], dtype=torch.long, device=current_ids.device)
-            current_ids = torch.cat([current_ids, frame_tensor], dim=1)
+            current_ids = torch.cat([current_ids, frame_tensor], dim=1)  # NOSONAR - incremental context: current_ids feeds model.generate each iteration; concatenation is inherent, not accumulative
 
             events.append(
                 {
@@ -2074,8 +2084,8 @@ def main():
         ],
         default="full_nf4",
     )
-    parser.add_argument("--output-db", type=str, default="/kaggle/working/gemma4_t4x2_v2_results.sqlite")
-    parser.add_argument("--payload-dir", type=str, default="research/gemma4_paper_track/payloads")
+    parser.add_argument("--output-db", type=str, default=OUTPUT_DB_DEFAULT)
+    parser.add_argument("--payload-dir", type=str, default=PAYLOAD_DIR_DEFAULT)
     parser.add_argument("--reps-swe", type=int, default=10)
     parser.add_argument("--reps-swe-comp", type=int, default=3)
     parser.add_argument("--max-tokens-clinical", type=int, default=2048)
@@ -2084,17 +2094,34 @@ def main():
     parser.add_argument("--think-budget", type=int, default=1024)
     parser.add_argument("--stall-k", type=int, default=160)
     parser.add_argument("--time-budget-hours", type=float, default=10.8)
-    parser.add_argument("--session-epoch-file", type=str, default="/kaggle/working/session_start_epoch.txt")
+    parser.add_argument("--session-epoch-file", type=str, default=SESSION_EPOCH_DEFAULT)
     parser.add_argument("--hf-repo", type=str, default="fabricioslv/gemma4-kaggle-dual-t4-results")
     parser.add_argument("--upload-every", type=int, default=25)
     parser.add_argument("--limit-tasks", type=int, default=None)
     args = parser.parse_args()
 
+    try:
+        output_db = confine_path(
+            args.output_db,
+            default=OUTPUT_DB_DEFAULT,
+        )
+        payload_dir = confine_path(
+            args.payload_dir,
+            default=PAYLOAD_DIR_DEFAULT,
+        )
+        epoch_file = confine_path(
+            args.session_epoch_file,
+            default=SESSION_EPOCH_DEFAULT,
+        )
+    except ValueError as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        return 2
+
     if args.max_new_tokens is not None:
         args.max_tokens_clinical = args.max_new_tokens
         args.max_tokens_swe = args.max_new_tokens
 
-    budget = BudgetController(max_hours=args.time_budget_hours, epoch_file=args.session_epoch_file)
+    budget = BudgetController(max_hours=args.time_budget_hours, epoch_file=str(epoch_file))
     run_id = f"run_v21_{args.precision}_{args.experiment}_{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}"
     print(f"=== EXECUTOR T4x2 v2.1 ({args.precision.upper()} | {args.experiment}) | Run: {run_id} ===")
     print(f"Tempo restante do budget de sessão: {round(budget.remaining_seconds() / 3600.0, 2)} h")
@@ -2106,10 +2133,10 @@ def main():
         gpus_meta.append({"idx": i, "name": p.name, "sm": f"{p.major}.{p.minor}", "mem_mb": round(p.total_memory / (1024**2), 2)})
         print(f"  GPU {i}: {p.name} (sm_{p.major}{p.minor}, {gpus_meta[-1]['mem_mb']} MB)")
 
-    conn = init_database(args.output_db)
+    conn = init_database(str(output_db))
 
-    payload_scenes_path = os.path.join(args.payload_dir, "unified_v10_v11_payload.json")
-    payload_swe_path = os.path.join(args.payload_dir, "curated_gluzdov_swe_tasks.json")
+    payload_scenes_path = os.path.join(payload_dir, "unified_v10_v11_payload.json")
+    payload_swe_path = os.path.join(payload_dir, "curated_gluzdov_swe_tasks.json")
 
     scenes: list[dict[str, Any]] = []
     if os.path.exists(payload_scenes_path):
@@ -2440,4 +2467,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

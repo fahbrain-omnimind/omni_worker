@@ -10,7 +10,7 @@ ok=0; warn=0; fail=0
 P() { ok=$((ok+1));  echo "  [PASS] $1"; }
 W() { warn=$((warn+1)); echo "  [WARN] $1"; }
 F() { fail=$((fail+1)); echo "  [FAIL] $1"; }
-Vv() { [ "$V" = "--verbose" ] && echo "        $1"; }
+Vv() { [[ "$V" = "--verbose" ]] && echo "        $1"; }
 
 # secrets locais (só se já não estiverem na env) — necessário p/ §6d Sonar
 if [[ -z "${SONAR_TOKEN:-}" ]] && [[ -f /root/.config/omni_colab_secrets.env ]]; then
@@ -23,7 +23,7 @@ echo "-- 1. Serviços (runtime_config/pids) --"
 for s in worker_api brain_analyst brain_executor state_guard swap_scheduler \
          archive_loop pulse_sync omni_supervisor process_ledger; do
   p="runtime_config/pids/$s.pid"
-  if [ -f "$p" ] && kill -0 "$(cat "$p")" 2>/dev/null; then
+  if [[ -f "$p" ]] && kill -0 "$(cat "$p")" 2>/dev/null; then
     P "$s vivo (PID $(cat "$p"))"
   else
     W "$s ausente/morto — supervisor deve respawnar em <60s se essencial"
@@ -36,7 +36,7 @@ for port in 8081 8098 8099 18098 18099; do
      || curl -s -o /dev/null --max-time 4 "http://127.0.0.1:$port/v1/models"; then
     P ":$port responde"
   else
-    [ "$port" -ge 18000 ] && W ":$port (llama interno) sem resposta HTTP — verifique log" \
+    [[ "$port" -ge 18000 ]] && W ":$port (llama interno) sem resposta HTTP — verifique log" \
                           || F ":$port DOWN"
   fi
 done
@@ -45,9 +45,9 @@ echo "-- 3. Bancos SQLite (data/) — integridade --"
 for db in shared_workspace.sqlite node.db memtrias.sqlite somatic_probes.sqlite \
           integration_loop.sqlite; do
   f="data/$db"
-  if [ -f "$f" ]; then
+  if [[ -f "$f" ]]; then
     r=$(.venv/bin/python -c "import sqlite3;print(sqlite3.connect('file:$f?mode=ro',uri=True).execute('PRAGMA quick_check').fetchone()[0])" 2>/dev/null)
-    [ "$r" = "ok" ] && P "$db íntegro" || F "$db quick_check=$r"
+    [[ "$r" = "ok" ]] && P "$db íntegro" || F "$db quick_check=$r"
   else
     W "$db ausente"
   fi
@@ -105,19 +105,19 @@ Vv "boundary-legit esperados: daemon cycles, bateria fail-open, retry providers"
 
 echo "-- 6. Estado coletado vs HEAD (reverter fantasma 00:46) --"
 dirty=$(git status --short | grep -v '^??' | wc -l)
-if [ "$dirty" -gt 30 ]; then
+if [[ "$dirty" -gt 30 ]]; then
   W "$dirty arquivos modificados — muito alto; verificar se houve restore"
 else
   P "$dirty arquivos modificados"
 fi
 unpushed=$(git log origin/master..HEAD --oneline 2>/dev/null | wc -l)
-[ "$unpushed" -gt 0 ] && W "$unpushed commits não pusheados" || P "git sync origin"
+[[ "$unpushed" -gt 0 ]] && W "$unpushed commits não pusheados" || P "git sync origin"
 
 echo "-- 6b. Process ledger (forense soberano) --"
 led="data/process_ledger.jsonl"
-if [ -f "$led" ]; then
+if [[ -f "$led" ]]; then
   age=$(( $(date +%s) - $(date -r "$led" +%s) ))
-  [ "$age" -lt 10 ] && P "ledger fresco (último evento há ${age}s)" \
+  [[ "$age" -lt 10 ]] && P "ledger fresco (último evento há ${age}s)" \
                     || W "ledger velho (${age}s) — daemon parado?"
 else
   W "process_ledger.jsonl ausente"
@@ -127,24 +127,24 @@ echo "-- 6c. Backup Drive (arquivo horário) --"
 drv="/content/drive/MyDrive/omni_worker_backups"
 if ! mountpoint -q /content/drive 2>/dev/null; then
   W "Drive NÃO montado — backup cai em data/backups local"
-elif [ ! -d "$drv" ]; then
+elif [[ ! -d "$drv" ]]; then
   W "$drv ausente"
 else
   orphans=$(find "$drv" -maxdepth 1 -name '.*.tmp' 2>/dev/null | wc -l)
-  if [ "$orphans" -gt 0 ]; then
+  if [[ "$orphans" -gt 0 ]]; then
     osz=$(find "$drv" -maxdepth 1 -name '.*.tmp' -exec stat -c %s {} + 2>/dev/null | awk '{s+=$1} END {printf "%.1fGB", s/1e9}')
     W "$orphans .tmp órfãos no Drive ($osz de quota — uploads incompletos)"
   else
     P "0 .tmp órfãos no Drive"
   fi
   newest=$(ls -t "$drv"/omni_worker_*.tar.gz 2>/dev/null | head -1)
-  if [ -n "$newest" ]; then
+  if [[ -n "$newest" ]]; then
     age_s=$(( $(date +%s) - $(date -r "$newest" +%s) ))
     age_h=$(( age_s / 3600 ))
-    if [ "$age_h" -le 2 ]; then
-      if [ -f "${newest%.tar.gz}.manifest.json" ] && [ -f "${newest%.tar.gz}.sha256" ]; then
+    if [[ "$age_h" -le 2 ]]; then
+      if [[ -f "${newest%.tar.gz}.manifest.json" ]] && [[ -f "${newest%.tar.gz}.sha256" ]]; then
         P "arquivo fresco há ${age_h}h (manifest+sha256 presentes)"
-      elif [ "$age_s" -lt 1800 ]; then
+      elif [[ "$age_s" -lt 1800 ]]; then
         P "arquivo há ${age_s}s — proveniência em voo (sha256 8GB via FUSE)"
       else
         W "arquivo fresco mas sem sidecars de verificação"
@@ -180,4 +180,4 @@ pgrep -f "opencode serve" >/dev/null && W "opencode serve vivo (suspeito do reve
 
 echo ""
 echo "=== RESULTADO: $ok PASS | $warn WARN | $fail FAIL ==="
-[ "$fail" -gt 0 ] && exit 1 || exit 0
+[[ "$fail" -gt 0 ]] && exit 1 || exit 0

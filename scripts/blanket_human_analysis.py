@@ -25,6 +25,8 @@ SRC_DIR = REPO_ROOT / "src"
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
+DEFAULT_OUTPUT = REPO_ROOT / "data" / "dashboard" / "blanket_human_analysis.json"
+
 try:
     from omni_coworker.psychoanalysis.human_neural_data import (
         eeg_state_series,
@@ -48,6 +50,7 @@ from omni_coworker.psychoanalysis.worker_blanket_empirical import (
     segments_to_bitseqs,
     state_by_node,
 )
+from omni_coworker.security.paths import confine_path
 
 # Verified state_code -> state_label mapping in rem_eeg_1hz_states.parquet
 EEG_STATE_LABELS: dict[int, str] = {
@@ -338,7 +341,7 @@ def main() -> int:
     parser.add_argument(
         "--output",
         type=Path,
-        default=REPO_ROOT / "data" / "dashboard" / "blanket_human_analysis.json",
+        default=DEFAULT_OUTPUT,
         help="Output JSON path.",
     )
     parser.add_argument(
@@ -352,6 +355,12 @@ def main() -> int:
         help="Also run PyPhi major_complex on 7-node RSN (slow: minutes per state).",
     )
     args = parser.parse_args()
+
+    try:
+        output = confine_path(args.output, default=DEFAULT_OUTPUT)
+    except ValueError as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        return 2
 
     use_pyphi = not args.no_pyphi
 
@@ -391,12 +400,12 @@ def main() -> int:
         "eeg": eeg_res,
     }
 
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(payload, indent=2), encoding="utf-8")
 
     # Console summary
     print("=== Empirical Human Blanket Analysis [EXP] ===")
-    print(f"Output saved: {args.output}")
+    print(f"Output saved: {output}")
     for key in ("rsn4_fep", "rsn7"):
         block = payload["fmri"][key]
         tm = block["tpm_meta"]

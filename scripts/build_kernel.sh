@@ -31,15 +31,15 @@ PYBIN="${PYTHON:-python3}"
 # fonte (vendor/ permanece limpo, sem target/).
 TARGET_DIR="${CARGO_TARGET_DIR:-}"
 
-if [ -z "$SRC" ]; then
+if [[ -z "$SRC" ]]; then
   _REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-  if [ -d "$_REPO/vendor/kernel/kernel_compute" ]; then
+  if [[ -d "$_REPO/vendor/kernel/kernel_compute" ]]; then
     SRC="$_REPO/vendor/kernel"
-  elif [ -d "/content/omni_node/src/kernel" ]; then
+  elif [[ -d "/content/omni_node/src/kernel" ]]; then
     SRC=/content/omni_node/src/kernel
   else
     CLONE=/tmp/doxi_kernel
-    if [ ! -d "$CLONE" ]; then
+    if [[ ! -d "$CLONE" ]]; then
       git clone --depth 1 https://github.com/devomnimind/Doxihewu-OmniMind-Kernel.git "$CLONE"
     fi
     SRC="$CLONE/src/kernel"

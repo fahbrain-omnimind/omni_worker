@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 import urllib.request
 from pathlib import Path
 
@@ -30,6 +31,12 @@ HF_BASE_URL = (
 )
 DEFAULT_CACHE_DIR = Path.home() / ".cache" / "omnimind_public_repro"
 OUT_JSON = Path(__file__).resolve().parent / "institute_audit_reanalysis_latest.json"
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(REPO_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "src"))
+
+from omni_coworker.security.paths import confine_path
 
 AH_CYCLES = [
     27762, 27845, 27853, 27869, 27872, 27894, 28156,
@@ -223,7 +230,7 @@ def run_event_cluster_permutations(
     }
 
 
-def main() -> None:
+def main() -> int:
     parser = argparse.ArgumentParser(
         description="Reproducible Institute audit reanalysis from public Hugging Face dataset."
     )
@@ -231,7 +238,13 @@ def main() -> None:
     parser.add_argument("--force-download", action="store_true")
     args = parser.parse_args()
 
-    snap_path = resolve_parquet("dodecatiad_snapshots_canon.parquet", args.cache_dir, args.force_download)
+    try:
+        cache_dir = confine_path(args.cache_dir, default=DEFAULT_CACHE_DIR)
+    except ValueError as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        return 2
+
+    snap_path = resolve_parquet("dodecatiad_snapshots_canon.parquet", cache_dir, args.force_download)
     hyst_path = resolve_parquet("hysteresis_full_canon.parquet", args.cache_dir, args.force_download)
     snap = pd.read_parquet(snap_path)
 
@@ -245,4 +258,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

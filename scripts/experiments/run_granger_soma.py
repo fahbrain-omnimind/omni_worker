@@ -24,6 +24,12 @@ from scipy.stats import pearsonr
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 DATA_DIR = REPO_ROOT / "data"
+DEFAULT_OUT = str(DATA_DIR / "cosmo_exports" / "granger_soma_l4_results.json")
+
+if str(REPO_ROOT / "src") not in sys.path:
+    sys.path.insert(0, str(REPO_ROOT / "src"))
+
+from omni_coworker.security.paths import confine_path
 
 
 def _parse_iso_ts(ts_str: str) -> float | None:
@@ -248,11 +254,19 @@ def run_analysis(lag: int = 2, max_gap_buckets: int = 1) -> dict[str, Any]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--lag", type=int, default=2, help="VAR lag in 60s steps (default: 2)")
-    ap.add_argument("--out", default=str(DATA_DIR / "cosmo_exports" / "granger_soma_l4_results.json"))
+    ap.add_argument("--out", default=DEFAULT_OUT)
     args = ap.parse_args()
 
+    try:
+        out_path = confine_path(
+            Path(args.out),
+            default=DEFAULT_OUT,
+        )
+    except ValueError as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        return 2
+
     report = run_analysis(lag=args.lag)
-    out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(report, indent=2, ensure_ascii=False), encoding="utf-8")
 

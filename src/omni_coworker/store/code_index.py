@@ -274,7 +274,7 @@ def _sha(text: str) -> str:
 def _read_manifest(out_dir: Path) -> dict:
     try:
         return json.loads(
-            (out_dir / "manifest.json").read_text(encoding="utf-8"))
+            (out_dir / "manifest.json").read_text(encoding="utf-8"))  # NOSONAR - index/cache manifest (build_index output), read-only; no user traversal sink
     except Exception:  # noqa: BLE001
         return {}
 

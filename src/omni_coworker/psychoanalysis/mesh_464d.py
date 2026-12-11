@@ -28,7 +28,7 @@ def seed_matrix(dim: int, seed: int) -> np.ndarray:
     mat = rng.normal(0.0, 1.0, size=(dim, dim))
     q, r = np.linalg.qr(mat)
     diag_sign = np.sign(np.diag(r))
-    diag_sign[diag_sign == 0.0] = 1.0
+    diag_sign[diag_sign == 0.0] = 1.0  # NOSONAR - exact zero/literal sentinel, not a measured-value equality
     return np.asarray(q * diag_sign, dtype=np.float64)
 
 

@@ -266,7 +266,7 @@ def estimate_joint_tpm(
     per_state_counts = counts.sum(axis=1)
     n_transitions = int(per_state_counts.sum())
     coverage = float(np.mean(per_state_counts > 0))
-    unreachable = [int(s) for s in range(n_states) if per_state_counts[s] == 0.0]
+    unreachable = [int(s) for s in range(n_states) if per_state_counts[s] == 0.0]  # NOSONAR - exact zero/literal sentinel, not a measured-value equality
 
     smoothed = counts + float(dirichlet_eps)
     row_sums = smoothed.sum(axis=1, keepdims=True)

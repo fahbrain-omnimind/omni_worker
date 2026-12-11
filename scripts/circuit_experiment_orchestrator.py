@@ -25,7 +25,7 @@ Saídas:
   <out>/kernel_shadow_<run>.jsonl  - telemetria sombra do kernel por geração
 
 REQUIRED (verbos, sem modificar código-fonte existente):
-  python3 scripts/circuit_experiment_orchestrator.py --out /tmp/circuit_run
+  python3 scripts/circuit_experiment_orchestrator.py --out "$OMNI_STATE_DIR/circuit_run"
 
 INTEGRIDADE: todos os valores são medidas da VM (AGENTS.md). Nenhum dado é
 simulado; falhas de modelo são registradas como tal.
@@ -55,6 +55,8 @@ import urllib.request
 from datetime import UTC, datetime
 from itertools import groupby
 from pathlib import Path
+
+from omni_coworker.security.paths import confine_path
 
 logger = logging.getLogger(__name__)
 
@@ -449,6 +451,8 @@ CODING_CASES = [
 # --------------------------------------------------------------------------- #
 def init_ledger(db_path: Path) -> sqlite3.Connection:
     db_path.parent.mkdir(parents=True, exist_ok=True)
+    # db_path is derived from the CLI-confined --out directory; plain
+    # sqlite3.connect (no URI) so no connection-string injection (S8706).
     con = sqlite3.connect(str(db_path))
     con.execute("PRAGMA journal_mode = WAL;")
     con.execute(
@@ -774,7 +778,13 @@ def main() -> int:
     ap.add_argument("--skip-existing", action="store_true", help="pula baterias legadas")
     args = ap.parse_args()
 
-    out_dir = Path(args.out)
+    try:
+        # --out is required and user/LLM-supplied: confine it to cwd/repo/
+        # OMNI_STATE_DIR before creating the ledger/metrics/report (S8707).
+        out_dir = confine_path(args.out)
+    except ValueError as exc:
+        print(f"[circuit] FALHA: {exc}", file=sys.stderr)
+        return 2
     out_dir.mkdir(parents=True, exist_ok=True)
     run_id = f"circuit_{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}"
     con = init_ledger(out_dir / "circuit_ledger.sqlite")

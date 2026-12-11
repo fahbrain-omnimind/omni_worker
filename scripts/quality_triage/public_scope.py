@@ -47,7 +47,7 @@ PUBLIC_FLIPS: dict[str, tuple[str, str, str]] = {
                "que aceita input externo exige shlex.quote + allowlist"),
               "security: shell=True só com pipeline list-form"),
     "S5332": ("future_public_risk",
-              ("http:// + IPs internos são localhost de daemons do lab; "
+              ("http:// + IPs internos são localhost de daemons do lab; "  # NOSONAR - policy documentation string, not an outbound URL
                "produção exige TLS e bind configurável por env"),
               "security: bind/CORS configuráveis por env"),
     "S1313": ("future_public_risk",

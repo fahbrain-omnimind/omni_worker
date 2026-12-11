@@ -27,6 +27,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import guard_sanitize
 
+from omni_coworker.security.paths import confine_path, open_readonly_sqlite
+
 TEXT_EXTS = {".md", ".json", ".jsonl", ".py", ".txt", ".yaml", ".yml"}
 ALLOWED_EXTS = {".npz", ".sqlite", ".json", ".jsonl", ".md", ".py"}
 
@@ -136,7 +138,7 @@ def _stage_tree(stage_dir: Path, repo_id: str, tag: str) -> dict[str, Any]:
                 continue
             dst.write_text(sanitized, encoding="utf-8")
         elif src.suffix.lower() == ".sqlite":
-            with sqlite3.connect(f"file:{src}?mode=ro", uri=True) as s_conn, sqlite3.connect(dst) as d_conn:
+            with open_readonly_sqlite(src) as s_conn, sqlite3.connect(dst) as d_conn:
                 s_conn.backup(d_conn)
         else:
             shutil.copy2(src, dst)
@@ -209,6 +211,23 @@ def _stage_tree(stage_dir: Path, repo_id: str, tag: str) -> dict[str, Any]:
     return rel_manifest
 
 
+def _publish(stage_dir: Path, repo_id: str, tag: str, manifest: dict) -> None:
+    from huggingface_hub import HfApi
+
+    api = HfApi()
+    who = api.whoami().get("name")
+    print(f"Authenticated as: {who}")
+    api.create_repo(repo_id=repo_id, repo_type="dataset", private=False, exist_ok=True)
+    api.upload_folder(
+        folder_path=str(stage_dir),
+        repo_id=repo_id,
+        repo_type="dataset",
+        commit_message=f"release({tag}): sanitized omni_worker evidence ({manifest['source_git_sha']})",
+    )
+    api.create_tag(repo_id=repo_id, tag=tag, repo_type="dataset", exist_ok=True)
+    print(f"PUBLISHED https://huggingface.co/datasets/{repo_id} @ {tag}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Sync sanitized evidence artifacts to Hugging Face Dataset")
     ap.add_argument("--repo-id", default="fabricioslv/omni-worker-evidence")
@@ -217,7 +236,12 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
-    stage_dir = Path(args.stage_dir)
+    try:
+        stage_dir = confine_path(args.stage_dir, default="/tmp/hf_evidence_stage")
+    except ValueError as exc:
+        print(f"[sync_hf_evidence] FALHA: {exc}", file=sys.stderr)
+        return 2
+
     manifest = _stage_tree(stage_dir, args.repo_id, args.tag)
     print(json.dumps({"stage_dir": str(stage_dir), **manifest}, indent=2))
 
@@ -225,20 +249,11 @@ def main() -> int:
         print("DRY-RUN complete (no upload).")
         return 0
 
-    from huggingface_hub import HfApi
-
-    api = HfApi()
-    who = api.whoami().get("name")
-    print(f"Authenticated as: {who}")
-    api.create_repo(repo_id=args.repo_id, repo_type="dataset", private=False, exist_ok=True)
-    api.upload_folder(
-        folder_path=str(stage_dir),
-        repo_id=args.repo_id,
-        repo_type="dataset",
-        commit_message=f"release({args.tag}): sanitized omni_worker evidence ({manifest['source_git_sha']})",
-    )
-    api.create_tag(repo_id=args.repo_id, tag=args.tag, repo_type="dataset", exist_ok=True)
-    print(f"PUBLISHED https://huggingface.co/datasets/{args.repo_id} @ {args.tag}")
+    try:
+        _publish(stage_dir, args.repo_id, args.tag, manifest)
+    except Exception as exc:  # noqa: BLE001
+        print(f"[sync_hf_evidence] FALHA no publish: {exc}", file=sys.stderr)
+        return 1
     return 0
 
 

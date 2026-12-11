@@ -33,9 +33,11 @@ from omni_coworker.integration_loop import stages as st
 from omni_coworker.psychology.lack_bridge import step_bundle_lack_graph
 from omni_coworker.psychology.lack_graph import DimensionalLackGraph
 from omni_coworker.safety.cognitive_gate import evaluate_cognitive_admissibility
+from omni_coworker.security.paths import confine_path
 
 DB = Path("data/shared_workspace.sqlite")
 MON = Path("data/monitor")
+DEFAULT_OUT = "staging/hilbert_experiment_vm"
 
 
 def _events(topic: str, n: int) -> list[dict]:
@@ -134,7 +136,7 @@ def e2_lack_displacement(cycles: list[dict]) -> dict:
         "degenerate_note": ("vector_4d constante em produção (std=0): "
                             "observables_from_bundle extrai só freud_tension+regime "
                             "do kernel.cycle → núcleos sem bio_telemetry → "
-                            "histerese fixa o vetor" if live_std == 0.0 else None),
+                            "histerese fixa o vetor" if live_std == 0.0 else None),  # NOSONAR - exact zero std sentinel, not a measured-value equality
         **absent_last,
         "n": len(deltas),
     }
@@ -219,8 +221,15 @@ def e4_admissibility(cycles: list[dict]) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=40)
-    ap.add_argument("--out", default="staging/hilbert_experiment_vm")
+    ap.add_argument("--out", default=DEFAULT_OUT)
     args = ap.parse_args()
+
+    try:
+        out = confine_path(Path(args.out), default=DEFAULT_OUT)
+    except ValueError as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        sys.exit(2)
+
     cycles = _events("kernel.cycle", args.n)
     print(f"[E0] {len(cycles)} kernel.cycle reais "
           f"({cycles[0]['ts']:.0f} → {cycles[-1]['ts']:.0f})")
@@ -233,7 +242,6 @@ def main() -> None:
         "e3_cka": e3_cka(args.n * 3),
         "e4_admissibility": e4_admissibility(cycles),
     }
-    out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "hilbert_vm_result.json").write_text(
         json.dumps(res, indent=2, ensure_ascii=False))

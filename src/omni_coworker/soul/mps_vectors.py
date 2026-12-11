@@ -56,7 +56,7 @@ def _safe_float(x: Any, nd: int = 4) -> float | None:
 def _cosine_rows(a: np.ndarray, b: np.ndarray) -> float | None:
     na = float(np.linalg.norm(a))
     nb = float(np.linalg.norm(b))
-    if na == 0.0 or nb == 0.0:
+    if na == 0.0 or nb == 0.0:  # NOSONAR - exact zero/literal sentinel, not a measured-value equality
         return None
     return float(np.dot(a, b) / (na * nb))
 

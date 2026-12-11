@@ -35,6 +35,9 @@ from omni_coworker.cosmophysics.render import (
     render_predictions_png,
     render_seismic_map_png,
 )
+from omni_coworker.security.paths import confine_path
+
+DEFAULT_RENDER_DIR = REPO_ROOT / "data/cosmo_cache/sismico"
 
 
 def _write_json(path: Path, obj: Any) -> None:
@@ -52,7 +55,7 @@ def main() -> int:
     ap.add_argument("--out-dir", default=str(SISMICO_LOCAL_DATA),
                     help="onde persistir os snapshots sanitizados")
     ap.add_argument("--render-dir",
-                    default=str(REPO_ROOT / "data/cosmo_cache/sismico"),
+                    default=str(DEFAULT_RENDER_DIR),
                     help="onde gravar os PNGs p/ o observer Gemma")
     ap.add_argument("--ask-gemma", action="store_true",
                     help="enviar os PNGs ao erika_gguf (:8099) após render")
@@ -62,10 +65,18 @@ def main() -> int:
         "ausências; não invente medições."))
     args = ap.parse_args()
 
+    try:
+        out_dir = confine_path(Path(args.out_dir), default=str(SISMICO_LOCAL_DATA))
+        render_dir = confine_path(
+            Path(args.render_dir),
+            default=str(DEFAULT_RENDER_DIR),
+        )
+    except ValueError as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        return 2
+
     result = load_omnimind_sismico_snapshots(prefer_remote=args.remote)
     snaps: dict[str, Any] = result.get("snapshots") or {}
-    out_dir = Path(args.out_dir)
-    render_dir = Path(args.render_dir)
 
     saved: list[str] = []
     if result.get("origin") == "remote":
