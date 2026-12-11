@@ -11,7 +11,7 @@ Orquestração runtime / Runtime orchestration:
 
 Arquitetura / Architecture:
     Port numpy de src/cognitive/psychoanalytic_mesh.py (FreudNet,
-    linhas ~67-178) do omnimind-kilombo-sovereign — canal de retorno do
+    linhas ~67-178) do repo privado do i5 — canal de retorno do
     recalcado registrado como pendência 16 do OW-STU-014. Constantes
     idênticas ao fonte: threshold=0.7 (descarga), return_threshold=0.5,
     return_rate=0.3, return_hysteresis=0.15, displacement_shift=7,

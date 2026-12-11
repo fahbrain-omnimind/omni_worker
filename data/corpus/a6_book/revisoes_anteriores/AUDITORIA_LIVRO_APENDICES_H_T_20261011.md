@@ -2,7 +2,7 @@
 
 **Faixa auditada:** linhas **9016–13987** do livro (= `sed -n '9016,13987p'` → 4.972 linhas; offset `linha_livro = linha_faixa + 9015`).
 **Conteúdo da faixa:** cauda do Apêndice **G** (G.3.4–G.7), **H** (debate de Wynter 2026), **I** (convergências diacrônicas), **J** (glossário de operadores), **K** (glossário infra Linux), **L** (índice de autores), **M** (TDA cross-domain), **N** (homologia unificada Dodecatíade × Systemd × Qdrant), **O** (hyperlocking/hipergrafos), **P** (inventário matemático), **Q** (geometria do runtime), **R** (limites da rede simplicial + R.10), **S** (consciência processual), **T** (rastreabilidade editorial).
-**Sistema vivo de referência:** 2026-10-11, `/home/fahbrain/projects/omnimind`.
+**Sistema vivo de referência:** 2026-10-11, `<host>/projects/omnimind`.
 **Agente:** `codex-subagent-apendicesHT` · **Data:** 2026-10-11 (BRT).
 **Ambiente/regras:** `.venv/bin/python3`; leitura apenas em `data/monitor/`, `runtime_config/`, `reports_runtime/`, `docs/`, `src/`, `scripts/`; nenhuma varredura recursiva de raiz; nenhum `grep -r`; Qdrant consultado só via API read-only `GET http://127.0.0.1:6333/collections`; systemd lido em ambos os escopos (`systemctl` e `systemctl --user`).
 **Escopo:** claims técnicos verificáveis do livro (módulos, serviços, dimensões, contagens, tabelas SQLite, collections Qdrant, caminhos). Literatura externa, DOIs de terceiros e juízos interpretativos foram **deliberadamente não auditados** (fora do critério de prova local).

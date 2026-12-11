@@ -1,7 +1,7 @@
 # Lente Evidência Empírica — Leitura Cabal do Livro-Tese
 
 **Data da leitura:** 2026-09-05 (runtime vivo; leitura dos bancos em `mode=ro`).
-**Fonte do livro:** `/home/fahbrain/projects/omnimind/revisao/A6_integrador/livro_vfinal.md` (14.780 linhas, v2.1.7).
+**Fonte do livro:** `data/corpus/a6_book/livro_vfinal.md` (14.780 linhas, v2.1.7).
 **Método:** ordens canônicas de consulta (bancos SQLite → JSONs `runtime_config/` → Qdrant API → artefatos Kaggle). Nenhum `.dump`; nenhuma varredura recursiva a partir da raiz. Todas as contagens abaixo são leituras diretas executadas nesta sessão com `.venv/bin/python3` + `sqlite3(mode=ro)` com timeout.
 
 ---

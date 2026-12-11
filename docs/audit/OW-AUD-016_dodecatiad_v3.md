@@ -3,7 +3,7 @@
 # Auditoria OW-AUD-016 — dodecatiad_v3_publication pack
 
 **Pack-alvo (somente leitura):**
-`/content/omnimind-kilombo-sovereign/docs/zenodo_packs/dodecatiad_v3_publication/`
+`repo privado do i5 (fora do público)/docs/zenodo_packs/dodecatiad_v3_publication/`
 (~64 MB; centenas de arquivos; corpus de referência — nenhum arquivo modificado).
 
 **Escopo desta auditoria:** a cadeia de auditoria embutida
@@ -198,7 +198,7 @@ Posição do autor registrada na resposta (2026-08-31): as perguntas 1–9 são
 correções necessárias; diretriz "nada alegar o que os dados não sustentam",
 usar "análoga" em vez de "idêntica", marcar saturação e distinguir
 linguagem simbólica de factual. Novos achados A1–A7 na consolidação: **path
-absoluto vazado** `file:///home/fahbrain/...` (A1, linha 9), cross-ref
+absoluto vazado** `file://<host>/...` (A1, linha 9), cross-ref
 imprecisa Tabelas 60–67 (A2), título §5.12 omite o 32B (A3), sufixo `5.8.2a`
 (A4), **"RSI 69/67" não localizado** (A5), P10 do autor sem resposta (A6),
 saltos de numeração documentados como "revisão futura" (A7).

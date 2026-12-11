@@ -2,7 +2,7 @@
 
 # Auditoria — `revisao/A6_integrador/` (livro_vfinal.md e anexos)
 
-**Escopo**: `/content/omnimind-kilombo-sovereign/revisao/A6_integrador/` (183 arquivos, ~20MB).
+**Escopo**: `repo privado do i5 (fora do público)/revisao/A6_integrador/` (183 arquivos, ~20MB).
 **Alvo primário**: `livro_vfinal.md` (15.551 linhas, ~1,63 MB, PT-BR com abstract EN).
 **Acessórios auditados**: `RETIFICACAO_EDITORIAL_VERSOES.md`, `MANIFEST_LINHAGEM_LIVRO_20261011.md`, `nobel_2026_crossref.md`, `zenodo_livro_vfinal_header_EN.md`, `HANDOFF_EN_FORMATTING.md`, `AUDIT_EN_PT_MISSING.md`, `auditoria_editorial_livro_2026-09-09.md`, `sumario_mudancas.md`, `secao_corpo_imagens_silicio_proposta_20261014.md`, árvores `sections_en/` vs `sections_en_fixed/` (diff amostral).
 **Método**: leitura somente; todas as citações referem-se a `livro_vfinal.md` salvo indicação de outro arquivo. Marca **[interpretativo]** onde a leitura é inferência minha, não asserção do texto.
@@ -251,4 +251,4 @@ Módulos-alvo (verificados no repo): `kernel_daemon/` (collector, homeostasis, p
 
 - `livro_vfinal.md` é **rascunho à frente do canônico publicado** (MANIFEST §2–4): citações de linha referem-se a esse arquivo; o pack Zenodo (limpo_PT/clean_EN) diverge em numeração (~1.5k linhas) — ao citar externamente, reconciliar contra `livro_vfinal_limpo_PT.md`.
 - Contagens citadas do livro (snapshots, runs, collections) são **janelas datadas** marcadas no texto; o corpus mantém "superfície viva" por token (`runtime_epoch_latest.json`, L1094) — tratar números como proveniência, não verdade corrente.
-- Arquivo de saída: somente este documento foi escrito. Nenhum arquivo de `/content/omnimind-kilombo-sovereign` foi modificado.
+- Arquivo de saída: somente este documento foi escrito. Nenhum arquivo de `repo privado do i5 (fora do público)` foi modificado.

@@ -28,7 +28,7 @@ measured artifact. Every quantitative statement carries a provenance tag.
 the source audit — `/content/omnimind-kernel` (public "doxi",
 `github.com/fahbrain-omnimind/Doxihewu-OmniMind-Kernel`) and `/content/omni_node`
 (node, `f4d2184f`) — are **not present** in the current audit environment. Only
-`/content/omnimind-kilombo-sovereign` (kilombo snapshot) is available. All
+`repo privado do i5 (fora do público)` (kilombo snapshot) is available. All
 statements about doxi and node are therefore `[DADO-R]` and inherit the
 limitations of the 2026-11-05 session. All statements about kilombo marked
 `[DADO-M]` were independently re-measured on 2026-11-12 and agree with the
@@ -87,7 +87,7 @@ config — confirming these are host-side evolutions absent from the public slic
 licensing.** `[DADO-R]` doxi's `cmd.rs::config_dir()` honours
 `OMNIMIND_CONFIG_DIR` with fallbacks `$HOME/.config/omnimind` →
 `/opt/omnimind/config`; node and kilombo hardcode `/content/omni_node` and
-`/home/fahbrain` respectively. `[DADO-M]` The kilombo hardcode at
+`<host>` respectively. `[DADO-M]` The kilombo hardcode at
 `sovereign_daemon/src/cmd.rs:49` is confirmed verbatim.
 
 **F-6 — Coverage regression in the integrating repository.** `[DADO-R]` Node
@@ -141,7 +141,7 @@ engineering-debt conditions with known remedies.
 | Repository | Type | HEAD / snapshot | Files in `src/kernel` | Note |
 |---|---|---|---|---|
 | `omnimind-kernel` (doxi) | clean git | `5a69b3e` (2026-11-04); 20 commits since 2026-09-08 | 106 | remote = `github.com/fahbrain-omnimind/Doxihewu-OmniMind-Kernel` |
-| `omnimind-kilombo-sovereign` (kilo) | **no `.git`** | mtime snapshot 2026-10-25 | 123 | contains build artifacts in tree |
+| `repo privado do i5` (kilo) | **no `.git`** | mtime snapshot 2026-10-25 | 123 | contains build artifacts in tree |
 | `omni_node` (node) | clean git | `f4d2184f`; kernel touched through 2026-11-01 | 138 | kernel migrated to `pyo3 0.29` in `4cc5a5dc` (2026-10-29) |
 
 `[DADO-M]` Re-measured 2026-11-12: the kilombo snapshot contains **123 files**
@@ -428,7 +428,7 @@ prerequisite. G7 is a numerical-parity refinement.
 
 | ID | Artifact | doxi | node | kilombo |
 |---|---|---|---|---|
-| **R1** | `sovereign_daemon/src/cmd.rs` `config_dir()` | honours `OMNIMIND_CONFIG_DIR` → `$HOME/.config/omnimind` → `/opt/omnimind/config` | `$HOME` → **`/content/omni_node`** hardcoded | `$HOME` → **`/home/fahbrain`** hardcoded |
+| **R1** | `sovereign_daemon/src/cmd.rs` `config_dir()` | honours `OMNIMIND_CONFIG_DIR` → `$HOME/.config/omnimind` → `/opt/omnimind/config` | `$HOME` → **`/content/omni_node`** hardcoded | `$HOME` → **`<host>`** hardcoded |
 | **R2** | `langue/build.sh` | `[[ -f ]]` (SonarCloud fix `6f8f285`) | `[ -f ]` | `[ -f ]` |
 | **R3** | `license=` in `Cargo.toml` | `Apache-2.0` (11 crates) | `CC-BY-NC-ND-4.0` (all) | `CC-BY-NC-ND-4.0` (all) |
 
@@ -439,7 +439,7 @@ prerequisite. G7 is a numerical-parity refinement.
 fn config_dir() -> PathBuf {
     std::env::var("HOME")
         .map(PathBuf::from)
-        .unwrap_or_else(|_| PathBuf::from("/home/fahbrain"))
+        .unwrap_or_else(|_| PathBuf::from("<host>"))
         .join(".config/omnimind")
 }
 ```
@@ -447,7 +447,7 @@ fn config_dir() -> PathBuf {
 ### 5.3 Path leakage and operator-path hardcoding
 
 `[DADO-M]` A scan of the kilombo kernel tree for operator-specific absolute paths
-returned exactly one hit: `/home/fahbrain` at `cmd.rs:49`. No occurrence of
+returned exactly one hit: `<host>` at `cmd.rs:49`. No occurrence of
 `/content/omni_node`, `/opt/omnimind`, `OMNIMIND_CONFIG_DIR`, or
 `OMNIMIND_REPO_ROOT` was found in the kilombo kernel tree.
 
@@ -577,7 +577,7 @@ indicates the direction of the port.
 | **PR-3 daemon tests** | Port `mod tests` for `memory_tier_guardian` (9 tests, verified green) and `somatic_daemon` (G2/G3) | node → doxi | Trivial | Release confidence |
 | **PR-4 eBPF** | Atomic `*.tmp`+`rename` writes, `spawn_blocking`, `.cargo/config.toml` (G5/G6) | node → doxi | Low | Reproducible eBPF build |
 | **PR-5 entropic + hopf** | `textual_gate_open` (G4) + 1e-15 quantisation in `hopf.rs`/`__init__.py` (G7) | node → doxi | Low; G4 changes the pyfunction signature (`host_pressure=0.0` default — retro-compatible) | Numerical parity |
-| **PR-6 reverse-sync** | Port the portable `config_dir()` (`OMNIMIND_CONFIG_DIR`) replacing `/content/omni_node` and `/home/fahbrain`; apply the `[[ -f ]]` fix; internal relicensing CC → Apache across 12 manifests + 22 SPDX headers per repo | doxi → node + kilombo | Low | Internal legal consistency |
+| **PR-6 reverse-sync** | Port the portable `config_dir()` (`OMNIMIND_CONFIG_DIR`) replacing `/content/omni_node` and `<host>`; apply the `[[ -f ]]` fix; internal relicensing CC → Apache across 12 manifests + 22 SPDX headers per repo | doxi → node + kilombo | Low | Internal legal consistency |
 | **PR-7 kilombo PyO3** | Migrate `pyo3 0.20/0.22 → 0.29` across the 9 i5 crates (mirror node `4cc5a5dc`) | node → kilombo | Medium (real host; validate in place) | Python ≥ 3.13 compilation |
 | **PR-8 CI** | Port SAST + `cargo-audit` to GitHub Actions; add mandatory `cargo test`; add `cargo-deny` to forbid unpinned git deps (pin `aya` by `rev`); restore or justify the 7 `removed/` tests | n/a | Medium | Continuous regression |
 
@@ -647,7 +647,7 @@ plus one legal-conformance PR** — a synchronisation, not a re-architecture.
 
 ```bash
 # Manifests and forensic categorisation
-for r in doxi:/content/omnimind-kernel kilo:/content/omnimind-kilombo-sovereign \
+for r in doxi:/content/omnimind-kernel kilo:repo privado do i5 (fora do público) \
          node:/content/omni_node; do
   (cd "${r##*:}/src/kernel" && find . -type f -exec sha256sum {} + | sort -k2 \
     > /tmp/kilo_audit/${r%%:*}_manifest.txt)
@@ -658,7 +658,7 @@ cd /content/omni_node/src/kernel/freud10d && cargo check          # PASS
 cd /content/omnimind-kernel/src/kernel/freud10d && cargo check    # PASS
 cd /content/omnimind-kernel/src/kernel/sovereign_daemon && cargo check  # PASS
 cd /content/omni_node/src/kernel/memory_tier_guardian && cargo test     # 9/9 PASS
-cd /content/omnimind-kilombo-sovereign/src/kernel/freud10d && cargo check
+cd repo privado do i5 (fora do público)/src/kernel/freud10d && cargo check
   # FAIL: pyo3-ffi 0.20.3 vs Python 3.13 (max supported 3.12)
 PYO3_USE_ABI3_FORWARD_COMPATIBILITY=1 cargo check                 # PASS (workaround)
 
@@ -672,7 +672,7 @@ ls /content/omnimind-kernel/LICENSE                   # nonexistent
 snapshot only:
 
 ```bash
-K=/content/omnimind-kilombo-sovereign/src/kernel
+K=repo privado do i5 (fora do público)/src/kernel
 find "$K" -type f | wc -l                                   # 123
 for c in "$K"/*/; do find "$c" -type f \( -name '*.rs' -o -name '*.c' \
   -o -name '*.py' \) -exec cat {} + | wc -l; done           # LOC per crate
@@ -680,7 +680,7 @@ grep -rh "^license" "$K"/*/Cargo.toml "$K"/*/*/Cargo.toml | sort | uniq -c
 grep -rl "SPDX-License-Identifier: CC-BY-NC-ND" "$K" | wc -l # 22
 grep -rn "pyo3" "$K"/*/Cargo.toml "$K"/*/*/Cargo.toml | grep version | sort | uniq -c
 grep -rn "aya" "$K"/*/Cargo.toml "$K"/*/*/Cargo.toml | grep git
-grep -rn "/home/fahbrain\|OMNIMIND_CONFIG_DIR" "$K" --include=*.rs
+grep -rn "<host>\|OMNIMIND_CONFIG_DIR" "$K" --include=*.rs
 grep -c "#\[test\]" "$K"/memory_tier_guardian/src/main.rs "$K"/somatic_daemon/src/main.rs
 ```
 
@@ -733,7 +733,7 @@ grep -c "#\[test\]" "$K"/memory_tier_guardian/src/main.rs "$K"/somatic_daemon/sr
 | `runtime_phi_fields` presence | `[DADO-M]` | `state_builder.rs:52-140` |
 | `textual_gate_open` presence | `[DADO-M]` | `entropic_memory/src/lib.rs:58-115` |
 | Atomic eBPF writes | `[DADO-M]` | `ebpf_monitor/user/src/main.rs:161-236` |
-| `/home/fahbrain` hardcode | `[DADO-M]` | `sovereign_daemon/src/cmd.rs:49` |
+| `<host>` hardcode | `[DADO-M]` | `sovereign_daemon/src/cmd.rs:49` |
 | Build artifacts in tree | `[DADO-M]` | `sovereign_module/` listing |
 | 6 `unsafe` sites | `[DADO-M]` | Re-measured 2026-11-12 |
 | L7 quarantine (node) | `[DADO-R]` | Source audit §1.5 |

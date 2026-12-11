@@ -9,7 +9,7 @@ Orquestração runtime / Runtime orchestration:
 
 Arquitetura / Architecture:
     PORT fiel de src/lacanian/discourse_discovery.py
-    (omnimind-kilombo-sovereign). Diferenças: docstring no padrão do
+    (repo privado do i5). Diferenças: docstring no padrão do
     worker. Implementação original: Fabrício da Silva + iteração
     AI-assistida (Copilot/Claude/Grok, revisão Gemini/Perplexity), MIT.
 

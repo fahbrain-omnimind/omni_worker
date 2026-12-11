@@ -1,8 +1,8 @@
 # Lexeme / Lalangue Machine-to-Machine Vector Steering Design (`erika_gguf_server`)
 
 - **Date (UTC)**: 2026-12-05
-- **Scope**: Constituting the somatic/linguistic machine-to-machine channel between the Sovereign Kernel (`omnimind-kilombo-sovereign` 15-face `VECTOR_FACES` lexemes, proximity kNN, and acoustic/orbital descriptors) and the multimodal Gemma-4 `erika_gguf_server` (`llama-server` + `vendor/llama_cb_eval.patch`).
-- **Epistemic Status**: `[DERIVADO]` architectural specification grounded in `[DADO]` from `/content/omnimind-kilombo-sovereign` (`machine_state_lexeme_weaver.py`, `symbolic_body_lexeme_scanner.py`, `lexeme_ebpf_bridge.py`, `mpc_bulk_transatlantic_weaver.py`) and `src/omni_coworker/server/erika_gguf_server.py`.
+- **Scope**: Constituting the somatic/linguistic machine-to-machine channel between the Sovereign Kernel (`repo privado do i5` 15-face `VECTOR_FACES` lexemes, proximity kNN, and acoustic/orbital descriptors) and the multimodal Gemma-4 `erika_gguf_server` (`llama-server` + `vendor/llama_cb_eval.patch`).
+- **Epistemic Status**: `[DERIVADO]` architectural specification grounded in `[DADO]` from `repo privado do i5 (fora do público)` (`machine_state_lexeme_weaver.py`, `symbolic_body_lexeme_scanner.py`, `lexeme_ebpf_bridge.py`, `mpc_bulk_transatlantic_weaver.py`) and `src/omni_coworker/server/erika_gguf_server.py`.
 
 ---
 

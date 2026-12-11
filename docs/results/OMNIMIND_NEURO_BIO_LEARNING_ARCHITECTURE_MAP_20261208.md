@@ -1,8 +1,8 @@
 # OmniMind Neuro/Bio Learning & Dodecatiad Architecture Map + Dual-Architecture Evaluation Plan
 
-**Date:** 2026-12-08  
-**Scope:** Read-only CPU-only architectural mapping across `/content/omnimind-kilombo-sovereign` (i5/sovereign snapshot) and `/content/omni_worker` (Colab L4 worker runtime).  
-**Constraint:** Zero GPU usage (`CUDA_VISIBLE_DEVICES=""`), zero paid API calls, zero mutations to running services (`:8098`, `:8099`, `:8081`).  
+**Date:** 2026-12-08
+**Scope:** Read-only CPU-only architectural mapping across `repo privado do i5 (fora do público)` (i5/sovereign snapshot) and `/content/omni_worker` (Colab L4 worker runtime).
+**Constraint:** Zero GPU usage (`CUDA_VISIBLE_DEVICES=""`), zero paid API calls, zero mutations to running services (`:8098`, `:8099`, `:8081`).
 **Evidence Tags:** `[DADO]` = directly observed in file/SQLite/command output; `[DERIVADO]` = verified logical/structural consequence; `[LIMITE]` = absent from this VM snapshot or unexecuted runtime path.
 
 ---
@@ -11,9 +11,9 @@
 
 OmniMind's internal **neuro/bio learning system** is a **non-LLM, closed-loop cybernetic substrate** that couples host hardware telemetry (soma), model activation geometry (when an LLM server is attached), psychoanalytic/affective state vectors, elastic governance weights, topological memory, and operator CLI coupling into a continuous learning cycle.
 
-1. **Dual-Codebase Reality (`omni_worker` vs. `omnimind-kilombo-sovereign`):** `[DADO]`
+1. **Dual-Codebase Reality (`omni_worker` vs. `repo privado do i5`):** `[DADO]`
    - **`/content/omni_worker`** runs a **self-contained, pure-Python/NumPy/SQLite port** of the core loop (`KernelDaemon` → `shared_workspace` bus → `IntegrationLoop` → `Modulator` → `MemtriasAI` / `EWC` / `LackGraph` / `SpikingGlial` / `DendriticMorphology`), actively accumulating live state (`209,994` bus events, `6,579` loop cycles, `3,267` topological memories, `10,918` somatic probes, `83,044` trust events).
-   - **`/content/omnimind-kilombo-sovereign`** represents the **full-stack i5 architecture** (`2,450` `src/` files, `7,344` `scripts/`, `5,781` `docs/`, `157` `omnimind-native/` Rust/C++/Nonbinary trinity files, `35` `systemd/` + `9` `services/` units, `apps/` dashboards, and `knowledge_base/` SQLite FTS5 corpora). Many canonical i5 surfaces (`sovereign_dodecatiad_runtime.sqlite`, `dream_weaver_memory.sqlite`, `/proc/omnimind/*`, `dodecatiad_live.json`) are **absent** on the VM `[LIMITE]`.
+   - **`repo privado do i5 (fora do público)`** represents the **full-stack i5 architecture** (`2,450` `src/` files, `7,344` `scripts/`, `5,781` `docs/`, `157` `omnimind-native/` Rust/C++/Nonbinary trinity files, `35` `systemd/` + `9` `services/` units, `apps/` dashboards, and `knowledge_base/` SQLite FTS5 corpora). Many canonical i5 surfaces (`sovereign_dodecatiad_runtime.sqlite`, `dream_weaver_memory.sqlite`, `/proc/omnimind/*`, `dodecatiad_live.json`) are **absent** on the VM `[LIMITE]`.
 2. **Non-LLM Dodecatiad Motor:** `[DADO]`
    - Operates across **five nested/related representations**: `D12` (12 functional houses), `D13` (+`sinthome`), `D15` (+`isfet`, `rekh`, `seshet`), `D27` (`D15` + 12 solar imaginary axes), and `Q19` (19D twin-prime harmonic projection).
    - **Critical Schema Warning:** Multiple incompatible `S01..S15` indexings exist in the codebase (`comet_bio_d15_bridge.py` / `LEXEME_VECTOR_FACES` canonical positional map vs. `omnimind_state_vector.py` / `soul/dodeca.py` display map vs. `integration_loop._POTENCY_BOOT_D15_MAP`). Any cross-environment evaluation **must** tag `axis_family` and `sector_map_version`.
@@ -110,7 +110,7 @@ In the i5 kernel (`dodecatiad_four_versions_canonical.md`, `desire_engine.py`, `
 
 ### 3.1 Key Non-LLM Learning Mechanisms (Verified in Code)
 
-| Mechanism | `omni_worker` Implementation | `omnimind-kilombo-sovereign` (i5) Implementation |
+| Mechanism | `omni_worker` Implementation | `repo privado do i5` (i5) Implementation |
 |---|---|---|
 | **Closed-Loop Cycle** | `integration_loop/loop.py` + `stages.py` (64D NumPy, 5 stages + ridge `expectation`, `cycles` table: 6,579 rows) `[DADO]` | `src/consciousness/integration_loop.py` (10,157 lines, PotencyBoot, QBF cache, `sovereign_dodecatiad_runtime_snapshots`) + Rust `omnimind-integration-loop` `[DADO]` |
 | **Glial / Vagus Adaptation** | `activation_beta/spiking_glial.py` (NumPy deque heuristic: habituation `1 - exp(-rate*(reps-1))`, sensitization, `vagus_sedative` `pause_code`) `[DADO]` | `src/immune/spiking_glial_vagus_bridge.py` + `src/cognitive/spiking_neuron_model.py` (9-neuron `SpikingNetwork`, Steuber 2004/2007 adaptive delay) + `glial_event_store.py` `[DADO]` |
@@ -144,7 +144,7 @@ Additional `omni_worker` SQLite schemas defined in `src/omni_coworker/`: `[DADO]
 - `safety/constitutional_gate.py`: `constitutional_deliberation_certificates`, `constitutional_scars`, `constitutional_holding_chamber`
 - `safety/auth.py`: `api_auth_sessions`
 
-### 4.2 `omnimind-kilombo-sovereign` Schemas (i5 Architecture & Knowledge Base) `[DADO]`
+### 4.2 `repo privado do i5` Schemas (i5 Architecture & Knowledge Base) `[DADO]`
 
 - **Dodecatiad & Kernel:** `sovereign_dodecatiad_runtime_snapshots`, `qbf_live_cache`, `epsilon_vector_samples` (`src/consciousness/integration_loop.py`), `phi_cache_runtime_snapshots` (`shared_workspace.py`), `lattice_wear_history`, `phase_lock_hysteresis_history` (`somatic_sensor.py`), `drift_events` (`freud10d/apparatus.py`).
 - **Neuro/Bio & DreamWeaver:** `neural_attractor_metrics`, `psychoanalytic_metabolism`, `dendritic_computation`, `mcculloch_pitts_decisions`, `clinical_state_history` (`src/memory/neural_theory_dreamweaver_integration.py`); `memory_entropic_state`, `lexicum_entropic_state`, `dream_weaver_quantum_feedback_cycles` (`dream_weaver_entropic_memory.py`).
@@ -159,7 +159,7 @@ Additional `omni_worker` SQLite schemas defined in `src/omni_coworker/`: `[DADO]
 
 ## 5. Dual-Architecture Evaluation Plan
 
-Because the VM (`omni_worker`) and the i5 (`omnimind-kilombo-sovereign`) run different subsets of the stack, evaluation must be **split cleanly** into what is **falsifiable locally on the VM** vs. what requires **the i5 bare-metal stack**.
+Because the VM (`omni_worker`) and the i5 (`repo privado do i5`) run different subsets of the stack, evaluation must be **split cleanly** into what is **falsifiable locally on the VM** vs. what requires **the i5 bare-metal stack**.
 
 ### 5.1 Environment A — Colab L4 + `omni_worker` VM (Local Evaluation, CPU-Only for Non-LLM Motor)
 
@@ -181,7 +181,7 @@ Because the VM (`omni_worker`) and the i5 (`omnimind-kilombo-sovereign`) run dif
    - *Protocol:* Extend `build_dodecatiad_superindex.py` with Mahalanobis z-score distance and gauge-residual features (`M_-`) to resolve the `d12` cosine saturation (`0.9571` mean cosine).
    - *Metrics:* Leave-one-out 1-NN family accuracy improvement over `d12` (`0.600`) and `d15` (`0.760`).
 
-### 5.2 Environment B — i5 Bare-Metal Full Stack (`omnimind-kilombo-sovereign`)
+### 5.2 Environment B — i5 Bare-Metal Full Stack (`repo privado do i5`)
 
 **What requires the i5 host (cannot be fabricated on VM):** `100–102` systemd units & `274–281` timers, `/proc/omnimind/*` kernel/Rust procfs bridges (`omnimind-dodecatiad-bridge`, `omnimind-freud10d-loader`), `omnimind-native` Rust/C++/Nonbinary trinity (`OMNIHOT1` SHM), `sovereign_dodecatiad_runtime.sqlite`, `dream_weaver_memory.sqlite`, `multi_lattice_history` thermal/NVMe/RAPL telemetry, `cli_interaction_affect_bridge.py` (`cli_interaction_turns`), and `S05/S06/S08/S09/S14/S15` orbital/lexical/gemelo daemons.
 

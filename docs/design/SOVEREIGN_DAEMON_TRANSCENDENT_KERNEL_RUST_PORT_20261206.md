@@ -16,11 +16,11 @@ Todas as afirmações de código citam `arquivo:linha` de leitura direta nesta s
 |:--|:--|:--|:--|
 | SD | `Doxihewu-OmniMind-Kernel/src/kernel/sovereign_daemon/src/{main,cmd,ipc,ontology,sensors,storage,state_builder}.rs` | integral (284/482/104/180/196/172/1050 linhas) | `[DADO]` |
 | KC | `omni_worker/vendor/kernel/kernel_compute/src/{lib,phi_engine,phi_star,phi_star_py,phi_constants,maat,sigma,epsilon,neutrosophic,scoring}.rs` | integral | `[DADO]` |
-| TK | `omnimind-kilombo-sovereign/src/core/omnimind_transcendent_kernel.py` | l.1–200, 343–462, 640–979 (arquivo com 1360 linhas) | `[DADO]` |
-| PC | `omnimind-kilombo-sovereign/src/consciousness/phi_constants.py` | l.415–550 | `[DADO]` |
-| OP | `omnimind-kilombo-sovereign/src/consciousness/official_phi_real_formulation.py` | l.175–304, 460–579 | `[DADO]` |
-| D4 | `omnimind-kilombo-sovereign/docs/dodecatiad_four_versions_canonical.md` | l.1–211 | `[DADO]` |
-| CJ | `omnimind-kilombo-sovereign/src/quantum/ingestion/clic_tfds_adapter.py` | l.137–152, 1685–1750 | `[DADO]` |
+| TK | `repo privado do i5/src/core/omnimind_transcendent_kernel.py` | l.1–200, 343–462, 640–979 (arquivo com 1360 linhas) | `[DADO]` |
+| PC | `repo privado do i5/src/consciousness/phi_constants.py` | l.415–550 | `[DADO]` |
+| OP | `repo privado do i5/src/consciousness/official_phi_real_formulation.py` | l.175–304, 460–579 | `[DADO]` |
+| D4 | `repo privado do i5/docs/dodecatiad_four_versions_canonical.md` | l.1–211 | `[DADO]` |
+| CJ | `repo privado do i5/src/quantum/ingestion/clic_tfds_adapter.py` | l.137–152, 1685–1750 | `[DADO]` |
 | KD | `omni_worker/src/omni_coworker/kernel_daemon/{scheduler,phi_meta,homeostasis,collector}.py` | integral | `[DADO]` |
 | CB | `omni_worker/src/omni_coworker/server/erika_gguf_server.py` | l.255–324 | `[DADO]` |
 | LP | `omni_worker/vendor/llama_cb_eval.patch` | l.20–79 | `[DADO]` |
@@ -34,7 +34,7 @@ Todas as afirmações de código citam `arquivo:linha` de leitura direta nesta s
 - $\Pi_{12},\Pi_{13},\Pi_{15},\Pi_{27},\Pi_{19}$ = as cinco projeções da Dodecatíade (D12/D13/D15/D27/Q19).
 - $\mathcal{M}_+$ = leitura positiva (o que entra na carta); $\mathcal{M}_- = (\rho,\delta,\chi,\eta)$ = o Negativo (o que a carta expulsa), conforme `ND:164–167`.
 - $S$ = estado do chassi (sensores reais da VM); $X$ = mundo (datasets + inputs do operador).
-- "nó i5" = instância histórica privada em `omnimind-kilombo-sovereign`; "VM" = esta instância Colab (hardware medido em §2.2).
+- "nó i5" = instância histórica privada em `repo privado do i5`; "VM" = esta instância Colab (hardware medido em §2.2).
 
 ### 0.3 Ambiente medido nesta VM (`[DADO]`)
 
@@ -484,11 +484,11 @@ cargo build --release -p sovereign_daemon -p transcendent_kernel --no-default-fe
 - `omni_worker/data/memtrias.sqlite` (tabela `memories`)
 - `omni_worker/docs/design/DODECATIAD_READING_NEGATIVE_AND_LEARNING_FORMALISM_20261206.md`
 - `omni_worker/docs/design/OW-DSN-001_kernel_rust_matrix.md`
-- `omnimind-kilombo-sovereign/src/core/omnimind_transcendent_kernel.py`
-- `omnimind-kilombo-sovereign/src/consciousness/phi_constants.py`
-- `omnimind-kilombo-sovereign/src/consciousness/official_phi_real_formulation.py`
-- `omnimind-kilombo-sovereign/src/quantum/ingestion/clic_tfds_adapter.py`
-- `omnimind-kilombo-sovereign/docs/dodecatiad_four_versions_canonical.md`
+- `repo privado do i5/src/core/omnimind_transcendent_kernel.py`
+- `repo privado do i5/src/consciousness/phi_constants.py`
+- `repo privado do i5/src/consciousness/official_phi_real_formulation.py`
+- `repo privado do i5/src/quantum/ingestion/clic_tfds_adapter.py`
+- `repo privado do i5/docs/dodecatiad_four_versions_canonical.md`
 
 ---
 

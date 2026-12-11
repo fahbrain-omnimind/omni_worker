@@ -3,7 +3,7 @@
 **Documento de estudo/design — `omni_worker`**
 **Data:** 2026-12-06
 **Versão:** 1.0 (extensão do formalismo do Negativo de `DODECATIAD_READING_NEGATIVE_AND_LEARNING_FORMALISM_20261206.md` para uma família indexada por domínio)
-**Referência read-only:** `/content/omnimind-kilombo-sovereign`
+**Referência read-only:** `repo privado do i5 (fora do público)`
 **Contrato em vigor:** `dodecatiad_translation_contract_v1`
 **Motor em vigor:** `ENGINE_VERSION = "1.1.0-phase2"` (`build_dodecatiad_superindex.py:38`)
 
@@ -19,7 +19,7 @@
 |:--|:--|:--|:--|
 | F1 | `omni_worker/docs/design/DODECATIAD_READING_NEGATIVE_AND_LEARNING_FORMALISM_20261206.md` | operador $\mathcal{L}$; $\mathcal{M}_-=(\rho,\delta,\chi,\eta)$; Proposições 1–4; NSS; T4 e T5; regra de abertura de casa com `candidate_versions_mode: true`; limites | `[DADO]` |
 | F2 | `omni_worker/docs/design/DENDRITIC_DODECATIAD_MESH_MAP_CATALOG_INTERVENE_20261205.md` | camada dendrítica é grafo 10D, não camada do transformer; `morphology_score = 1 − depth/9`; INC-1 (atalhos aleatórios → SNR 0.08); quatro versões D12/D13/D15/D27; mapa canônico S01..S15 | `[DADO]` |
-| F3 | `omnimind-kilombo-sovereign/src/consciousness/freud10d/dendritic_morphology.py` | `dendritic_depth` (BFS, `W>0.01`), `morphology_score` (l.85), `prune_deep_connections`, `evolve_morphology` (pares permitidos $i\to i+1..3$), `_snr_discrimination` ($\tanh(Wx+u)$), tese de Giseli de Sousa | `[DADO]` |
+| F3 | `repo privado do i5/src/consciousness/freud10d/dendritic_morphology.py` | `dendritic_depth` (BFS, `W>0.01`), `morphology_score` (l.85), `prune_deep_connections`, `evolve_morphology` (pares permitidos $i\to i+1..3$), `_snr_discrimination` ($\tanh(Wx+u)$), tese de Giseli de Sousa | `[DADO]` |
 | F4 | `omni_worker/scripts/build_dodecatiad_superindex.py` | definições exatas de `d12/d13/d15/d27/q19`; `residual_energy_unexplained`, `cross_version_discordance`, `negative_structuredness` (l.~228–238); T1–T3; `--phase2-public` (46 no help, 44 reais no inventário); `classify_repo` | `[DADO]` |
 | F5 | `omni_worker/data/hf_parquet_schemas_20261206.json` + `data/dodecatiad_superindex_phase2/` | 62 itens de inventário; **44 alvos públicos** após filtro `rows≥2, cols≥1`; diretório Phase 2 **vazio** | `[DADO]` |
 | F6 | `omni_worker/data/dodecatiad_superindex_pilot/superindex_catalog.parquet` + `pilot_falsifiable_tests_20261206.json` | 25 registros, 5 famílias, 27 colunas; T1/T2/T3 | `[DADO]` |

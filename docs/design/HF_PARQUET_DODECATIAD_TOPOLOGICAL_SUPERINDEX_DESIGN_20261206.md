@@ -270,7 +270,7 @@ Isso garante **RAM constante < 250 MB** independentemente do tamanho do dataset,
 
 ---
 
-## 4. Contrato de Separação e Acoplamento Limpo (`omni_worker` VM ↔ i5 `omnimind-kilombo-sovereign`)
+## 4. Contrato de Separação e Acoplamento Limpo (`omni_worker` VM ↔ i5 `repo privado do i5`)
 
 ### 4.1 Princípio de Separação Rigorosa
 
@@ -278,13 +278,13 @@ Os dois projetos mantêm-se rigorosamente separados:
 
 - **`omni_worker`** (este repo): responsa pelo **Topological Superindex Generation** — processamento de datasets HF, extração de projeções D12/D13/D15/D27/Q19, creation do sobre-índice Parquet. Nenhum dado bruto de paciente, áudio ou física é retido neste repo após a geração do super-index. A saída é apenas metadados canônicos e projeções compressas.
 
-- **`omnimind-kilombo-sovereign`** (i5): consumidor do super-index upstream. Projetos consumidores no i5: `clinical_qdrant_neural_crossing.py`, `Freud10D` / `TensorSketcher`, `unified_corpus_router.py`, `omnimind_kernel_basal_pulse.py`.
+- **`repo privado do i5`** (i5): consumidor do super-index upstream. Projetos consumidores no i5: `clinical_qdrant_neural_crossing.py`, `Freud10D` / `TensorSketcher`, `unified_corpus_router.py`, `omnimind_kernel_basal_pulse.py`.
 
 ### 4.2 Padrão de Cache Local `zstd` Offline-First
 
 O i5 consome o super-index via cache local `zstd` compresso, com o seguinte padrão:
 
-1. **Download único**: Na primeira execução, o `omnimind-kilombo-sovereign` baixa `superindex_catalog.parquet` do repositório HF `fabricioslv/omnimind-dodecatiad-topological-superindex` usando `HfFileSystem` — **somente metadados**, sem dados brutos.
+1. **Download único**: Na primeira execução, o `repo privado do i5` baixa `superindex_catalog.parquet` do repositório HF `fabricioslv/omnimind-dodecatiad-topological-superindex` usando `HfFileSystem` — **somente metadados**, sem dados brutos.
 
 2. **Cache `zstd`**: O arquivo é decompressado `zstd` para o cache local `data/monitor/hf_crossing_cache/`:
    - `superindex_catalog.parquet.zstd` — arquivo compactado (estimado ~300 MB compresso a partir de 1.3 GB raw).
@@ -307,7 +307,7 @@ O i5 consome o super-index via cache local `zstd` compresso, com o seguinte padr
 | `unified_corpus_router.py` | `repo_id`, `visibility`, `payload_family`, `epistemic_class` | Routing: public datasets → Qdrant; private → sandbox isolado |
 | `omnimind_kernel_basal_pulse.py` | `pr_effective`, `num_rows`, `num_cols` | Ajuste do pulso basal: `pr_effective` determina se o ciclo continua ou entra em reposo |
 
-> **[LIMITE]**: O contrato de acoplamento especifica que **nenhum dado raw** (raw payload, audio samples, embeddings 384D originais, strings de texto) flui do `omni_worker` para o `omnimind-kilombo-sovereign`. Apenas o sobre-índice compacto com projeções comprimidas (float32 vectors de tamanho fixo) é permitido. Isso garante que o i5 nunca se torne um nó de vazamento de dados.
+> **[LIMITE]**: O contrato de acoplamento especifica que **nenhum dado raw** (raw payload, audio samples, embeddings 384D originais, strings de texto) flui do `omni_worker` para o `repo privado do i5`. Apenas o sobre-índice compacto com projeções comprimidas (float32 vectors de tamanho fixo) é permitido. Isso garante que o i5 nunca se torne um nó de vazamento de dados.
 
 ---
 
@@ -344,7 +344,7 @@ Executar o pipeline sobre todos os 62 datasets, produzindo:
    - `superindex_catalog.parquet` (público, ~1.3 GB)
    - `superindex_catalog.parquet` (privado, ~400 MB, 16 datasets)
    - `README.md` com boundary de visibilidade
-2. Scripts de atualização automática do cache `zstd` no `omnimind-kilombo-sovereign`.
+2. Scripts de atualização automática do cache `zstd` no `repo privado do i5`.
 3. Documento de boundary de visibilidade (ver §1.3).
 
 #### Fase 3: Integração com i5 (~2 semanas)

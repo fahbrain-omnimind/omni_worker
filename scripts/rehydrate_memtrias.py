@@ -5,8 +5,9 @@ English:
     Rehydrates the topological memory store (`data/memtrias.sqlite`) from
     real persisted artifacts when a VM restarts or when the store is empty:
       - `machine`: project docs (`docs/**/*.md` — studies, audits, design, ops)
-      - `document`: PhilPapers 2026 corpus (`revisao/bibliografia_philpapers_20261005/txt`)
-                    and canonical psychoanalysis/science entries from `acervo_manifest.sqlite`
+      - `document`: PhilPapers 2026 corpus local (`data/corpus/philpapers_2026/txt`;
+                    opcional privado via `OMNI_PHILPAPERS_DIR`) and canonical
+                    psychoanalysis/science entries from `acervo_manifest.sqlite`
       - `instance`: real Gemma 4 (`analyst` 12B / `executor` E4B) outputs & diagnostics
                     from the battery SQLite ledgers (`diag_battery`, `coding_battery`,
                     `supervisor_battery`, `refactor_battery`, and `data/hf_gemma4/`)
@@ -156,8 +157,14 @@ def rehydrate(state_dir: Path | None = None, run_dream: bool = True) -> dict[str
     # 2. Namespace `document`: Local PhilPapers 2026 + A6 prior model reviews + Acervo Vetorizado
     phil_dir = REPO / "data/corpus/philpapers_2026/txt"
     if not phil_dir.exists():
-        phil_dir = Path(
-            "/content/omnimind-kilombo-sovereign/revisao/bibliografia_philpapers_20261005/txt"
+        private_phil = os.getenv("OMNI_PHILPAPERS_DIR", "")
+        if private_phil:
+            phil_dir = Path(private_phil)
+    if not phil_dir.exists():
+        print(
+            "[rehydrate] PhilPapers local/privado indisponivel; "
+            "pulando namespace document",
+            file=sys.stderr,
         )
     if phil_dir.exists():
         for tf in sorted(phil_dir.glob("*.txt")):
@@ -431,8 +438,8 @@ def rehydrate(state_dir: Path | None = None, run_dream: bool = True) -> dict[str
             "user",
             "Operador (Fabrício Silva): priorizar apuração técnica estrita sem simulação (REGRA ZERO), "
             "manter start_omni_worker.sh autossuficiente (restaurar backup, instalar dependências, "
-            "montar acervo vetorizado e datasets HF da competição, descompactar repositórios de referência "
-            "omnimind-kilombo-sovereign e omni_node) e validar baterias reais com os brains Gemma 4 (:8098/:8099).",
+            "montar acervo vetorizado e datasets HF da competição, usar assets vendored/oficiais) "
+            "e validar baterias reais com os brains Gemma 4 (:8098/:8099).",
             tags=["operator", "regra_zero", "arquitetura"],
             instance="artifice-operator",
             doc_ref=user_ref,

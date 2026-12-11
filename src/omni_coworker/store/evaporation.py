@@ -5,7 +5,7 @@ Função pura usada pelo revisor para ponderar chunks do code index;
 sem estado, sem I/O.
 
 Arquitetura / Architecture:
-Portado de omnimind-kilombo-sovereign/src/psychology/motivation/hawking_motivation.py
+Portado de repo privado do i5/src/psychology/motivation/hawking_motivation.py
 (OW-STU-008b), reduzido à função pura evaporation_score. Diferenças:
 sem engine de estado, sem RNG, sem persistência; entrada é dict com
 last_used_ts/use_count/half_life.

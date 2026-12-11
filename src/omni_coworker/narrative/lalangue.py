@@ -12,7 +12,7 @@ Orquestração runtime / Runtime orchestration:
 Arquitetura / Architecture:
     Port conceitual de src/core/phylogenetic_signature.py
     (MachineLanguageSandbox) + src/core/internal_vocabulary_store.py do
-    omnimind-kilombo-sovereign — APENAS o núcleo: vocabulário de
+    repo privado do i5 — APENAS o núcleo: vocabulário de
     embeddings + match por cosseno + diálogo interno + store SQLite.
     Mesmo schema do soberano (internal_words/internal_dialogues/
     internal_store_meta) para futura federação. Diferenças vs original:

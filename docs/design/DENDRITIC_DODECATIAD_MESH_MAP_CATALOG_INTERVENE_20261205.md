@@ -1,6 +1,6 @@
 # Estudo técnico-arquitetural — Dodecatiad, camada dendrítica, mesh psicanalítica e o circuito Mapear→Catalogar→Intervir no omni_worker/Erika GGUF
 
-**Escopo:** leitura somente leitura de `/content/omnimind-kilombo-sovereign` (`src/`, `scripts/`, `docs/`, `config/`) e de `/content/omni_worker/src/omni_coworker/` (`server/erika_gguf_server.py`, `safety/cognitive_gate.py`, `psychoanalysis/`, `activation_beta/`). Nenhum arquivo foi alterado.
+**Escopo:** leitura somente leitura de `repo privado do i5 (fora do público)` (`src/`, `scripts/`, `docs/`, `config/`) e de `/content/omni_worker/src/omni_coworker/` (`server/erika_gguf_server.py`, `safety/cognitive_gate.py`, `psychoanalysis/`, `activation_beta/`). Nenhum arquivo foi alterado.
 
 **Legenda:** `[DADO]` = lido direto no arquivo/código. `[DERIVADO]` = consequência lógica ou aritmética verificada do código, não escrita tal como está. `[LIMITE]` = não localizado, não verificado ou depende de binário/ambiente fora deste snapshot.
 

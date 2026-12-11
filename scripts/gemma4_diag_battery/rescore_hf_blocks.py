@@ -45,16 +45,13 @@ OUT_DB = HERE / "rescore_hf_blocks.sqlite"
 REPORT = ROOT / "data" / "runtime" / "rescore_hf_blocks.md"
 
 _LOCAL_CANONICAL = ROOT / "vendor" / "benchmarks" / "embodied_v10_unified_battery.py"
-_SOVEREIGN_CANONICAL = Path(
-    "/content/omnimind-kilombo-sovereign/scripts/benchmarks/"
-    "embodied_v10_unified_battery.py"
-)
-CANONICAL = Path(
-    os.getenv(
-        "OMNI_V10_BATTERY_PATH",
-        str(_LOCAL_CANONICAL if _LOCAL_CANONICAL.exists() else _SOVEREIGN_CANONICAL),
+CANONICAL = Path(os.getenv("OMNI_V10_BATTERY_PATH", str(_LOCAL_CANONICAL)))
+if not CANONICAL.is_file():
+    raise FileNotFoundError(
+        "Canonical V10 battery nao encontrado; defina OMNI_V10_BATTERY_PATH "
+        "ou mantenha vendor/benchmarks/embodied_v10_unified_battery.py. "
+        "O repo privado do i5 nao e referenciado publicamente."
     )
-)
 
 
 def _load_canonical():

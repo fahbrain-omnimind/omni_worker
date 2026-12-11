@@ -3,7 +3,7 @@
 **Documento de design/estudo — `omni_worker`**
 **Data:** 2026-12-06
 **Versão:** 1.0 (proposta de extensão do motor `build_dodecatiad_superindex.py` → `v1.2`)
-**Referência read-only:** `/content/omnimind-kilombo-sovereign`
+**Referência read-only:** `repo privado do i5 (fora do público)`
 **Contrato em vigor:** `dodecatiad_translation_contract_v1`
 **Motor em vigor:** `ENGINE_VERSION = "1.1.0-phase2"`
 
@@ -17,8 +17,8 @@
 
 | # | Arquivo | O que foi extraído | Tag |
 |:--|:--|:--|:--|
-| F1 | `omnimind-kilombo-sovereign/docs/dodecatiad_four_versions_canonical.md` | genealogia D12/D13/D15/D27/Q19; fórmulas físicas por casa; `candidate_versions_mode: true`; `same_signifier_may_change_house_or_sector_between_versions: true`; estado vivo (ciclo 68238) | `[DADO]` |
-| F2 | `omnimind-kilombo-sovereign/runtime_config/dodecatiad_translation_contract_latest.json` | `single_truth_mode: false`; `index_identity_across_versions_forbidden: true`; `cross_reader_must_compare_functions_faces_and_bridges_not_slot_equality: true`; `external_scientific_validation_required_as_primary_goal: false`; `godel_position: not_surpass_but_inhabit`; 2909 coleções / 190 com sinal D13 | `[DADO]` |
+| F1 | `repo privado do i5/docs/dodecatiad_four_versions_canonical.md` | genealogia D12/D13/D15/D27/Q19; fórmulas físicas por casa; `candidate_versions_mode: true`; `same_signifier_may_change_house_or_sector_between_versions: true`; estado vivo (ciclo 68238) | `[DADO]` |
+| F2 | `repo privado do i5/runtime_config/dodecatiad_translation_contract_latest.json` | `single_truth_mode: false`; `index_identity_across_versions_forbidden: true`; `cross_reader_must_compare_functions_faces_and_bridges_not_slot_equality: true`; `external_scientific_validation_required_as_primary_goal: false`; `godel_position: not_surpass_but_inhabit`; 2909 coleções / 190 com sinal D13 | `[DADO]` |
 | F3 | `omni_worker/docs/results/Admissibilidade_Registrada_e_Governanca_Borromeana_v2.0.md` | $\widehat{A}_{h+1}=F(\widehat{A}_h,x_h,H_h)$; 61 670 ticks; 100% de divergência de $\widehat{A}_h$; projeção 4D insuficiente; partição borromeana $R\mid S\mid I$; `3a-R` vs `3a-O` | `[DADO]` |
 | F4 | `omni_worker/scripts/build_dodecatiad_superindex.py` | versão 1.1.0-phase2; definições exatas de `d12_vec`,`d13_vec`,`d15_vec`,`d27_vec`,`q19_vec`,`svns_*`; `run_falsifiable_tests` (T1–T3) | `[DADO]` |
 | F5 | `omni_worker/docs/results/dodecatiad_superindex_pilot_t1_t2_t3_20261206.json` + `data/dodecatiad_superindex_pilot/superindex_catalog.parquet` | 25 registros, 5 famílias, 27 colunas; T1/T2/T3 | `[DADO]` |

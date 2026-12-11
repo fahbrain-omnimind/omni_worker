@@ -8,7 +8,7 @@
 - Executado em diretório isolado contra `dodecatiad_snapshots_canon.parquet` (`N = 27.544`, HF público).
 - **Paridade numérica 100%** com `d12_full_houses_empirical_scan_latest.json` (única variação de `1,6×10⁻¹³` relativo IEEE-754 em `phi_iit_nats.std`).
 - **Variância efetiva**: `10/12` casas variam; `aleph_resonance = 0,5` (`std = 0`) e `plitogenic_contradiction = 0,1` (`std = 0`) são constantes nesse recorte.
-  - **Causa-raiz auditada no código basal (`omnimind-kilombo-sovereign`):** `plitogenic_contradiction=0.1` era literal *hardcoded* na construção da tríade (`integration_loop.py:7629`); `aleph_resonance` permanecia no *default* `0,5` porque `integration_loop.py:7369` chamava `read_module_state("quantum_sovereignty")` (retornando `np.ndarray` sem `.metadata`, silenciado no `except`) em vez de `get_module_state`.
+  - **Causa-raiz auditada no código basal (`repo privado do i5`):** `plitogenic_contradiction=0.1` era literal *hardcoded* na construção da tríade (`integration_loop.py:7629`); `aleph_resonance` permanecia no *default* `0,5` porque `integration_loop.py:7369` chamava `read_module_state("quantum_sovereignty")` (retornando `np.ndarray` sem `.metadata`, silenciado no `except`) em vez de `get_module_state`.
 
 ---
 

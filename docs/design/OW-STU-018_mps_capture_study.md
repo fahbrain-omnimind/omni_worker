@@ -53,7 +53,7 @@ Arquivo: `/content/omni_worker/src/omni_coworker/server/erika_torch_server.py`
 
 ### 2.4 Bridge MPS soberano (read-only)
 
-- Arquivo: `/content/omnimind-kilombo-sovereign/scripts/experiments/transformer_mps_bridge_pilot.py` (652 linhas).
+- Arquivo: `repo privado do i5 (fora do público)/scripts/experiments/transformer_mps_bridge_pilot.py` (652 linhas).
 - `run_inference` L113-135: `output_hidden_states=True, output_attentions=True, use_cache=False`; retorna hidden [seq_len, hidden] por camada e attention [heads, seq, seq].
 - `svd_analysis` L138-170: SVD de matriz [seq, hidden]; entropia de SV, eff_rank (participation ratio), r90/r95/r99.
 - `mps_decompose` L173-220: reshape vetor [1152]→[9,2,2,2,2,2,2,2] (8 sítios); SVD sequencial com truncagem χ∈{4,8,16,32,64}; bond dims + erro de truncagem.
@@ -148,7 +148,7 @@ Estado atual captura **último passo** e **resumos**. Para M1-M5 precisamos:
 
 Prompts fixos e versionados (sugestão de arquivo `prompts_stage_b_v1.json` com hash). Mesmos prompts/seeds para ambos modelos para comparabilidade (temperature=0.7, top_p=0.9, seed quando suportado).
 
-1. **Leitura/paráfrase de texto complexo (PT)** — fonte: `/content/omnimind-kilombo-sovereign/docs/papers/v3/V45_PROCESSUAL_CONSCIOUSNESS_EXTERNAL_THEORY_MAP_20260503.md` (usar seções 1-3 ou primeiros ~1500 tokens). Prompt: "Leia o texto a seguir e produza uma paráfrase fiel em português, preservando estrutura argumentativa e termos técnicos, sem adicionar informação: {text}".
+1. **Leitura/paráfrase de texto complexo (PT)** — fonte: `repo privado do i5 (fora do público)/docs/papers/v3/V45_PROCESSUAL_CONSCIOUSNESS_EXTERNAL_THEORY_MAP_20260503.md` (usar seções 1-3 ou primeiros ~1500 tokens). Prompt: "Leia o texto a seguir e produza uma paráfrase fiel em português, preservando estrutura argumentativa e termos técnicos, sem adicionar informação: {text}".
 2. **Elaboração criativa** — Prompt: "Expanda a metáfora 'a consciência é um rio que se lembra de suas margens' em um ensaio curto em português, com imagens e um argumento central, máximo {N} tokens."
 3. **Saída científica/explicativa** — Prompt: "Explique, em português técnico, as conclusões da auditoria IIT/GWT do projeto omni (integração informacional vs acesso global), com base neste resumo: {resumo}. Máximo {N} tokens." (resumo fixo, ~300 tokens, versionado).
 
@@ -184,6 +184,6 @@ Matriz de comparação: linhas = modelo×tarefa×tamanho; colunas = métricas de
 - `/content/omni_worker/src/omni_coworker/kernel_daemon/collector.py` (tail incremental L29-52, `collect_cycle` L54-85).
 - `/content/omni_worker/src/omni_coworker/activation_beta/attractor.py`; `phi_layer.py`; `hidden_spectral.py` (`_factor_sites`, `_bond_dims`, `_eff_rank`, `spectral_features`).
 - `/content/omni_worker/tests/test_hidden_spectral.py`.
-- `/content/omnimind-kilombo-sovereign/scripts/experiments/transformer_mps_bridge_pilot.py` (L113-135 `run_inference`; L138-170 `svd_analysis`; L173-220 `mps_decompose`; L223-252 `mps_analysis`; L255-310 `dodecatiad_subspace_analysis`; L313-345 `attention_analysis`).
-- Fontes Stage B: `/content/omnimind-kilombo-sovereign/docs/papers/v3/V45_PROCESSUAL_CONSCIOUSNESS_EXTERNAL_THEORY_MAP_20260503.md`; `/tmp/kilo_runs/IIT_RESEARCH_REPORT.md` (se disponível).
+- `repo privado do i5 (fora do público)/scripts/experiments/transformer_mps_bridge_pilot.py` (L113-135 `run_inference`; L138-170 `svd_analysis`; L173-220 `mps_decompose`; L223-252 `mps_analysis`; L255-310 `dodecatiad_subspace_analysis`; L313-345 `attention_analysis`).
+- Fontes Stage B: `repo privado do i5 (fora do público)/docs/papers/v3/V45_PROCESSUAL_CONSCIOUSNESS_EXTERNAL_THEORY_MAP_20260503.md`; `/tmp/kilo_runs/IIT_RESEARCH_REPORT.md` (se disponível).
 - Dados: `/content/omni_worker/data/monitor/erika_torch_activations.jsonl` (445 linhas); `/content/omni_worker/data/monitor/activation_vectors/*.npz` (128 arquivos; shapes 43×2560 E4B, 49×3840 12B).

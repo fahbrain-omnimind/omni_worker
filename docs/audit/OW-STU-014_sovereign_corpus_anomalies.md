@@ -1,6 +1,6 @@
 # OW-STU-014 — Auditoria do corpus documental soberano
 
-Origem dos dados: /content/omnimind-kilombo-sovereign (read-only). Todos os
+Origem dos dados: repo privado do i5 (fora do público) (read-only). Todos os
 números abaixo foram obtidos por comando executado em 2026-11-03; origem
 declarada por item. Nenhum arquivo foi modificado.
 
@@ -18,17 +18,17 @@ declarada por item. Nenhum arquivo foi modificado.
 
 - Links relativos verificados: 3686
 - Alvos distintos inexistentes: 1933
-- Causas observadas: caminhos absolutos `/home/fahbrain/...` (não existem
+- Causas observadas: caminhos absolutos `<host>/...` (não existem
   neste host), arquivos movidos para `archive/`, pastas renomeadas.
 
 Principais alvos ausentes (contagem de referências):
 
 | # | referências | alvo ausente |
 |---|---|---|
-| 1 | 12 | docs/file:/home/fahbrain/projects/omnimind/src/agents/react_agent.py |
-| 2 | 10 | /home/fahbrain/projects/omnimind/scripts/sovereign/sovereign_daemon.py |
-| 3 | 10 | /home/fahbrain/projects/omnimind/Paper_v3.1_PT.md |
-| 4 | 10 | /home/fahbrain/projects/omnimind/docs/papers/v3/OMNIMIND_PSICANALISE_DA_MECANICA_AO_SUJEITO_PROCESSO_20260517.md |
+| 1 | 12 | docs/file:<host>/projects/omnimind/src/agents/react_agent.py |
+| 2 | 10 | <host>/projects/omnimind/scripts/sovereign/sovereign_daemon.py |
+| 3 | 10 | <host>/projects/omnimind/Paper_v3.1_PT.md |
+| 4 | 10 | <host>/projects/omnimind/docs/papers/v3/OMNIMIND_PSICANALISE_DA_MECANICA_AO_SUJEITO_PROCESSO_20260517.md |
 | 5 | 10 | docs/docs_profissionais/reference/ANALISE_CHECKLIST_7_PERGUNTAS_PSICOANALITICA.md |
 | 6 | 10 | docs/reference/ANALISE_CHECKLIST_7_PERGUNTAS_PSICOANALITICA.md |
 | 7 | 9 | docs/archive/sessions_2025/docs/CHAOS_ENGINEERING_RESILIENCE.md |
@@ -69,7 +69,7 @@ Top grupos por número de cópias:
 
 1. 476 cópias idênticas de DESCOBERTA_CRITICA_AUDIO_SENSORY_2026-01-02.md (MD5 duplicado massivo).
 2. 1933 alvos distintos de links markdown inexistentes (manifest gaps).
-3. Caminhos absolutos /home/fahbrain/... referenciados em 10+ docs (ambiente morto).
+3. Caminhos absolutos <host>/... referenciados em 10+ docs (ambiente morto).
 4. 2100 arquivos com marcadores TODO/WIP/pendente/draft/rascunho.
 5. Arquivos movidos para archive/ mas links antigos não atualizados (CHAOS_ENGINEERING_RESILIENCE).
 6. 774 grupos de hash duplicado (2075 arquivos).
@@ -83,10 +83,10 @@ Contagens derivadas de comandos acima. Itens marcados NÃO LOCALIZADO não
 foram verificados. Nenhum dado simulado.
 ## Nota de escopo (Devin, 2026-11-03)
 
-Os alvos quebrados com caminho `/home/fahbrain/...` são links INTERNOS da
+Os alvos quebrados com caminho `<host>/...` são links INTERNOS da
 documentação soberana apontando para o filesystem do host onde o projeto
 vive — não são referências do worker. Verificado: nenhum arquivo em
-`omni_worker/src|scripts|docs` depende de `/home/fahbrain` (as únicas
+`omni_worker/src|scripts|docs` depende de `<host>` (as únicas
 ocorrências locais são o org do GitHub e este relatório). O soberano é
 material de referência read-only: os caminhos são válidos no host real;
 a fragilidade só aparece em cópias. O achado pertence à higiene do

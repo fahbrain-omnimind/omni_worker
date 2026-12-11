@@ -195,7 +195,7 @@ Blocos temáticos que interessam ao worker:
 - `[DADO]` A regra canônica do runtime é `compute_dodecatiad_sector()` (`alpha_element.py:57-61`): `s15 = (int(sha256(content::source)[:8],16) % 15) + 1` e `h12 = ((s15−1) % 12) + 1`.
 - `[DERIVADO]` Pela regra, `sector15 = 7 ⇒ house12 = ((7−1) % 12) + 1 = 7`, **não 1**. Portanto **o par `(house12=1, sector15=7)` é inalcançável pela função do runtime** — os campos não foram produzidos por `compute_dodecatiad_sector()`.
 - `[DERIVADO]` Teste de aderência à hipótese de hash uniforme: `E = 959/15 = 63,933` por setor; `χ² = (959−63,933)²/63,933 + 14·(0−63,933)²/63,933 = **13.426,0**, `df = 14`, `scipy.stats.chi2.sf = 0.0` (underflow ⇒ `p < 10⁻³⁰⁰`).
-- `[DADO]` Não existe script neste repositório que gere `neuron_2018_corpus.jsonl` (varredura por `neuron_2018` em `*.py/*.md/*.json/*.sh` só retorna as referências em `staging/audit_markov_blanket_20261202/`); o `source_file` aponta para `/home/fahbrain/Documentos/neuro_texts/`, máquina externa.
+- `[DADO]` Não existe script neste repositório que gere `neuron_2018_corpus.jsonl` (varredura por `neuron_2018` em `*.py/*.md/*.json/*.sh` só retorna as referências em `staging/audit_markov_blanket_20261202/`); o `source_file` aponta para `<host>/Documentos/neuro_texts/`, máquina externa.
 - **Conclusão `[INTERPRETAÇÃO]`**: `house12/sector15/d12/d15` são **placeholders denormalizados** (default), não atributos calculados. Qualquer estudo que stratifique por esses campos sobre este corpus está estratificando por **constante** (zero graus de liberdade). A mesma crítica vale para `epistemic_boundary` (1 valor). **Correção mínima**: reprocessar com `compute_dodecatiad_sector(text, source_file)` e versionar a proveniência — ou remover os campos.
 
 ---

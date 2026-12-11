@@ -34,7 +34,7 @@ PATH_REDACTIONS = [
     (re.compile(r"/content/omni_worker/"), ""),
     (re.compile(r"/root/\.cache/huggingface/"), "<hf_cache>/"),
     (re.compile(r"/root/\.local/share/"), "<xdg_data>/"),
-    (re.compile(r"/home/fahbrain/projects/"), "<host_projects>/"),
+    (re.compile(r"/home/[^/\s]+/projects/"), "<host_projects>/"),
 ]
 
 

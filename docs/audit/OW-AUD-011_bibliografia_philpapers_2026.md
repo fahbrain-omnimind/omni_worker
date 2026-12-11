@@ -3,7 +3,7 @@
 # Auditoria OW-AUD-011 — Bibliografia PhilPapers 2026 (ciclo de revisão soberano)
 
 **Pack-alvo (somente leitura):**
-`/content/omnimind-kilombo-sovereign/revisao/bibliografia_philpapers_20261005/`
+`repo privado do i5 (fora do público)/revisao/bibliografia_philpapers_20261005/`
 
 **Estrutura do pack:**
 - `txt/` — 29 arquivos `.txt` (~2,4 MB), texto extraído dos PDFs baixados.

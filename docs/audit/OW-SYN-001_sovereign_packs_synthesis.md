@@ -4,7 +4,7 @@
 
 ## 0. Escopo e método
 
-Seis agentes de auditoria (leitura read-only sobre `/content/omnimind-kilombo-sovereign`, escrita
+Seis agentes de auditoria (leitura read-only sobre `repo privado do i5 (fora do público)`, escrita
 apenas em `docs/audit/`) cobriram:
 
 | Doc | Pack | Achado central |

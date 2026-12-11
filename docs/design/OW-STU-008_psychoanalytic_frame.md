@@ -1,11 +1,11 @@
 # OW-STU-008a — Módulos metacognition/ e lacanian/ do sovereign → omni_worker
 
 > [!NOTE] Proveniência Arquitetural e Portabilidade
-> As referências a `/content/omnimind-kilombo-sovereign` documentam a auditoria técnica do repositório privado de referência do autor, realizada durante o design de portabilidade. No `omni_worker`, os componentes portados para `src/omni_coworker/psychoanalysis/`, `kernel_daemon/homeostasis.py` e `governance.py` são 100% autônomos e funcionam sem qualquer dependência de arquivos externos ou privados.
+> As referências a `repo privado do i5 (fora do público)` documentam a auditoria técnica do repositório privado de referência do autor, realizada durante o design de portabilidade. No `omni_worker`, os componentes portados para `src/omni_coworker/psychoanalysis/`, `kernel_daemon/homeostasis.py` e `governance.py` são 100% autônomos e funcionam sem qualquer dependência de arquivos externos ou privados.
 
-**Doc ID:** OW-STU-008a  
-**Alvo:** Portabilidade para `/content/omni_worker` (CPU/RAM apenas, sem torch/GPU/CUDA)  
-**Fontes analisadas (referência privada do autor):** `/content/omnimind-kilombo-sovereign/src/metacognition/` (20 .py, ~7100 linhas), `/content/omnimind-kilombo-sovereign/src/lacanian/` (11 .py, ~3955 linhas)  
+**Doc ID:** OW-STU-008a
+**Alvo:** Portabilidade para `/content/omni_worker` (CPU/RAM apenas, sem torch/GPU/CUDA)
+**Fontes analisadas (referência privada do autor):** `repo privado do i5 (fora do público)/src/metacognition/` (20 .py, ~7100 linhas), `repo privado do i5 (fora do público)/src/lacanian/` (11 .py, ~3955 linhas)
 **Regra:** read-only. Não editar fontes.
 
 ## 1) Análise por arquivo — metacognition/
@@ -173,8 +173,8 @@
 Tudo o mais do corpus é ou **já coberto** (observação/reflexão/integração), ou **inviável** (torch/neural/crypto), ou **apenas inspirador** (Grafo II/defesas) e deve virar ajustes mínimos.
 
 ### Recomendação prática de port
-**Portar em ordem:** `causal_engine.py` → `homeostasis.py` → `pattern_recognition` (funções) → `root_cause_analysis` (grafo leve) → `iit_metrics` (métrica) → gatilhos mínimos lacanianos.  
-**Descartar:** tudo com `torch.nn`, `tenseal`, geração forçada, Freud RL massivo.  
+**Portar em ordem:** `causal_engine.py` → `homeostasis.py` → `pattern_recognition` (funções) → `root_cause_analysis` (grafo leve) → `iit_metrics` (métrica) → gatilhos mínimos lacanianos.
+**Descartar:** tudo com `torch.nn`, `tenseal`, geração forçada, Freud RL massivo.
 **Regra:** adaptar para CPU-only, publicar via `shared_workspace/mesh`, respeitar `orchestration/governance.py`, nunca auto-aplicar correções destrutivas.
 
 
@@ -184,7 +184,7 @@ Tudo o mais do corpus é ou **já coberto** (observação/reflexão/integração
 # OW-STU-008b — Estudo psicanalítico/cognitivo/narrativo do sovereign → omni_worker
 
 doc_id: OW-STU-008b
-escopo: /content/omnimind-kilombo-sovereign/src/psychoanalysis/ (21 arqs), /content/omnimind-kilombo-sovereign/src/psychology/ (9 arqs), /content/omnimind-kilombo-sovereign/src/narrative_consciousness/ (4 arqs)
+escopo: repo privado do i5 (fora do público)/src/psychoanalysis/ (21 arqs), repo privado do i5 (fora do público)/src/psychology/ (9 arqs), repo privado do i5 (fora do público)/src/narrative_consciousness/ (4 arqs)
 alvo: /content/omni_worker (CPU/RAM apenas, sem torch/GPU)
 fonte primária: _prompt_pstudy.md
 
@@ -361,7 +361,7 @@ fonte primária: _prompt_pstudy.md
 ### 3.2 src/narrative_consciousness/dialogue_engine.py (225 linhas)
 - classes: DialogueMode, MutualUnderstanding, Relationship, EmpathyModule, HorizonFusion, DialogueEngine
 - amarra: interno nenhum; externo stdlib. Puro (heurísticas).
-- veredicto: ADAPTAR — I-Thou + horizon fusion valor médio (interface com usuário); empathy heurística fraca. Portar com melhorias (usar LLM executor para empathy). 
+- veredicto: ADAPTAR — I-Thou + horizon fusion valor médio (interface com usuário); empathy heurística fraca. Portar com melhorias (usar LLM executor para empathy).
 - destino: src/omni_coworker/narrative_consciousness/dialogue_engine.py. Integrar com server API (endpoint /dialogue). Cortar heuristic empathy → delegar ao executor.
 
 ### 3.3 src/narrative_consciousness/identity_construction.py (176 linhas)

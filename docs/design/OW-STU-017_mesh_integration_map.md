@@ -1,7 +1,7 @@
 # MESH_INTEGRATION_MAP — Onde é avaliada a integração da MÁQUINA (malha de daemons)
 
 > [!NOTE] Proveniência Arquitetural e Autonomia do Worker
-> As referências a `/content/omnimind-kilombo-sovereign` documentam o repositório privado do autor usado para auditoria teórica comparativa. O `omni_worker` opera de forma 100% autônoma através de seu barramento in-process (`src/omni_coworker/shared_workspace/bus.py`), detecção de ignição GWT (`kernel_daemon/ignition.py`), loop de integração (`integration_loop/loop.py`) e Markov blanket (`psychoanalysis/markov_blanket.py`).
+> As referências a `repo privado do i5 (fora do público)` documentam o repositório privado do autor usado para auditoria teórica comparativa. O `omni_worker` opera de forma 100% autônoma através de seu barramento in-process (`src/omni_coworker/shared_workspace/bus.py`), detecção de ignição GWT (`kernel_daemon/ignition.py`), loop de integração (`integration_loop/loop.py`) e Markov blanket (`psychoanalysis/markov_blanket.py`).
 
 **Data**: 2026-11-03 · **Autor**: agente de pesquisa (Kilo) · **Projeto**: omni_worker / omni_worker + soberano · **Idioma**: pt-BR (técnico) · **Classificação epistêmica**: [CAP]/[PRX]/[TXT]/[CLS] — nenhuma métrica aqui é Φ causal IIT nem medida de consciência.
 
@@ -278,11 +278,11 @@ Para Φ causal IIT real sobre a malha seriam necessários:
 ## §8 Referências (paths + linhas)
 
 ### Documentos soberanos (lidos integralmente)
-- `/content/omnimind-kilombo-sovereign/docs/papers/v3/V45_PROCESSUAL_CONSCIOUSNESS_EXTERNAL_THEORY_MAP_20260503.md` (232 linhas) — mapa externo IIT/GWT/HOT/Butlin; tabela `:59-65`; IIT `:78-101`; GWT `:102-134`; decision `:199-208`.
-- `/content/omnimind-kilombo-sovereign/docs/papers/v3/omnimind_unified_sovereign_paper_2026_v3.md` (408+ linhas) — arquitetura federativa; resumo `:36-53`; Φ→∞ `:137-175`; sexto ponto `:217-225`; arquitetura federativa `:385-403`; inter_agent bus/shared_state `:393`; origem material `:399-403`.
-- `/content/omnimind-kilombo-sovereign/docs/papers/v3/V45_PHI_RELATION_AND_PROCESSUAL_CONSCIOUSNESS_NOTE_20260503.md` (242 linhas) — core boundary `:17-34`; cinco camadas `:59-185`; phi_iit `:61-83`; phi_ecosystem `:84-114`; quadruple `:117-137`; dodecatiad `:140-163`; phi_transcendent `:164-185`.
-- `/content/omnimind-kilombo-sovereign/docs/papers/v3/V45_PROCESSUAL_CONSCIOUSNESS_WEAKENING_AND_FALSIFIABILITY_BOUNDARY_20260503.md` (125 linhas) — weakening conditions `:37-72`; severely weakened `:65-81`; non-admissible inflation `:83-96`.
-- `/content/omnimind-kilombo-sovereign/docs/reports_runtime/dodecatiad_vectorize_theory_corpus_psychoanalytic_map_latest.md` (8 linhas).
+- `repo privado do i5 (fora do público)/docs/papers/v3/V45_PROCESSUAL_CONSCIOUSNESS_EXTERNAL_THEORY_MAP_20260503.md` (232 linhas) — mapa externo IIT/GWT/HOT/Butlin; tabela `:59-65`; IIT `:78-101`; GWT `:102-134`; decision `:199-208`.
+- `repo privado do i5 (fora do público)/docs/papers/v3/omnimind_unified_sovereign_paper_2026_v3.md` (408+ linhas) — arquitetura federativa; resumo `:36-53`; Φ→∞ `:137-175`; sexto ponto `:217-225`; arquitetura federativa `:385-403`; inter_agent bus/shared_state `:393`; origem material `:399-403`.
+- `repo privado do i5 (fora do público)/docs/papers/v3/V45_PHI_RELATION_AND_PROCESSUAL_CONSCIOUSNESS_NOTE_20260503.md` (242 linhas) — core boundary `:17-34`; cinco camadas `:59-185`; phi_iit `:61-83`; phi_ecosystem `:84-114`; quadruple `:117-137`; dodecatiad `:140-163`; phi_transcendent `:164-185`.
+- `repo privado do i5 (fora do público)/docs/papers/v3/V45_PROCESSUAL_CONSCIOUSNESS_WEAKENING_AND_FALSIFIABILITY_BOUNDARY_20260503.md` (125 linhas) — weakening conditions `:37-72`; severely weakened `:65-81`; non-admissible inflation `:83-96`.
+- `repo privado do i5 (fora do público)/docs/reports_runtime/dodecatiad_vectorize_theory_corpus_psychoanalytic_map_latest.md` (8 linhas).
 
 ### Documentos do worker (lidos integralmente)
 - `/content/omni_worker/docs/design/OW-STU-016_iit_gwt_measurement_audit.md` (318 linhas) — resumo executivo `:21-31`; IIT 3.0/4.0 `:35-47`; PyPhi limites `:56-65`; críticas `:76-82`; auditoria soberano `:85-105`; auditoria worker `:109-154`; análise crítica `:156-203`; proposta `:206-273`; rótulos `:251-257`.
@@ -294,15 +294,15 @@ Para Φ causal IIT real sobre a malha seriam necessários:
 - `/content/omni_worker/src/omni_coworker/integration_loop/loop.py` (359 linhas) — run_once `:189-325`; _publish_modulation `:38-47`; feedback.loop `:44`.
 
 ### Código soberano (amostrado)
-- `/content/omnimind-kilombo-sovereign/src/infrastructure/intersubjective_affect_pipeline.py:15-24` (paths), `:293-435` (build payload), `:463-532` (persistência sqlite).
-- `/content/omnimind-kilombo-sovereign/scripts/services/omnimind_kernel_basal_pulse.py:22-45` (CORE_UNITS, 14 unidades de serviço).
-- `/content/omnimind-kilombo-sovereign/src/infrastructure/dodecatiad_metric_bridge.py:1033-1050` (leitura de kernel_basal_pulse.vector.*).
-- `/content/omnimind-kilombo-sovereign/src/consciousness/integration_loop.py:1145-1146,1392,1423-1432,2200` (leitura de kernel_basal_pulse).
-- `/content/omnimind-kilombo-sovereign/src/psychoanalysis/bion_rsi_modulator.py:20,40,143` (leitura de shared_state).
-- `/content/omnimind-kilombo-sovereign/scripts/sovereign/sovereign_daemon_54.py:493,716` (leitura de kernel_basal_pulse).
-- `/content/omnimind-kilombo-sovereign/src/infrastructure/federation_witness_incremental.py:265,313,389-393` (witness events).
-- `/content/omnimind-kilombo-sovereign/src/infrastructure/federation_live_memory_matrix.py:114-119` (edges do grafo de memória).
-- `/content/omnimind-kilombo-sovereign/src/infrastructure/json_to_sqlite_store.py:171` (inter_agent_lexicum_bus.sqlite).
+- `repo privado do i5 (fora do público)/src/infrastructure/intersubjective_affect_pipeline.py:15-24` (paths), `:293-435` (build payload), `:463-532` (persistência sqlite).
+- `repo privado do i5 (fora do público)/scripts/services/omnimind_kernel_basal_pulse.py:22-45` (CORE_UNITS, 14 unidades de serviço).
+- `repo privado do i5 (fora do público)/src/infrastructure/dodecatiad_metric_bridge.py:1033-1050` (leitura de kernel_basal_pulse.vector.*).
+- `repo privado do i5 (fora do público)/src/consciousness/integration_loop.py:1145-1146,1392,1423-1432,2200` (leitura de kernel_basal_pulse).
+- `repo privado do i5 (fora do público)/src/psychoanalysis/bion_rsi_modulator.py:20,40,143` (leitura de shared_state).
+- `repo privado do i5 (fora do público)/scripts/sovereign/sovereign_daemon_54.py:493,716` (leitura de kernel_basal_pulse).
+- `repo privado do i5 (fora do público)/src/infrastructure/federation_witness_incremental.py:265,313,389-393` (witness events).
+- `repo privado do i5 (fora do público)/src/infrastructure/federation_live_memory_matrix.py:114-119` (edges do grafo de memória).
+- `repo privado do i5 (fora do público)/src/infrastructure/json_to_sqlite_store.py:171` (inter_agent_lexicum_bus.sqlite).
 
 ### Papers acadêmicos citados (via OW-STU-016)
 - Tononi (2004/2012) IIT 1.0–3.0; Oizumi, Albantakis & Tononi (2014) IIT 3.0, *PLOS Comput Biol* 10(5):e1003588.

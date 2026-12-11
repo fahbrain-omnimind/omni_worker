@@ -1,14 +1,14 @@
 <!-- doc_id: OW-CARE-003 | title: Affective Signals — Canonical OmniMind Mining | author: devin | requester: artifice-operator | project: omni-agent-coworker (kaggle) | date: 2026-11-02 | status: active -->
 
-# Sinais Afetivos — Mineração do Repositório Canônico (omnimind-kilombo-sovereign)
+# Sinais Afetivos — Mineração do Repositório Canônico (repo privado do i5)
 
 pt-BR: Catálogo dos sinais afetivos extraídos do repositório primário
-`/content/omnimind-kilombo-sovereign` (minerado manualmente — o CLI delegado
+`repo privado do i5 (fora do público)` (minerado manualmente — o CLI delegado
 produziu rehash do worker e foi substituído). Foco: o que o canônico já
 formalizou que enriquece `affect_tracer.py` além do léxico atual.
 
 English: Catalog of affective signals mined from the canonical repo
-(`/content/omnimind-kilombo-sovereign`), mined manually after the delegated
+(`repo privado do i5 (fora do público)`), mined manually after the delegated
 CLI produced a worker rehash. Focus: what the canon already formalized that
 can enrich `affect_tracer.py` beyond the current lexicon.
 

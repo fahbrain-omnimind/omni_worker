@@ -529,7 +529,7 @@ SQLite: colunas texto do bank já varridas por A (0 hits). Estendo para activity
 Conclusão: README "sem segredos" VERIFICADO para dataset inteiro (texto + sqlite). [DADO]
 
 ### 3.2 Verificação de hashes (completa)
-Comando: manifest `gemma4_runs_20261030/judges/MANIFEST_SHA256.json`, base declarada = `/home/fahbrain/...` (inexistente local). Comparação por caminho relativo à raiz do dataset:
+Comando: manifest `gemma4_runs_20261030/judges/MANIFEST_SHA256.json`, base declarada = `<host>/...` (inexistente local). Comparação por caminho relativo à raiz do dataset:
 - judge_scores 32: 0 presentes (diretório `judges/scores_gemma4/` ausente) → 32 MISSING.
 - judge_parts 80: MISSING.
 - bundles_respostas_cruas 20: MISSING.

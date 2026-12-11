@@ -3,7 +3,7 @@
 # Auditoria OW-AUD-015 — Unified Metastability Runtime Theory (Zenodo pack 20260603)
 
 **Pack-alvo (somente leitura):**
-`/content/omnimind-kilombo-sovereign/docs/zenodo_packs/unified_metastability_runtime_theory_open_publication_20260603/`
+`repo privado do i5 (fora do público)/docs/zenodo_packs/unified_metastability_runtime_theory_open_publication_20260603/`
 
 ## 1. Inventário e integridade do pack
 

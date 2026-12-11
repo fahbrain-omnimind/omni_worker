@@ -15,6 +15,6 @@
 - **`kernel.phi_iit`:** Φ causal exato IIT 3.0 via PyPhi (serializado em `phi_iit.py` `cf40eca`).
 - **`kernel.phi_meta` (Landauer):** `E_Landauer(T) = k_B·T_K·ln 2` (`e_landauer_j_per_bit`, `phi_integrated_bits`, `cohesion = phi_bits / h_sys`).
 - **`kernel.self_review` + `narrative/` (`lalangue`, `phylogenetic_signature`):** auto-leitura do acoplamento pelo Gemma local em ociosidade e assinatura filogenética alimentada pelas janelas de ativação.
-- **Índice `Ω` (`omega`):** `compute_omega_teleology(missions)` (`S10`) portado em `omni_worker`; bifurcação de Hopf completa (`kuramoto/hopf.rs`) permanece no `omnimind-kilombo-sovereign`.
+- **Índice `Ω` (`omega`):** `compute_omega_teleology(missions)` (`S10`) portado em `omni_worker`; bifurcação de Hopf completa (`kuramoto/hopf.rs`) permanece no `repo privado do i5`.
 
 *Links:* [Admissibilidade v2.2 (PT)](../blob/master/docs/results/Admissibilidade_Registrada_e_Governanca_Borromeana_v2.0.md) · [Admissibilidade v2.2 (EN)](../blob/master/docs/results/Admissibilidade_Registrada_e_Governanca_Borromeana_v2.0_EN.md) · [KILO_LIVROS_ROOT.md](../blob/master/docs/audits/CONSOLIDATED_PUBLIC_2026-12-11.md)

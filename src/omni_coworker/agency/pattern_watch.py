@@ -6,7 +6,7 @@ obrigatório, sem classes sovereign. Usadas por witness/agency para
 detectar loops, viés e anomalias em ações recentes.
 
 Arquitetura / Architecture: adaptado de
-/content/omnimind-kilombo-sovereign/src/metacognition/pattern_recognition.py
+repo privado do i5 (fora do público)/src/metacognition/pattern_recognition.py
 (PatternRecognition). Diferenças vs original: funções de módulo (sem classe
 nem sensitivity state), sem datetime obrigatório? timestamp mantido para
 compatibilidade de saída; numpy não usado (stdlib + math).

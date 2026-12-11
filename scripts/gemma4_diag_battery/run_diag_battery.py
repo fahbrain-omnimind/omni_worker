@@ -3,13 +3,13 @@
 
 English: minimal diagnostic replication of the canonical Psicodiagnóstico-V
 executive battery (WCST/Stroop/N-back/IGT, v2 hardened prompts + scorers
-loaded from omnimind-kilombo-sovereign). Runs each task once per live brain
+loaded from the vendored canonical). Runs each task once per live brain
 (12B :8098 analyst, E4B :8099 executor, + 31B :8100 judge on hardware tier
 xl) — enough to compare against the HF E4B-L4 dataset (block1_cognitivo:
 100% degenerate) and test the quantization-inhibition hypothesis locally.
 Ledger → diag_battery.sqlite.
 pt-BR: replicação diagnóstica mínima da esteira executiva canônica
-(Psicodiagnóstico-V, prompts+scorers v2 carregados do soberano). Uma rep por
+(Psicodiagnóstico-V, prompts+scorers v2 do canônico vendored). Uma rep por
 task por brain vivo — suficiente para comparar com o dataset HF E4B-L4
 (cognitivo 100% degenerado) e testar localmente a hipótese
 quantização→inibição. Ledger → sqlite.
@@ -34,16 +34,13 @@ for p in (str(SRC), str(ROOT)):
         sys.path.insert(0, p)
 
 _LOCAL_CANONICAL = ROOT / "vendor" / "benchmarks" / "embodied_v10_unified_battery.py"
-_SOVEREIGN_CANONICAL = Path(
-    "/content/omnimind-kilombo-sovereign/scripts/benchmarks/"
-    "embodied_v10_unified_battery.py"
-)
-CANONICAL = Path(
-    os.getenv(
-        "OMNI_V10_BATTERY_PATH",
-        str(_LOCAL_CANONICAL if _LOCAL_CANONICAL.exists() else _SOVEREIGN_CANONICAL),
+CANONICAL = Path(os.getenv("OMNI_V10_BATTERY_PATH", str(_LOCAL_CANONICAL)))
+if not CANONICAL.is_file():
+    raise FileNotFoundError(
+        "Canonical V10 battery nao encontrado; defina OMNI_V10_BATTERY_PATH "
+        "ou mantenha vendor/benchmarks/embodied_v10_unified_battery.py. "
+        "O repo privado do i5 nao e referenciado publicamente."
     )
-)
 DB = HERE / "diag_battery.sqlite"
 
 # task_id -> (builder_name, scorer_name)

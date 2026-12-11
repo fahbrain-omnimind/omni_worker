@@ -5,7 +5,7 @@ Executado sob demanda pela governance para validar se uma diferença
 observada é causalmente significativa antes de autorizar intervenção.
 
 Arquitetura / Architecture:
-Portado de omnimind-kilombo-sovereign/src/metacognition/causal_engine.py
+Portado de repo privado do i5/src/metacognition/causal_engine.py
 (OW-STU-008a). Diferenças vs original: removida dependência de scipy;
 testes t de Welch e Mann-Whitney implementados com numpy/stdlib;
 register_event mantido como log forense. Sem deps sovereign.

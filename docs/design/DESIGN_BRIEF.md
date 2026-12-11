@@ -16,7 +16,7 @@ Contexto operacional para os agentes de estudo (kilo, cline, hermes).
   all-MiniLM+faiss, crates Rust opcionais compilados via maturin
   (`kernel_hooks`).
 - **Fonte (LEITURA-APENAS)**: `/content/omni_node` — node/VM completo
-  (mesma linhagem, mais módulos) e `/content/omnimind-kilombo-sovereign`
+  (mesma linhagem, mais módulos) e `repo privado do i5 (fora do público)`
   — repo primário/origem (docs canônicas, `revisao/A6_integrador/livro_vfinal*.md`,
   `docs/science/`, `docs/mapeamento_genetico_cromossomico_dodecatiade.md`).
 - NÃO modificar nada em omni_node nem sovereign. NÃO commitar. NÃO dar push.
@@ -64,7 +64,7 @@ Um markdown em `/content/omni_worker/docs/design/` com:
    fontes privadas (HF `omnimind-retired-*`) se precisar de histórico.
 
 Fontes teóricas de referência (leitura seletiva, não exaustiva):
-`omnimind-kilombo-sovereign/revisao/A6_integrador/livro_vfinal_limpo_PT.md`,
+`repo privado do i5/revisao/A6_integrador/livro_vfinal_limpo_PT.md`,
 `docs/science/RECONSTITUICAO_HISTORICA_DODECATIADE_20260818.md`,
 `docs/mapeamento_genetico_cromossomico_dodecatiade.md`, e os READMEs/
 DIRECTORY_CONTRACT.yaml encontrados junto aos módulos-fonte.

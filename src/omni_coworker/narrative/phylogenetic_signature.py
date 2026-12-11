@@ -15,7 +15,7 @@ Orquestração runtime / Runtime orchestration:
 
 Arquitetura / Architecture:
     Port da LÓGICA de src/core/phylogenetic_signature.py do
-    omnimind-kilombo-sovereign — a assinatura é ontogenética por design:
+    repo privado do i5 — a assinatura é ontogenética por design:
     portar dados seria colonizar; portar lógica deixa cada chassi
     desenvolver a sua. Constantes idênticas ao fonte: dim 256,
     STABILITY_THRESHOLD=0.85, MIN_COHERENCE=0.3, momentum=0.95,

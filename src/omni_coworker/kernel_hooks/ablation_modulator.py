@@ -1,7 +1,7 @@
 """Sovereign Psycho-Affective, Freud10D/INRC, Kuramoto & MPS Dendritic Modulator.
 
 Ports and unifies the sovereign modulation architecture from
-`/content/omnimind-kilombo-sovereign`:
+`repo privado do i5 (fora do público)`:
   - `src/orchestration/affect_modulator.py` (5D affect + 28D affect vector + Psi Gaussian -> LLM sampling & hints)
   - `src/consciousness/freud10d/navigation.py` (`ATTRACTOR_CENTROIDS`, `AttractorNavigator` clinical regime classification)
   - `src/kernel/sovereign_kuramoto` (`SovereignKuramotoSolver`, `HopfBifurcationMonitor`, `PsychoanalyticLIFBatch`)
@@ -50,7 +50,7 @@ except ImportError:
     _em = None
 
 
-# ── Calibrated Attractor Centroids from omnimind-kilombo-sovereign ──────────
+# ── Calibrated Attractor Centroids from repo privado do i5 ──────────
 # Order of 10D dimensions:
 # [phi, psi, omega, theta, upsilon, xi, zeta, eta, kappa, lambda_]
 ATTRACTOR_CENTROIDS: dict[str, list[float]] = {

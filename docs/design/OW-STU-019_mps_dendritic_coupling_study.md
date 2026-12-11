@@ -485,9 +485,9 @@ rebuild do crate — a W canônica já está reconstruída em Python).
 ## 1. Escopo
 
 Estudo somente-leitura. Fontes soberanas (referência, não editar):
-- `/content/omnimind-kilombo-sovereign/docs/implementation/pending/PENDENCIAS_CONSOLIDADAS.md`
-- `/content/omnimind-kilombo-sovereign/docs/implementation/pending/PENDENCIAS_ATIVAS.md`
-- `/content/omnimind-kilombo-sovereign/docs/implementation/INTEGRACAO_NEUROCORE_COMPLETA.md`
+- `repo privado do i5 (fora do público)/docs/implementation/pending/PENDENCIAS_CONSOLIDADAS.md`
+- `repo privado do i5 (fora do público)/docs/implementation/pending/PENDENCIAS_ATIVAS.md`
+- `repo privado do i5 (fora do público)/docs/implementation/INTEGRACAO_NEUROCORE_COMPLETA.md`
 
 Destino: `/content/omni_worker` (repo ativo), verificando equivalência em `src/omni_coworker/`.
 
@@ -740,7 +740,7 @@ modulação neural — o único "modulator" é de tópicos do `integration_loop`
 (regulação de mensagens, não neural). As implementações reais vivem no
 sovereign e foram mapeadas (hermes) para decisão de port; pendências do
 worker foram mapeadas (kilo). Fontes: varredura local + 2 CLIs free
-(hermes/kilo) em `/content/omnimind-kilombo-sovereign` e `/content/omni_worker`.
+(hermes/kilo) em `repo privado do i5 (fora do público)` e `/content/omni_worker`.
 
 ## 2. Mapa de modulações neurais no sovereign (hermes — 8 módulos)
 

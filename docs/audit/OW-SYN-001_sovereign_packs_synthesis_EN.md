@@ -4,7 +4,7 @@
 
 ## 0. Scope & Method
 
-Six read-only audit agents (reading `/content/omnimind-kilombo-sovereign`, writing only to `docs/audit/`) covered:
+Six read-only audit agents (reading `repo privado do i5 (fora do público)`, writing only to `docs/audit/`) covered:
 
 | Doc | Pack | Central Finding |
 |---|---|---|

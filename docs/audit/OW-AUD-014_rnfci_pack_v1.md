@@ -2,7 +2,7 @@
 
 # OW-AUD-014 — Auditoria do pack `rnfci_pack_v1_textual_correction_v2_20260527`
 
-**Alvo:** `/content/omnimind-kilombo-sovereign/docs/zenodo_packs/rnfci_pack_v1_textual_correction_v2_20260527/` (29 arquivos loose, ~2.1 MB; o `.zip` interno expande para 36 arquivos incluindo 15 PDFs A4 de conveniência).
+**Alvo:** `repo privado do i5 (fora do público)/docs/zenodo_packs/rnfci_pack_v1_textual_correction_v2_20260527/` (29 arquivos loose, ~2.1 MB; o `.zip` interno expande para 36 arquivos incluindo 15 PDFs A4 de conveniência).
 **Natureza do pack:** bundle de depósito Zenodo "new-version" — correção textual v2 da linha RNFCI Pack V1, alinhado ao registro confirmado `10.5281/zenodo.20417020` (README.md:6; ZENODO_BUNDLE_METADATA.json:94-96).
 **Leitura:** integral nos documentos PT/EN principais; metadados, manifesto e cadeia sha256 verificados localmente.
 

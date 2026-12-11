@@ -2,7 +2,7 @@
 
 # OW-AUD-013 — Auditoria do pack `omnimind_v45_v46_federative_audit_closure`
 
-**Alvo:** `/content/omnimind-kilombo-sovereign/docs/zenodo_packs/omnimind_v45_v46_federative_audit_closure/upload_bundle/` (104 ficheiros, ~3.4 MB).
+**Alvo:** `repo privado do i5 (fora do público)/docs/zenodo_packs/omnimind_v45_v46_federative_audit_closure/upload_bundle/` (104 ficheiros, ~3.4 MB).
 **Natureza do pack:** staging de depósito Zenodo — republicação corretiva pública da linhagem OmniMind 2026 e **fechamento final da exposição arquitetural pública** (`README.md`, `PACK_MANIFEST.json:release_mode="draft_preparation_public_corrective_republication"`).
 **Método desta auditoria:** leitura integral dos `.md` canônicos/contextuais, extração de campos-chave dos `*_latest.json`, verificação cruzada script↔payload nos `materialize_*.py`. Todos os `.docx` possuem gêmeo `.md`; extração zipfile não foi necessária. Afirmações interpretativas marcadas com **[interp.]**.
 
@@ -199,4 +199,4 @@ Alvo: `src/omni_coworker/kernel_daemon/` (homeostasis 175L, phi_meta 149L, colle
 
 ---
 
-*Audit-agent · subagente Devin · leitura read-only sobre `/content/omnimind-kilombo-sovereign` · escrita apenas em `/content/omni_worker/docs/audit/`.*
+*Audit-agent · subagente Devin · leitura read-only sobre `repo privado do i5 (fora do público)` · escrita apenas em `/content/omni_worker/docs/audit/`.*

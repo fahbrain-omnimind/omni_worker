@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import time
 from pathlib import Path
 
@@ -38,8 +39,11 @@ from omni_coworker.security.validators import validate_ah_cycles
 REPO_ID = "fabricioslv-omnimind/omnimind-admissibility-experiment-data"
 
 def find_canon_dir() -> tuple[Path, Path]:
-    candidates = [
-        Path("/home/fahbrain/.cache/huggingface/hub/datasets--fabricioslv-omnimind--omnimind-admissibility-experiment-data/snapshots/d56a39f69c244386bc1c10bc91acc2f7a4893a60"),
+    candidates: list[Path] = []
+    env_canon = os.getenv("OMNI_CANONICAL_REPRO")
+    if env_canon:
+        candidates.append(Path(env_canon))
+    candidates += [
         Path.home() / ".cache" / "huggingface" / "hub" / "datasets--fabricioslv-omnimind--omnimind-admissibility-experiment-data" / "snapshots" / "d56a39f69c244386bc1c10bc91acc2f7a4893a60",
         Path("canonical_bank"),
         Path("/content/canonical_repro"),
@@ -130,8 +134,11 @@ def step1_verify_cryptographic_integrity() -> dict:
     return report
 
 def get_replay_data() -> dict:
-    candidates = [
-        Path("/home/fahbrain/projects/omnimind/data/runtime/reports_runtime_local_cache/admissibility_retroactive_replay_latest.json"),
+    candidates: list[Path] = []
+    env_replay = os.getenv("OMNI_REPLAY_DATA")
+    if env_replay:
+        candidates.append(Path(env_replay))
+    candidates += [
         Path(__file__).resolve().parents[2] / "data" / "runtime" / "reports_runtime_local_cache" / "admissibility_retroactive_replay_latest.json",
         Path("admissibility_retroactive_replay_latest.json"),
     ]
@@ -731,8 +738,11 @@ def main():
     t0 = time.time()
     
     # Encontrar diretório de output
-    out_candidates = [
-        Path("/home/fahbrain/projects/omnimind/docs/yochanan_etapa_ii/reproduction_results"),
+    out_candidates: list[Path] = []
+    env_out = os.getenv("OMNI_REPRODUCTION_RESULTS")
+    if env_out:
+        out_candidates.append(Path(env_out))
+    out_candidates += [
         Path(__file__).resolve().parent / "reproduction_results",
         Path("reproduction_results"),
     ]

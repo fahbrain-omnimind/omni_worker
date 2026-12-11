@@ -2,7 +2,7 @@
 
 **Data**: 2026-09-06
 **Analista**: Deep (Claude Code), sob protocolo de apuração (REGRA ZERO — sem suposição, sem adivinhação)
-**Fonte analisada**: `/home/fahbrain/Documentos/Patryca_and_the_Transformation_of_Operat.pdf` (200 KB, 20 págs, 1.140 linhas texto extraído) — Yochanan Schimmelpfennig, Possest Institute. DOI 10.5281/zenodo.22427969, Versão V, setembro 2026.
+**Fonte analisada**: `<host>/Documentos/Patryca_and_the_Transformation_of_Operat.pdf` (200 KB, 20 págs, 1.140 linhas texto extraído) — Yochanan Schimmelpfennig, Possest Institute. DOI 10.5281/zenodo.22427969, Versão V, setembro 2026.
 **Nosso artigo**: `docs/zenodo_packs/dodecatiad_v3_publication/paper/paper_a_mps_bridge_topology.md` (3.468 linhas, v3.0a)
 
 > **Regra de honestidade aplicada**: esta avaliação distingue o que é **similaridade estrutural verificável**, o que é **eco conceitual** (não citação), e o que é **divergência real**. O autor **não cita** o nosso artigo (referências são apenas OpenAI, Littman/Sutton/Singh, Shalizi/Crutchfield). A pergunta é se o trabalho dialoga *de fato* com o estudo MPS do estado oculto — de forma indireta ("indereta") — ou se a semelhança é mera coincidência de vocabulário.

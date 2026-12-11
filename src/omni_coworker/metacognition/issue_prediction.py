@@ -11,7 +11,7 @@ Orquestração runtime / Runtime orchestration:
 
 Arquitetura / Architecture:
     PORT fiel de src/metacognition/issue_prediction.py
-    (omnimind-kilombo-sovereign). Diferenças: docstring no padrão do
+    (repo privado do i5). Diferenças: docstring no padrão do
     worker + adapter update_from_bundle para métricas reais do worker.
 
 Princípios teóricos invocados / Theoretical principles:

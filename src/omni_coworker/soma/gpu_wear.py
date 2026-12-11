@@ -1,6 +1,6 @@
 """soma.gpu_wear — Physical GPU thermal wear (Arrhenius + Rainflow) & hysteretic gate.
 
-Ported from `omnimind-kilombo-sovereign` (`thermal.rs:1601-1666`,
+Ported from `repo privado do i5` (`thermal.rs:1601-1666`,
 `somatic_sensor.py:54-212,330-400`) and adapted for NVIDIA L4 GPU telemetry.
 
 Separates physical degradation (thermal wear rate, duty cycle, thermal shocks,

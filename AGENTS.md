@@ -38,7 +38,7 @@ dados), **[INTERPRETAÇÃO]**, **[LIMITE]** (restrição conhecida).
 ## Ambiente operacional
 
 - Repo ativo: `/content/omni_worker` (branch `master`). Editar/commitar aqui.
-- Referência read-only: `/content/omnimind-kilombo-sovereign`.
+- Repo privado do i5 (fora do público): referência read-only opcional, não requisito de execução.
 - NÃO trabalhar em `/content/omni_node` (projeto separado).
 - NUNCA buscar recursivamente em `/content/drive` (nuvem, trava).
 - Testes: `PYTHONPATH=src python -m pytest tests/ -x -q`

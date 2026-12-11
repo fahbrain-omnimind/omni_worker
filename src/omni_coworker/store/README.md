@@ -84,7 +84,7 @@ continuity daemon of the Runtime table (root README).
 
 `audit_append(event_type, data)` tries the canonical
 `ImmutableAuditSystem` (`/content/omni_node` or
-`/content/omnimind-kilombo-sovereign` → `src/audit/immutable_audit.py`,
+`repo privado do i5 (fora do público)` → `src/audit/immutable_audit.py`,
 sha256 chain + fcntl lock) and falls back to
 `agency.witness.witness_event(f"audit.{type}")` on the local JSONL —
 returns `{"source": "canonical:immutable_audit" | "witness_fallback" |

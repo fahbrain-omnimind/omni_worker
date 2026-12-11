@@ -4,7 +4,7 @@
 English:
     Comprehensive benchmark and operational loop inside `omni_worker`:
       1. Uses local corpus files in `data/corpus/philpapers_2026/` and `data/corpus/a6_book/`
-         (decoupled from legacy `/content/omnimind-kilombo-sovereign` paths).
+         (decoupled from legacy `repo privado do i5 (fora do público)` paths).
       2. Cross-work synthesis & critique: Gemma Analyst 12B (:8098) and Executor E4B (:8099)
          evaluate PhilPapers 2026 works, cross-reference them with the A6 book
          (Dodecatiad, Federative Quadruple Phi/Psi/Sigma/Epsilon, Subject-Process, Markov Blanket),

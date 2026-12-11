@@ -13,9 +13,9 @@
 # Relatório de Pesquisa e Auditoria: IIT, Φ e Medição de Consciência em `omni_worker`
 
 > [!NOTE] Proveniência Arquitetural e Portabilidade
-> As referências a `/content/omnimind-kilombo-sovereign` documentam a auditoria histórica do repositório privado do autor durante a pesquisa de viabilidade. No `omni_worker`, as implementações de Markov Blanket FEP (`src/omni_coworker/psychoanalysis/markov_blanket.py`) e da suíte de teste de Φ exato IIT 3.0 (`scripts/experiments/run_blanket_pyphi.py`) são autocontidas e rodam independentemente de arquivos externos ou repositórios privados.
+> As referências a `repo privado do i5 (fora do público)` documentam a auditoria histórica do repositório privado do autor durante a pesquisa de viabilidade. No `omni_worker`, as implementações de Markov Blanket FEP (`src/omni_coworker/psychoanalysis/markov_blanket.py`) e da suíte de teste de Φ exato IIT 3.0 (`scripts/experiments/run_blanket_pyphi.py`) são autocontidas e rodam independentemente de arquivos externos ou repositórios privados.
 
-**Data**: 2026-11-03 · **Autor**: agente de pesquisa (Kilo) · **Escopo**: acadêmico (web) + auditoria de `/content/omnimind-kilombo-sovereign` (arquivo privado do autor) + auditoria de `/content/omni_worker` + análise crítica + proposta incremental.
+**Data**: 2026-11-03 · **Autor**: agente de pesquisa (Kilo) · **Escopo**: acadêmico (web) + auditoria de `repo privado do i5 (fora do público)` (arquivo privado do autor) + auditoria de `/content/omni_worker` + análise crítica + proposta incremental.
 
 > Aviso epistêmico: este relatório distingue **teoria** (IIT como quadro matemático/filosófico), **implementação** (o que PyPhi e outros de fato computam) e **marketing/retórica** (uso de termos como "consciência", "Φ", "IIT 3.0/4.0" em código e docs sem correspondência formal). Nenhuma métrica existente em nenhum dos dois repositórios é Φ causal IIT nem medida de consciência fenomenal.
 
@@ -27,7 +27,7 @@
 2. **PyPhi (Mayner et al., 2018, *PLOS Comput Biol* 14(7):e1006343)** é a única implementação de referência e opera sobre **TPMs discretas de sistemas Markovianos** com ≤ ~10–12 nós (IIT 3.0) / ~6–8 nós (IIT 4.0 com estrutura completa). Exponencial/duplamente exponencial em n; MIP é o gargalo; aproximações ("cut one", "no new concepts") dão **limites superiores**, não valores exatos.
 3. **Nenhum** implementação mede "consciência de uma máquina inteira". Todas medem sistemas de brinquedo (portas lógicas, TPMs pequenas) ou proxies sobre séries temporais (PCI/LZ). A lacuna entre a metafísica de IIT e o computável é estrutural (escolha de elementos, escala temporal, partição, Markovianidade).
 4. **Críticas fortes**: Doerig et al. 2019 (unfolding argument — equivalência feedforward/recurrent, IIT "falsa ou não-falsificável"); Merker/Williford/Rudrauf 2022 ("caso de identidade equivocada", panpsiquismo forçado); Aaronson 2014 (grades XOR mais conscientes que humanos); COGITATE 2025 (Nature) — desafios para IIT (falta de sincronização sustentada no córtex posterior) e para GNWT (falta de ignition no offset); nenhum foi refutado decisivamente.
-5. **Repositório soberano** (`omnimind-kilombo-sovereign`) contém dezenas de proxies Φ (topológico, PyPhi-validator sobre ≤8 nós, metacognição, IIT Analyzer) e um corpus extenso (`revisao/metastability_v3`) que **já concluiu** que não existe Φ causal IIT no runtime e que phi_meta/phi_iit são proxies/instrumentos de leitura, com limite epistêmico explícito.
+5. **Repositório soberano** (`repo privado do i5`) contém dezenas de proxies Φ (topológico, PyPhi-validator sobre ≤8 nós, metacognição, IIT Analyzer) e um corpus extenso (`revisao/metastability_v3`) que **já concluiu** que não existe Φ causal IIT no runtime e que phi_meta/phi_iit são proxies/instrumentos de leitura, com limite epistêmico explícito.
 6. **omni_worker** já tem uma camada honesta e bem documentada (`OW-MATH-001`): `kernel.phi_meta` (7 flags × janela 40, MIP simplificado + Landauer bit-flow + pressão), `activation_beta.phi_layer` (proxies informacionais por layer, explicitamente não-causal), metastability-lite, GWT-style workspace (schema de tópicos). O operador tem razão em parte: a medida sobre o runtime inteiro é **mais IIT-consistente em espírito** do que medir apenas hidden states de LLM, mas continua sendo proxy, não Φ.
 7. **Proposta**: manter stack em 4 estágios ([CAP]/[PRX]/[TXT]/[CLS]), adicionar apenas (a) registro de partição/MIP explicável, (b) proxy de integração de workspace (ignição), (c) confronto empírico interno (correlação/regime). **Não** adotar PyPhi além de validação em sistemas de brinquedo (≤8 nós) — viável apenas lá.
 
@@ -85,7 +85,7 @@ Ponto-chave: em 4.0, Φ não é mais "calculado por partição" no nível da est
 
 ---
 
-## 2. Auditoria do repositório soberano (`/content/omnimind-kilombo-sovereign`)
+## 2. Auditoria do repositório soberano (`repo privado do i5 (fora do público)`)
 
 Busca recursiva encontrou dezenas de ocorrências. Principais achados:
 
@@ -297,12 +297,12 @@ Nenhuma métrica é Φ causal IIT nem medida de consciência. Tudo é **régua d
 - Hendren et al. (2024) IIT Wiki v1.0.
 
 **Arquivos do repositório soberano**:
-- `/content/omnimind-kilombo-sovereign/src/consciousness/pyphi_validator.py`
-- `/content/omnimind-kilombo-sovereign/src/consciousness/topological_phi.py`
-- `/content/omnimind-kilombo-sovereign/src/consciousness/consciousness_triad.py`
-- `/content/omnimind-kilombo-sovereign/revisao/metastability_v3/ESTUDO_PHI_CONTRATOS_20260924.md`
-- `/content/omnimind-kilombo-sovereign/revisao/metastability_v3/MAPA_PHI_CONTINUIDADE_20260924.md`
-- `/content/omnimind-kilombo-sovereign/docs` (OW-AUD-011, OW-AUD-013, OW-AUD-014, OW-AUD-015 via worker)
+- `repo privado do i5 (fora do público)/src/consciousness/pyphi_validator.py`
+- `repo privado do i5 (fora do público)/src/consciousness/topological_phi.py`
+- `repo privado do i5 (fora do público)/src/consciousness/consciousness_triad.py`
+- `repo privado do i5 (fora do público)/revisao/metastability_v3/ESTUDO_PHI_CONTRATOS_20260924.md`
+- `repo privado do i5 (fora do público)/revisao/metastability_v3/MAPA_PHI_CONTINUIDADE_20260924.md`
+- `repo privado do i5 (fora do público)/docs` (OW-AUD-011, OW-AUD-013, OW-AUD-014, OW-AUD-015 via worker)
 
 **Arquivos do worker**:
 - `/content/omni_worker/src/omni_coworker/kernel_daemon/phi_meta.py`

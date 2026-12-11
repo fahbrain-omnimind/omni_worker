@@ -35,7 +35,7 @@ No pacote expandido (`commit a67b3b4e`), a verificação automatizada por hash S
 
 ### 2.2 Varredura de Segurança & Higiene de Segredos
 - Varredura em 4.313 arquivos JSON e bancos SQLite confirmou **ZERO segredos ou chaves vazadas** (OpenAI, HuggingFace, GitLab, AWS, JWTs ou Bearer tokens).
-- Relativização de caminhos absolutos locais (`/home/fahbrain/...` corrigidos para caminhos relativos).
+- Relativização de caminhos absolutos locais (`<host>/...` corrigidos para caminhos relativos).
 
 ---
 

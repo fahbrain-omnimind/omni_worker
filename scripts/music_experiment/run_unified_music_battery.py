@@ -13,6 +13,7 @@ import argparse
 import importlib.util
 import json
 import logging
+import os
 import re
 import subprocess
 import time
@@ -24,9 +25,18 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 CORPUS = ROOT / "data" / "music_corpus"
 MANIFEST = Path(__file__).resolve().parent / "liturgical_open_audio_manifest.json"
-CANONICAL = ROOT / "vendor" / "benchmarks" / "embodied_v10_unified_battery.py"
+CANONICAL = Path(
+    os.getenv(
+        "OMNI_V10_BATTERY_PATH",
+        str(ROOT / "vendor" / "benchmarks" / "embodied_v10_unified_battery.py"),
+    )
+)
 if not CANONICAL.exists():
-    CANONICAL = Path("/content/omnimind-kilombo-sovereign/scripts/benchmarks/embodied_v10_unified_battery.py")
+    raise FileNotFoundError(
+        "Canonical V10 battery nao encontrado; defina OMNI_V10_BATTERY_PATH "
+        "ou mantenha vendor/benchmarks/embodied_v10_unified_battery.py. "
+        "O repo privado do i5 nao e referenciado publicamente."
+    )
 
 logger = logging.getLogger(__name__)
 

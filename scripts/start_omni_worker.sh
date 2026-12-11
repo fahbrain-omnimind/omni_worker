@@ -343,9 +343,8 @@ ensure_reference_assets() {
     HF_AUTH=1
   fi
   # Independência soberana: omni_worker NÃO restaura nem depende de
-  # /content/omnimind-kilombo-sovereign (repo privado separado) nem de
-  # omni_node — o que o worker precisa está vendored
-  # (vendor/kernel + omni_coworker.vendor).
+  # repositórios de referência externos separados (i5/omni_node); o que o
+  # worker precisa está vendored (vendor/kernel + omni_coworker.vendor).
 
   if [ ! -f "$OMNI_ACERVO_DIR/acervo_manifest.sqlite" ]; then
     if [ "$HF_AUTH" = "1" ]; then

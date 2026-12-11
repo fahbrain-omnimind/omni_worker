@@ -1,11 +1,11 @@
 # AUDIT — Modo Freireano / Pedagógico de Recusa no port omni_worker
 
 > [!NOTE] Limite Epistêmico e Autonomia do Worker
-> A auditoria comparou o port de segurança do worker com o repositório privado de referência do autor (`/content/omnimind-kilombo-sovereign`). O `omni_worker` opera com uma suíte de segurança local autocontida (`safety/gate.py`, `matrix.py`, `refusal_contract.py`, `refusal_state.py`, `care.py`), sem necessidade da engine dialógica pedagógica externa para os objetivos de co-worker da competição Kaggle.
+> A auditoria comparou o port de segurança do worker com o repositório privado de referência do autor (`repo privado do i5 (fora do público)`). O `omni_worker` opera com uma suíte de segurança local autocontida (`safety/gate.py`, `matrix.py`, `refusal_contract.py`, `refusal_state.py`, `care.py`), sem necessidade da engine dialógica pedagógica externa para os objetivos de co-worker da competição Kaggle.
 
 - **Data (UTC):** 2026-11-04T00:46:47Z
 - **Repo auditado:** `/content/omni_worker` (branch `master`)
-- **Referência read-only:** `/content/omnimind-kilombo-sovereign` (arquivo privado do autor)
+- **Referência read-only:** `repo privado do i5 (fora do público)` (arquivo privado do autor)
 - **Escopo:** comparar refusal local vs soberano; verificar se o modo FREIRIANO/PEDAGÓGICO veio no port; status ao vivo de `/safety/check` e `/safety/refusal_state`
 - **Restrição desta auditoria:** **NÃO editar `src/`** — apenas relatório + proposta de patch
 
@@ -374,7 +374,7 @@ PYTHONPATH=/content/omni_node:/content/omni_node/src:/content/omni_worker/src \
   python3 -c 'from src.autopoietic.constitutional_gate import ConstitutionalGate'
 # → ModuleNotFoundError: structlog
 diff -q \
-  /content/omnimind-kilombo-sovereign/src/consciousness/pedagogical_refusal.py \
+  repo privado do i5 (fora do público)/src/consciousness/pedagogical_refusal.py \
   /content/omni_node/src/consciousness/pedagogical_refusal.py
 # → arquivos idênticos; ausente em omni_worker/src/omni_coworker/safety/
 ```

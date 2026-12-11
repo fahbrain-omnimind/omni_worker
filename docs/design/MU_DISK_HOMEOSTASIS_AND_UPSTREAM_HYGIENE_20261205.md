@@ -138,7 +138,7 @@ class MuCleanerContract:
 
 #### 3.1.2 Ledger Imutável (Immutable Audit)
 
-Cada byte liberado gera evento no `ImmutableAuditSystem` (canônico em `/content/omnimind-kilombo-sovereign/src/audit/immutable_audit.py`) com fallback `agency.witness`:
+Cada byte liberado gera evento no `ImmutableAuditSystem` (canônico em `repo privado do i5 (fora do público)/src/audit/immutable_audit.py`) com fallback `agency.witness`:
 
 ```json
 {
@@ -278,7 +278,7 @@ class MuStreamingIngestor:
 | HF rate limits (429) durante offload em massa | Backoff exponencial + token bucket no `hf_verifier`; priorizar Tier 3 | `[LIMITE]` — implementar em Fase 2 |
 | Arquivos abertos por `llama-server` (mmapped GGUF) | `lsof` check + `mtime` > 5min; Tier 0 GGUF em uso **nunca** candidatos | `[LIMITE]` — proteção hardcoded no `tier0_guard` |
 | `batch_19` escrevendo em `data/` durante compactação | `mu_cleaner` roda só em arquivos `mtime > 5min` + `lsof` clean; snapshots via `state_guard` já atômicos | `[LIMITE]` — validar concorrência em teste de caos |
-| Ledger imutável depende de `omnimind-kilombo-sovereign` montado | Fallback `agency.witness` (JSONL + hash chain) sempre disponível localmente | `[LIMITE]` — documentado no `audit_adapter` |
+| Ledger imutável depende de `repo privado do i5` montado | Fallback `agency.witness` (JSONL + hash chain) sempre disponível localmente | `[LIMITE]` — documentado no `audit_adapter` |
 
 ---
 

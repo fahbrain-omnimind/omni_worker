@@ -1,7 +1,7 @@
 # Guia de Auditoria, Reprodução & Contribuição / Audit, Reproduction & Contribution Guide
 
 ## 1. Fronteira Arquitetural (`i5` vs VM L4)
-- **Host soberano (`omnimind-kilombo-sovereign`):** abriga `AdmissibilityRegistry` (`3a-R`), `admissibility_federation.py` (`IntegrationLoopGate` sombra) e `mesh_tpm_latest.json`.
+- **Host soberano (`repo privado do i5`):** abriga `AdmissibilityRegistry` (`3a-R`), `admissibility_federation.py` (`IntegrationLoopGate` sombra) e `mesh_tpm_latest.json`.
 - **VM L4 (`omni_worker`):** testbed dual-brain (`26B@80K + E4B@8K`), `kernel_daemon`, `integration_loop`, `soma/gpu_wear.py`, `omni_code_index` (FAISS 768D/384D) e portal GitHub Pages.
 
 ## 2. Como Reproduzir e Testar / How to Reproduce & Test

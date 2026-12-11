@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 from pathlib import Path
 
 import pytest
@@ -11,9 +12,7 @@ MOD_PATH = (Path(__file__).resolve().parent.parent
             / "scripts" / "gemma4_diag_battery" / "run_diag_battery.py")
 _LOCAL_CANON = (Path(__file__).resolve().parent.parent
                 / "vendor" / "benchmarks" / "embodied_v10_unified_battery.py")
-_SOVEREIGN_CANON = Path("/content/omnimind-kilombo-sovereign/scripts/benchmarks/"
-                        "embodied_v10_unified_battery.py")
-CANON = _LOCAL_CANON if _LOCAL_CANON.exists() else _SOVEREIGN_CANON
+CANON = Path(os.getenv("OMNI_V10_BATTERY_PATH", str(_LOCAL_CANON)))
 
 
 def _load():
@@ -23,7 +22,7 @@ def _load():
     return mod
 
 
-@pytest.mark.skipif(not CANON.exists(), reason="canonical repo absent")
+@pytest.mark.skipif(not CANON.exists(), reason="vendored canonical absent")
 def test_canonical_scorers_load_and_score():
     mod = _load()
     canon = mod._load_canonical()
@@ -35,7 +34,7 @@ def test_canonical_scorers_load_and_score():
     assert canon._score_igt_v2(resp)["score"] == 100.0
 
 
-@pytest.mark.skipif(not CANON.exists(), reason="canonical repo absent")
+@pytest.mark.skipif(not CANON.exists(), reason="vendored canonical absent")
 def test_prompt_contract_attached():
     mod = _load()
     canon = mod._load_canonical()

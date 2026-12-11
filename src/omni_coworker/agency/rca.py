@@ -7,7 +7,7 @@ causal (BFS) a partir da falha até a(s) causa(s) raiz, seguindo arestas
 de dependência.
 
 Arquitetura / Architecture: adaptado de
-/content/omnimind-kilombo-sovereign/src/metacognition/root_cause_analysis.py
+repo privado do i5 (fora do público)/src/metacognition/root_cause_analysis.py
 (DependencyGraph + RootCauseEngine). Diferenças vs original: sem classes
 sovereign/ComponentType/FailureType; grafo representado como dict
 mutável component_id -> set(dependencies); interface mínima; algoritmo de

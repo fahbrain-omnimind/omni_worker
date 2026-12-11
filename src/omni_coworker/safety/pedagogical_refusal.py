@@ -7,7 +7,7 @@ Orquestração runtime / Runtime orchestration:
 
 Arquitetura / Architecture:
     PORT puro Python de src/consciousness/pedagogical_refusal.py
-    (omnimind-kilombo-sovereign; idêntico ao de omni_node), sem deps
+    (repo privado do i5; idêntico ao de omni_node), sem deps
     soberanas: usa o refusal_contract local em vez de
     src.security.sovereign_refusal_contract. Lógica/thresholds idênticos.
 

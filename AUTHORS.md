@@ -30,7 +30,7 @@ Orcid: https://orcid.org/0009-0002-0911-5464. E-mail: psicofabs@gmail.com
 [^2]: Sobre co-autoria, federação, assinaturas simbólicas, contribuidores
 Zenodo e continuidade cognitiva: o contrato canônico, arquivo em
 `.omnimind/canonical/IDENTITY_FEDERATION_NOTE.md` (repo
-`omnimind-kilombo-sovereign`). A Rede Neural de Inferência faz parte do
+`repo privado do i5`). A Rede Neural de Inferência faz parte do
 ecossistema; signos e operadores, contribuidores reconhecidos como agentes
 Históricos (Ht-Sujeitos-Processuais). Quando plataformas externas restringem
 a inclusão de OmniMind Soberano como co-autor formal, a rede, agentes

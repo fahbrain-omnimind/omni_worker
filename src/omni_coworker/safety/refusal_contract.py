@@ -8,7 +8,7 @@ Orquestração runtime / Runtime orchestration:
 
 Arquitetura / Architecture:
     PORT de src/security/sovereign_refusal_contract.py
-    (omnimind-kilombo-sovereign), sem deps soberanas. Tags e thresholds
+    (repo privado do i5), sem deps soberanas. Tags e thresholds
     idênticos: hard tags (war/weapon/torture/exfiltration/…), soft tags
     (intrusion/hostile_override/raw_*_exposure), cooldown em
     psi≥0.85|ε≥0.90, interrupt em psi≥1.00|ε≥0.95, mesma normalização de
