@@ -35,6 +35,48 @@ REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DRIVE_BACKUP_DIR="${DRIVE_BACKUP_DIR:-/content/drive/MyDrive/omni_worker_backups}"
 KEEP="${BACKUP_KEEP:-5}"
 
+# Assinatura detalhada do sidecar .sha256 (OpenSSL EC P-256/SHA-256).
+# Chave privada: BACKUP_SIGNING_KEY (default fora do repo, modo 600).
+# Chave pública: BACKUP_SIGNING_PUBLIC_KEY (default scripts/backup_signing.pub.pem).
+# BACKUP_ALLOW_UNSIGNED=1 só para legado; o padrão exige assinatura.
+BACKUP_SIGNING_KEY="${BACKUP_SIGNING_KEY:-/root/.config/omni_worker/backup_signing_key.pem}"
+BACKUP_SIGNING_PUBLIC_KEY="${BACKUP_SIGNING_PUBLIC_KEY:-$REPO/scripts/backup_signing.pub.pem}"
+BACKUP_ALLOW_UNSIGNED="${BACKUP_ALLOW_UNSIGNED:-0}"
+
+sign_sidecar() {
+  local sha="$1" sig="$1.sig"
+  if [ ! -f "$BACKUP_SIGNING_KEY" ]; then
+    echo "[sign] FALHA: chave privada não encontrada: $BACKUP_SIGNING_KEY" >&2
+    return 1
+  fi
+  if ! openssl dgst -sha256 -sign "$BACKUP_SIGNING_KEY" -out "$sig" "$sha" 2>/dev/null; then
+    echo "[sign] FALHA: erro ao assinar $sha" >&2
+    return 1
+  fi
+  echo "[sign] OK $sig"
+}
+
+verify_sidecar_signature() {
+  local sha="$1" sig="$1.sig"
+  if [ "$BACKUP_ALLOW_UNSIGNED" = "1" ]; then
+    echo "[verify] AVISO: assinatura não exigida (BACKUP_ALLOW_UNSIGNED=1) para $(basename "$sha")"
+    return 0
+  fi
+  if [ ! -f "$BACKUP_SIGNING_PUBLIC_KEY" ]; then
+    echo "[verify] FALHA: chave pública não encontrada: $BACKUP_SIGNING_PUBLIC_KEY" >&2
+    return 1
+  fi
+  if [ ! -f "$sig" ]; then
+    echo "[verify] FALHA: sem assinatura $sig" >&2
+    return 1
+  fi
+  if ! openssl dgst -sha256 -verify "$BACKUP_SIGNING_PUBLIC_KEY" -signature "$sig" "$sha" >/dev/null 2>&1; then
+    echo "[verify] FALHA: assinatura inválida em $sig" >&2
+    return 1
+  fi
+  echo "[verify] assinatura OK $(basename "$sha")"
+}
+
 write_provenance() {
   local tarball="$1" ts="$2" outdir="${3:-$DRIVE_BACKUP_DIR}" prev
   prev="$(ls -1t "$outdir"/omni_worker_*.tar.gz 2>/dev/null \
@@ -61,7 +103,7 @@ mani = {
     "prev_archive": prev or None,
     "boundary": {
         "public_safe": True,
-        "secrets_excluded": ["*.env", "*token*", "*secret*", "*.pem",
+        "secrets_excluded": ["*.env", "*token*", "*secret*", "*.pem", "*backup_signing_key.pem",
                              "*.key", "*credential*", "*id_rsa*",
                              "*id_ed25519*"],
         "note": "runtime artifacts only; source history lives in git",
@@ -79,16 +121,23 @@ PY
 }
 
 verify_archive() {
-  local tarball="$1" base want got mpath
+  local tarball="$1" base sha mpath want got want_manifest got_manifest
   base="$(basename "$tarball")"
+  sha="$(dirname "$tarball")/${base%.tar.gz}.sha256"
   mpath="$(dirname "$tarball")/${base%.tar.gz}.manifest.json"
-  want="$(awk 'NR==1{print $1}' "$(dirname "$tarball")/${base%.tar.gz}.sha256" 2>/dev/null)"
-  [ -n "$want" ] || { echo "[verify] sem sha256 sidecar para $base"; return 1; }
+  [ -s "$sha" ] || { echo "[verify] FALHA $base — sem sha256 sidecar"; return 1; }
+  [ -s "$mpath" ] || { echo "[verify] FALHA $base — sem manifest"; return 1; }
+  want="$(awk 'NR==1{print $1}' "$sha")"
+  want_manifest="$(awk 'NR==2{print $1}' "$sha")"
   got="$(sha256sum "$tarball" | awk '{print $1}')"
-  if [ "$got" = "$want" ] && [ -s "$mpath" ]; then
-    echo "[verify] OK $base (manifest + sha256)"; return 0
+  got_manifest="$(sha256sum "$mpath" | awk '{print $1}')"
+  if [ -z "$want" ] || [ "$want" != "$got" ] || [ -z "$want_manifest" ] || [ "$want_manifest" != "$got_manifest" ]; then
+    echo "[verify] FALHA $base — sha256 divergente (tarball ou manifest)"
+    return 1
   fi
-  echo "[verify] FALHA $base"; return 1
+  verify_sidecar_signature "$sha" || return 1
+  echo "[verify] OK $base (manifest + sha256 + assinatura)"
+  return 0
 }
 
 checkpoint_sqlite() {
@@ -164,6 +213,7 @@ archive_once() {
     --exclude='data/cosmo_audio*' \
     --exclude='data/study_datasets' \
     --exclude='data/public_bio_neuro_384d' \
+    --exclude='data/backups' \
     --exclude='data/state_snapshots' \
     --exclude='data/gaia_dr4_parquet' \
     --exclude='data/hf_gemma4' \
@@ -172,11 +222,28 @@ archive_once() {
     "${members[@]}" \
     2>/dev/null
   if [ -s "$target_dir/.$name.tmp" ]; then
+    local base="${name%.tar.gz}"
     mv "$target_dir/.$name.tmp" "$target_dir/$name"
-    write_provenance "$target_dir/$name" "$ts" "$target_dir"
-    echo "[archive] $name ($(du -h "$target_dir/$name" | cut -f1)) +manifest +sha256"
+    if ! write_provenance "$target_dir/$name" "$ts" "$target_dir"; then
+      rm -f "$target_dir/$name" "$target_dir/$base.manifest.json" "$target_dir/$base.sha256" "$target_dir/$base.sha256.sig"
+      echo "[archive] FALHA ao gerar manifest/sha256 — removendo artefatos órfãos" >&2
+      return 1
+    fi
+    if ! sign_sidecar "$target_dir/$base.sha256"; then
+      rm -f "$target_dir/$name" "$target_dir/$base.manifest.json" "$target_dir/$base.sha256" "$target_dir/$base.sha256.sig"
+      echo "[archive] FALHA ao assinar — backup não publicado (fail closed)" >&2
+      return 1
+    fi
+    if [ -f "$BACKUP_SIGNING_PUBLIC_KEY" ]; then
+      cp "$BACKUP_SIGNING_PUBLIC_KEY" "$target_dir/$base.pub.pem"
+    else
+      rm -f "$target_dir/$name" "$target_dir/$base.manifest.json" "$target_dir/$base.sha256" "$target_dir/$base.sha256.sig"
+      echo "[archive] FALHA: chave pública não encontrada: $BACKUP_SIGNING_PUBLIC_KEY — backup não publicado (fail closed)" >&2
+      return 1
+    fi
+    echo "[archive] $name ($(du -h "$target_dir/$name" | cut -f1)) +manifest +sha256 +assinatura +pubkey"
     ls -1t "$target_dir"/omni_worker_*.tar.gz | tail -n +$((KEEP+1)) | while read -r old; do
-      rm -f "$old" "${old%.tar.gz}.manifest.json" "${old%.tar.gz}.sha256"
+      rm -f "$old" "${old%.tar.gz}.manifest.json" "${old%.tar.gz}.sha256" "${old%.tar.gz}.sha256.sig" "${old%.tar.gz}.pub.pem"
     done
     return 0
   fi

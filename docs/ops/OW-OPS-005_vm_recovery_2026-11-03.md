@@ -31,7 +31,7 @@ Estatuto: **[DADO]** = verificado nesta sessão; **[LIMITE]** = restrição conh
 - **[DADO]** `pyproject.toml`: adicionadas as dependências reais verificadas por varredura AST do código (`sse-starlette>=2.0`, `huggingface-hub>=0.23` em `dependencies`; `pytest-asyncio>=0.23`, `pyphi>=1.2` em `test`; e grupo unificado `[all]`).
 - **[DADO]** `scripts/start_omni_worker.sh` atualizado para executar o ciclo completo na ordem correta ao subir a VM:
   1. `restore_env.sh --scope public` se `HF_TOKEN` ausente;
-  2. `ensure_deps`: configura `.venv` (se `OMNI_CREATE_VENV=1`) e instala `pyproject.toml[all]` caso falte qualquer pacote;
+  2. `ensure_deps`: cria/usa `.venv` por padrão (`OMNI_CREATE_VENV=0` opt-out para global) e instala `pyproject.toml[all]` caso falte qualquer pacote;
   3. `ensure_state_restored`: se os bancos em `data/` não existirem, localiza o backup mais recente em `/content/drive/MyDrive/omni_worker_backups`, verifica `manifest + sha256` e restaura `data/`, `logs/`, `omni_code_index/`, `runtime_config/` e os `.sqlite` das 5 baterias;
   4. `ensure_reference_assets`: garante `/content/omnimind-kilombo-sovereign`, `/content/omni_node`, `/content/acervo_vetorizado` e `data/hf_gemma4/`;
   5. Sobe sequencialmente `brain_analyst` (`:8098`), `brain_executor` (`:8099`), `worker_api` (`:8081` com `OMNI_ACERVO_DIR` e `OMNI_MEMTRIAS_AUTO_LOG=1`), `state_guard`, `swap_scheduler` e `archive_loop`;

@@ -28,6 +28,8 @@
 #
 # Env overrides / variáveis:
 #   VENV_PYTHON        (default: auto-detect .venv siblings/omni_node)
+#   OMNI_CREATE_VENV=0  usa python3 global (padrão: 1 = sempre .venv do repo)
+#   OMNI_SYSTEM_SITE_PACKAGES=0  cria .venv isolado (padrão: 1 = inclui globais)
 #   OMNI_BRAIN_BACKEND gguf (default: erika_gguf_server + llama.cpp CUDA + mmproj) | torch (legacy PyTorch NF4)
 #   ANALYST_GGUF_REPO  google/gemma-4-26B-A4B-it-qat-q4_0-gguf   EXECUTOR_GGUF_REPO  google/gemma-4-E4B-it-qat-q4_0-gguf
 #   ANALYST_MODEL      google/gemma-4-12B-it (torch fallback)    EXECUTOR_MODEL      google/gemma-4-E4B-it (torch fallback)
@@ -251,19 +253,25 @@ fi
 
 # --- 2. Bootstrap de venv e dependências (pyproject.toml [all]) -------------
 ensure_deps() {
-  if [ "${OMNI_CREATE_VENV:-0}" = "1" ] && [ ! -x "$REPO/.venv/bin/python" ]; then
+  # venv é obrigatório por padrão: nunca cai para python3 global sem
+  # OMNI_CREATE_VENV=0 explícito. OMNI_SYSTEM_SITE_PACKAGES=0 cria venv isolado.
+  if [ "${OMNI_CREATE_VENV:-1}" = "1" ] && [ ! -x "$REPO/.venv/bin/python" ]; then
     echo -e "${BLUE}>> [bootstrap] criando virtualenv em $REPO/.venv...${NC}"
+    local system_site=()
+    if [ "${OMNI_SYSTEM_SITE_PACKAGES:-1}" = "1" ]; then
+      system_site=(--system-site-packages)
+    fi
     # Debian/Colab: python3 pode vir sem ensurepip (python3-venv ausente) — o
     # `venv` falha deixando um .venv sem pip. Fallback: uv venv (sem ensurepip).
-    if ! python3 -m venv "$REPO/.venv" --system-site-packages 2>/dev/null \
+    if ! python3 -m venv "$REPO/.venv" "${system_site[@]}" 2>/dev/null \
        || ! "$REPO/.venv/bin/python" -m pip --version >/dev/null 2>&1; then
       rm -rf "$REPO/.venv"
       if command -v uv >/dev/null 2>&1; then
         echo -e "${YELLOW}[WARN]${NC} venv/ensurepip indisponível — usando uv venv"
-        uv venv "$REPO/.venv" --system-site-packages --python python3.13 -q \
-          || uv venv "$REPO/.venv" --system-site-packages --python python3 -q
+        uv venv "$REPO/.venv" "${system_site[@]}" --python python3.13 -q \
+          || uv venv "$REPO/.venv" "${system_site[@]}" --python python3 -q
       else
-        python3 -m venv "$REPO/.venv" --system-site-packages --without-pip \
+        python3 -m venv "$REPO/.venv" "${system_site[@]}" --without-pip \
           && python3 -m pip --version >/dev/null 2>&1 || true
       fi
     fi

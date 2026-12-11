@@ -57,8 +57,8 @@ Full topology (dual brains + API + state guard + swap scheduler) in one
 command / Topologia completa com um comando:
 
 ```bash
-OMNI_CREATE_VENV=1 bash scripts/start_omni_worker.sh   # 1ª vez em VM nova: cria .venv (fallback `uv venv` se faltar ensurepip), instala [all], compila kernel Rust, restaura backup do Drive / first run on a fresh VM
-bash scripts/start_omni_worker.sh            # sobe tudo / bring up everything
+bash scripts/start_omni_worker.sh            # 1ª vez em VM nova: cria .venv por padrão (fallback `uv venv` se faltar ensurepip), instala [all], compila kernel Rust, restaura backup do Drive / first run on a fresh VM
+OMNI_CREATE_VENV=0 bash scripts/start_omni_worker.sh   # opt-out: usa python3 global
 bash scripts/start_omni_worker.sh status     # status dos serviços / service status
 bash scripts/start_omni_worker.sh stop       # para tudo / stop all
 bash scripts/start_omni_worker.sh --reindex  # força rebuild do code index (all-MiniLM + faiss)
