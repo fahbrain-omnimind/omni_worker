@@ -49,6 +49,7 @@ def create_brain_router():
     try:
         import httpx
         from fastapi import APIRouter, HTTPException
+        from starlette.responses import JSONResponse
         
         router = APIRouter(prefix="/brain", tags=["brain"])
 
@@ -112,35 +113,18 @@ def create_brain_router():
             except Exception as e:  # noqa: BLE001
                 raise HTTPException(status_code=503, detail=f"Brain motor endpoint unavailable: {e}")
 
-        @router.post("/basal_assistant")
-        async def basal_assistant_chat(payload: dict, role: str = "basal_assistant"):
-            """Pure basal observation endpoint (no affect/glial/memory prompt injection), recording full MPS + Motor Layer telemetry."""
-            payload = dict(payload or {})
-            payload["mode"] = "basal_assistant"
-            for k in ("with_affect", "with_glial_gate", "memory_recall", "memory_log", "acervo_recall", "symbolic_recall"):
-                payload.pop(k, None)
-            try:
-                async with httpx.AsyncClient(timeout=300.0) as client:
-                    resp = await client.post(
-                        f"{_base_for_role(role)}/v1/chat/completions", json=payload
-                    )
-                    return resp.json()
-            except Exception as e:  # noqa: BLE001
-                raise HTTPException(status_code=503, detail=f"Basal assistant unavailable: {e}")
+        # /basal_assistant is registered below as a wrapper around _chat_impl,
+        # so it cannot bypass affect/glial/cognitive gates.
         
         @router.post("/chat")
-        async def chat(payload: dict, role: str = "analyst"):
+        async def _chat_impl(payload: dict, role: str = "analyst"):
             try:
                 payload = dict(payload or {})
-                is_basal = role in ("basal_assistant", "basal_executor") or payload.get("mode") in ("basal", "basal_assistant")
-                if is_basal:
+                # Gates are server-side (env), never client-disableable.
+                with_cognitive_gate = os.getenv("OMNI_COGNITIVE_GATE", "0") == "1"
+                with_affect = os.getenv("OMNI_AFFECT_GATE", "0") == "1"
+                if role.startswith("basal") or payload.get("mode") in ("basal", "basal_assistant"):
                     payload["mode"] = "basal_assistant"
-                    for k in ("with_affect", "with_glial_gate", "with_cognitive_gate", "memory_recall", "memory_log", "acervo_recall", "symbolic_recall"):
-                        payload.pop(k, None)
-                with_cognitive_gate = False if is_basal else bool(
-                    payload.pop("with_cognitive_gate", os.getenv("OMNI_COGNITIVE_GATE", "0") == "1")
-                )
-                with_affect = False if is_basal else bool(payload.pop("with_affect", False))
                 affect_verdict = None
                 if with_affect:
                     try:
@@ -180,8 +164,8 @@ def create_brain_router():
                     except Exception:  # noqa: BLE001, S110
                         pass
                 # gate glial degenerativo: bloqueia geração repetitiva (fail-open)
-                _gate_default = False if is_basal else (os.getenv("OMNI_GATE_FAIL_CLOSED") == "1")
-                if not is_basal and payload.pop("with_glial_gate", _gate_default):
+                _gate_default = os.getenv("OMNI_GATE_FAIL_CLOSED") == "1"
+                if _gate_default:
                     try:
                         from ..activation_beta.attractor import glial_verdict
 
@@ -209,8 +193,8 @@ def create_brain_router():
                     except Exception:  # noqa: BLE001, S110
                         pass
                 # memtrias: retorno do recalcado (recall) + inscrição (log) + corpo simbólico/acervo
-                auto_log = False if is_basal else (os.getenv("OMNI_MEMTRIAS_AUTO_LOG", "0") in ("1", "true", "yes"))
-                auto_assist = False if is_basal else (os.getenv("OMNI_AUTO_CONTEXT_ASSIST", "0") in ("1", "true", "yes"))
+                auto_log = os.getenv("OMNI_MEMTRIAS_AUTO_LOG", "0") in ("1", "true", "yes")
+                auto_assist = os.getenv("OMNI_AUTO_CONTEXT_ASSIST", "0") in ("1", "true", "yes")
                 mem_recall = bool(payload.pop("memory_recall", False))
                 mem_log = bool(payload.pop("memory_log", auto_log))
                 mem_chat = str(payload.pop("chat_id", "") or "")
@@ -350,6 +334,11 @@ def create_brain_router():
                         }
                         out["cognitive_gate"] = gate_summary
                         log_admissibility_decision(gate_summary)
+                        if with_cognitive_gate and not v_final.get("admitted", True):
+                            return JSONResponse(
+                                status_code=403,
+                                content={"detail": "cognitive_gate: vetado", "cognitive_gate": gate_summary},
+                            )
                     if affect_verdict is not None:
                         out["affect"] = affect_verdict
                     if mem is not None and mem_log and user_turn:
@@ -368,6 +357,11 @@ def create_brain_router():
                     return out
             except Exception as e:  # noqa: BLE001
                 raise HTTPException(status_code=503, detail=f"Brain server unavailable: {e}")
+
+        @router.post("/basal_assistant")
+        async def basal_assistant_chat(payload: dict, role: str = "basal_assistant"):
+            """Basal assistant via the same gated path (no gate bypass)."""
+            return await _chat_impl(payload, role)
 
         @router.get("/executor/health")
         async def executor_health():

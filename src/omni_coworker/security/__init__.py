@@ -1,0 +1,1 @@
+"""Segurança do omni_worker (validators, tool guard, adversarial detector)."""

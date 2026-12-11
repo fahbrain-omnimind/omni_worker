@@ -54,16 +54,17 @@ def test_resolve_ipc_paths_isolated_by_port(monkeypatch: pytest.MonkeyPatch) -> 
 
 
 def test_sanitize_text_redacts_paths_tokens_and_api_keys() -> None:
+    fake_hf = "hf_" + "FAKE" + "_TOKEN_123"
+    fake_glpi = "glpat-" + "FAKE" + "_TOKEN_123"
     raw = (
         "Path /content/omni_worker/secret.json /kaggle/working/a.txt /home/u/k "
-        "hf_abcdefghij123456 https://api.nasa.gov/DONKI/FLR?api_key=MYSECRET999 "
-        "host=192.168.1.42 token=glpat-abcdef12345678"
+        f"{fake_hf} https://api.nasa.gov/DONKI/FLR?api_key=MYSECRET999 "
+        f"host=192.168.1.42 token={fake_glpi}"
     )
     cleaned = sanitize_text(raw)
-    for forbidden in ("/content/", "/kaggle/", "/home/", "hf_abcdefghij", "MYSECRET999", "192.168.1.42", "glpat-"):
+    for forbidden in ("/content/", "/kaggle/", "/home/", fake_hf, "MYSECRET999", "192.168.1.42", "glpat-"):
         assert forbidden not in cleaned
     assert "[REDACTED]" in cleaned
-
 
 def test_blank_black_jpeg_is_rejected() -> None:
     Image = pytest.importorskip("PIL.Image")

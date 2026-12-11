@@ -28,9 +28,38 @@ if [ ! -d "$BACKUP_DIR" ] && [ -d "$REPO/data/backups" ]; then
   BACKUP_DIR="$REPO/data/backups"
 fi
 
-ARCHIVE="${1:-$(ls -1t "$BACKUP_DIR"/omni_worker_*.tar.gz 2>/dev/null | head -1 || true)}"
+DEST="$REPO"
+DEST_SET=0
+ALLOW_CLI=0
+ARCHIVE=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --dest)
+      [ -n "${2:-}" ] || { echo "[restore] --dest requires a directory" >&2; exit 6; }
+      DEST="$2"; DEST_SET=1; shift 2 ;;
+    --allow-unsigned)
+      ALLOW_CLI=1; shift ;;
+    -h|--help)
+      cat <<'EOF'
+Usage: restore_worker_state.sh [--dest DIR] [--allow-unsigned] [archive.tar.gz]
+
+  --dest DIR           extract into DIR (default: the deploy repo $REPO)
+  --allow-unsigned     legacy opt-in; requires --dest DIR (staging), never the live repo
+  -h, --help           this help
+
+Without --allow-unsigned the archive must be signed (sha256 + ECDSA P-256).
+EOF
+      exit 0 ;;
+    *)
+      ARCHIVE="$1"; shift ;;
+  esac
+done
+if [ -z "$ARCHIVE" ]; then
+  ARCHIVE="$(ls -1t "$BACKUP_DIR"/omni_worker_*.tar.gz 2>/dev/null | head -1 || true)"
+fi
 [ -n "$ARCHIVE" ] || { echo "[restore] nenhum omni_worker_*.tar.gz em $BACKUP_DIR (operação com estado limpo/novo)"; exit 0; }
 echo "[restore] archive: $ARCHIVE"
+echo "[restore] dest: $DEST"
 
 if [ -z "${BACKUP_SIGNING_PUBLIC_KEY:-}" ]; then
   if [ -f "${ARCHIVE%.tar.gz}.pub.pem" ]; then
@@ -40,6 +69,11 @@ if [ -z "${BACKUP_SIGNING_PUBLIC_KEY:-}" ]; then
   fi
 fi
 BACKUP_ALLOW_UNSIGNED="${BACKUP_ALLOW_UNSIGNED:-0}"
+[ "$ALLOW_CLI" = "1" ] && BACKUP_ALLOW_UNSIGNED=1
+if [ "$BACKUP_ALLOW_UNSIGNED" = "1" ] && [ "$DEST_SET" = "0" ]; then
+  echo "[restore] FALHA: restore sem assinatura exige --dest DIR (staging); use --allow-unsigned --dest DIR" >&2
+  exit 6
+fi
 SHA_FILE="${ARCHIVE%.tar.gz}.sha256"
 SIG_FILE="${SHA_FILE}.sig"
 if [ -f "$SHA_FILE" ]; then
@@ -72,5 +106,6 @@ else
   echo "[restore] AVISO: extraindo sem integridade (BACKUP_ALLOW_UNSIGNED=1)"
 fi
 
-tar xzf "$ARCHIVE" -C "$REPO"
-echo "[restore] extraído em $REPO (data/, logs/, ledgers, sqlites)"
+mkdir -p "$DEST"
+tar xzf "$ARCHIVE" -C "$DEST"
+echo "[restore] extraído em $DEST (data/, logs/, ledgers, sqlites)"

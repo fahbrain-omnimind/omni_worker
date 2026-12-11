@@ -178,3 +178,65 @@ def test_restore_uses_public_key_sidecar(tmp_path: Path) -> None:
     r = _run(["bash", str(repo / "scripts" / "restore_worker_state.sh")], env=e)
     assert r.returncode == 0, r.stdout + r.stderr
     assert (repo / "data" / "sample.txt").is_file()
+
+
+def _clean_data(repo: Path) -> None:
+    for p in (repo / "data").iterdir():
+        if p.is_dir():
+            p.rmdir()
+        else:
+            p.unlink()
+
+
+def test_restore_unsigned_requires_dest(tmp_path: Path) -> None:
+    key, pub = _make_keyring(tmp_path)
+    repo, backups, env = _make_repo(tmp_path)
+    env["BACKUP_SIGNING_KEY"] = str(key)
+    env["BACKUP_SIGNING_PUBLIC_KEY"] = str(pub)
+    archive = _archive(repo, backups, env)
+    _, sig = _sidecar_paths(archive)
+    sig.unlink()
+    _clean_data(repo)
+    e = dict(env)
+    e["BACKUP_ALLOW_UNSIGNED"] = "1"
+    r = _run(["bash", str(repo / "scripts" / "restore_worker_state.sh"), str(archive)], env=e)
+    assert r.returncode != 0
+    assert "--dest" in (r.stdout + r.stderr)
+    assert not (repo / "data" / "sample.txt").exists()
+
+
+def test_restore_unsigned_to_dest(tmp_path: Path) -> None:
+    key, pub = _make_keyring(tmp_path)
+    repo, backups, env = _make_repo(tmp_path)
+    env["BACKUP_SIGNING_KEY"] = str(key)
+    env["BACKUP_SIGNING_PUBLIC_KEY"] = str(pub)
+    archive = _archive(repo, backups, env)
+    _, sig = _sidecar_paths(archive)
+    sig.unlink()
+    _clean_data(repo)
+    staging = tmp_path / "staging"
+    e = dict(env)
+    e["BACKUP_ALLOW_UNSIGNED"] = "1"
+    r = _run([
+        "bash", str(repo / "scripts" / "restore_worker_state.sh"),
+        "--allow-unsigned", "--dest", str(staging), str(archive),
+    ], env=e)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert (staging / "data" / "sample.txt").is_file()
+    assert not (repo / "data" / "sample.txt").exists()
+
+
+def test_restore_signed_to_dest(tmp_path: Path) -> None:
+    key, pub = _make_keyring(tmp_path)
+    repo, backups, env = _make_repo(tmp_path)
+    env["BACKUP_SIGNING_KEY"] = str(key)
+    env["BACKUP_SIGNING_PUBLIC_KEY"] = str(pub)
+    archive = _archive(repo, backups, env)
+    _clean_data(repo)
+    staging = tmp_path / "staging"
+    r = _run([
+        "bash", str(repo / "scripts" / "restore_worker_state.sh"),
+        "--dest", str(staging), str(archive),
+    ], env=env)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert (staging / "data" / "sample.txt").is_file()

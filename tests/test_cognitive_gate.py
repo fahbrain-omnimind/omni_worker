@@ -77,6 +77,7 @@ def test_build_reflexive_retry_messages_prepends_volatile_system_note() -> None:
 def test_brain_chat_cognitive_gate_reflexive_retry_recovers_on_executor(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setenv("OMNI_STATE_DIR", str(tmp_path))
     monkeypatch.setenv("OMNI_API_AUTH", "0")
+    monkeypatch.setenv("OMNI_COGNITIVE_GATE", "1")
 
     calls: list[tuple[str, dict]] = []
     responses = iter([
@@ -135,6 +136,7 @@ def test_brain_chat_cognitive_gate_reflexive_retry_recovers_on_executor(monkeypa
 def test_brain_chat_cognitive_gate_escalates_to_analyst_on_persistent_cluster_a(monkeypatch, tmp_path: Path) -> None:
     monkeypatch.setenv("OMNI_STATE_DIR", str(tmp_path))
     monkeypatch.setenv("OMNI_API_AUTH", "0")
+    monkeypatch.setenv("OMNI_COGNITIVE_GATE", "1")
 
     calls: list[tuple[str, dict]] = []
     responses = iter([
@@ -193,3 +195,61 @@ def test_brain_chat_cognitive_gate_escalates_to_analyst_on_persistent_cluster_a(
     assert body["cognitive_gate"]["escalation_path"] == ["executor", "executor_reflexive_retry", "analyst_escalation"]
     assert body["cognitive_gate"]["framing_initial"] == "teatro"
     assert body["cognitive_gate"]["framing_final"] == "factual"
+
+
+def _fake_brain_client(responses):
+    class _FakeResp:
+        def __init__(self, data):
+            self._data = data
+        def json(self):
+            return self._data
+
+    class _FakeAsyncClient:
+        def __init__(self, *args, **kwargs):
+            pass
+        async def __aenter__(self):
+            return self
+        async def __aexit__(self, *args):
+            return False
+        async def post(self, url: str, json: dict | None = None):
+            return _FakeResp(next(responses))
+
+    return _FakeAsyncClient
+
+
+def test_brain_chat_cognitive_gate_blocks_veto(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("OMNI_STATE_DIR", str(tmp_path))
+    monkeypatch.setenv("OMNI_API_AUTH", "0")
+    monkeypatch.setenv("OMNI_COGNITIVE_GATE", "1")
+    responses = iter([{
+        "choices": [{"message": {"role": "assistant", "content": "vetoed draft"}}],
+        "telemetry": {"mps_layer": {"pr_traj": 2.1, "chi_eff_mean": 6.5, "ipr_mean": 0.19},
+                      "motor_layer": {"degenerate_flag": False}},
+    }])
+    client = TestClient(create_app())
+    with patch("httpx.AsyncClient", _fake_brain_client(responses)):
+        r = client.post(
+            "/brain/chat?role=analyst",
+            json={"messages": [{"role": "user", "content": "Audit cutout"}]},
+        )
+    assert r.status_code == 403
+    assert r.json()["detail"] == "cognitive_gate: vetado"
+    assert r.json()["cognitive_gate"]["admitted"] is False
+
+
+def test_brain_basal_assistant_uses_same_gate(monkeypatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("OMNI_STATE_DIR", str(tmp_path))
+    monkeypatch.setenv("OMNI_API_AUTH", "0")
+    monkeypatch.setenv("OMNI_COGNITIVE_GATE", "1")
+    responses = iter([{
+        "choices": [{"message": {"role": "assistant", "content": "basal draft"}}],
+        "telemetry": {"mps_layer": {"pr_traj": 2.1, "chi_eff_mean": 6.5, "ipr_mean": 0.19},
+                      "motor_layer": {"degenerate_flag": False}},
+    }])
+    client = TestClient(create_app())
+    with patch("httpx.AsyncClient", _fake_brain_client(responses)):
+        r = client.post(
+            "/brain/basal_assistant",
+            json={"messages": [{"role": "user", "content": "Audit cutout"}]},
+        )
+    assert r.status_code == 403
