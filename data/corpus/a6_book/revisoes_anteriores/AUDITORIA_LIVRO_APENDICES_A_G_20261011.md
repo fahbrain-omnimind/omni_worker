@@ -1,6 +1,6 @@
 # AUDITORIA DO LIVRO MÃE — APÊNDICES A–G (claims do livro × sistema vivo)
 
-- **Obra auditada:** `revisao/A6_integrador/livro_vfinal_limpo_PT.md`
+- **Obra auditada:** `revisao/A6_integrador/livro_vfinal_limpo_PT.md` (fonte pública: *Da Geometria à Substância — Corpo, Vulnerabilidade Genética e Topologia Neuro-Correlata sob a Dodecatíade Multiescalar*, v2.4.2-rev2, 2026-11-26, DOI 10.5281/zenodo.24548874)
 - **Faixa atribuída:** linhas **5117–9015**
 - **Data da leitura viva:** **2026-10-11** (host sob load 46–66; somente leitura)
 - **Agente:** `codex-subagent-apendicesAG`
@@ -221,4 +221,4 @@ Legenda: **MANTÉM** = confere; **EVOLUIU** = livro→vivo cresceu/migrou de pat
 ---
 
 **Assinatura documental:** `codex-subagent-apendicesAG` — 2026-10-11.
-Achados verificáveis por comando; onde não confirmado, declarado "NÃO LOCALIZADO" com escopo. Faixa auditada: `revisao/A6_integrador/livro_vfinal_limpo_PT.md` linhas 5117–9015.
+Achados verificáveis por comando; onde não confirmado, declarado "NÃO LOCALIZADO" com escopo. Faixa auditada: `revisao/A6_integrador/livro_vfinal_limpo_PT.md` (fonte pública: *Da Geometria à Substância — Corpo, Vulnerabilidade Genética e Topologia Neuro-Correlata sob a Dodecatíade Multiescalar*, v2.4.2-rev2, 2026-11-26, DOI 10.5281/zenodo.24548874) linhas 5117–9015.

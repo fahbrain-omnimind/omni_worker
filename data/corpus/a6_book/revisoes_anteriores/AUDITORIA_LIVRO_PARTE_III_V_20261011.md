@@ -1,6 +1,6 @@
 # AUDITORIA LIVRO MÃE — PARTE III (§13–17) e PARTE V (§20–23) vs SISTEMA VIVO
 
-- **Livro auditado:** `revisao/A6_integrador/livro_vfinal_limpo_PT.md` (13.987 linhas, 1.437.833 B, mtime 2026-09-12 12:43)
+- **Livro auditado:** `revisao/A6_integrador/livro_vfinal_limpo_PT.md` (13.987 linhas, 1.437.833 B, mtime 2026-09-12 12:43) (fonte pública: *Da Geometria à Substância — Corpo, Vulnerabilidade Genética e Topologia Neuro-Correlata sob a Dodecatíade Multiescalar*, v2.4.2-rev2, 2026-11-26, DOI 10.5281/zenodo.24548874)
 - **Faixas de linhas auditadas (exclusivas deste agente):**
   - **Faixa A — linhas 1751–2263** = Parte III (§13 Difusão de vacâncias/Arrhenius · §14 Histerese elástica Fase 6D · §15 Generalização multi-linhagem neuronal/hepática · §16 Frentes teóricas Thom/Chaitin/Simondon · §17 Síntese corpo-continuidade)
   - **Faixa B — linhas 2824–3227** = Parte V (§20 Prebiogênese/coacervatos Oparin-LLPS · §21 Autocatálise/catálise mineral · §22 Gênese do código genético · §23 Perturbações cosmológicas e emuladores multipolo)

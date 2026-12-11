@@ -1,7 +1,7 @@
 # Confronto Dados × Texto — Agente A4 (Confrontador Empírico)
 
 **Manuscrito**: `revisao/A1_gramatica/dodecatiad_revisado_gramatica.md` (14.720 linhas)
-**Bancos**: `data/monitor/*.sqlite` (VIVOS, leitura estrita `sqlite3 -readonly`), `data/evidence_v3/geometria_v3_evidence.sqlite` (congelado 2026-08-12), `data/quantum/ibm_quantum_runs.db` (vivo)
+**Bancos**: `data/monitor/*.sqlite` (VIVOS, leitura estrita `sqlite3 -readonly`), `data/evidence_v3/geometria_v3_evidence.sqlite` (congelado 2026-08-12), `data/quantum/ibm_quantum_runs.db` (vivo) (fonte pública: *Caracterização Experimental de Circuitos Topológicos e Estados Emaranhados em Processadores Quânticos Supercondutores Heterogêneos*, Zenodo 10.5281/zenodo.22071820, v3.0b, 2026-08-23; `omnimind_quantum_paper_b_canonical.db`; pack Kaggle `omnimind-paper-b-quantum-canonical`, sem tribunal, menos dado, acadêmico)
 **Data da auditoria**: 2026-09-04 (ciclo dodecatíade 85.449; kernel basal 85.822; Qdrant 1.851 coleções)
 **Método**: consultas read-only; contagens datadas com `WHERE recorded_at/timestamp <= strftime('%s','<data>T23:59:59')` (colunas REAL unix); correlações/OLS/Granger via numpy/statsmodels 0.14.6 (`.venv/bin/python3`) sobre `thermodynamic_landauer_history` (14.729 linhas, carregadas integralmente — custo trivial).
 
@@ -54,7 +54,7 @@
 
 | ID | Linha(s) | Afirmação | Banco/Tabela | Valor no texto | Valor real | Status | Tolerância/método | Observação |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| C22 | 6545/6495 | "557 runs canônicos... até 31/07/2026" | data/quantum/ibm_quantum_runs.db / quantum_runs | 557 | **593** com timestamp_utc ≤ 31-07 (582 ibm_real + 9 ibm_hw_train + 2 ideal_sim) | [DIVERGENTE] | exato na data | 557 não reproduzível por filtro: 587 com job_id≠NULL, 593 com payload≠'{}', 238 séries distintas — causa provável: backfill posterior de sidecars com ts ≤ 31-07 |
+| C22 | 6545/6495 | "557 runs canônicos... até 31/07/2026" | data/quantum/ibm_quantum_runs.db (fonte pública: *Caracterização Experimental de Circuitos Topológicos e Estados Emaranhados em Processadores Quânticos Supercondutores Heterogêneos*, Zenodo 10.5281/zenodo.22071820, v3.0b, 2026-08-23; `omnimind_quantum_paper_b_canonical.db`; pack Kaggle `omnimind-paper-b-quantum-canonical`, sem tribunal, menos dado, acadêmico) / quantum_runs | 557 | **593** com timestamp_utc ≤ 31-07 (582 ibm_real + 9 ibm_hw_train + 2 ideal_sim) | [DIVERGENTE] | exato na data | 557 não reproduzível por filtro: 587 com job_id≠NULL, 593 com payload≠'{}', 238 séries distintas — causa provável: backfill posterior de sidecars com ts ≤ 31-07 |
 | C23 | 6495 | "257 em ibm_fez" (≤31-07) | idem | 257 | **293** | [DIVERGENTE] | exato | |
 | C24 | 6495 | "187 em ibm_kingston, 97 em ibm_marrakesh" (≤31-07) | idem | 187 / 97 | **189 / 106** | [DIVERGENTE] | exato | |
 | C25 | 6545 | "totais anteriores (210 runs, 194 ibm_fez) — janela 28/06–05/07" | idem | 210 / 194 | **210** (≤ 05-07) / **194** (ibm_fez ≤ 05-07) | [VALIDADO] | exato | |
@@ -163,7 +163,7 @@ Python (`.venv/bin/python3`, numpy/statsmodels 0.14.6): correlações Pearson, O
 | A4-04 | Granger lag1 F≈29.8/34.2 (texto 29.8414/34.1114) | DERIVED | idem + statsmodels 0.14.6 | F=29.7585 (p=4.97e-8); F=34.1833 (p=5.12e-9) | Reais | ΔF ≤0,3%; especificação original não exatamente reproduzida |
 | A4-05 | Contagens datadas (v1.5.7/v2.0.2/v2.0.3/v2.1.3) compatíveis com tabelas vivas na data | EXECUTED | rizomatic/lattice_wear/phase_lock/snapshots/kernel | 13 contagens com `strftime('%s')` (Δ 0,2–12%) | Reais | Hora do dia das verificações originais desconhecida |
 | A4-06 | Banco de evidência congelado: 62.246/66.953/217.531/609/9.720/2.275/147.736/37/1.441 | EXECUTED | data/evidence_v3/geometria_v3_evidence.sqlite; quantum_navigator_retrospective.sqlite | SELECT COUNT(*) por tabela (saídas capturadas) | Reais (freeze 08-12) | Texto diverge em 62.236/66.947/9.718/783.006 (C33/C34/C37/C43) |
-| A4-07 | Banco IBM: 593 runs ≤31-07; 609 ≤08-11; 478 encounters ≤08-11; 4.776.010 shots ≤08-11; 210/194 ≤05-07; 202/195/142/132/136 ≤05-07; parity 69/67/65 | EXECUTED | data/quantum/ibm_quantum_runs.db | ~15 SELECTs (saídas capturadas) | Reais | 557/257/187/97 do texto não reproduzíveis (C22–C24); backfill provável |
+| A4-07 | Banco IBM: 593 runs ≤31-07; 609 ≤08-11; 478 encounters ≤08-11; 4.776.010 shots ≤08-11; 210/194 ≤05-07; 202/195/142/132/136 ≤05-07; parity 69/67/65 | EXECUTED | data/quantum/ibm_quantum_runs.db (fonte pública: *Caracterização Experimental de Circuitos Topológicos e Estados Emaranhados em Processadores Quânticos Supercondutores Heterogêneos*, Zenodo 10.5281/zenodo.22071820, v3.0b, 2026-08-23; `omnimind_quantum_paper_b_canonical.db`; pack Kaggle `omnimind-paper-b-quantum-canonical`, sem tribunal, menos dado, acadêmico) | ~15 SELECTs (saídas capturadas) | Reais | 557/257/187/97 do texto não reproduzíveis (C22–C24); backfill provável |
 | A4-08 | Achados A5 re-confirmados: 848 grupos/850 linhas; 1 linha NULL; sem índice; 8.093 TEXT; 480/480 NULL | EXECUTED | bancos data/monitor/ | queries de duplicação, PRAGMA index_list, typeof() | Reais | Contagens A5 cresceram (bancos vivos) |
 | A4-09 | Constante canônica 878.4 e Hopfield ratio N_total/1130 | OBSERVED | docs/dodecatiad_four_versions_canonical.md L201 | leitura direta do doc | Documental | — |
 | A4-10 | Qdrant: 1.851 coleções hoje | EXECUTED | http://127.0.0.1:6333/collections | GET /collections → 1851 | Reais | Contagem histórica 1.565 (08-10) não recuperável |
@@ -173,7 +173,7 @@ Python (`.venv/bin/python3`, numpy/statsmodels 0.14.6): correlações Pearson, O
 ### J.2 Manifesto de evidência
 
 #### Feito e verificado
-- [EXECUTED] 30+ consultas SQL read-only em 8 bancos `data/monitor/` + `geometria_v3_evidence.sqlite` + `ibm_quantum_runs.db` + `quantum_navigator_retrospective.sqlite`, todas com saída capturada (comandos no corpo e seção I).
+- [EXECUTED] 30+ consultas SQL read-only em 8 bancos `data/monitor/` + `geometria_v3_evidence.sqlite` + `ibm_quantum_runs.db` (fonte pública: *Caracterização Experimental de Circuitos Topológicos e Estados Emaranhados em Processadores Quânticos Supercondutores Heterogêneos*, Zenodo 10.5281/zenodo.22071820, v3.0b, 2026-08-23; `omnimind_quantum_paper_b_canonical.db`; pack Kaggle `omnimind-paper-b-quantum-canonical`, sem tribunal, menos dado, acadêmico) + `quantum_navigator_retrospective.sqlite`, todas com saída capturada (comandos no corpo e seção I).
 - [EXECUTED] Verificação do script oficial `scripts/queries/omnimind_sqlite_observability.py --summary` (funciona; ciclo 85.449 / basal 85.822 / Setor 5 yellow).
 - [DERIVED] Correlações, OLS e Granger sobre `thermodynamic_landauer_history` (14.729 linhas) com numpy/statsmodels 0.14.6 — reproduzem o núcleo empírico de R.10.15 (r, β, R², F) com precisão de impressão.
 - [OBSERVED] Doc canônico `dodecatiad_four_versions_canonical.md` L201: N_total=878.4, Hopfield=N_total/1130.

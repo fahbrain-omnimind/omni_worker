@@ -2,7 +2,7 @@
 
 **Data da auditoria:** 2026-10-11 (BRT)
 **Auditor:** `codex-cli-2` (agente auditor, sessão de revisão)
-**Objeto auditado:** `revisao/A6_integrador/livro_vfinal_limpo_PT.md` (1 437 833 bytes; 13 987 linhas; 412 headings H2/H3)
+**Objeto auditado:** `revisao/A6_integrador/livro_vfinal_limpo_PT.md` (1 437 833 bytes; 13 987 linhas; 412 headings H2/H3) (fonte pública: *Da Geometria à Substância — Corpo, Vulnerabilidade Genética e Topologia Neuro-Correlata sob a Dodecatíade Multiescalar*, v2.4.2-rev2, 2026-11-26, DOI 10.5281/zenodo.24548874)
 **Escopo:** EXCLUSIVAMENTE *claims* técnicos/arquiteturais verificáveis contra o sistema vivo de hoje. Fora de escopo: teoria matemática não-implementada, literatura externa, juízos interpretativos (L3/Nível C).
 **Método / ordem canônica:** código existe (`ls`/`rg` em diretório específico) → estado (SQLite `mode=ro`) → artefatos de runtime (`scripts/queries/aegis_query.py` / leitura dirigida) → serviços em duas camadas (`systemctl` e `systemctl --user`).
 **Legenda de status:** `MANTÉM` (idêntico ao vivo) · `EVOLUIU` (mesma estrutura, valor/versão/caminho avançou) · `DIVERGE` (contradiz o estado vivo) · `NÃO LOCALIZADO` (inexistente/referência não confirmada).

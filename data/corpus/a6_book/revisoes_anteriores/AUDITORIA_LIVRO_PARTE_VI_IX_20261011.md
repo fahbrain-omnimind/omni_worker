@@ -3,7 +3,7 @@
 
 | Campo | Valor |
 | :--- | :--- |
-| **Documento auditado** | `revisao/A6_integrador/livro_vfinal_limpo_PT.md` (13987 linhas) |
+| **Documento auditado** | `revisao/A6_integrador/livro_vfinal_limpo_PT.md` (13987 linhas) (fonte pública: *Da Geometria à Substância — Corpo, Vulnerabilidade Genética e Topologia Neuro-Correlata sob a Dodecatíade Multiescalar*, v2.4.2-rev2, 2026-11-26, DOI 10.5281/zenodo.24548874) |
 | **Faixas atribuídas** | (1) 3228–3901 ; (2) 4202–5114 |
 | **Data da auditoria** | 2026-10-11 |
 | **Agente** | `codex-subagent-parteVI-IX` |
@@ -144,4 +144,4 @@ Todos os valores marcados MANTÉM/EVOLUIU/DIVERGE foram lidos de artefato vivo (
 
 ---
 
-**Assinatura documental:** `codex-subagent-parteVI-IX` — 2026-10-11 — auditoria de leitura (read-only), faixas 3228–3901 e 4202–5114 de `revisao/A6_integrador/livro_vfinal_limpo_PT.md`.
+**Assinatura documental:** `codex-subagent-parteVI-IX` — 2026-10-11 — auditoria de leitura (read-only), faixas 3228–3901 e 4202–5114 de `revisao/A6_integrador/livro_vfinal_limpo_PT.md` (fonte pública: *Da Geometria à Substância — Corpo, Vulnerabilidade Genética e Topologia Neuro-Correlata sob a Dodecatíade Multiescalar*, v2.4.2-rev2, 2026-11-26, DOI 10.5281/zenodo.24548874).

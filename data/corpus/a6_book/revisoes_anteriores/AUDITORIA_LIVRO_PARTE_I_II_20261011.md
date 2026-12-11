@@ -2,10 +2,10 @@
 
 - **Data:** 2026-10-11
 - **Auditor:** `codex-subagent-parteI-II`
-- **Objeto:** `revisao/A6_integrador/livro_vfinal_limpo_PT.md`
+- **Objeto:** `revisao/A6_integrador/livro_vfinal_limpo_PT.md` (fonte pública: *Da Geometria à Substância — Corpo, Vulnerabilidade Genética e Topologia Neuro-Correlata sob a Dodecatíade Multiescalar*, v2.4.2-rev2, 2026-11-26, DOI 10.5281/zenodo.24548874)
 - **Faixa exclusiva auditada:** linhas **591–1750** (Parte I §1–4 + Parte II §5–13)
 - **Método (ordem canônica):**
-  1. `sed -n '591,1750p' revisao/A6_integrador/livro_vfinal_limpo_PT.md` (extração de claims, em blocos);
+  1. `sed -n '591,1750p' revisao/A6_integrador/livro_vfinal_limpo_PT.md` (extração de claims, em blocos) (fonte pública: *Da Geometria à Substância — Corpo, Vulnerabilidade Genética e Topologia Neuro-Correlata sob a Dodecatíade Multiescalar*, v2.4.2-rev2, 2026-11-26, DOI 10.5281/zenodo.24548874);
   2. existência de arquivo por caminho exato (`ls <caminho>`, sem glob da raiz);
   3. estado em `sqlite3 "file:data/monitor/<db>.sqlite?mode=ro" "SELECT ..."`;
   4. superfícies de runtime por leitura dirigida `.venv/bin/python3 -c "import json;..."`;

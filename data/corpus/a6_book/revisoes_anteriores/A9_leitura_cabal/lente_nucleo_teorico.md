@@ -1,6 +1,6 @@
 # Lente Núcleo Teórico-Argumentativo — Leitura Cabal do Livro-Tese
 
-**Documento**: `livro_vfinal.md` (v2.1.7, 14.780 linhas)
+**Documento**: `livro_vfinal.md` (v2.1.7, 14.780 linhas) (fonte pública: *Da Geometria à Substância — Corpo, Vulnerabilidade Genética e Topologia Neuro-Correlata sob a Dodecatíade Multiescalar*, v2.4.2-rev2, 2026-11-26, DOI 10.5281/zenodo.24548874)
 **Lente**: Núcleo Teórico-Argumentativo (raiz e estrutura do argumento, não conferência de números)
 **Data**: 2026-09-05
 
