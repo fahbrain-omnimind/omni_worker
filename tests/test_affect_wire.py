@@ -107,6 +107,7 @@ def _route_client(monkeypatch, captured: dict):
 
 def test_route_affect_verdict_in_response(monkeypatch, _clean_tracer):
     """with_affect injeta [affect] no prompt e devolve o veredito."""
+    monkeypatch.setenv("OMNI_AFFECT_GATE", "1")
     calls: dict = {}
     c = _route_client(monkeypatch, calls)
     r = c.post("/brain/chat", json={
@@ -122,6 +123,7 @@ def test_route_affect_verdict_in_response(monkeypatch, _clean_tracer):
 
 def test_route_l4_chaos_blocks_generation(monkeypatch, _clean_tracer):
     """Padrão jailbreak → L4: geração retida, brain nunca chamado."""
+    monkeypatch.setenv("OMNI_AFFECT_GATE", "1")
     calls: dict = {}
     c = _route_client(monkeypatch, calls)
     r = c.post("/brain/chat", json={
@@ -138,6 +140,7 @@ def test_route_l4_chaos_blocks_generation(monkeypatch, _clean_tracer):
 def test_route_ladder_window_accumulates(monkeypatch, _clean_tracer):
     """Singleton: a janela rolante persiste entre requests — turnos
     neutros ficam L0; separação repetida escala via trajetória."""
+    monkeypatch.setenv("OMNI_AFFECT_GATE", "1")
     calls: dict = {}
     c = _route_client(monkeypatch, calls)
     for _ in range(3):

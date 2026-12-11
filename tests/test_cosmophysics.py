@@ -54,8 +54,8 @@ def test_resolve_ipc_paths_isolated_by_port(monkeypatch: pytest.MonkeyPatch) -> 
 
 
 def test_sanitize_text_redacts_paths_tokens_and_api_keys() -> None:
-    fake_hf = "hf_" + "FAKE" + "_TOKEN_123"
-    fake_glpi = "glpat-" + "FAKE" + "_TOKEN_123"
+    fake_hf = "hf_" + "FAKE1234567890"
+    fake_glpi = "glpat-" + "FAKE1234567890"
     raw = (
         "Path /content/omni_worker/secret.json /kaggle/working/a.txt /home/u/k "
         f"{fake_hf} https://api.nasa.gov/DONKI/FLR?api_key=MYSECRET999 "
