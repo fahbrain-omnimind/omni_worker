@@ -198,7 +198,7 @@ def _init_ledger(db_path: Path) -> None:
             ts_utc TEXT,
             work_id TEXT,
             file_name TEXT,
-            md5 TEXT,
+            sha256 TEXT,
             author_match INTEGER,
             title_match INTEGER,
             anomaly INTEGER,
@@ -213,6 +213,9 @@ def _init_ledger(db_path: Path) -> None:
     cols = {r[1] for r in con.execute("PRAGMA table_info(corpus_reading_runs)")}
     if "layer_mps_metrics_json" not in cols:
         con.execute("ALTER TABLE corpus_reading_runs ADD COLUMN layer_mps_metrics_json TEXT")
+    if "md5" in cols and "sha256" not in cols:
+        con.execute("ALTER TABLE corpus_reading_runs RENAME COLUMN md5 TO sha256")
+        cols = {r[1] for r in con.execute("PRAGMA table_info(corpus_reading_runs)")}
 
     con.execute(
         """
@@ -271,7 +274,7 @@ def run_battery() -> dict[str, Any]:
     if "--force-readings" not in sys.argv:
         for row in con.execute(
             """
-            SELECT work_id, file_name, md5, author_match, title_match, anomaly,
+            SELECT work_id, file_name, sha256, author_match, title_match, anomaly,
                    tabular_ratio, analyst_response, executor_summary,
                    layer_mps_metrics_json, latency_s
             FROM corpus_reading_runs
@@ -286,7 +289,7 @@ def run_battery() -> dict[str, Any]:
                     cached_readings[row[0]] = {
                         "work_id": row[0],
                         "file": row[1],
-                        "md5": row[2],
+                        "sha256": row[2],
                         "author_match": bool(row[3]),
                         "title_match": bool(row[4]),
                         "anomaly": bool(row[5]),
@@ -308,7 +311,7 @@ def run_battery() -> dict[str, Any]:
         t0 = time.time()
         raw_text = f.read_text(encoding="utf-8", errors="replace")
         excerpt = raw_text[:1800]
-        md5 = app_scanner.compute_md5(str(f))
+        sha256 = app_scanner.compute_sha256(str(f))
         ver = app_scanner.verify_manifest_entry(
             str(f), w["expected_author"], w["expected_title"]
         )
@@ -349,7 +352,7 @@ def run_battery() -> dict[str, Any]:
             {
                 "w": w,
                 "f": f,
-                "md5": md5,
+                "sha256": sha256,
                 "ver": ver,
                 "tab_ratio": tab_ratio,
                 "analyst_reply": analyst_reply,
@@ -405,7 +408,7 @@ def run_battery() -> dict[str, Any]:
     for item in staged_works:
         w = item["w"]
         f = item["f"]
-        md5 = item["md5"]
+        sha256 = item["sha256"]
         ver = item["ver"]
         tab_ratio = item["tab_ratio"]
         analyst_reply = item["analyst_reply"]
@@ -448,7 +451,7 @@ def run_battery() -> dict[str, Any]:
         con.execute(
             """
             INSERT INTO corpus_reading_runs
-                (ts_utc, work_id, file_name, md5, author_match, title_match, anomaly,
+                (ts_utc, work_id, file_name, sha256, author_match, title_match, anomaly,
                  tabular_ratio, analyst_response, executor_summary, layer_mps_metrics_json, latency_s)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
@@ -456,7 +459,7 @@ def run_battery() -> dict[str, Any]:
                 ts_now,
                 w["work_id"],
                 f.name,
-                md5,
+                sha256,
                 int(ver["author_match"]),
                 int(ver["title_match"]),
                 int(ver["anomaly"]),
@@ -476,14 +479,14 @@ def run_battery() -> dict[str, Any]:
             f"E4B chi={combined_mps['executor'].get('spectral_mps', {}).get('bond_dim_max_mean')})",
             tags=["corpus_reading_battery", w["work_id"], "a6_cross_critique", "mps"],
             instance="analyst+executor",
-            doc_ref=f"corpus_critique_v2:{w['work_id']}:{md5[:10]}",
+            doc_ref=f"corpus_critique_v2:{w['work_id']}:{sha256[:10]}",
         )
 
         reading_results.append(
             {
                 "work_id": w["work_id"],
                 "file": f.name,
-                "md5": md5,
+                "sha256": sha256,
                 "author_match": ver["author_match"],
                 "title_match": ver["title_match"],
                 "anomaly": ver["anomaly"],

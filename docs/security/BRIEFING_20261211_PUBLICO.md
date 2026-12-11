@@ -16,7 +16,7 @@
 
 | Fonte | Baseline / achado | Observação |
 |---|---|---|
-| SonarCloud (API anônima) | 55 BLOCKER+CRITICAL (33 CRITICAL / 22 BLOCKER), baseline 2026-12-09, sem regressão numérica | Triagem por regra/risco; não é veredito de qualidade geral. |
+| SonarCloud (API anônima) | 53 BLOCKER+CRITICAL na API atual (32 CRITICAL / 21 BLOCKER); 55 no baseline 2026-12-09 (33/22) — 0 novas, 2 resolvidas em 15:37 | Triagem por regra/risco; não é veredito de qualidade geral. O gate `new` ainda aponta ao período 2026-12-09 até nova análise. |
 | Kilo | 50 achados (5 CRITICAL, 10 HIGH, 25 MEDIUM, 10 LOW/INFO), com falsos positivos/limitações | Auditoria estática/forense; validar por contexto. |
 | Hermes | 30 achados consolidados (1 CRITICAL, 6 HIGH, 17 MEDIUM, 6 LOW), com validação/correção dos achados do Kilo | Consistência entre juízes; divergências registradas. |
 | Ruff `S,BLE` | 2.718 achados, dominados por `S101`, `S310`, `S603`, `S108`, `S607`, `S608`, `S105` | Triagem por risco; `S105`/`S6418` em código vendored são FP (`token` = afeto); `S608` em builders SQL é FP/baixo. |
@@ -37,7 +37,7 @@ Baselines são ponto-intempo e devem ser revalidadas antes de publicar. Números
 | Auth | `create_app(auth_enabled=None)` habilita por padrão (respeitando `OMNI_API_AUTH`); prefixes protegidos incluem `/mesh/`, `/brain/basal_assistant`, `/curiosity/`, `/loop/`, `/dream/`, `/soma/`, `/agency/`, `/kernel/`, `/telemetry/`, `/state/` | Testes de alvo 55/55 |
 | restore_env | Token do GitLab via config/stdin (não em argv); checa/ajusta permissão 0600 do arquivo de credenciais, se existir | `bash -n`/revisão |
 
-Hardening operacional registrado: venv default/perfil, `load_secrets.sh` com 0600/LF/uma export por linha, assinatura/sidecar de backup, exclusão de `data/backups`/segredos do archive, pulse reativado. Os testes de assinatura/backup passam 9/9; há 3 testes novos de restore. Suite final: **858 passed/2 skipped** (incl. **23/23** testes do guard); `--all` em 1.267 arquivos limpo. CI valida no push.
+Hardening operacional registrado: venv default/perfil, `load_secrets.sh` com 0600/LF/uma export por linha, assinatura/sidecar de backup, exclusão de `data/backups`/segredos do archive, pulse reativado. Os testes de assinatura/backup passam 9/9; há 3 testes novos de restore. Suite final: **862 passed/2 skipped** (incl. **23/23** testes do guard); `--all` em 1.267 arquivos limpo. CI valida no push.
 
 ---
 
@@ -48,9 +48,9 @@ Hardening operacional registrado: venv default/perfil, `load_secrets.sh` com 060
 - **`guard_sanitize` (parcial):** padrões ampliados para `glpat-`, `hf_`, `xox`, atributos `_KEY`/`_HMAC_KEY`/`_PRIVATE_KEY`/`_LEGACY_*`, base64/hex e entropia; 23/23 testes locais e `--all` em 1.267 arquivos limpo; pre-commit e CI ativos. Pendente: escanear histórico e rotacionar expostos.
 - **Auto-restore:** fail-closed, comparação de versão/commit/backup prévio, staging/allowlist, não copiar `scripts/` cegamente; remover/depreciar opt-in de restore sem assinatura.
 - **Lockfile/hashes:** `uv sync --locked`/`pip install --require-hashes`, extras fixos, verificação de downloads (`llama.cpp` commit, HF revisions/checksums).
-- **XSS no dashboard:** auditar `innerHTML`, usar `textContent`/escaping, CSP/nosniff/frame-ancestors, teste com payload.
-- **MD5:** trocar por SHA-256 ou documentar que é apenas deduplicação.
-- **Caminhos/tmp previsíveis em runtime:** diretório privado 0700 + `tempfile`/`mkstemp`/`os.replace`/0600; fixtures/tooling documentados/isolados.
+- **XSS no dashboard:** corrigido — escaping de todos os sinks dinâmicos (`innerHTML`), `escapeHtml` passou a escapar aspas e headers CSP/nosniff/`X-Frame-Options`/`Referrer-Policy` no app; testes de regressão em `tests/test_dashboard_security.py`. S5131 só fecha em nova análise Sonar.
+- **MD5:** corrigido em `corpus_integrity_app` (SHA-256, contrato e testes atualizados); S4790 só fecha em nova análise Sonar.
+- **Caminhos/tmp previsíveis em runtime:** aberto — diretório privado 0700 + `tempfile`/`mkstemp`/`os.replace`/0600; fixtures/tooling documentados/isolados.
 - **Supply chain:** revisions/checksums em builds/downloads; lockfile com hashes.
 - **Autenticação/autorização:** `/mesh/*` com auth/allowlist/rate/prune; rotação de token; proteção de telemetria/estado; escopo de memória/tenant e sanitização de rehidratação; permissões de estado/backup; provisioning da chave pública de backup.
 - **Operação/hardening:** CI em 3.13, `pyphi` em extra separado, rotação de logs, timeouts/retry, `doctor`, `free_router`, permissões 0600/0700, perfis full/lean, `OMNI_SYSTEM_SITE_PACKAGES=0`.
@@ -73,7 +73,7 @@ Hardening operacional registrado: venv default/perfil, `load_secrets.sh` com 060
 
 O repo público recebe este briefing, o plano público e issues sanitizadas. Relatórios brutos (Kilo/Hermes/Sonar JSON), chaves, custos e detalhe interno ficam em storage/repo interno (gitignored) e não são commitados. Issues públicas usam template com escopo, risco, correção, testes, critério de saída, rollout/rollback e limitações; nunca colar segredo, caminho interno, transcript ou linha de DB. Issues internas referenciam a pública e guardam evidência bruta em storage interno.
 
-**Próximos passos:** concluir a higiene pública (117 removidos do índice, 9 em allowlist; histórico/reaudição pendentes), fechar sub-issues conforme commits, tratar P1 em fatias com re-auditoria, e reaudit após cada correção; suite final 858/2 registrada, CI valida no push.
+**Próximos passos:** concluir a higiene pública (117 removidos do índice, 9 em allowlist; histórico/reaudição pendentes), fechar sub-issues conforme commits, tratar P1 em fatias com re-auditoria, e reaudit após cada correção; suite final 862/2 registrada, CI valida no push.
 
 ---
 

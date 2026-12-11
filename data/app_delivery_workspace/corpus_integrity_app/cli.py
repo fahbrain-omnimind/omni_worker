@@ -28,16 +28,16 @@ def save_audit_sqlite(db_file: str, records: list[dict[str, Any]]) -> int:
     with sqlite3.connect(db_file) as conn:
         conn.execute(
             "CREATE TABLE IF NOT EXISTS audit_records ("
-            "file TEXT PRIMARY KEY, anomaly INTEGER, md5 TEXT, dado_count INTEGER)"
+            "file TEXT PRIMARY KEY, anomaly INTEGER, sha256 TEXT, dado_count INTEGER)"
         )
         conn.executemany(
-            "INSERT OR REPLACE INTO audit_records (file, anomaly, md5, dado_count) "
+            "INSERT OR REPLACE INTO audit_records (file, anomaly, sha256, dado_count) "
             "VALUES (?, ?, ?, ?)",
             [
                 (
                     str(r.get("file", "")),
                     int(r.get("anomaly", 0)),
-                    str(r.get("md5", "")),
+                    str(r.get("sha256", "")),
                     int(r.get("dado_count", 0)),
                 )
                 for r in records
@@ -63,7 +63,7 @@ def run_corpus_scan(phil_dir: str, a6_book: str, db_file: str) -> dict[str, Any]
             {
                 "file": p.name,
                 "anomaly": anom,
-                "md5": scanner.compute_md5(fpath),
+                "sha256": scanner.compute_sha256(fpath),
                 "dado_count": tags["[DADO]"],
             }
         )

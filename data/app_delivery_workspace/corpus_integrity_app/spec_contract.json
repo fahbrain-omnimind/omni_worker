@@ -9,14 +9,14 @@
       "description": "Core forensic analysis engine for bibliographic and manuscript integrity over PhilPapers 2026 and A6 livro_vfinal.",
       "functions": [
         {
-          "name": "compute_md5",
-          "signature": "compute_md5(path: str) -> str",
-          "description": "Generates MD5 hex hash for file integrity verification."
+          "name": "compute_sha256",
+          "signature": "compute_sha256(path: str) -> str",
+          "description": "Generates SHA-256 hex digest for file integrity verification."
         },
         {
           "name": "detect_duplicates",
           "signature": "detect_duplicates(paths: List[str]) -> List[Tuple[str, str, str]]",
-          "description": "Identifies duplicate file pairs based on MD5 content hashes, returning (path1, path2, md5)."
+          "description": "Identifies duplicate file pairs based on SHA-256 content hashes, returning (path1, path2, sha256)."
         },
         {
           "name": "verify_manifest_entry",
@@ -42,7 +42,7 @@
         {
           "name": "save_audit_sqlite",
           "signature": "save_audit_sqlite(db_file: str, records: List[Dict[str, Any]]) -> int",
-          "description": "Persists audit_records (file, anomaly, md5, dado_count) into SQLite."
+          "description": "Persists audit_records (file, anomaly, sha256, dado_count) into SQLite."
         },
         {
           "name": "run_corpus_scan",

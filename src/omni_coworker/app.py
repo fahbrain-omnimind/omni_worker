@@ -15,6 +15,30 @@ from .brain.server import create_brain_router
 from .safety.auth import AutonomousTokenManager, extract_bearer_token, is_protected_path
 from .soul.api import router as soul_router
 
+_SECURITY_HEADERS = {
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": (
+        "default-src 'self'; "
+        "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com "
+        "https://cdn.jsdelivr.net; "
+        "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+        "font-src 'self' data: https://fonts.gstatic.com; "
+        "img-src 'self' data:; "
+        "connect-src 'self' http://127.0.0.1:8081 http://127.0.0.1:8099 "
+        "http://localhost:8081 http://localhost:8099; "
+        "frame-ancestors 'none'; "
+        "base-uri 'self'; "
+        "form-action 'self'"
+    ),
+}
+
+
+def _apply_security_headers(response) -> None:
+    for key, value in _SECURITY_HEADERS.items():
+        response.headers[key] = value
+
 
 def create_app(*, auth_enabled: bool | None = None) -> FastAPI:
     """Create the ASGI app.
@@ -43,11 +67,15 @@ def create_app(*, auth_enabled: bool | None = None) -> FastAPI:
         if auth_mgr.enabled and is_protected_path(request.url.path):
             token = extract_bearer_token(request.headers)
             if not auth_mgr.verify(token):
-                return JSONResponse(
+                response = JSONResponse(
                     status_code=401,
                     content={"detail": "Unauthorized: missing or invalid Omni API token"},
                 )
-        return await call_next(request)
+                _apply_security_headers(response)
+                return response
+        response = await call_next(request)
+        _apply_security_headers(response)
+        return response
     app.include_router(soul_router)
     try:
         app.include_router(create_brain_router())

@@ -41,7 +41,7 @@ def test_scanner_and_cli_on_tmp_and_real_corpus(tmp_path):
 
     dups = scanner.detect_duplicates([str(a), str(b)])
     assert len(dups) == 1
-    assert dups[0][2] == scanner.compute_md5(str(a))
+    assert dups[0][2] == scanner.compute_sha256(str(a))
 
     ver_ok = scanner.verify_manifest_entry(
         str(a), "Seth", "Conscious artificial intelligence and biological naturalism"
@@ -61,7 +61,7 @@ def test_scanner_and_cli_on_tmp_and_real_corpus(tmp_path):
     db_file = tmp_path / "audit.sqlite"
     saved = cli.save_audit_sqlite(
         str(db_file),
-        [{"file": "doc_a.txt", "anomaly": 0, "md5": dups[0][2], "dado_count": 1}],
+        [{"file": "doc_a.txt", "anomaly": 0, "sha256": dups[0][2], "dado_count": 1}],
     )
     assert saved == 1
 

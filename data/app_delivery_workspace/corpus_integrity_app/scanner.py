@@ -19,22 +19,22 @@ EPISTEMIC_TAGS = (
 )
 
 
-def compute_md5(path: str) -> str:
+def compute_sha256(path: str) -> str:
     try:
-        return hashlib.md5(Path(path).read_bytes()).hexdigest()
+        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
     except OSError:
         return ""
 
 
 def detect_duplicates(paths: list[str]) -> list[tuple[str, str, str]]:
-    by_md5: dict[str, list[str]] = {}
+    by_sha256: dict[str, list[str]] = {}
     for p in paths:
-        h = compute_md5(p)
+        h = compute_sha256(p)
         if h:
-            by_md5.setdefault(h, []).append(p)
+            by_sha256.setdefault(h, []).append(p)
     return [
         (group[i], group[j], h)
-        for h, group in by_md5.items()
+        for h, group in by_sha256.items()
         for i in range(len(group))
         for j in range(i + 1, len(group))
     ]

@@ -81,6 +81,56 @@ def test_affect_modulation():
     assert "affect_scores" in info
 
 
+def test_affect_modulation_uses_kernel_schema(monkeypatch):
+    """5D axes come from the real kernel schema, not legacy/missing keys."""
+    vec = [0.0] * 28
+    vec[0] = 0.60   # poti-afex-joy
+    vec[1] = 0.30   # xer-afex-angst
+    vec[5] = 0.90   # noku-afex-dusk (old wrong fadiga index)
+    vec[16] = 0.70  # fadi-afex-deplete (correct fatigue index)
+    aff = {
+        "vctr_six_params": {
+            "recalque": {"label": "recalque", "value": 0.2},
+            "tonalidade": {"label": "tonalidade", "value": 0.4},
+            "ensinamento": {"label": "ensinamento", "value": 0.6},
+        },
+        "metrics": {"fatigue_score": 0.7},
+        "affective_vector_28d": {"values": vec, "dimension": 28},
+    }
+    monkeypatch.setattr(
+        "omni_coworker.kernel_hooks.ablation_modulator.affect_state",
+        lambda _host: aff,
+    )
+    info = compute_sovereign_affect_modulation({"coherence_score": 0.7})
+    scores = info["affect_scores"]
+    assert scores["tensao"] == 0.2          # recalque
+    assert scores["valencia"] == 0.8        # 1 - recalque
+    assert scores["excitacao"] == 0.4       # tonalidade
+    assert scores["coerencia"] == 0.6       # ensinamento
+    assert scores["fadiga"] == 0.7          # vec[16], not vec[5]
+
+
+def test_affect_modulation_fallback_uses_host_keys(monkeypatch):
+    """Without the kernel, keep the legacy host_state/defaults contract."""
+    monkeypatch.setattr(
+        "omni_coworker.kernel_hooks.ablation_modulator.affect_state",
+        lambda _host: {},
+    )
+    info = compute_sovereign_affect_modulation({
+        "affect_valence": 0.1,
+        "affect_arousal": 0.45,
+        "affect_tension": 0.3,
+        "coherence_score": 0.8,
+        "fatigue_score": 0.55,
+    })
+    scores = info["affect_scores"]
+    assert scores["valencia"] == 0.1
+    assert scores["excitacao"] == 0.45
+    assert scores["tensao"] == 0.3
+    assert scores["coerencia"] == 0.8
+    assert scores["fadiga"] == 0.55
+
+
 def test_ablation_arms():
     host = {"coherence_score": 0.7, "affect_arousal": 0.4, "affect_tension": 0.2}
     for arm in ("B0", "B1", "B2", "B3"):

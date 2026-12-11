@@ -284,11 +284,43 @@ def compute_sovereign_affect_modulation(
     metrics = aff.get("metrics", {}) or {}
     vec_28d = (aff.get("affective_vector_28d") or {}).get("values") or []
 
-    valencia = float(vctr.get("valence", host_state.get("affect_valence", 0.0)))
-    excitacao = float(vctr.get("arousal", host_state.get("affect_arousal", 0.35)))
-    tensao = float(vctr.get("tension", host_state.get("affect_tension", 0.25)))
-    coerencia = float(vctr.get("coherence", host_state.get("coherence_score", 0.65)))
-    fadiga = float(vec_28d[5]) if len(vec_28d) > 5 else 0.15
+    def _vctr(key: str, default: float) -> float:
+        """Read a scalar from the kernel's nested vctr_six_params (or fallback)."""
+        item = vctr.get(key) or {}
+        value = item.get("value") if isinstance(item, dict) else None
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return float(default)
+
+    # Kernel schema (vendor/kernel/kernel_compute/src/affect.rs):
+    # vctr_six_params = {magnitude, direction, recalque, tonalidade,
+    # ensinamento, signature}; 28D index 16 is fadi-afex-deplete (fatigue).
+    # The old sovereign keys {valence, arousal, tension, coherence} no longer
+    # exist, so derive the five modulation axes from the real schema. When
+    # the kernel is unavailable, keep the legacy host_state/defaults contract.
+    if vctr or len(vec_28d) >= 2:
+        recalque = _vctr("recalque", None)
+        if recalque is None and len(vec_28d) >= 2:
+            # clip01(angst - joy + 0.5), as computed by the kernel
+            recalque = max(0.0, min(1.0, 0.5 + float(vec_28d[1]) - float(vec_28d[0])))
+        if recalque is None:
+            recalque = float(host_state.get("affect_tension", 0.25))
+        tensao = max(0.0, min(1.0, recalque))
+        valencia = 1.0 - tensao
+        excitacao = _vctr("tonalidade", float(host_state.get("affect_arousal", 0.35)))
+        coerencia = _vctr("ensinamento", float(host_state.get("coherence_score", 0.65)))
+        if len(vec_28d) > 16:
+            fadiga = float(vec_28d[16])
+        else:
+            fadiga = float(metrics.get("fatigue_score", host_state.get("fatigue_score", 0.15)))
+    else:
+        # Kernel unavailable: preserve the legacy host/defaults contract.
+        valencia = float(host_state.get("affect_valence", 0.0))
+        excitacao = float(host_state.get("affect_arousal", 0.35))
+        tensao = float(host_state.get("affect_tension", 0.25))
+        coerencia = float(host_state.get("coherence_score", 0.65))
+        fadiga = float(host_state.get("fatigue_score", 0.15))
 
     phi_val = float(host_state.get("phi_value", host_state.get("phi_internal", 0.35)) or 0.35)
     psi_val = float(psi_gaussian(phi_val))
@@ -335,7 +367,15 @@ def compute_sovereign_affect_modulation(
         )
 
     dom = (aff.get("dominant_affective_token") or {}).get("token", "neutral")
-    potency = float(metrics.get("potency_gain", host_state.get("potency_gain", 0.65)) or 0.65)
+    # The kernel does not emit metrics.potency_gain; build_host_state provides
+    # it from dendritic.eff_dim_ratio_mean*4, so prefer the host state and
+    # only use the metrics key as a compatibility fallback.
+    potency = host_state.get("potency_gain")
+    if potency is None:
+        potency = metrics.get("potency_gain")
+    if potency is None:
+        potency = 0.65
+    potency = float(potency)
     urgency = float(desire.get("epsilon_desire", 0.35) or 0.35)
 
     return {

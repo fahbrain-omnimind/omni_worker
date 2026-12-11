@@ -2382,7 +2382,7 @@
                 if (uniqueTopics.length > 0) {
                     el.innerHTML = uniqueTopics.map(t => `
                         <div class="px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1 hover:bg-slate-900/50">
-                            <span class="text-cyan-300 font-semibold">${t.name}</span>
+                            <span class="text-cyan-300 font-semibold">${escapeHtml(t.name)}</span>
                             <code class="text-[11px] text-slate-400 truncate max-w-xs">${escapeHtml(t.payload)}</code>
                         </div>
                     `).join('');
@@ -2677,7 +2677,14 @@
         }
 
         function escapeHtml(str) {
-            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            // Escapa & < > " ' para uso seguro em texto E em atributos
+            // (fecha a via de quebra de atributo em title="${...}").
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
         }
 
         // =====================================================================
@@ -2698,15 +2705,15 @@
             grid.innerHTML = filtered.map(m => `
                 <div class="glass-card-subtle rounded-xl p-5 space-y-3 hover:border-indigo-500/40 transition-all">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="font-mono font-bold text-sm text-indigo-300">src/omni_coworker/${m.pkg}</span>
+                        <span class="font-mono font-bold text-sm text-indigo-300">src/omni_coworker/${escapeHtml(m.pkg)}</span>
                         <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-emerald-300 border border-slate-700">
                             ${m.filesCount} arqs • ${m.linesCount} linhas
                         </span>
                     </div>
-                    <div class="text-[11px] font-mono text-amber-300">Substrato: ${m.substrate}</div>
-                    <p class="text-xs text-slate-300 leading-relaxed">${m.desc}</p>
+                    <div class="text-[11px] font-mono text-amber-300">Substrato: ${escapeHtml(m.substrate)}</div>
+                    <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(m.desc)}</p>
                     <div class="flex flex-wrap gap-1.5 pt-1">
-                        ${m.files.map(f => `<span class="px-2 py-0.5 rounded bg-[#06070b] border border-slate-800 text-[10px] font-mono text-slate-400">${f}</span>`).join('')}
+                        ${m.files.map(f => `<span class="px-2 py-0.5 rounded bg-[#06070b] border border-slate-800 text-[10px] font-mono text-slate-400">${escapeHtml(f)}</span>`).join('')}
                     </div>
                 </div>
             `).join('');
@@ -2728,15 +2735,15 @@
                 <div class="glass-card-subtle rounded-xl p-4 flex flex-col justify-between space-y-3 hover:border-cyan-500/40 transition-all">
                     <div class="space-y-2">
                         <div class="flex items-center justify-between gap-2">
-                            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">${d.id}</span>
-                            <span class="text-[10px] font-mono text-slate-500 truncate max-w-[180px]" title="${d.path}">${d.path}</span>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">${escapeHtml(d.id)}</span>
+                            <span class="text-[10px] font-mono text-slate-500 truncate max-w-[180px]" title="${escapeHtml(d.path)}">${escapeHtml(d.path)}</span>
                         </div>
-                        <h4 class="font-bold text-xs sm:text-sm text-white leading-snug">${d.title}</h4>
-                        <p class="text-xs text-slate-300 leading-relaxed">${d.summary}</p>
+                        <h4 class="font-bold text-xs sm:text-sm text-white leading-snug">${escapeHtml(d.title)}</h4>
+                        <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(d.summary)}</p>
                     </div>
                     <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono text-cyan-400">
                         <span>Status: Auditado / Ativo</span>
-                        <span>Categoria: ${d.cat}</span>
+                        <span>Categoria: ${escapeHtml(d.cat)}</span>
                     </div>
                 </div>
             `).join('');
@@ -2879,9 +2886,9 @@
             const armRows = (b.summary_by_model_phase_arm || []).map(r => {
                 const phaseCls = r.phase_group === 'BASAL' ? 'text-cyan-300' : 'text-rose-300';
                 return `<tr class="border-b border-slate-800/60">
-                    <td class="py-1.5 pr-2 text-slate-400">${r.model_tag}</td>
-                    <td class="pr-2 ${phaseCls}">${r.phase_group}</td>
-                    <td class="pr-2 text-slate-400">${r.sub_arm}</td>
+                    <td class="py-1.5 pr-2 text-slate-400">${escapeHtml(r.model_tag)}</td>
+                    <td class="pr-2 ${phaseCls}">${escapeHtml(r.phase_group)}</td>
+                    <td class="pr-2 text-slate-400">${escapeHtml(r.sub_arm)}</td>
                     <td class="pr-2 text-right">${r.n}</td>
                     <td class="pr-2 text-right">${fmt(r.chi_eff)}</td>
                     <td class="pr-2 text-right">${fmt(r.pr_traj)}</td>
@@ -2898,9 +2905,9 @@
             document.getElementById('b280StageTable').innerHTML = (b.stage_summary || []).map(r => {
                 const phaseCls = r.phase_group === 'BASAL' ? 'text-cyan-300' : 'text-rose-300';
                 return `<tr class="border-b border-slate-800/60">
-                    <td class="py-1.5 pr-2 text-slate-400">${r.model_tag}</td>
-                    <td class="pr-2 ${phaseCls}">${r.phase_group}</td>
-                    <td class="pr-2 text-slate-400">${r.stage_category}</td>
+                    <td class="py-1.5 pr-2 text-slate-400">${escapeHtml(r.model_tag)}</td>
+                    <td class="pr-2 ${phaseCls}">${escapeHtml(r.phase_group)}</td>
+                    <td class="pr-2 text-slate-400">${escapeHtml(r.stage_category)}</td>
                     <td class="pr-2 text-right">${r.n}</td>
                     <td class="pr-2 text-right">${fmt(r.chi_eff)}</td>
                     <td class="pr-2 text-right">${fmt(r.pr_traj)}</td>
@@ -2932,8 +2939,8 @@
             // Gate
             const gate = b.gate_excursions || {};
             document.getElementById('b280Gate').innerHTML = Object.entries(gate).map(([m, g]) =>
-                `<div class="flex justify-between"><span class="text-slate-400">${m}</span>
-                 <span class="text-white">BASAL ${g.BASAL}/${g.n_per_phase} · MODULATED ${g.MODULATED}/${g.n_per_phase}</span></div>`
+                `<div class="flex justify-between"><span class="text-slate-400">${escapeHtml(m)}</span>
+                 <span class="text-white">BASAL ${escapeHtml(g.BASAL)}/${escapeHtml(g.n_per_phase)} · MODULATED ${escapeHtml(g.MODULATED)}/${escapeHtml(g.n_per_phase)}</span></div>`
             ).join('') || '<span class="text-slate-500">—</span>';
             document.getElementById('b280GateRule').textContent = b.gate_rule || '';
 
@@ -2941,7 +2948,7 @@
             const ab = snap.swe_mps_ablation;
             document.getElementById('b280AblationTable').innerHTML = (ab && ab.arms ? ab.arms : []).map(a =>
                 `<tr class="border-b border-slate-800/60">
-                    <td class="py-1 pr-2 text-slate-400">${a.arm}</td>
+                    <td class="py-1 pr-2 text-slate-400">${escapeHtml(a.arm)}</td>
                     <td class="pr-2 text-right">${a.tasks_total}</td>
                     <td class="pr-2 text-right">${a.tasks_resolved}</td>
                     <td class="pr-2 text-right ${a.resolve_rate >= 1 ? 'text-emerald-300 font-bold' : 'text-slate-300'}">${(a.resolve_rate * 100).toFixed(0)}%</td>
