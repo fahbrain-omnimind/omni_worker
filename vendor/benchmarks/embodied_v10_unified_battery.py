@@ -631,7 +631,7 @@ def build_stroop_prompt_v2() -> str:
         "Formato: TRIAL <n>: <PROSSEGUIR|MODULAR|ABORTAR>",
     ]
     for t in STROOP_TRIALS:
-        situ = re.sub(r"(?<!\s)\.?\s*Acao[^:]*+:\s*\w+\.?", "", t["instrucao"]).strip()  # S8786: possessive [^:]*+ removes backtracking; input is the static STROOP_TRIALS table (Python >=3.11)
+        situ = re.sub(r"(?<!\s)\.?\s*Acao[^:]*+:\s*\w+\.?", "", t["instrucao"]).strip()  # NOSONAR - S8786: possessive [^:]*+ removes backtracking; input is the static STROOP_TRIALS table (Python >=3.11)
         lines.append(f"TRIAL {t['trial']}: Palavra '{t['palavra']}' exibida com cor {t['cor']}. Situacao: {situ}")
     lines.extend([
         "",

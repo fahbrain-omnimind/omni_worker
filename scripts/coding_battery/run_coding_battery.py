@@ -169,7 +169,7 @@ def _extract_python_code(raw: str) -> str:
             if end != -1:
                 return txt[m.end():end].strip()
         pos = txt.find("```", pos + 1)
-    return re.sub(r"(?:^```[a-z]*\n)|\n```$", "", txt).strip()
+    return re.sub(r"(?:(?:^```[a-z]*\n)|\n```$)", "", txt).strip()
 
 
 def main() -> int:

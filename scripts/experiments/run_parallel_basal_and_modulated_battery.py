@@ -25,6 +25,7 @@ import json
 import logging
 import math
 import sqlite3
+import sys
 import threading
 import time
 import urllib.error
@@ -43,6 +44,7 @@ from omni_coworker.kernel_hooks.ablation_modulator import (
     compute_sovereign_kuramoto_step,
 )
 from omni_coworker.kernel_hooks.host_state import build_host_state
+from omni_coworker.security.paths import confine_path
 
 logger = logging.getLogger(__name__)
 
@@ -55,7 +57,7 @@ DB_LOCK = threading.Lock()
 
 def init_db(db_path: Path) -> None:
     db_path.parent.mkdir(parents=True, exist_ok=True)
-    with sqlite3.connect(db_path, timeout=60.0) as conn:
+    with sqlite3.connect(db_path, timeout=60.0) as conn:  # NOSONAR - db_path confined by main() via confine_path(); Path is a filename, not a URI
         conn.execute("PRAGMA journal_mode=WAL")
         conn.execute(
             """
@@ -627,7 +629,12 @@ def main() -> None:
     parser.add_argument("--analyst-model-tag", default="google/gemma-4-26B-A4B-it-qat-q4_0-gguf")
     parser.add_argument("--executor-model-tag", default="google/gemma-4-E4B-it-qat-q4_0-gguf")
     args = parser.parse_args()
-    SQLITE_OUT = args.sqlite_out
+    try:
+        sqlite_out = confine_path(args.sqlite_out, default=SQLITE_OUT)
+    except ValueError as exc:
+        print(f"FALHA: {exc}", file=sys.stderr)
+        raise SystemExit(2)
+    SQLITE_OUT = sqlite_out
 
     init_db(SQLITE_OUT)
     plan = build_70_turn_plan()

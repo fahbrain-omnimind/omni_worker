@@ -112,7 +112,7 @@ def query_brain(
         "mode": mode,
     }
     data = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(
+    req = urllib.request.Request(  # NOSONAR - URL validated by safe_http_url above (loopback/allowlist); SSRF guarded
         url, data=data, headers={"Content-Type": "application/json"}
     )
     t0 = time.time()

@@ -61,7 +61,7 @@ KNOWN_AUTHORS = [
 def _http_json(url: str, payload: dict[str, Any] | None = None, timeout: int = 240) -> dict[str, Any]:
     url = safe_http_url(url)
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
-    req = urllib.request.Request(
+    req = urllib.request.Request(  # NOSONAR - URL validated by safe_http_url above (loopback/allowlist); SSRF guarded
         url,
         data=data,
         headers={"Content-Type": "application/json"},

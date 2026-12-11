@@ -132,9 +132,9 @@ def private_file(name: str, directory: Path | None = None) -> Path:
 def open_readonly_sqlite(path: str | Path) -> sqlite3.Connection:
     """Open ``path`` read-only without a URI built from the raw string."""
 
-    # NOSONAR - low-level primitive: callers must pass a path confined by
-    # confine_path (CLI entry points). Plain path connect (no URI) + query_only.
-    con = sqlite3.connect(str(path))
+    # Low-level primitive: callers must pass a path confined by confine_path
+    # (CLI entry points). Plain path connect (no URI) + query_only.
+    con = sqlite3.connect(str(path))  # NOSONAR - caller-confined path; no URI injection
     con.execute("PRAGMA query_only = ON")
     return con
 

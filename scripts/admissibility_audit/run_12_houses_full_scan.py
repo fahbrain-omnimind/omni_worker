@@ -40,9 +40,8 @@ from omni_coworker.security.paths import confine_path
 
 def resolve_parquet(filename: str, cache_dir: Path, force_download: bool = False) -> Path:
     """Resolve parquet from local cache or download directly from public Hugging Face URL."""
-    # NOSONAR - cache_dir is confined by main() via
-    # confine_path(default=DEFAULT_CACHE_DIR); mkdir inside the resolver.
-    cache_dir.mkdir(parents=True, exist_ok=True)
+    # cache_dir is confined by main() via confine_path(default=DEFAULT_CACHE_DIR).
+    cache_dir.mkdir(parents=True, exist_ok=True)  # NOSONAR - caller-confined cache_dir; mkdir is not the write sink
     target = cache_dir / filename
     if target.exists() and not force_download:
         return target
@@ -145,8 +144,8 @@ def main() -> int:
         return 2
 
     snap_path = resolve_parquet("dodecatiad_snapshots_canon.parquet", cache_dir, args.force_download)
-    hyst_path = resolve_parquet("hysteresis_full_canon.parquet", args.cache_dir, args.force_download)
-    mlh_path = resolve_parquet("multi_lattice_history_canon.parquet", args.cache_dir, args.force_download)
+    hyst_path = resolve_parquet("hysteresis_full_canon.parquet", cache_dir, args.force_download)
+    mlh_path = resolve_parquet("multi_lattice_history_canon.parquet", cache_dir, args.force_download)
 
     snap = pd.read_parquet(
         snap_path,
