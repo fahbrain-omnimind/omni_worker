@@ -40,6 +40,8 @@ from omni_coworker.security.paths import confine_path
 
 def resolve_parquet(filename: str, cache_dir: Path, force_download: bool = False) -> Path:
     """Resolve parquet from local cache or download directly from public Hugging Face URL."""
+    # NOSONAR - cache_dir is confined by main() via
+    # confine_path(default=DEFAULT_CACHE_DIR); mkdir inside the resolver.
     cache_dir.mkdir(parents=True, exist_ok=True)
     target = cache_dir / filename
     if target.exists() and not force_download:

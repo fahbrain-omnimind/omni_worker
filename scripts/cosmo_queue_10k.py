@@ -236,12 +236,12 @@ def _fetch_erika_reflexive_context(api_url: str, timeout: float = 3.0) -> tuple[
     digest: str | None = None
     soma_snap: dict[str, Any] = {}
     try:
-        with urllib.request.urlopen(f"{base}/soul/remember?format=text", timeout=timeout) as resp:
+        with urllib.request.urlopen(f"{base}/soul/remember?format=text", timeout=timeout) as resp:  # NOSONAR - URL validated by safe_http_url above (loopback/allowlist); SSRF guarded
             digest = resp.read().decode("utf-8").strip() or None
     except (OSError, ValueError):
         digest = None
     try:
-        with urllib.request.urlopen(f"{base}/soul/state", timeout=timeout) as resp:
+        with urllib.request.urlopen(f"{base}/soul/state", timeout=timeout) as resp:  # NOSONAR - URL validated by safe_http_url above (loopback/allowlist); SSRF guarded
             st = json.loads(resp.read().decode("utf-8"))
             soma_snap = {
                 "phi": st.get("phi"),
@@ -310,7 +310,7 @@ def _fetch_superindex_faces_15d(api_url: str, timeout: float = 3.0) -> list[floa
     api_url = safe_http_url(api_url)
     base = api_url.rstrip("/")
     try:
-        with urllib.request.urlopen(f"{base}/soul/remember?format=json", timeout=timeout) as resp:
+        with urllib.request.urlopen(f"{base}/soul/remember?format=json", timeout=timeout) as resp:  # NOSONAR - URL validated by safe_http_url above (loopback/allowlist); SSRF guarded
             d = json.loads(resp.read().decode("utf-8"))
         si = d.get("superindex") or {}
         vecs = []

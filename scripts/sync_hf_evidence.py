@@ -27,7 +27,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 import guard_sanitize
 
-from omni_coworker.security.paths import confine_path, open_readonly_sqlite
+from omni_coworker.security.paths import confine_path, open_readonly_sqlite, runtime_dir
+
+DEFAULT_STAGE_DIR = runtime_dir("hf_evidence_stage")
 
 TEXT_EXTS = {".md", ".json", ".jsonl", ".py", ".txt", ".yaml", ".yml"}
 ALLOWED_EXTS = {".npz", ".sqlite", ".json", ".jsonl", ".md", ".py"}
@@ -118,6 +120,11 @@ def _stage_tree(stage_dir: Path, repo_id: str, tag: str) -> dict[str, Any]:
     if stage_dir.exists():
         shutil.rmtree(stage_dir)
     stage_dir.mkdir(parents=True, exist_ok=True)
+    if stage_dir.resolve() == DEFAULT_STAGE_DIR:
+        try:
+            stage_dir.chmod(0o700)
+        except OSError:
+            pass
 
     sources = _collect_sources()
     records: list[dict[str, Any]] = []
@@ -232,12 +239,12 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Sync sanitized evidence artifacts to Hugging Face Dataset")
     ap.add_argument("--repo-id", default="fabricioslv/omni-worker-evidence")
     ap.add_argument("--tag", default="v0.1.0")
-    ap.add_argument("--stage-dir", default="/tmp/hf_evidence_stage")
+    ap.add_argument("--stage-dir", default=DEFAULT_STAGE_DIR)
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
     try:
-        stage_dir = confine_path(args.stage_dir, default="/tmp/hf_evidence_stage")
+        stage_dir = confine_path(args.stage_dir, default=DEFAULT_STAGE_DIR)
     except ValueError as exc:
         print(f"[sync_hf_evidence] FALHA: {exc}", file=sys.stderr)
         return 2

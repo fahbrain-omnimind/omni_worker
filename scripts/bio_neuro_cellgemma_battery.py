@@ -32,9 +32,13 @@ from scipy.stats import mannwhitneyu
 logger = logging.getLogger(__name__)
 
 REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "src"))
+from omni_coworker.security.paths import runtime_dir
+
 RAW_DIR = REPO / "data" / "bio_neuro_battery" / "raw"
 OUT_DIR = REPO / "data" / "bio_neuro_battery"
 PUBLIC_OUT = REPO / "docs" / "results" / "cellgemma_vs_e4b_bio_neuro_20261207.json"
+LLAMA_8101_DIR = runtime_dir("llama_8101")
 
 SYSTEM_PROMPT = (
     "You are a precise Computational Biology, Neuroscience, and Molecular Dynamics Analyst. "
@@ -374,8 +378,8 @@ def main() -> int:
             **os.environ,
             "PYTHONPATH": str(REPO / "src"),
             "OMNI_LLAMA_DIR": os.getenv("OMNI_LLAMA_DIR", "/content/llama.cpp"),
-            "OMNI_SERVER_MPS_BIN": "/tmp/omni_llama_mps_8101.bin",
-            "OMNI_SERVER_STEER_BIN": "/tmp/omni_llama_steer_8101.bin",
+            "OMNI_SERVER_MPS_BIN": str(LLAMA_8101_DIR / "omni_llama_mps_8101.bin"),
+            "OMNI_SERVER_STEER_BIN": str(LLAMA_8101_DIR / "omni_llama_steer_8101.bin"),
         }
         with open(REPO / "logs" / "cellgemma_8101.log", "w", encoding="utf-8") as cg_log:
             # O filho herda o descritor; fechar aqui não interrompe a escrita do processo.

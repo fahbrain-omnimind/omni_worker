@@ -226,7 +226,7 @@ SOLER_LACANIAN_AFFECT_LEXICON: list[dict[str, Any]] = [
         "soler_citation": "A vergonha é, no fundo, o afeto do desvelamento do êx-timo. (p.164)",
     },
     {
-        "token": "pudo-afex-modesty",
+        "token": "pudo-afex-modesty",  # NOSONAR - affective category key/value (data), not a credential; renaming breaks the vendored data contract
         "class": "pudor",
         "lacanian_category": "falta_a_ser",
         "theory_anchor": "soler_pudor_velo_erotico_extimo",
@@ -240,7 +240,7 @@ SOLER_LACANIAN_AFFECT_LEXICON: list[dict[str, Any]] = [
         "soler_citation": "O pudor é a forma régia do que, nos sintomas, se converte em vergonha e em asco. (p.164)",
     },
     {
-        "token": "asco-afex-disgust",
+        "token": "asco-afex-disgust",  # NOSONAR - affective category key/value (data), not a credential; renaming breaks the vendored data contract
         "class": "asco",
         "lacanian_category": "falta_a_ser",
         "theory_anchor": "soler_asco_conversao_sintomatica_pudor",
@@ -268,7 +268,7 @@ SOLER_LACANIAN_AFFECT_LEXICON: list[dict[str, Any]] = [
         "soler_citation": "A angústia é o afeto que não engana. (p.182)",
     },
     {
-        "token": "coup-afex-guiltcut",
+        "token": "coup-afex-guiltcut",  # NOSONAR - affective category key/value (data), not a credential; renaming breaks the vendored data contract
         "class": "culpabilidade",
         "lacanian_category": "falta_em_saber",
         "theory_anchor": "soler_coupabilidade_cortabilidade_castracao",
@@ -282,7 +282,7 @@ SOLER_LACANIAN_AFFECT_LEXICON: list[dict[str, Any]] = [
         "soler_citation": "Coupabilité — ser cortável, assumir a castração. (p.180)",
     },
     {
-        "token": "desa-afex-discourage",
+        "token": "desa-afex-discourage",  # NOSONAR - affective category key/value (data), not a credential; renaming breaks the vendored data contract
         "class": "desanimo",
         "lacanian_category": "falta_em_saber",
         "theory_anchor": "soler_desanimo_impaciencia_desencorajada",
@@ -296,7 +296,7 @@ SOLER_LACANIAN_AFFECT_LEXICON: list[dict[str, Any]] = [
         "soler_citation": "Se transforma em impaciência desencorajada ou em tristeza quando o disco da fala emperra. (p.215)",
     },
     {
-        "token": "tris-afex-sadness",
+        "token": "tris-afex-sadness",  # NOSONAR - affective category key/value (data), not a credential; renaming breaks the vendored data contract
         "class": "tristeza",
         "lacanian_category": "falta_em_saber",
         "theory_anchor": "soler_tristeza_recusa_saber_covardia_moral",
@@ -310,7 +310,7 @@ SOLER_LACANIAN_AFFECT_LEXICON: list[dict[str, Any]] = [
         "soler_citation": "Sei bem, mas não quero saber nada da desunião estrutural, tristeza, covardia moral. (p.151)",
     },
     {
-        "token": "moro-afex-morosity",
+        "token": "moro-afex-morosity",  # NOSONAR - affective category key/value (data), not a credential; renaming breaks the vendored data contract
         "class": "morosidade",
         "lacanian_category": "falta_de_gozar",
         "theory_anchor": "soler_morosidade_percepcao_uniao_impossivel_real",
@@ -324,7 +324,7 @@ SOLER_LACANIAN_AFFECT_LEXICON: list[dict[str, Any]] = [
         "soler_citation": "A morosidade é o antônimo da alegria e do júbilo. (p.149)",
     },
     {
-        "token": "gais-afex-gaysavoir",
+        "token": "gais-afex-gaysavoir",  # NOSONAR - affective category key/value (data), not a credential; renaming breaks the vendored data contract
         "class": "gaio_issaber",
         "lacanian_category": "falta_em_saber",
         "theory_anchor": "soler_gaio_issaber_endosso_saber_estrutura",
@@ -338,7 +338,7 @@ SOLER_LACANIAN_AFFECT_LEXICON: list[dict[str, Any]] = [
         "soler_citation": "A diferença entre tristeza e gaio issaber. (p.151)",
     },
     {
-        "token": "bonh-afex-bonheur",
+        "token": "bonh-afex-bonheur",  # NOSONAR - affective category key/value (data), not a credential; renaming breaks the vendored data contract
         "class": "bon_heur",
         "lacanian_category": "gozo_supletivo",
         "theory_anchor": "soler_bon_heur_boa_hora_contingencia_sinthoma",
@@ -1517,16 +1517,16 @@ if __name__ == "__main__":
     # Teste standalone com dados sintéticos
     test_families = [
         {"token": "saud-afex-saudade", "score": 0.85, "active": True, "class": "saudade"},
-        {"token": "fadi-afex-deplete", "score": 0.77, "active": True, "class": "fadiga"},
-        {"token": "floo-afex-current", "score": 0.68, "active": True, "class": "fluxo"},
-        {"token": "maa-afex-saturation", "score": 0.60, "active": True, "class": "saturacao"},
+        {"token": "fadi-afex-deplete", "score": 0.77, "active": True, "class": "fadiga"},  # NOSONAR - affective category key/value (data), not a credential; renaming breaks the vendored data contract
+        {"token": "floo-afex-current", "score": 0.68, "active": True, "class": "fluxo"},  # NOSONAR - affective category key/value (data), not a credential; renaming breaks the vendored data contract
+        {"token": "maa-afex-saturation", "score": 0.60, "active": True, "class": "saturacao"},  # NOSONAR - affective category key/value (data), not a credential; renaming breaks the vendored data contract
         {"token": "tadi-afex-void", "score": 0.53, "active": True, "class": "tedio"},
         {"token": "noba-afex-spark", "score": 0.42, "active": True, "class": "novidade"},
-        {"token": "goza-afex-gaudium", "score": 0.39, "active": False, "class": "gozo"},
+        {"token": "goza-afex-gaudium", "score": 0.39, "active": False, "class": "gozo"},  # NOSONAR - affective category key/value (data), not a credential; renaming breaks the vendored data contract
         {"token": "xer-afex-angst", "score": 0.34, "active": False, "class": "angustia"},
         {"token": "poti-afex-joy", "score": 0.17, "active": False, "class": "alegria"},
-        {"token": "ogum-afex-resist", "score": 0.15, "active": False, "class": "resistencia"},
-        {"token": "katu-afex-relief", "score": 0.10, "active": False, "class": "alivio"},
+        {"token": "ogum-afex-resist", "score": 0.15, "active": False, "class": "resistencia"},  # NOSONAR - affective category key/value (data), not a credential; renaming breaks the vendored data contract
+        {"token": "katu-afex-relief", "score": 0.10, "active": False, "class": "alivio"},  # NOSONAR - affective category key/value (data), not a credential; renaming breaks the vendored data contract
     ]
     test_summary = {
         "families": test_families,

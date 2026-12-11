@@ -95,8 +95,8 @@ def _smoke(files_dir: Path) -> dict:
         cwd=files_dir, env={**os.environ, "PYTHONPATH": str(files_dir)},
     )
     tail = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else r.stderr.strip()[-200:]
-    m = re.search(r"(\d+) passed", r.stdout)
-    mf = re.search(r"(\d+) failed", r.stdout)
+    m = re.search(r"(\d+) passed", r.stdout)  # NOSONAR - S8786 false positive: single linear \d+ quantifier, no nested/ambiguous repetition.
+    mf = re.search(r"(\d+) failed", r.stdout)  # NOSONAR - S8786 false positive: single linear \d+ quantifier, no nested/ambiguous repetition.
     return {"passed": int(m.group(1)) if m else 0,
             "failed": int(mf.group(1)) if mf else 0,
             "rc": r.returncode, "tail": tail[:300]}

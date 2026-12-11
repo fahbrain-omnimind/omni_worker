@@ -7,9 +7,24 @@ expected to extract a shared store module both entry points use.
 
 import json
 import os
+import tempfile
+from pathlib import Path
 
 TASKS = []
-DB_PATH = os.getenv("TODO_DB", "/tmp/todo_db.json")
+
+
+def _default_db_path() -> str:
+    """Per-UID private 0700 dir + 0600 JSON file (no shared /tmp name)."""
+    base = Path(tempfile.gettempdir()) / f"omni_worker_{os.getuid()}"
+    base.mkdir(mode=0o700, parents=True, exist_ok=True)
+    try:
+        base.chmod(0o700)
+    except OSError:
+        pass
+    return str(base / "todo_db.json")
+
+
+DB_PATH = os.getenv("TODO_DB") or _default_db_path()
 
 
 def _load():

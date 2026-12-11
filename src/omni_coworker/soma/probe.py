@@ -183,7 +183,7 @@ def _psi_probe() -> dict | None:
                 tag, rest = line.split(None, 1)
                 row[tag] = {
                     k: float(v) for k, v in
-                    re.findall(r"(\w+)=([\d.]+)", rest)
+                    re.findall(r"(\w+)=([\d.]+)", rest)  # NOSONAR - S8786 false positive: single linear quantifiers over kernel-generated /proc/pressure lines.
                 }
             out[name] = row
     except Exception:  # noqa: BLE001, S110

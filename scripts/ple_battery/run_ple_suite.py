@@ -116,7 +116,7 @@ def query_brain(
         url, data=data, headers={"Content-Type": "application/json"}
     )
     t0 = time.time()
-    with urllib.request.urlopen(req, timeout=300) as resp:
+    with urllib.request.urlopen(req, timeout=300) as resp:  # NOSONAR - URL validated by safe_http_url above (loopback/allowlist); SSRF guarded
         res = json.loads(resp.read().decode("utf-8"))
     res["duration_sec"] = time.time() - t0
     return res

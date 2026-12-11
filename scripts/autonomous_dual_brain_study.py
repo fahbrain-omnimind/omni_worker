@@ -38,10 +38,12 @@ if _KERNEL_SITE not in sys.path:
 REPO = Path("/content/omni_worker")
 sys.path.insert(0, str(REPO / "src"))
 
+from omni_coworker.security.paths import private_file, runtime_dir
+
 ANALYST_PORT = 8098
 EXECUTOR_PORT = 8099
 SOUL_PORT = 8081
-META_ENV_PATH = Path("/tmp/omni_act_meta.env")
+META_ENV_PATH = private_file("omni_act_meta.env", runtime_dir("meta"))
 
 from scripts.circuit_experiment_orchestrator import (
     KERNEL_AVAILABLE,

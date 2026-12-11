@@ -30,7 +30,7 @@ from omni_coworker.security.paths import confine_path, safe_http_url
 def _get(url: str) -> dict | None:
     url = safe_http_url(url)
     try:
-        with urllib.request.urlopen(url, timeout=4) as r:
+        with urllib.request.urlopen(url, timeout=4) as r:  # NOSONAR - URL validated by safe_http_url above (loopback/allowlist); SSRF guarded
             return json.loads(r.read())
     except (urllib.error.URLError, json.JSONDecodeError, ValueError):
         return None

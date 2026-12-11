@@ -16,7 +16,6 @@ psychology/lack_bridge._zz_* quando um |ZZ| real é pedido.
 from __future__ import annotations
 
 import json
-import sqlite3
 import sys
 import zipfile
 from pathlib import Path
@@ -24,8 +23,24 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "src"))
+
+from omni_coworker.security.paths import (
+    confine_path,
+    open_readonly_sqlite,
+    runtime_dir,
+)
+
 OUT = ROOT / "reference" / "quantum_real_pack.npz"
 CONTENT = Path("/content")
+
+_RUNTIME_IBM_DB = runtime_dir("quantum") / "ibm_quantum_runs.db"
+# Prefer a private runtime copy; fall back to the immutable host backup so
+# the no-argument build still works (it is read-only input, not /tmp scratch).
+DEFAULT_IBM_DB = (
+    _RUNTIME_IBM_DB if _RUNTIME_IBM_DB.exists()
+    else Path("/content/ibm_quantum_runs.db")
+)
 
 
 def _qtask_probs() -> np.ndarray:
@@ -67,8 +82,8 @@ def _wukong_topology(path: Path) -> dict[str, np.ndarray]:
     return out
 
 
-def _table_rows(db: str, sql: str) -> list[tuple]:
-    con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+def _table_rows(db: str | Path, sql: str) -> list[tuple]:
+    con = open_readonly_sqlite(db)
     try:
         return con.execute(sql).fetchall()
     finally:
@@ -109,7 +124,12 @@ def _job_zz(db: str) -> np.ndarray:
 
 
 def main() -> int:
-    ibm_db = sys.argv[1] if len(sys.argv) > 1 else "/tmp/ibm_qtask.db"
+    ibm_db = sys.argv[1] if len(sys.argv) > 1 else DEFAULT_IBM_DB
+    try:
+        ibm_db = confine_path(ibm_db, default=DEFAULT_IBM_DB)
+    except ValueError as exc:
+        print(f"Erro: {exc}", file=sys.stderr)
+        return 2
     pack: dict[str, np.ndarray] = {}
 
     # --- QTask 2-qubit (Wukong real) ---

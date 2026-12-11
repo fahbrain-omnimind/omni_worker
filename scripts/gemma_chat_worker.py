@@ -43,10 +43,29 @@ REQUIRED_KEYS = {
     "narrative", "machine_machine",
 }
 
-TURN_RE = re.compile(
-    r'\{"message_id":.*?"role":"(user|assistant)".*?"content":"((?:[^"\\]|\\.)*)"',
-    re.DOTALL,
-)
+_JSON_DECODER = json.JSONDecoder()
+
+
+def _iter_message_objects(text: str):
+    """Yield JSON objects containing a message_id from serialized chat JSON.
+
+    Parses each object instead of regex-scanning DOTALL gaps: the old pattern
+    had lazy `.*?` quantifiers that could backtrack super-linearly on malformed
+    input, and it required a fixed key order/separator style.
+    """
+    idx = 0
+    while True:
+        brace = text.find("{", idx)
+        if brace == -1:
+            return
+        try:
+            obj, end = _JSON_DECODER.raw_decode(text, brace)
+        except json.JSONDecodeError:
+            idx = brace + 1
+            continue
+        idx = end
+        if isinstance(obj, dict) and "message_id" in obj:
+            yield obj
 
 
 def _utcnow() -> str:
@@ -83,12 +102,14 @@ def _mark_done(key: str) -> None:
 def _extract_turns(messages_text: str) -> str:
     """Extrai turnos user/assistant do JSON serializado (sem system/tool)."""
     parts: list[str] = []
-    for role, content in TURN_RE.findall(messages_text or ""):
-        try:
-            text = json.loads(f'"{content}"')
-        except ValueError:
-            text = content
-        text = text.strip()
+    for msg in _iter_message_objects(messages_text or ""):
+        role = msg.get("role")
+        if role not in ("user", "assistant"):
+            continue
+        content = msg.get("content")
+        if not isinstance(content, str):
+            continue
+        text = content.strip()
         if text:
             parts.append(f"[{role}] {text}")
     joined = "\n".join(parts)

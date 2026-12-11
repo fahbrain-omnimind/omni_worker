@@ -149,7 +149,11 @@ def _compute_motor_and_mps_telemetry(hidden_states: tuple | None, text: str) -> 
     # Separate <thought> / thinking from visible motor output
     m_th = re.search(r"<\|channel>thought\s*\n?(.*?)(?:<channel\|>|$)", txt, flags=re.DOTALL)
     if not m_th:
-        m_th = re.match(r"^\s*(?:<\|channel>thought|thought)\s*\n(.*?)(?:<channel\|>|\n\n)", txt, flags=re.DOTALL)
+        m_th = re.match(
+            r"^\s*(?:<\|channel>thought|thought)\s*\n((?:(?!<channel\|>|\n\n).)*)(?:<channel\|>|\n\n)",
+            txt,
+            flags=re.DOTALL,
+        )
     thinking_txt = m_th.group(1).strip() if m_th else ""
     if m_th:
         visible_raw = txt[:m_th.start()] + txt[m_th.end():]

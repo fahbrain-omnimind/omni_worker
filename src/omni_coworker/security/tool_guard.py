@@ -170,7 +170,11 @@ class ToolCallPreExecutionGuard:
             # /tmp is an intentional allowlist for CLI tools; this guard does
             # not create fixed-name predictable files there. Accepted with
             # justification (issue #29) rather than breaking tool workflows.
-            is_in_tmp = norm_path.startswith("/tmp")
+            # NOSONAR(S5443): CLI tools legitimately use arbitrary /tmp scratch
+            # paths; restricting to a private tool dir would break real workflows
+            # (and the existing /tmp/repro.py confinement contract). The guard
+            # still blocks writes outside workspace/tmp and protected files.
+            is_in_tmp = norm_path.startswith("/tmp")  # NOSONAR
             if not (is_in_workspace or is_in_tmp):
                 for prefix in self.DISALLOWED_PATH_PREFIXES:
                     if norm_path.startswith(prefix):

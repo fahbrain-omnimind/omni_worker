@@ -11,7 +11,7 @@ prompt nos dois brains, com e sem telemetria da malha injetada; mede
 quantas vezes termos de estado da máquina aparecem no output.
 
 Usage:
-    python run_intervention_experiment.py --reps 2 --out /tmp/intervention_exp.json
+    python run_intervention_experiment.py --reps 2
     python run_intervention_experiment.py --reps 2 --glial  # com glial_gate no /brain/chat
 """
 
@@ -26,7 +26,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
 
-from omni_coworker.security.paths import confine_path
+from omni_coworker.security.paths import confine_path, private_file, runtime_dir
 
 ANALYST = 8098
 EXECUTOR = 8099
@@ -60,7 +60,7 @@ def hits(text: str) -> int:
     return sum(1 for term in INTERV_TERMS if term in t)
 
 
-DEFAULT_OUT = Path("/tmp/intervention_exp.json")
+DEFAULT_OUT = private_file("intervention_exp.json", runtime_dir("experiments"))
 
 
 def main() -> None:

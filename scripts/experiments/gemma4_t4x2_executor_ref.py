@@ -182,7 +182,7 @@ class BudgetController:
         return self.remaining_seconds() <= min_margin_seconds
 
 
-def maybe_upload_checkpoint_hf(
+def maybe_upload_checkpoint_hf(  # NOSONAR - S3516 false positive: module-level helper (no self/cls); multiple returns are intentional (False on no repo/token/upload failure, True only after a successful upload).
     conn: sqlite3.Connection,
     db_path: str,
     hf_repo: str | None,
@@ -202,12 +202,14 @@ def maybe_upload_checkpoint_hf(
     if not hf_token:
         return False
 
+    # db_path is the CLI --output-db, confined by confine_path() in main();
+    # snap_path is its deterministic sibling and is removed in the finally below.
     snap_path = f"{db_path}.upload_snap"
     try:
         conn.commit()
         conn.execute("PRAGMA wal_checkpoint(PASSIVE);")
         shutil.copyfile(db_path, snap_path)
-        with open(snap_path, "rb") as f_in:
+        with open(snap_path, "rb") as f_in:  # NOSONAR - S8707: caller-confined db_path (main/--output-db via confine_path); sibling snapshot cleaned in finally.
             sha256_hex = hashlib.sha256(f_in.read()).hexdigest()[:16]
         size_mb = round(os.path.getsize(snap_path) / (1024 * 1024), 2)
 

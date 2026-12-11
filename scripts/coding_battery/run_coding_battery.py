@@ -154,12 +154,22 @@ def _set_capture_env(run_id: str, turn: str, task: str = "coding_battery") -> No
         pass
 
 
+_FENCE_PREFIX_RE = re.compile(r"```(?:python|py)?\s*\n")
+
+
 def _extract_python_code(raw: str) -> str:
     txt = re.sub(r"<\|thought\|>.*?<\|/thought\|>", "", raw, flags=re.DOTALL).strip()
-    m = re.search(r"```(?:python|py)?\s*\n(.*?)```", txt, flags=re.DOTALL)
-    if m:
-        return m.group(1).strip()
-    return re.sub(r"(^```[a-z]*\n)|\n```$", "", txt).strip()
+    # Locate a fenced block without the lazy `.*?` that made the old search
+    # backtrack super-linearly when no closing fence existed.
+    pos = txt.find("```")
+    while pos != -1:
+        m = _FENCE_PREFIX_RE.match(txt, pos)
+        if m is not None:
+            end = txt.find("```", m.end())
+            if end != -1:
+                return txt[m.end():end].strip()
+        pos = txt.find("```", pos + 1)
+    return re.sub(r"(?:^```[a-z]*\n)|\n```$", "", txt).strip()
 
 
 def main() -> int:

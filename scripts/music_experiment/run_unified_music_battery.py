@@ -68,7 +68,7 @@ def _http_json(url: str, payload: dict[str, Any] | None = None, timeout: int = 2
         method="POST" if payload is not None else "GET",
     )
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # NOSONAR - URL validated by safe_http_url above (loopback/allowlist); SSRF guarded
             return json.loads(resp.read().decode("utf-8"))
     except (urllib.error.URLError, json.JSONDecodeError, OSError) as exc:
         logger.error("HTTP request to %s failed: %s", url, exc)

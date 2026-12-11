@@ -92,9 +92,48 @@ def confine_path(
     return resolved
 
 
+def _ensure_private_dir(path: Path) -> Path:
+    """Create/force a 0700 directory (publicly writable-safe)."""
+    path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    try:
+        os.chmod(path, 0o700)
+    except OSError:
+        pass
+    return path
+
+
+def runtime_dir(subdir: str | None = None) -> Path:
+    """Return a private 0700 dir under ``OMNI_STATE_DIR/runtime`` (or data/runtime).
+
+    Replaces predictable /tmp paths for artifacts/env files that must not be
+    readable/writable by other local users (S5443).
+    """
+
+    base = _ensure_private_dir(
+        Path(os.getenv("OMNI_STATE_DIR", REPO_ROOT / "data")).resolve() / "runtime"
+    )
+    return _ensure_private_dir(base / subdir) if subdir else base
+
+
+def private_file(name: str, directory: Path | None = None) -> Path:
+    """Return ``directory/name`` (default runtime dir), creating it 0600."""
+
+    target_dir = directory or runtime_dir()
+    path = target_dir / name
+    fd = os.open(path, os.O_CREAT | os.O_WRONLY | os.O_APPEND, 0o600)
+    os.close(fd)
+    try:
+        os.chmod(path, 0o600)
+    except OSError:
+        pass
+    return path
+
+
 def open_readonly_sqlite(path: str | Path) -> sqlite3.Connection:
     """Open ``path`` read-only without a URI built from the raw string."""
 
+    # NOSONAR - low-level primitive: callers must pass a path confined by
+    # confine_path (CLI entry points). Plain path connect (no URI) + query_only.
     con = sqlite3.connect(str(path))
     con.execute("PRAGMA query_only = ON")
     return con

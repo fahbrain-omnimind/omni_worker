@@ -13,6 +13,8 @@ import pytest
 from omni_coworker.security.paths import (
     confine_path,
     open_readonly_sqlite,
+    private_file,
+    runtime_dir,
     safe_http_url,
 )
 
@@ -61,6 +63,20 @@ def test_open_readonly_sqlite_sets_query_only(tmp_path: Path) -> None:
             con.execute("CREATE TABLE x(x)")
     finally:
         con.close()
+
+
+def test_runtime_dir_is_private_and_under_state(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("OMNI_STATE_DIR", str(tmp_path))
+    target = runtime_dir("abc")
+    assert target == (tmp_path / "runtime" / "abc").resolve()
+    assert (target.stat().st_mode & 0o777) == 0o700
+
+
+def test_private_file_is_0600(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("OMNI_STATE_DIR", str(tmp_path))
+    path = private_file("x.env")
+    assert path == (tmp_path / "runtime" / "x.env").resolve()
+    assert (path.stat().st_mode & 0o777) == 0o600
 
 
 def test_safe_http_url_allows_loopback() -> None:

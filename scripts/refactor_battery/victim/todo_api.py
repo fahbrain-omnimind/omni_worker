@@ -7,16 +7,38 @@ tests in test_todo_api.py define the contract a refactor must preserve.
 
 import json
 import os
+import tempfile
 import time
+from pathlib import Path
 
 TASKS = []
 _NEXT_ID = [1]
-DB_PATH = os.getenv("TODO_DB", "/tmp/todo_db.json")
+
+
+def _default_db_path() -> str:
+    """Per-UID private 0700 dir + 0600 JSON file (no shared /tmp name)."""
+    base = Path(tempfile.gettempdir()) / f"omni_worker_{os.getuid()}"
+    base.mkdir(mode=0o700, parents=True, exist_ok=True)
+    try:
+        base.chmod(0o700)
+    except OSError:
+        pass
+    return str(base / "todo_db.json")
+
+
+DB_PATH = os.getenv("TODO_DB") or _default_db_path()
 
 
 def _dump():
-    with open(DB_PATH, "w") as f:
+    fd = os.open(DB_PATH, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
         json.dump(TASKS, f)
+    if not os.getenv("TODO_DB"):
+        # The private default must stay 0600 even if it pre-existed.
+        try:
+            os.chmod(DB_PATH, 0o600)
+        except OSError:
+            pass
 
 
 def _load():

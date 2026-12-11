@@ -8,7 +8,7 @@ results are merged into a report with agreement/conflict rows.
 
 Usage:
     python crosscheck.py --rules S8707,S7688,S2083,S8706,S6096 \
-        --scope public --out /tmp/crosscheck_report.json
+        --scope public
     python crosscheck.py --list-clis
 
 Design:
@@ -32,7 +32,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import public_scope
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
-from omni_coworker.security.paths import confine_path
+from omni_coworker.security.paths import confine_path, private_file, runtime_dir
 
 CLIS = {
     "hermes": ["hermes", "-z", "{prompt}", "--yolo"],
@@ -122,7 +122,7 @@ def consensus(maps: dict[str, dict], rules: list[str]) -> dict[str, dict]:
     return out
 
 
-DEFAULT_OUT = Path("/tmp/crosscheck_report.json")
+DEFAULT_OUT = private_file("crosscheck_report.json", runtime_dir("quality_triage"))
 
 
 def main() -> None:

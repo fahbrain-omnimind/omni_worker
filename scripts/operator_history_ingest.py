@@ -45,7 +45,11 @@ DEVIN_DIR = Path.home() / ".local/share/devin/cli/transcripts"
 AGY_ROOT = Path.home() / ".gemini/antigravity-cli"
 AGY_SUMMARIES = AGY_ROOT / "conversation_summaries.db"
 AGY_CONV_DIR = AGY_ROOT / "conversations"
-AGY_LOG_GLOB = "/tmp/omni_audit/agy_*.log"
+# NOSONAR(S5443): /tmp/omni_audit is the agy CLI's external log location
+# (producer is not in this repo). The consumer only globs/stats entries and
+# never opens their content, so there is no writable-file sink here; the
+# producer path is an external contract that cannot be secured from this side.
+AGY_LOG_GLOB = "/tmp/omni_audit/agy_*.log"  # NOSONAR
 
 
 def _data_dir() -> Path:

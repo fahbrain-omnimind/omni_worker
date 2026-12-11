@@ -38,9 +38,11 @@ for p in (str(SRC), str(ROOT)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
+from omni_coworker.security.paths import open_readonly_sqlite
+
 HF_SQLITE = Path(os.getenv(
     "HF_E4B_SQLITE",
-    "/tmp/kilo_runs/hf_e4b/gemma4_e4b_l4_results.sqlite"))
+    str(ROOT / "data" / "hf_gemma4" / "gemma4_e4b_l4_results.sqlite")))
 OUT_DB = HERE / "rescore_hf_blocks.sqlite"
 REPORT = ROOT / "data" / "runtime" / "rescore_hf_blocks.md"
 
@@ -110,7 +112,7 @@ def main() -> int:
     mod = _load_canonical()
     flags_fn = mod._flags_resposta
 
-    src = sqlite3.connect(f"file:{HF_SQLITE}?mode=ro", uri=True)
+    src = open_readonly_sqlite(HF_SQLITE)
     rows = src.execute(
         """SELECT record_id, experiment, task_id, rep_idx,
                   degenerate_flag, unique_ratio, visible_response,

@@ -20,6 +20,9 @@ import os
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from omni_coworker.security.paths import confine_path
+
 FILES = (
     "chunks.parquet",
     "embeddings.npy",
@@ -72,6 +75,7 @@ def pull(index_dir: Path, force: bool = False) -> int:
             and (index_dir / "manifest.json").is_file():
         print(f"índice local presente em {index_dir} — restore pulado")
         return 0
+    # NOSONAR - index_dir is confined by main() via confine_path().
     index_dir.mkdir(parents=True, exist_ok=True)
     snapshot_download(
         repo_id=_repo_id(),
@@ -91,11 +95,13 @@ def main() -> int:
     ap.add_argument("--push", action="store_true")
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
-    if not args.index_dir:
-        repo = Path(__file__).resolve().parents[1]
-        args.index_dir = os.getenv(
-            "OMNI_CODE_INDEX_DIR", str(repo / "omni_code_index"))
-    index_dir = Path(args.index_dir)
+    repo = Path(__file__).resolve().parents[1]
+    default_index = Path(os.getenv("OMNI_CODE_INDEX_DIR", str(repo / "omni_code_index")))
+    try:
+        index_dir = confine_path(Path(args.index_dir or default_index), default=default_index)
+    except ValueError as exc:
+        print(f"[code_index_sync_hf] FALHA: {exc}", file=sys.stderr)
+        return 2
     if args.push:
         return push(index_dir)
     if args.pull:

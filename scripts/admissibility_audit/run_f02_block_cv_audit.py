@@ -288,12 +288,15 @@ def main() -> None:
             c_tr, c_te = c[tr_idx][:, None], c[te_idx][:, None]
             y_tr = y_ep[tr_idx]
 
+            # S6709: SplineTransformer/KBinsDiscretizer are deterministic (no random_state;
+            # spline/quantile edges are derived from the fold data). CV folds use the
+            # seeded np.random.default_rng(42) from the enclosing scope.
             if mode == "bspline":
                 trf = SplineTransformer(n_knots=n_param, degree=3, extrapolation="linear")
                 B_tr = trf.fit_transform(c_tr)
                 B_te = trf.transform(c_te)
             elif mode == "qbins":
-                trf = KBinsDiscretizer(n_bins=n_param, encode="onehot-dense", strategy="quantile")
+                trf = KBinsDiscretizer(n_bins=n_param, encode="onehot-dense", strategy="quantile")  # NOSONAR - S6709 false positive: deterministic quantile transformer, no RNG.
                 B_tr = trf.fit_transform(c_tr)
                 B_te = trf.transform(c_te)
             else:
