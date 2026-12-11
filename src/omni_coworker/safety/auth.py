@@ -26,6 +26,7 @@ from typing import Any
 
 PROTECTED_PATH_PREFIXES: tuple[str, ...] = (
     "/brain/chat",
+    "/brain/basal_assistant",
     "/brain/unload",
     "/brain/reload",
     "/brain/adapter",
@@ -34,6 +35,15 @@ PROTECTED_PATH_PREFIXES: tuple[str, ...] = (
     "/science/experiment/run",
     "/science/turn",
     "/safety/token/rotate",
+    "/mesh/",
+    "/curiosity/",
+    "/loop/",
+    "/dream/",
+    "/soma/",
+    "/agency/",
+    "/kernel/",
+    "/telemetry/",
+    "/state/",
 )
 
 

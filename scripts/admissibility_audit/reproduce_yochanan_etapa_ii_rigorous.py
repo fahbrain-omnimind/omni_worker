@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import numbers
 import time
 from pathlib import Path
 
@@ -64,6 +65,35 @@ FULL_SHA256 = {
 }
 
 AH_WINDOW = 50
+MAX_AH_CYCLES = 10_000
+MAX_AH_CYCLE_VALUE = 10_000_000
+
+
+def _validate_ah_cycles(ah_cycles) -> list[int]:
+    """Valida ciclos vindos do arquivo antes de iterar/uni-los.
+
+    Impede loop/união desproporcional a partir de conteúdo não confiável.
+    """
+    if isinstance(ah_cycles, (str, bytes, bytearray)):
+        raise TypeError("ah_cycles deve ser uma sequência de inteiros")
+    try:
+        values = list(ah_cycles)
+    except TypeError as exc:
+        raise TypeError("ah_cycles deve ser iterável de inteiros") from exc
+    if not values:
+        raise ValueError("ah_cycles vazio")
+    if len(values) > MAX_AH_CYCLES:
+        raise ValueError(f"ah_cycles excede o limite de {MAX_AH_CYCLES} itens")
+    validated: list[int] = []
+    for ac in values:
+        if isinstance(ac, bool) or not isinstance(ac, numbers.Integral):
+            raise TypeError("cada ciclo em ah_cycles deve ser inteiro")
+        value = int(ac)
+        if not (0 <= value <= MAX_AH_CYCLE_VALUE):
+            raise ValueError(f"ciclo fora do range 0..{MAX_AH_CYCLE_VALUE}: {value}")
+        validated.append(value)
+    return validated
+
 
 D12_FACES = {
     "phi", "psi", "sigma", "epsilon", "lambda_vibration", "blit_axe",
@@ -213,6 +243,7 @@ def step2_detect_ah_events() -> dict:
     }
 
 def step3_timestamp_to_cycle_and_union(ah_cycles: list[int]) -> tuple[dict, set[int], np.ndarray, np.ndarray]:
+    ah_cycles = _validate_ah_cycles(ah_cycles)
     print("\n" + "=" * 80)
     print("ETAPA 3: MAPEAMENTO TEMPORAL ESTRITO E UNIÃO REAL DE JANELAS Â_h")
     print("=" * 80)

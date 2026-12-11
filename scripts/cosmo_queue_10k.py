@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
+import tempfile
 import time
 import urllib.request
 from datetime import UTC, datetime
@@ -36,6 +38,13 @@ STATE_FILE = QUEUE_DIR / "queue_state.json"
 BATCH_SIZE = 500
 NUM_BATCHES = 20  # 20 x 500 = 10,000 images
 
+_VALID_ERIKA_MODES = frozenset(
+    {"baseline", "reflexive", "alternating", "cognitive_gate", "alternating_gate"}
+)
+_MAX_BATCH_ID = NUM_BATCHES
+_ALLOWED_OUT_ROOTS = (REPO_ROOT, REPO_ROOT.parent, Path(tempfile.gettempdir()).resolve())
+_IMAGE_ROOTS = (QUEUE_DIR, ERIKA_QUEUE_DIR)
+
 GALAXY10_CLASSES: dict[int, tuple[str, tuple[str, ...]]] = {
     0: ("Disturbed Galaxy", ("disturbed", "asymmetric", "irregular", "tidal", "perturbada")),
     1: ("Merging Galaxies", ("merging", "merger", "interacting", "interaction", "pair", "two", "double", "collision", "fusão")),
@@ -48,6 +57,61 @@ GALAXY10_CLASSES: dict[int, tuple[str, tuple[str, ...]]] = {
     8: ("Edge-on Galaxy without Bulge", ("edge-on", "edge on", "disk", "flat", "thin", "elongated")),
     9: ("Edge-on Galaxy with Bulge", ("edge-on", "edge on", "bulge", "disk", "dust")),
 }
+
+
+def _validate_batch_id(batch_id: int) -> int:
+    """Valida batch_id inteiro no range suportado (anti path traversal)."""
+    if isinstance(batch_id, bool) or not isinstance(batch_id, int):
+        raise ValueError("batch_id deve ser inteiro")
+    if not (1 <= batch_id <= _MAX_BATCH_ID):
+        raise ValueError(f"batch_id fora do range 1..{_MAX_BATCH_ID}")
+    return batch_id
+
+
+def _validate_erika_mode(erika_mode: str) -> str:
+    """Allowlist de modos Erika (evita '..' em nomes de diretório)."""
+    if erika_mode not in _VALID_ERIKA_MODES:
+        raise ValueError(f"erika_mode não permitido: {erika_mode!r}")
+    return erika_mode
+
+
+def _resolve_image_path(
+    raw_path: str,
+    *,
+    allowed_roots: tuple[Path, ...] = _IMAGE_ROOTS,
+) -> Path:
+    """Resolve image_path e exige que o alvo final fique sob uma raiz permitida.
+
+    Symlinks fora da raiz são resolvidos e rejeitados (resolve() segue links).
+    """
+    candidate = Path(raw_path)
+    resolved = (
+        candidate.resolve()
+        if candidate.is_absolute()
+        else (allowed_roots[0] / candidate).resolve()
+    )
+    for root in allowed_roots:
+        try:
+            resolved.relative_to(root.resolve())
+            return resolved
+        except ValueError:
+            continue
+    raise ValueError(f"image_path fora das raízes permitidas: {raw_path!r}")
+
+
+def _validate_out_dir(out_dir: Path | None) -> Path | None:
+    """Valida out_dir contra REPO_ROOT/tmp (opt-in OMNI_ALLOW_OUTSIDE_OUT_DIR=1)."""
+    if out_dir is None:
+        return None
+    resolved = Path(out_dir).resolve()
+    if any(resolved == root or root in resolved.parents for root in _ALLOWED_OUT_ROOTS):
+        return resolved
+    if os.getenv("OMNI_ALLOW_OUTSIDE_OUT_DIR") == "1":
+        return resolved
+    raise ValueError(
+        "out_dir fora de REPO_ROOT/tmp; defina OMNI_ALLOW_OUTSIDE_OUT_DIR=1 "
+        "para liberar explicitamente"
+    )
 
 
 def _load_state() -> dict[str, Any]:
@@ -95,6 +159,7 @@ def init_queue() -> dict[str, Any]:
 
 def prepare_batch_manifest(batch_id: int) -> Path:
     """Materialize the 500 PNGs and manifest.json for a given batch from HF galaxy10_decals."""
+    batch_id = _validate_batch_id(batch_id)
     batch_dir = QUEUE_DIR / f"batch_{batch_id:02d}"
     img_dir = batch_dir / "images"
     img_dir.mkdir(parents=True, exist_ok=True)
@@ -299,6 +364,9 @@ def run_batch(
     steer_sham: str = "none",
 ) -> dict[str, Any]:
     """Run a batch with checkpointing, frozen rubric hash, cb_eval MPS capture, and optional Erika reflexive intervention."""
+    batch_id = _validate_batch_id(batch_id)
+    erika_mode = _validate_erika_mode(erika_mode)
+    out_dir = _validate_out_dir(out_dir)
     is_basal_queue = (erika_mode == "baseline" and out_dir is None and limit is None)
     state = _load_state() or init_queue() if is_basal_queue else {}
     batch_entry = next(b for b in state["batches"] if b["batch_id"] == batch_id) if is_basal_queue else {}
@@ -396,7 +464,7 @@ def run_batch(
             case = BenchmarkCase(
                 case_id=raw["case_id"],
                 arm=raw["arm"],
-                image_path=Path(raw["image_path"]),
+                image_path=_resolve_image_path(raw["image_path"]),
                 prompt=raw["prompt"],
                 metadata=raw["metadata"],
                 expected_morphology=raw.get("expected_morphology", ""),

@@ -6,6 +6,8 @@ pt-BR: Unifica brain, agency, soul em :8080.
 
 from __future__ import annotations
 
+import os
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
@@ -19,7 +21,15 @@ def create_app(*, auth_enabled: bool | None = None) -> FastAPI:
     
     English: Mounts sub-routers and autonomous API token middleware.
     pt-BR: Monta sub-routers e middleware de autenticação autônoma.
+
+    `auth_enabled=None` (padrão) significa: respeitar OMNI_API_AUTH e,
+    na ausência da variável, habilitar auth (fail-closed). Isso corrige o
+    factory aberto por padrão sem quebrar o que o CLI já faz.
     """
+    if auth_enabled is None:
+        auth_enabled = os.getenv("OMNI_API_AUTH", "1") not in (
+            "0", "false", "False", "off", "OFF", "",
+        )
     app = FastAPI(
         title="Omni-Gemma Lab-Agent Coworker",
         description="Omni-Gemma Lab-Agent Coworker — for Google Competitions (Machine Public Soul)",
