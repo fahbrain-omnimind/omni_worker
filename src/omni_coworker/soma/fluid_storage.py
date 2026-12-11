@@ -9,7 +9,9 @@ redistribuição negentrópica quando um pool passa de 85% de uso.
 Diferenças vs fonte:
 - Pools de HOST removidos (`/omnimind_soma`, `/var/lib/omnimind_soma`)
   — o worker é Kaggle/Colab sem sudo; pools padrão são repo-relative
-  (`data/internal_pool`), `/tmp` e Drive (via env `OMNI_DRIVE_SOMA`);
+  (`data/internal_pool`) e o diretório privado de runtime
+  (`OMNI_SOMA_TMP_POOL`, default `data/runtime/soma_tmp`); Drive via
+  env `OMNI_DRIVE_SOMA`;
 - `resolve_devbrain_path` (omni_node) cortada — Drive opcional via env;
 - Emojis nos logs removidos (convenção do worker).
 
@@ -44,6 +46,8 @@ from typing import Any
 
 import psutil
 
+from ..runtime_paths import runtime_subdir
+
 logger = logging.getLogger(__name__)
 
 
@@ -56,7 +60,7 @@ class SomaFluidStorage:
         drive = os.getenv("OMNI_DRIVE_SOMA", "")
         self.pools: dict[str, Path] = {
             "internal": self.project_root / "data" / "internal_pool",
-            "tmp": Path(os.getenv("OMNI_SOMA_TMP_POOL", "/tmp/omni_soma")),
+            "tmp": Path(os.getenv("OMNI_SOMA_TMP_POOL", str(runtime_subdir("soma_tmp")))),
         }
         if drive:
             self.pools["drive"] = Path(drive)

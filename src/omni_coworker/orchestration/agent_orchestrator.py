@@ -11,10 +11,14 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+from omni_coworker.runtime_paths import runtime_subdir
+
 
 class AgentOrchestrator:
     def __init__(self, base_dir=None):
-        base_dir = base_dir or os.getenv("OMNI_ORCHESTRATOR_DIR", "/tmp/omni_coworker_orch")
+        base_dir = base_dir or os.getenv(
+            "OMNI_ORCHESTRATOR_DIR", str(runtime_subdir("orchestrator"))
+        )
         self.base_dir = Path(base_dir)
         self.agents_dir = self.base_dir / "agents_pool"
         self.audit_dir = self.base_dir / "audit"

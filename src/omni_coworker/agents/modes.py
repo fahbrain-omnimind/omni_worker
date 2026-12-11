@@ -17,6 +17,8 @@ import os
 from pathlib import Path
 from typing import Any
 
+from omni_coworker.runtime_paths import runtime_dir
+
 logger = logging.getLogger(__name__)
 
 MODES: dict[str, dict[str, Any]] = {
@@ -31,8 +33,8 @@ MODES: dict[str, dict[str, Any]] = {
 
 
 def state_path() -> Path:
-    """JSON state path (env-overridable)."""
-    return Path(os.getenv("OMNI_MODES_STATE", "/tmp/omni_modes_state.json"))
+    """JSON state path (env-overridable, private runtime dir by default)."""
+    return Path(os.getenv("OMNI_MODES_STATE", str(runtime_dir() / "modes_state.json")))
 
 
 def _load_state() -> dict[str, str]:

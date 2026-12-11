@@ -38,6 +38,7 @@ from pydantic import BaseModel
 
 from ..activation_beta.hidden_spectral import _bond_dims
 from ..brain.music_resonance import ContinuousFrequencyInjector
+from ..runtime_paths import runtime_subdir
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [erika-gguf] %(message)s")
 logger = logging.getLogger("erika_gguf")
@@ -50,14 +51,29 @@ ACTIVATIONS_LOG.parent.mkdir(parents=True, exist_ok=True)
 
 _LLAMA_DIR = Path(os.getenv("OMNI_LLAMA_DIR", "/content/llama.cpp"))
 _LLAMA_SERVER_BIN = _LLAMA_DIR / "build/bin/llama-server"
-_SERVER_MPS_BIN = Path(os.getenv("OMNI_SERVER_MPS_BIN", "/tmp/omni_llama_mps.bin"))
-_SERVER_STEER_BIN = Path(os.getenv("OMNI_SERVER_STEER_BIN", "/tmp/omni_llama_steer.bin"))
+_LLAMA_IPC_DIR = runtime_subdir("llama_ipc")
+_SERVER_MPS_BIN = Path(
+    os.getenv("OMNI_SERVER_MPS_BIN", str(_LLAMA_IPC_DIR / "omni_llama_mps.bin"))
+)
+_SERVER_STEER_BIN = Path(
+    os.getenv("OMNI_SERVER_STEER_BIN", str(_LLAMA_IPC_DIR / "omni_llama_steer.bin"))
+)
 
 
 def _resolve_ipc_paths(port: int) -> tuple[Path, Path]:
     """Isola arquivos binarios cb_eval/steer por porta quando nao definidos explicitamente via env."""
-    mps = Path(os.getenv("OMNI_SERVER_MPS_BIN", f"/tmp/omni_llama_mps_{port}.bin"))
-    steer = Path(os.getenv("OMNI_SERVER_STEER_BIN", f"/tmp/omni_llama_steer_{port}.bin"))
+    mps = Path(
+        os.getenv(
+            "OMNI_SERVER_MPS_BIN",
+            str(_LLAMA_IPC_DIR / f"omni_llama_mps_{port}.bin"),
+        )
+    )
+    steer = Path(
+        os.getenv(
+            "OMNI_SERVER_STEER_BIN",
+            str(_LLAMA_IPC_DIR / f"omni_llama_steer_{port}.bin"),
+        )
+    )
     return mps, steer
 
 

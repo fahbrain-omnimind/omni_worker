@@ -559,10 +559,9 @@ def search(query: str, out_dir: str | Path, k: int = 5) -> list[dict]:
 def index_dir() -> str:
     """Default index directory (env-overridable).
 
-    Falls back to the repo-root `omni_code_index/` when the env var is
-    absent and the directory exists there, then to /tmp (fresh build
-    target). Keeps manual starts working without the start script's
-    exports.
+    Returns the repo-root ``omni_code_index/`` (gitignored build target)
+    when ``OMNI_CODE_INDEX_DIR`` is absent, keeping the index persistent
+    instead of using a predictable /tmp path.
     """
     env = os.getenv("OMNI_CODE_INDEX_DIR")
     if env:
@@ -570,7 +569,8 @@ def index_dir() -> str:
     repo_dir = Path(__file__).resolve().parents[3] / "omni_code_index"
     if (repo_dir / "chunks.parquet").exists():
         return str(repo_dir)
-    return "/tmp/omni_code_index"
+    # Persist the build target in the gitignored repo dir instead of /tmp.
+    return str(repo_dir)
 
 
 def build_symbolic_hypergraph(

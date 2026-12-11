@@ -9,6 +9,8 @@ spiking_glial._raw_signal logging.
 from __future__ import annotations
 
 import logging
+import stat
+import tempfile
 from pathlib import Path
 
 from omni_coworker.activation_beta.spiking_glial import _raw_signal
@@ -89,11 +91,19 @@ def test_persist_recovers_clears_flag(tmp_path, monkeypatch):
     assert cb._failures == 2
 
 
-def test_cb_state_path_mkdir_failure_falls_back_to_tmp(caplog, monkeypatch):
+def test_cb_state_path_mkdir_failure_falls_back_to_private_tmp(
+    caplog, monkeypatch, tmp_path
+):
+    # Falha de mkdir cai em diretório privado/único (0700) sob o temp dir,
+    # não no caminho fixo previsível /tmp/cli_circuit_breaker.json.
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
     monkeypatch.setattr(Path, "mkdir", _boom)
     with caplog.at_level(logging.ERROR, logger=_ECA_LOGGER):
         p = _cb_state_path(Path("/nonexistent-base-xyz"))
-    assert p == Path("/tmp") / "cli_circuit_breaker.json"
+    assert p.name == "cli_circuit_breaker.json"
+    assert p.parent.name.startswith("omni_cb_")
+    assert p.parent.parent == tmp_path
+    assert stat.S_IMODE(p.parent.stat().st_mode) == 0o700
     assert "cb state dir unavailable" in caplog.text
 
 

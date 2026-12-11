@@ -167,6 +167,9 @@ class ToolCallPreExecutionGuard:
         # 2. Bloqueio de caminhos de sistema fora de /workspace e /tmp
         if norm_path.startswith("/"):
             is_in_workspace = norm_path.startswith(self.workspace_root)
+            # /tmp is an intentional allowlist for CLI tools; this guard does
+            # not create fixed-name predictable files there. Accepted with
+            # justification (issue #29) rather than breaking tool workflows.
             is_in_tmp = norm_path.startswith("/tmp")
             if not (is_in_workspace or is_in_tmp):
                 for prefix in self.DISALLOWED_PATH_PREFIXES:

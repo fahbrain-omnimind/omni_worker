@@ -11,6 +11,8 @@ import os
 import uuid
 from pathlib import Path
 
+from omni_coworker.runtime_paths import runtime_subdir
+
 logger = logging.getLogger(__name__)
 
 # Local ConstitutionalGate 2.0 (standalone in omni_worker)
@@ -33,7 +35,7 @@ def get_gate():
     if _GATE is not None:
         return _GATE
     try:
-        db_path = Path(os.getenv("OMNI_GATE_DB", "/tmp/omni_coworker_gate.sqlite"))
+        db_path = Path(os.getenv("OMNI_GATE_DB", str(runtime_subdir("gate") / "gate.sqlite")))
         _GATE = ConstitutionalGate(db_path=db_path)
         _GATE_FAILED = False
         return _GATE

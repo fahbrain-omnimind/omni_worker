@@ -29,11 +29,14 @@ import shlex
 import shutil
 import signal
 import subprocess
+import tempfile
 import threading
 import time
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
+
+from omni_coworker.runtime_paths import runtime_subdir
 
 logger = logging.getLogger(__name__)
 
@@ -186,8 +189,11 @@ def _parse_json(text: str) -> dict[str, Any] | None:
 
 
 def _default_workdir() -> str:
-    """Isolated temp working dir (env-overridable)."""
-    return os.environ.get("OMNI_EXTERNAL_CLI_WORKDIR", "/tmp/omni_coworker_external")
+    """Isolated private working dir (env-overridable)."""
+    return os.environ.get(
+        "OMNI_EXTERNAL_CLI_WORKDIR",
+        str(runtime_subdir("external_cli")),
+    )
 
 
 _EXTRA_BIN_DIRS = "/root/.local/bin:/tools/node/bin"
@@ -879,7 +885,8 @@ def _cb_state_path(state_dir: str | Path | None = None) -> Path:
         base.mkdir(parents=True, exist_ok=True)
     except Exception:
         logger.exception("cb state dir unavailable")
-        base = Path("/tmp")
+        # Unique private dir (0700) instead of a predictable shared /tmp path.
+        base = Path(tempfile.mkdtemp(prefix="omni_cb_"))
     return base / "cli_circuit_breaker.json"
 
 
