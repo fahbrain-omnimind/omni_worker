@@ -178,7 +178,7 @@ def run_n5(df: pd.DataFrame) -> dict[str, Any]:
 
     rng = np.random.default_rng(42)
     te_batches = te["batch"].to_numpy()
-    b_idx = [np.where(te_batches == b)[0] for b in sorted(te["batch"].unique())]
+    b_idx = [np.flatnonzero(te_batches == b) for b in sorted(te["batch"].unique())]
     n_perm = 1000
 
     lam_rows = []

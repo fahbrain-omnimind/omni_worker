@@ -432,7 +432,7 @@ class FreudianPsychicApparatus:
     def defense_mechanism(self, threatening: Any) -> np.ndarray:
         t = np.asarray(threatening, dtype=float).reshape(-1)
         out = t.copy()
-        idx = np.where(t > 0.8)[0]
+        idx = np.flatnonzero(t > 0.8)
         out[idx] *= 0.3
         return out
 

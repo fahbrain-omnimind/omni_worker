@@ -15,7 +15,7 @@ import logging
 import os
 import subprocess
 import tarfile
-from datetime import datetime
+from datetime import UTC, datetime
 
 logger = logging.getLogger(__name__)
 
@@ -29,7 +29,7 @@ def compute_sha256(filepath: str) -> str:
     return h.hexdigest()
 
 def create_provenance(tarball: str, title: str, description: str, boundary_notes: str):
-    ts = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")  # noqa: DTZ003 — timestamp naive intencional (campo created_utc em string)
+    ts = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     file_hash = compute_sha256(tarball)
     
     entries = 0
@@ -74,7 +74,7 @@ def create_provenance(tarball: str, title: str, description: str, boundary_notes
 
 def main():
     os.makedirs(DRIVE_DIR, exist_ok=True)
-    ts = datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")  # noqa: DTZ003 — timestamp naive intencional (só nome de arquivo)
+    ts = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
     
     # ---------------------------------------------------------
     # 1. Preservação das Memórias dos Agentes & Subagentes

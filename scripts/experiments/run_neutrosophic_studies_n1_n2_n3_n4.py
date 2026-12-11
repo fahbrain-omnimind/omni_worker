@@ -175,7 +175,7 @@ def run_n1(df: pd.DataFrame) -> dict[str, Any]:
     rng = np.random.default_rng(42)
     n_perm = 1000
     te_batches = te["batch"].to_numpy()
-    batch_indices = [np.where(te_batches == b)[0] for b in sorted(te["batch"].unique())]
+    batch_indices = [np.flatnonzero(te_batches == b) for b in sorted(te["batch"].unique())]
 
     results: list[dict[str, Any]] = []
     raw_p: list[float] = []
@@ -558,7 +558,7 @@ def run_n4() -> dict[str, Any]:
     # 5-fold CV stratified within source (preserving source distribution)
     kf = KFold(n_splits=5, shuffle=True, random_state=42)
     rng = np.random.default_rng(42)
-    src_indices = [np.where(sources == s)[0] for s in sorted(set(sources))]
+    src_indices = [np.flatnonzero(sources == s) for s in sorted(set(sources))]
 
     face_rows = []
     raw_p = []
