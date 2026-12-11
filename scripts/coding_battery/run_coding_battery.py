@@ -169,7 +169,17 @@ def _extract_python_code(raw: str) -> str:
             if end != -1:
                 return txt[m.end():end].strip()
         pos = txt.find("```", pos + 1)
-    return re.sub(r"(?:(?:^```[a-z]*\n)|\n```$)", "", txt).strip()
+    # Fallback (no closing fence): strip a leading fence line and a trailing
+    # "\n```" with explicit string ops (S5850: linear, no regex backtracking).
+    if txt.startswith("```"):
+        nl = txt.find("\n")
+        if nl != -1 and all("a" <= ch <= "z" for ch in txt[3:nl]):
+            txt = txt[nl + 1:]
+    if txt.endswith("\n```\n"):
+        txt = txt[:-5]
+    elif txt.endswith("\n```"):
+        txt = txt[:-4]
+    return txt.strip()
 
 
 def main() -> int:
