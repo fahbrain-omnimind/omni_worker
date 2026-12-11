@@ -43,16 +43,19 @@ fi
 [ -z "${OPENROUTER_API_KEY:-}" ] && [ -n "${OPENROUTER_TOKEN:-}" ] && export OPENROUTER_API_KEY="$OPENROUTER_TOKEN"
 
 # --- 1. GitLab: rebusca variáveis fixas via API ---------------------------
-if [ -f /content/gitlab.txt ]; then
-  _gmode="$(stat -c '%a' /content/gitlab.txt 2>/dev/null || echo '')"
+# Caminho do arquivo de credenciais (0600, fora do repo) via GITLAB_TOKEN_FILE.
+GITLAB_CREDS="${GITLAB_TOKEN_FILE:-}"
+if [ -n "$GITLAB_CREDS" ] && [ -f "$GITLAB_CREDS" ]; then
+  _gmode="$(stat -c '%a' "$GITLAB_CREDS" 2>/dev/null || echo '')"
   if [ "$_gmode" != "600" ]; then
-    echo "[restore_env] AVISO: /content/gitlab.txt perm ${_gmode:-?}; ajustando para 600" >&2
-    chmod 600 /content/gitlab.txt 2>/dev/null || true
+    echo "[restore_env] AVISO: $GITLAB_CREDS perm ${_gmode:-?}; ajustando para 600" >&2
+    chmod 600 "$GITLAB_CREDS" 2>/dev/null || true
   fi
 fi
-if [ -n "${GITLAB_TOKEN:-}" ] || [ -f /content/gitlab.txt ]; then
-  GITLAB_TOKEN="${GITLAB_TOKEN:-$(python3 -c "print(open('/content/gitlab.txt').read().strip().split('=',1)[1].strip())" 2>/dev/null || true)}"
-  if [ -n "$GITLAB_TOKEN" ]; then
+if [ -z "${GITLAB_TOKEN:-}" ] && [ -n "$GITLAB_CREDS" ] && [ -f "$GITLAB_CREDS" ]; then
+  GITLAB_TOKEN="$(GITLAB_CREDS="$GITLAB_CREDS" python3 -c "import os; print(open(os.environ['GITLAB_CREDS']).read().strip().split('=',1)[1].strip())" 2>/dev/null || true)"
+fi
+if [ -n "${GITLAB_TOKEN:-}" ]; then
     echo "[restore_env] GitLab: rebuscando variáveis fixas..."
     _vars="$(printf 'header = "PRIVATE-TOKEN: %s"\n' "$GITLAB_TOKEN" | \
       curl -s -K - "https://gitlab.com/api/v4/projects/omni-group535144%2Fomni_worker/variables")"
@@ -78,7 +81,6 @@ print(next(v['value'] for v in d if v['key']=='HF_TOKEN'))" 2>/dev/null || true)
         [ -n "${!_HF_VAR:-}" ] && echo "  -> $_HF_VAR restaurado (mascarado)"
       fi
     fi
-  fi
 else
   echo "[restore_env] sem GITLAB_TOKEN — pule variáveis GitLab (FAIL-OPEN)"
 fi

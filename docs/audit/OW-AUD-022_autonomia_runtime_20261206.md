@@ -24,10 +24,11 @@ todos os ciclos da janela, por VRAM em 91,07% (threshold CRITICAL ≥90%).
 `throttled=false` — é sedação, não bloqueio. Efeito no afeto:
 `vagus_sedative_modulator = 1.0`.
 
-**[GAP]** O pulso só empurra para o GitHub; `GITLAB_TOKEN` e
-`/content/gitlab.txt` estão ausentes, então o mirror GitLab ficou atrás até
-um push manual. O mirror foi ressincronizado para `139c08b` durante esta
-auditoria, mas o gap volta no próximo beat sem token.
+**[GAP]** O pulso só empurra para o GitHub; `GITLAB_TOKEN` e o
+arquivo de credenciais do GitLab (via `GITLAB_TOKEN_FILE`) estão ausentes,
+então o mirror GitLab ficou atrás até um push manual. O mirror foi
+ressincronizado para `139c08b` durante esta auditoria, mas o gap volta no
+próximo beat sem token.
 
 ---
 
@@ -159,7 +160,7 @@ esperado ~10:51.
 
 **[DADO]** Sync: GitHub e local em `139c08b`; GitLab estava em `009cbe5`
 e foi ressincronizado manualmente para `139c08b` nesta auditoria. O pulso
-seguirá pulando GitLab enquanto `GITLAB_TOKEN`/`/content/gitlab.txt`
+seguirá pulando GitLab enquanto `GITLAB_TOKEN`/`GITLAB_TOKEN_FILE`
 estiverem ausentes (fail-open).
 
 ---

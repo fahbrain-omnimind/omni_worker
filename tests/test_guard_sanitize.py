@@ -90,9 +90,12 @@ def test_named_assignments_including_hmac_and_encoded() -> None:
             'export GITLAB_TOKEN="$GLAB_FAHBRAIN_TOKEN"'
         ),
         (
-            'GITLAB_TOKEN="${GITLAB_TOKEN:-$(python3 -c '
-            '"print(open(\'/content/gitlab.txt\').read().strip().split('
-            '\'=\',1)[1].strip())" 2>/dev/null || true)}"'
+            'GITLAB_CREDS="${GITLAB_TOKEN_FILE:-}"'
+            'if [ -z "${GITLAB_TOKEN:-}" ] && [ -n "$GITLAB_CREDS" ] && [ -f "$GITLAB_CREDS" ]; then'
+            '  GITLAB_TOKEN="$(GITLAB_CREDS="$GITLAB_CREDS" python3 -c '
+            '"print(open(os.environ[\'GITLAB_CREDS\']).read().strip().split('
+            '\'=\',1)[1].strip())" 2>/dev/null || true)"'
+            'fi'
         ),
     ],
 )

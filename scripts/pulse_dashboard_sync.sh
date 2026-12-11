@@ -8,8 +8,9 @@
 #   2) when the VM is active (any of :8081/:8098/:8099 answering HTTP),
 #      commits docs/data/dashboard/latest.json (and ONLY that file) and pushes
 #      to origin (GitHub) and the gitlab remote (GitLab omni-group535144).
-#   The GitLab token is read from GITLAB_TOKEN or /content/gitlab.txt and fed
-#   to git through a credential.helper that expands the ENV VAR inside the
+#   The GitLab token is read from GITLAB_TOKEN/GLAB_FAHBRAIN_TOKEN or the
+#   file pointed by GITLAB_TOKEN_FILE (0600, outside the repo) and fed to git
+#   through a credential.helper that expands the ENV VAR inside the
 #   credential subprocess — the token never appears in argv, remote config,
 #   files or logs.
 #
@@ -65,11 +66,14 @@ gitlab_token() {
     t="$(sed -n -E 's/^(export )?(GITLAB_TOKEN|GLAB_FAHBRAIN_TOKEN)=//p' "$sec" | head -1 | tr -d "[:space:]'\"")"
     [ -n "$t" ] && { printf '%s' "$t"; return 0; }
   fi
-  [ -f /content/gitlab.txt ] || return 1
-  local t
-  t="$(sed -n 's/^glab_token=//p' /content/gitlab.txt | head -1 | tr -d '[:space:]')"
-  [ -z "$t" ] && t="$(head -1 /content/gitlab.txt | tr -d '[:space:]')"
-  printf '%s' "$t"
+  local sec="${GITLAB_TOKEN_FILE:-}"
+  if [ -n "$sec" ] && [ -f "$sec" ]; then
+    local t
+    t="$(sed -n 's/^glab_token=//p' "$sec" | head -1 | tr -d '[:space:]')"
+    [ -z "$t" ] && t="$(head -1 "$sec" | tr -d '[:space:]')"
+    [ -n "$t" ] && { printf '%s' "$t"; return 0; }
+  fi
+  return 1
 }
 
 push_remotes() {

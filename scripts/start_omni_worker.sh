@@ -539,8 +539,8 @@ fi
 # --- 4b. Pulso Basal de Sincronização do Dashboard -------------------------
 # A cada PULSE_INTERVAL_S (default 1800s): exporta docs/data/dashboard/
 # latest.json (+ espelho data/dashboard/latest.json) e, com a VM ativa,
-# commita e pusha para origin (GitHub) e gitlab (token via /content/gitlab.txt,
-# nunca exposto). O frontend degrada p/ "Modo Histórico" quando o pulso para.
+# commita e pusha para origin (GitHub) e gitlab (token via GITLAB_TOKEN/
+# GITLAB_TOKEN_FILE, nunca exposto). O frontend degrada p/ "Modo Histórico" quando o pulso para.
 if [ "${OMNI_PULSE_SYNC:-1}" = "1" ]; then
   start_proc pulse_sync "pulse_sync.log" \
     bash "$REPO/scripts/pulse_dashboard_sync.sh" --loop "${PULSE_INTERVAL_S:-1800}"

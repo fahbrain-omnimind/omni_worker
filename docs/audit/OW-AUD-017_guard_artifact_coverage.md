@@ -65,7 +65,7 @@ Generated: 2026-11-03. Repo: /content/omni_worker. OMNI_STATE_DIR env unset → 
 ## 5. Excluídos por cautela
 
 - Qualquer arquivo matching `*.env`, `*token*`, `*secret*`, `*.pem`, `*.key`, `*credential*`, `*id_rsa*`, `*id_ed25519*`.
-- `/content/gitlab.txt`, HF_TOKEN e demais segredos (não presentes no repo; nunca incluídos).
+- Arquivo de credenciais do GitLab (fora do repo, 0600), HF_TOKEN e demais segredos (não presentes no repo; nunca incluídos).
 - `/tmp` reports de auditoria/experimentos (não são runtime state).
 - `__pycache__`, `.git`, `.venv`, `*.db-wal` soltos.
 - Arquivos de origem incerta foram omitidos do pack (ex.: logs de terceiros).
