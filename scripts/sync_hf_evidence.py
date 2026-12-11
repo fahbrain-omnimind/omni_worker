@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Sync sanitized omni_worker evidence artifacts to a public Hugging Face dataset.
 
-Reuses secret patterns from ``scripts/guard_sanitize.py``, checkpoints SQLite
-ledgers cleanly via ``sqlite3.Connection.backup``, redacts local absolute paths,
-writes ``SANITIZE_REPORT.json`` + ``manifest.json`` + ``releases/<tag>/``, and
-uploads + tags the release via ``huggingface_hub.HfApi`` (unless ``--dry-run``).
+Reuses secret patterns from ``scripts/guard_sanitize.py`` (provider prefixes,
+named assignments incl. HMAC/private/legacy, and encoded values), checkpoints
+SQLite ledgers cleanly via ``sqlite3.Connection.backup``, redacts local absolute
+paths, writes ``SANITIZE_REPORT.json`` + ``manifest.json`` + ``releases/<tag>/``,
+and uploads + tags the release via ``huggingface_hub.HfApi`` (unless ``--dry-run``).
+Any pattern hit aborts the sync instead of publishing the unmatched text.
 """
 
 from __future__ import annotations
