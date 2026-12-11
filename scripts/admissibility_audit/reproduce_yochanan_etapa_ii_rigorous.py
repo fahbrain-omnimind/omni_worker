@@ -25,7 +25,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import numbers
 import time
 from pathlib import Path
 
@@ -33,6 +32,8 @@ import numpy as np
 import pandas as pd
 import statsmodels.api as sm
 from scipy import stats
+
+from omni_coworker.security.validators import validate_ah_cycles
 
 REPO_ID = "fabricioslv-omnimind/omnimind-admissibility-experiment-data"
 
@@ -70,29 +71,8 @@ MAX_AH_CYCLE_VALUE = 10_000_000
 
 
 def _validate_ah_cycles(ah_cycles) -> list[int]:
-    """Valida ciclos vindos do arquivo antes de iterar/uni-los.
-
-    Impede loop/união desproporcional a partir de conteúdo não confiável.
-    """
-    if isinstance(ah_cycles, (str, bytes, bytearray)):
-        raise TypeError("ah_cycles deve ser uma sequência de inteiros")
-    try:
-        values = list(ah_cycles)
-    except TypeError as exc:
-        raise TypeError("ah_cycles deve ser iterável de inteiros") from exc
-    if not values:
-        raise ValueError("ah_cycles vazio")
-    if len(values) > MAX_AH_CYCLES:
-        raise ValueError(f"ah_cycles excede o limite de {MAX_AH_CYCLES} itens")
-    validated: list[int] = []
-    for ac in values:
-        if isinstance(ac, bool) or not isinstance(ac, numbers.Integral):
-            raise TypeError("cada ciclo em ah_cycles deve ser inteiro")
-        value = int(ac)
-        if not (0 <= value <= MAX_AH_CYCLE_VALUE):
-            raise ValueError(f"ciclo fora do range 0..{MAX_AH_CYCLE_VALUE}: {value}")
-        validated.append(value)
-    return validated
+    """Delegate para o validator puro testado."""
+    return validate_ah_cycles(ah_cycles, MAX_AH_CYCLES, MAX_AH_CYCLE_VALUE)
 
 
 D12_FACES = {

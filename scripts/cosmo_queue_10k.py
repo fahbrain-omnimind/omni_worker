@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import sys
 import tempfile
 import time
@@ -29,6 +28,12 @@ from omni_coworker.cosmophysics.benchmark import (
     score_response,
 )
 from omni_coworker.cosmophysics.observer import CosmoObserver
+from omni_coworker.security.validators import (
+    resolve_image_path,
+    validate_batch_id,
+    validate_erika_mode,
+    validate_out_dir,
+)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 QUEUE_DIR = REPO_ROOT / "data" / "cosmo_queue_10k"
@@ -60,19 +65,13 @@ GALAXY10_CLASSES: dict[int, tuple[str, tuple[str, ...]]] = {
 
 
 def _validate_batch_id(batch_id: int) -> int:
-    """Valida batch_id inteiro no range suportado (anti path traversal)."""
-    if isinstance(batch_id, bool) or not isinstance(batch_id, int):
-        raise ValueError("batch_id deve ser inteiro")
-    if not (1 <= batch_id <= _MAX_BATCH_ID):
-        raise ValueError(f"batch_id fora do range 1..{_MAX_BATCH_ID}")
-    return batch_id
+    """Delegate para o validator puro testado."""
+    return validate_batch_id(batch_id, _MAX_BATCH_ID)
 
 
 def _validate_erika_mode(erika_mode: str) -> str:
-    """Allowlist de modos Erika (evita '..' em nomes de diretório)."""
-    if erika_mode not in _VALID_ERIKA_MODES:
-        raise ValueError(f"erika_mode não permitido: {erika_mode!r}")
-    return erika_mode
+    """Delegate para o validator puro testado."""
+    return validate_erika_mode(erika_mode, _VALID_ERIKA_MODES)
 
 
 def _resolve_image_path(
@@ -80,38 +79,13 @@ def _resolve_image_path(
     *,
     allowed_roots: tuple[Path, ...] = _IMAGE_ROOTS,
 ) -> Path:
-    """Resolve image_path e exige que o alvo final fique sob uma raiz permitida.
-
-    Symlinks fora da raiz são resolvidos e rejeitados (resolve() segue links).
-    """
-    candidate = Path(raw_path)
-    resolved = (
-        candidate.resolve()
-        if candidate.is_absolute()
-        else (allowed_roots[0] / candidate).resolve()
-    )
-    for root in allowed_roots:
-        try:
-            resolved.relative_to(root.resolve())
-            return resolved
-        except ValueError:
-            continue
-    raise ValueError(f"image_path fora das raízes permitidas: {raw_path!r}")
+    """Delegate para o validator puro testado."""
+    return resolve_image_path(raw_path, allowed_roots)
 
 
 def _validate_out_dir(out_dir: Path | None) -> Path | None:
-    """Valida out_dir contra REPO_ROOT/tmp (opt-in OMNI_ALLOW_OUTSIDE_OUT_DIR=1)."""
-    if out_dir is None:
-        return None
-    resolved = Path(out_dir).resolve()
-    if any(resolved == root or root in resolved.parents for root in _ALLOWED_OUT_ROOTS):
-        return resolved
-    if os.getenv("OMNI_ALLOW_OUTSIDE_OUT_DIR") == "1":
-        return resolved
-    raise ValueError(
-        "out_dir fora de REPO_ROOT/tmp; defina OMNI_ALLOW_OUTSIDE_OUT_DIR=1 "
-        "para liberar explicitamente"
-    )
+    """Delegate para o validator puro testado."""
+    return validate_out_dir(out_dir, _ALLOWED_OUT_ROOTS)
 
 
 def _load_state() -> dict[str, Any]:
