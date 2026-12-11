@@ -3,8 +3,8 @@
 
 pt-BR: Lê arquivos pendentes em `corpus` do `review_coverage.json` usando os
 servidores Gemma locais da VM (sem gastar cota externa), gera fichas estruturadas
-em `docs/reviews/corpus_cards/`, atualiza o tracker sob lock (`fcntl.flock`)
-e anexa sínteses compactas em `docs/reviews/ACERVO_SYNTHESIS_2026-12-06.md`.
+em `data/runtime/corpus_cards/`, atualiza o tracker sob lock (`fcntl.flock`)
+e anexa sínteses compactas em `data/runtime/ACERVO_SYNTHESIS_2026-12-06.md`.
 """
 
 from __future__ import annotations
@@ -24,10 +24,11 @@ from pathlib import Path
 import httpx
 
 REPO = Path(__file__).resolve().parents[1]
-TRACKER = REPO / "docs/reviews/review_coverage.json"
-LOCK_FILE = REPO / "docs/reviews/.coverage.lock"
-CARDS_DIR = REPO / "docs/reviews/corpus_cards"
-ACERVO = REPO / "docs/reviews/ACERVO_SYNTHESIS_2026-12-06.md"
+RUNTIME = REPO / "data" / "runtime"
+TRACKER = RUNTIME / "review_coverage.json"
+LOCK_FILE = RUNTIME / ".coverage.lock"
+CARDS_DIR = RUNTIME / "corpus_cards"
+ACERVO = RUNTIME / "ACERVO_SYNTHESIS_2026-12-06.md"
 
 ENDPOINTS = [
     ("gemma-local-26b", os.getenv("GEMMA_ANALYST_URL", "http://127.0.0.1:8098")),
@@ -136,8 +137,14 @@ def _mark_corpus_reviewed(path_str: str, by: str, card_rel: str) -> None:
 
 def _git_sync(count: int) -> None:
     try:
-        subprocess.run(["git", "add", "docs/reviews"], cwd=str(REPO),
+        subprocess.run(["git", "add", "data/runtime"], cwd=str(REPO),
                        capture_output=True, timeout=60, check=False)
+        staged = subprocess.run(
+            ["git", "diff", "--cached", "--name-only"],
+            cwd=str(REPO), capture_output=True, text=True, timeout=60, check=False,
+        ).stdout.strip()
+        if not staged:
+            return
         subprocess.run(
             ["git", "commit", "-m",
              f"docs(corpus): +{count} fichas sintetizadas via Gemma local"],

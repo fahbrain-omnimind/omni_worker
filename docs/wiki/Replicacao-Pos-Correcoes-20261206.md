@@ -13,4 +13,4 @@
 ## 2. `basal_vs_modulated` (`272/272` turnos)
 Direção `BASAL → MODULATED` preservada após as correções (`26B-A4B`: `chi_eff 16.15 → 15.91`, degenerados `5 → 2`; `E4B`: `chi_eff 10.17 → 9.95`, degenerados `2 → 2`). `[LIMITE]` `/root/competition/ood45/tasks.jsonl` ausente (`8` turnos `swe_ood45` fora em ambas execuções).
 
-*Links:* [POSTFIX_REPLICATION_AND_COUPLING_20261206.md](../blob/master/docs/results/POSTFIX_REPLICATION_AND_COUPLING_20261206.md) · [DEVIN.md (Replication Audit)](../blob/master/docs/audits/judges_replication_20261206/DEVIN.md)
+*Links:* [POSTFIX_REPLICATION_AND_COUPLING_20261206.md](../blob/master/docs/results/POSTFIX_REPLICATION_AND_COUPLING_20261206.md) · [DEVIN.md (Replication Audit)](../blob/master/docs/audits/CONSOLIDATED_PUBLIC_2026-12-11.md)

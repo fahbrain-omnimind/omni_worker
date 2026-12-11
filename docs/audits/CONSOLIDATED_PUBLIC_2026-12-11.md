@@ -14,7 +14,7 @@
 
 Entre 2026-11-02 e 2026-12-11 foram produzidas auditorias de agentes, juízos multi-agente, auditorias de dados/integridade/governança, reviews de cobertura/interface e documentos operacionais. Esta consolidação lê **41 arquivos internos** (26 de `docs/audits`, 6 de `docs/audit`, 7 de `docs/reviews` e 2 de `docs/ops`) mais duas sínteses de referência, e organiza os achados por tema, preservando severidade, evidência, correção, status e limitações. A estrutura é formal por tema/plano; não houve remoção, movimentação ou rewrite de arquivos.
 
-**Achado principal:** há material interno e de saída de agente indexado no repositório, além de gaps de higiene pública. A recomendação é campanha de allowlist/manual, remoção do índice quando pertinente e, se necessário, revisão de histórico com coordenação — não apenas um `.gitignore` novo. Ao mesmo tempo, a integridade de dados é em grande parte boa, e várias correções/replicações foram validadas; o risco é uma mistura de acerto real e dívidas de documentação/observabilidade.
+**Achado principal (snapshot):** havia material interno e de saída de agente indexado no repositório, além de gaps de higiene pública. A campanha de higiene removeu **117** do índice (115 docs + 2 scripts), com 9 scripts operacionais em allowlist; pendente revisão de histórico e reauditoria. Ao mesmo tempo, a integridade de dados é em grande parte boa, e várias correções/replicações foram validadas; o risco é uma mistura de acerto real e dívidas de documentação/observabilidade.
 
 ---
 
@@ -113,7 +113,7 @@ Entre 2026-11-02 e 2026-12-11 foram produzidas auditorias de agentes, juízos mu
 
 ## 7. Recomendações e próximos passos
 
-1. **Higiene pública:** allowlist manual, remoção do índice de material interno quando pertinente e, se necessário, revisão de histórico com coordenação; não confiar só em `.gitignore`. Tratar o padrão de token em teste: placeholder/substituição e, se real, rotação.
+1. **Higiene pública (executada):** 117 internos removidos do índice (115 docs + 2 scripts), 9 scripts operacionais em allowlist; backup/manifesto SHA-256 em `staging/private/`; pendente revisão de histórico e reauditoria. O padrão de token em teste foi substituído por placeholders em runtime.
 2. **Correções de alta prioridade:** fail-closed/tri-state e wiring de governança; persistência/heartbeat; religar captura/provenance; corrigir parsing/padding/plataforma/contagens; corrigir manifestos de hash; monitorar NULLs; resolver colapso do superíndice antes de uso de escuta.
 3. **Documentação/UI:** atualizar/gerar README, wiki, contratos e índice do estado real; corrigir rótulos/contadores/figuras; adicionar semântica de null; reindexar código de forma controlada; declarar o que é proposto.
 4. **Replicação:** recontar sem GPU quando possível; reexecutar baterias reproduzíveis; separar erro de infraestrutura de conteúdo; documentar limites de stack/272/280/single-run; não somar coortes sem deduplicação.

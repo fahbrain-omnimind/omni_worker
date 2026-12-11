@@ -7,7 +7,7 @@
 
 ## 1. História Real (200 commits não-`pulse`) & Issues / Real History & Issues `[DADO]`
 
-Fonte / Source: [KILO_HISTORY.md](../blob/master/docs/audits/judges_ecosystem_history_20261206/KILO_HISTORY.md) (`git log --grep='^chore(pulse):' --invert-grep -n 200` + `gh issue list --state all`).
+Fonte / Source: [KILO_HISTORY.md](../blob/master/docs/audits/CONSOLIDATED_PUBLIC_2026-12-11.md) (`git log --grep='^chore(pulse):' --invert-grep -n 200` + `gh issue list --state all`).
 
 - **Fase A (`2026-12-05`, 39 commits) — Ciência & Experimentos Falsificáveis / Science & Falsifiable Experiments**:
   - Camada dendrítica & Dodecatíade V1–V4 (`0104446`, `b83fbb9`);
@@ -25,7 +25,7 @@ Fonte / Source: [KILO_HISTORY.md](../blob/master/docs/audits/judges_ecosystem_hi
 
 ## 2. Hipergrafo Simbólico `v1.1` & CLI Read-Only / Symbolic Hypergraph `v1.1` & Read-Only CLI `[DADO]`
 
-Fonte / Source: [DEVIN_HYPERGRAPH.md](../blob/master/docs/audits/judges_ecosystem_history_20261206/DEVIN_HYPERGRAPH.md) · [code_index.py](../blob/master/src/omni_coworker/store/code_index.py) · [hypergraph_query.py](../blob/master/src/omni_coworker/store/hypergraph_query.py).
+Fonte / Source: [DEVIN_HYPERGRAPH.md](../blob/master/docs/audits/CONSOLIDATED_PUBLIC_2026-12-11.md) · [code_index.py](../blob/master/src/omni_coworker/store/code_index.py) · [hypergraph_query.py](../blob/master/src/omni_coworker/store/hypergraph_query.py).
 
 - **Artefato / Artifact**: `data/symbolic_hypergraph.json` (`v1.1`, `1.820` nós persistidos `100%`, `165` hiperarestas, `24` subpacotes, `67` rotas FastAPI com prefixos de `APIRouter` resolvidos, `21` tabelas SQLite, `8` conceitos, `0` redações).
 - **CLI Read-Only (stdlib-only, `sqlite3 mode=ro`, nunca toca nos daemons `:8081/:8098/:8099`)**:

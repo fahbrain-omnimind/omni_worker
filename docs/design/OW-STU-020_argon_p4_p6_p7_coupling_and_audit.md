@@ -38,7 +38,7 @@ Em estrita obediência à **Regra Zero** (`AGENTS.md`), os seguintes caminhos ci
 
 1. `vendor/kernel/` e `src/omni_coworker/vendor/dunker_architecture.py` → **NÃO LOCALIZADO** no zip `ff075aa8` (`agency/dunker.py:64-93` ainda carrega via `OMNI_NODE_ROOT` ou `PYTHONPATH`).
 2. `data/*` (`data/psicodiagnostico_v/`, `data/monitor/activation_steps/*.npz`, `data/hf_gemma4/*.sqlite`, `data/memtrias.sqlite`, `/content/acervo_vetorizado/`) → **NÃO LOCALIZADO** no zip (gitignored por design de segurança/tamanho, conforme `CONTINUITY_MAP.md` §3 e `ARGON_WORKER_MAP.md` §3).
-3. `docs/PAPER_WRITEUP.md`, `docs/MAPA_PRIMARIO_2026-11-04.md`, `docs/DOCS_INDEX.md`, `docs/design/OW-STU-019_mps_dendritic_coupling_study.md`, `docs/audit/OW-AUD-018/019/020`, `docs/results/writeup_claims_audit_hermes.md`, `docs/results/monografia_releitura_agy.md`, `docs/results/freud10d_vacilo_replay.json` → **NÃO LOCALIZADO** no zip `ff075aa8` (que contém os 38 documentos até `OW-STU-018` e `OW-AUD-017` de 2026-11-03).
+3. `docs/PAPER_WRITEUP.md`, `docs/MAPA_PRIMARIO_2026-11-04.md`, `docs/DOCS_INDEX.md`, `docs/design/OW-STU-019_mps_dendritic_coupling_study.md`, `docs/audit/OW-AUD-018/019/020`, `docs/results/CONSOLIDATED_PUBLIC_2026-12-11.md`, `docs/results/freud10d_vacilo_replay.json` → **NÃO LOCALIZADO** no zip `ff075aa8` (que contém os 38 documentos até `OW-STU-018` e `OW-AUD-017` de 2026-11-03).
 4. `src/omni_coworker/activation_beta/dendritic_scan.py` e `scripts/experiments/run_freud10d_battery_replay.py` → estavam **NÃO LOCALIZADO** no zip `ff075aa8` e foram **implementados e testados nesta execução** (§2 abaixo).
 
 ---

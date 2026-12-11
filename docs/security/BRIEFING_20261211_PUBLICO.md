@@ -54,7 +54,7 @@ Hardening operacional registrado: venv default/perfil, `load_secrets.sh` com 060
 - **Supply chain:** revisions/checksums em builds/downloads; lockfile com hashes.
 - **Autenticação/autorização:** `/mesh/*` com auth/allowlist/rate/prune; rotação de token; proteção de telemetria/estado; escopo de memória/tenant e sanitização de rehidratação; permissões de estado/backup; provisioning da chave pública de backup.
 - **Operação/hardening:** CI em 3.13, `pyphi` em extra separado, rotação de logs, timeouts/retry, `doctor`, `free_router`, permissões 0600/0700, perfis full/lean, `OMNI_SYSTEM_SITE_PACKAGES=0`.
-- **Higiene pública:** allowlist manual e remoção do index dos internos rastreados (sem apagar), decisão de histórico com coordenação, tratamento de arquivo de teste com padrão de token, scan de segredos e allowlist do Pages.
+- **Higiene pública (executada):** 117 internos removidos do índice (115 docs + 2 scripts), 9 scripts operacionais em allowlist; backup/manifesto SHA-256 em `staging/private/`; pendente revisão de histórico, reauditoria e docs públicos antigos.
 
 ---
 
@@ -73,7 +73,7 @@ Hardening operacional registrado: venv default/perfil, `load_secrets.sh` com 060
 
 O repo público recebe este briefing, o plano público e issues sanitizadas. Relatórios brutos (Kilo/Hermes/Sonar JSON), chaves, custos e detalhe interno ficam em storage/repo interno (gitignored) e não são commitados. Issues públicas usam template com escopo, risco, correção, testes, critério de saída, rollout/rollback e limitações; nunca colar segredo, caminho interno, transcript ou linha de DB. Issues internas referenciam a pública e guardam evidência bruta em storage interno.
 
-**Próximos passos:** concluir a higiene pública (allowlist/remoção do índice dos 145 internos rastreados), fechar sub-issues conforme commits, tratar P1 em fatias com re-auditoria, e reaudit após cada correção; suite final 858/2 registrada, CI valida no push.
+**Próximos passos:** concluir a higiene pública (117 removidos do índice, 9 em allowlist; histórico/reaudição pendentes), fechar sub-issues conforme commits, tratar P1 em fatias com re-auditoria, e reaudit após cada correção; suite final 858/2 registrada, CI valida no push.
 
 ---
 
@@ -97,7 +97,7 @@ Nenhum segredo/token/chave privada, custo financeiro/billing, caminho de host/ba
 ## 9. Checklist antes de publicar
 
 - [ ] Scan de segredos em nomes/padrões, sem imprimir valores; rotacionar qualquer segredo já publicado.
-- [ ] Allowlist manual de docs; nenhum interno em `docs/` ou no build do Pages.
+- [ ] Concluir histórico/reaudição após a remoção dos 117 do índice; confirmar allowlist de 9 scripts, build Pages e escaneamento final.
 - [ ] Verificar `.gitignore`, `git ls-files` e clone limpo; remover do index (sem apagar) o que for interno, com coordenação.
 - [ ] Revisar por leitura (não só script) o briefing e o diff público; conferir que não há caminhos/hosts/custos/raw.
 - [ ] Rodar testes/CI, build Pages, smoke test e verificação pós-publicação.

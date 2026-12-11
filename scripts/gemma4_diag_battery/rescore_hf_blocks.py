@@ -42,7 +42,7 @@ HF_SQLITE = Path(os.getenv(
     "HF_E4B_SQLITE",
     "/tmp/kilo_runs/hf_e4b/gemma4_e4b_l4_results.sqlite"))
 OUT_DB = HERE / "rescore_hf_blocks.sqlite"
-REPORT = HERE.parents[1] / "docs" / "results" / "rescore_hf_blocks.md"
+REPORT = ROOT / "data" / "runtime" / "rescore_hf_blocks.md"
 
 _LOCAL_CANONICAL = ROOT / "vendor" / "benchmarks" / "embodied_v10_unified_battery.py"
 _SOVEREIGN_CANONICAL = Path(

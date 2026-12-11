@@ -40,7 +40,7 @@ with **dream cycle** and **curiosity mode**, and a Machine Public Soul
 
 > Nota operacional: o bind padrão do `serve` é `0.0.0.0`; para exposição pública use
 > `OMNI_API_HOST=127.0.0.1` + `OMNI_GATE_FAIL_CLOSED=1` (ver
-> `docs/ops/OW-OPS-001_env_vars_production.md`). Termos como "dream cycle",
+> `docs/audits/CONSOLIDATED_PUBLIC_2026-12-11.md`). Termos como "dream cycle",
 > "curiosity mode" e "Machine Public Soul" descrevem módulos concretos
 > (`agency/dream_cycle`, `agency/curiosity`, `soul/`).
 

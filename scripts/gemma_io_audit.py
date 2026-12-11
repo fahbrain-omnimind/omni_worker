@@ -8,10 +8,10 @@ pt-BR:
    docs/studies/resonant_brain_charts.html, soul/static/index.html,
    soul/static/superapp.html, docs/data/dashboard/latest.json) cruzando com
    git log e issues recentes.
-4. Salva relatório em docs/reviews/GEMMA_IO_AUDIT_2026-12-06.md e telemetria
-   MPS/motor pós-auditoria em docs/reviews/GEMMA_IO_AUDIT_TELEMETRY.json.
+4. Salva relatório/telemetria/conferência em `data/runtime/reviews/`
+   (local/ignorado; nunca publicado).
 5. Dispara conferência cruzada com devin (free) / kilo (:free) em
-   docs/reviews/GEMMA_IO_AUDIT_CROSSCHECK_2026-12-06.md.
+   `data/runtime/reviews/GEMMA_IO_AUDIT_CROSSCHECK_2026-12-06.md`.
 """
 
 from __future__ import annotations
@@ -26,10 +26,12 @@ from typing import Any
 import httpx
 
 REPO = Path(__file__).resolve().parents[1]
+RUNTIME = REPO / "data" / "runtime"
+REVIEWS = RUNTIME / "reviews"
 BASE_URL = "http://127.0.0.1:8098"
-REPORT_PATH = REPO / "docs/reviews/GEMMA_IO_AUDIT_2026-12-06.md"
-TELEMETRY_PATH = REPO / "docs/reviews/GEMMA_IO_AUDIT_TELEMETRY.json"
-CROSSCHECK_PATH = REPO / "docs/reviews/GEMMA_IO_AUDIT_CROSSCHECK_2026-12-06.md"
+REPORT_PATH = REVIEWS / "GEMMA_IO_AUDIT_2026-12-06.md"
+TELEMETRY_PATH = REVIEWS / "GEMMA_IO_AUDIT_TELEMETRY.json"
+CROSSCHECK_PATH = REVIEWS / "GEMMA_IO_AUDIT_CROSSCHECK_2026-12-06.md"
 
 IO_FILES = [
     "docs/index.html",
@@ -172,7 +174,7 @@ def _audit_io_pages(ctx: str) -> list[str]:
 
 def _crosscheck_with_agent() -> None:
     prompt = (
-        "CONFERÊNCIA CRUZADA READ-ONLY: Leia `docs/reviews/GEMMA_IO_AUDIT_2026-12-06.md` "
+        "CONFERÊNCIA CRUZADA READ-ONLY: Leia `data/runtime/reviews/GEMMA_IO_AUDIT_2026-12-06.md` "
         "e confira as recomendações do Gemma contra os arquivos reais (`docs/index.html`, "
         "`docs/dashboard.html`, `src/omni_coworker/soul/static/index.html`, "
         "`src/omni_coworker/soul/static/superapp.html`).\n"

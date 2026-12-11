@@ -17,4 +17,4 @@
 ## 3. Instrumentação de Acoplamento (`kernel.coupling_snapshot`)
 A cada ciclo de 60 s, `scheduler.py` grava um único snapshot alinhado no tempo em `shared_workspace.sqlite` com `code_version`, `boot_ts`, `soma`, `homeostasis`, `vagus`, `wear`, `attractor`, `s_meta`, `affect`, `modulation` e flags de `saturation` (`attractor_ceiling`, `s_meta_low`, `vagus_gpu_saturated`, `wear_gate_active`, `entropy_missing`).
 
-*Links:* [scheduler.py](../blob/master/src/omni_coworker/kernel_daemon/scheduler.py) · [DEVIN.md (Coupling Audit)](../blob/master/docs/audits/judges_coupling_20261206/DEVIN.md) · [KILO_GRAFO.md](../blob/master/docs/audits/judges_coupling_20261206/KILO_GRAFO.md)
+*Links:* [scheduler.py](../blob/master/src/omni_coworker/kernel_daemon/scheduler.py) · [DEVIN.md (Coupling Audit)](../blob/master/docs/audits/CONSOLIDATED_PUBLIC_2026-12-11.md) · [KILO_GRAFO.md (Coupling Audit)](../blob/master/docs/audits/CONSOLIDATED_PUBLIC_2026-12-11.md)

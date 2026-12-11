@@ -9,7 +9,7 @@
 | Document status | Consolidated; supersedes no prior English synthesis |
 | Compilation date | 2026-11-12 (UTC) |
 | Primary source | `docs/audits/judges_psico/CONSOLIDADO_JUIZES_RODADAS.md` (merge of AGENT/HERMES/KILO/J1/J2 round documents) |
-| Corroborating sources | `docs/audits/judges_psico/RELATORIO_CONSOLIDADO_AUDITORIA_HF.md`; `docs/audits/judges_psico/DIGEST_20261104T005903Z.json`; `DIGEST_20261104T011108Z.json`; `docs/PAPER_WRITEUP_EN.md`; `docs/PAPER_WRITEUP_SUBMIT_EN.md` |
+| Corroborating sources | `docs/audits/judges_psico/RELATORIO_CONSOLIDADO_AUDITORIA_HF.md`; `docs/audits/CONSOLIDATED_PUBLIC_2026-12-11.md`; `DIGEST_20261104T011108Z.json`; `docs/PAPER_WRITEUP_EN.md`; `docs/PAPER_WRITEUP_SUBMIT_EN.md` |
 | Primary artifacts re-verified for this report | `data/psicodiagnostico_v/embodied_psychodiagnostic_bank.sqlite`; `data/psicodiagnostico_v/v10_colab_benchmark.sqlite`; `data/psicodiagnostico_v/gemma4_runs_20261030/v10_colab_benchmark.sqlite`; `data/psicodiagnostico_v/gemma4_runs_20261030/judges/{AGGREGATE_ABC.json, MANIFEST_SHA256.json, leaked_reasoning_gemma4.json}`; `data/psicodiagnostico_v/judges/scores_gemma4/judge_{A,B,C}_scores_*.json`; `data/psicodiagnostico_v/judges/CONSENSUS_*.json` |
 | Epistemic posture | Read-only; no data generated or simulated; every quantitative statement carries a provenance tag |
 | Integrity constraint | No secret, token, or credential is reproduced anywhere in this document |

@@ -51,7 +51,7 @@ fixed the divergences below.
   implementa `/erika/unload|reload` para o swap scheduler.
 - Endpoints propostos e ainda inexistentes: `/gate/pending`, `/gate/decide`,
   `/supervisor/review`, `/soul/affect/conversation`
-  (`docs/audits/AUDIT_CLINE.md:79`, `CONVERSATIONAL_AFFECT_STUDY.md:140`).
+  (`docs/audits/CONSOLIDATED_PUBLIC_2026-12-11.md:79`, `CONVERSATIONAL_AFFECT_STUDY.md:140`).
 
 ## 3. Oportunidades de evolução / Evolution opportunities
 

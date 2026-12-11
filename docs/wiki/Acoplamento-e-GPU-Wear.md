@@ -15,4 +15,4 @@
 - Modulação (`integration_loop`): `swap_threshold_delta ↔ vram_ratio` passou de `r = -0,077` para **`r = +0,792`** (`p < 0,002`, permutação `500×`).
 - `kernel.coupling_snapshot` sob carga (35 ciclos): `attractor_ceiling = 0/35`, `entropy_missing = 0/35`, `s_meta_low = 0/35`.
 
-*Links:* [gpu_wear.py](../blob/master/src/omni_coworker/soma/gpu_wear.py) · [test_gpu_wear.py](../blob/master/tests/test_gpu_wear.py) · [DEVIN_WEAR.md](../blob/master/docs/audits/judges_wear_arrhenius_20261206/DEVIN_WEAR.md)
+*Links:* [gpu_wear.py](../blob/master/src/omni_coworker/soma/gpu_wear.py) · [test_gpu_wear.py](../blob/master/tests/test_gpu_wear.py) · [DEVIN_WEAR.md](../blob/master/docs/audits/CONSOLIDATED_PUBLIC_2026-12-11.md)

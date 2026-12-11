@@ -4,15 +4,15 @@
 EN: Coverage-driven review loop. Each step picks the next unreviewed
 batch (code groups by priority, then corpus txt batches), dispatches a
 free-model agent (kilo run --auto), persists the full batch output under
-docs/reviews/batches/, appends a compact section to the ledger, updates
-the coverage tracker and commits+pushes (GitHub+GitLab) so progress
+`data/review_batches/`, appends a compact section to the ledger in
+`data/runtime/`, updates the coverage tracker and commits+pushes (GitHub+GitLab) so progress
 survives VM death. When coverage hits 100% (or the deadline hits), it
 writes the final report and exits.
 
 pt-BR: loop de revisão por cobertura. Cada passo pega o próximo lote
 pendente (grupos de código por prioridade; depois lotes do corpus txt),
 despacha um agente free (kilo run --auto), persiste a saída completa em
-docs/reviews/batches/, anexa seção compacta no ledger, atualiza o
+data/review_batches/, anexa seção compacta no ledger em data/runtime/, atualiza o
 tracker de cobertura e commita+pushe — o progresso sobrevive à morte da
 VM. Cobertura 100% (ou deadline) → relatório final e encerramento.
 """
@@ -30,11 +30,12 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-TRACKER = REPO / "docs/reviews/review_coverage.json"
-LOCK_FILE = REPO / "docs/reviews/.coverage.lock"
+RUNTIME = REPO / "data" / "runtime"
+TRACKER = RUNTIME / "review_coverage.json"
+LOCK_FILE = RUNTIME / ".coverage.lock"
 BATCH_DIR = REPO / "data/review_batches"  # interno: entra no backup Drive horário
-TURN = REPO / "docs/reviews/TURN_REVIEW_2026-12-06.md"
-ACERVO = REPO / "docs/reviews/ACERVO_SYNTHESIS_2026-12-06.md"
+TURN = RUNTIME / "TURN_REVIEW_2026-12-06.md"
+ACERVO = RUNTIME / "ACERVO_SYNTHESIS_2026-12-06.md"
 KILO_FREE_POOL = [
     "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
     "openrouter/nvidia/nemotron-3.5-lightning:free",
@@ -248,8 +249,15 @@ def _append_ledger(kind: str, n: int, group: str, batch_path: Path,
 
 def _git_commit_push(message: str) -> None:
     try:
-        subprocess.run(["git", "add", "docs/reviews"], cwd=str(REPO),
+        # Saídas de runtime ficam em data/runtime (ignorado); nunca comitadas.
+        subprocess.run(["git", "add", "data/runtime"], cwd=str(REPO),
                        capture_output=True, timeout=60, check=False)
+        staged = subprocess.run(
+            ["git", "diff", "--cached", "--name-only"],
+            cwd=str(REPO), capture_output=True, text=True, timeout=60, check=False,
+        ).stdout.strip()
+        if not staged:
+            return
         subprocess.run(["git", "commit", "-m", message], cwd=str(REPO),
                        capture_output=True, timeout=60, check=False)
         subprocess.run(["git", "push", "origin", "master"], cwd=str(REPO),
@@ -304,7 +312,7 @@ def _finalize(tracker: dict) -> None:
                if v["status"] == "pending")
     pend += sum(1 for v in tracker["corpus"].values()
                 if v["status"] == "pending")
-    report = REPO / "docs/reviews/FINAL_REPORT_2026-12-06.md"
+    report = RUNTIME / "FINAL_REPORT_2026-12-06.md"
     report.write_text(
         f"# FINAL REPORT — cobertura de revisão\n\n"
         f"- atualizado: {_utcnow()}\n"
@@ -315,7 +323,7 @@ def _finalize(tracker: dict) -> None:
         f" corpus\n"
         f"- lotes: {len(tracker['batches'])}\n"
         f"- pendentes: {pend}\n"
-        f"- ledgers: TURN_REVIEW + ACERVO_SYNTHESIS; brutos em docs/reviews/batches/\n",
+        f"- ledgers: TURN_REVIEW + ACERVO_SYNTHESIS em data/runtime/; brutos em data/review_batches/\n",
         encoding="utf-8")
     _git_commit_push("review(loop): cobertura concluída — relatório final")
 

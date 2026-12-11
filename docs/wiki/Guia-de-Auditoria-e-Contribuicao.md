@@ -21,4 +21,4 @@ PYTHONPATH=src python3 scripts/cosmo_queue_10k.py --run-batch 20 --erika-mode co
 2. **Reprodução independente (`batch_20` / `N=10.000`):** validar seletividade, taxa de resgate e `chi_eff` em outra L4/A10/A100.
 3. **Fase 3 borromeana (`3a-O` completo):** ensaio pareado `gate ON` vs `gate OFF` no `IntegrationLoopGate` sobre `mesh_tpm` no host `i5`.
 
-*Links:* [AUDIT_AND_SUPPORT.md](../blob/master/AUDIT_AND_SUPPORT.md) · [KILO_README_MAIN.md](../blob/master/docs/audits/judges_docs_wiki_20261206/KILO_README_MAIN.md) · [DEVIN_WIKI.md](../blob/master/docs/audits/judges_docs_wiki_20261206/DEVIN_WIKI.md)
+*Links:* [AUDIT_AND_SUPPORT.md](../blob/master/AUDIT_AND_SUPPORT.md) · [KILO_README_MAIN.md (Guia)](../blob/master/docs/audits/CONSOLIDATED_PUBLIC_2026-12-11.md) · [DEVIN_WIKI.md](../blob/master/docs/audits/CONSOLIDATED_PUBLIC_2026-12-11.md)
