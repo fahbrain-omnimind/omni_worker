@@ -117,7 +117,8 @@ def test_scan_paths_reports_rule_and_line_without_value(tmp_path: Path) -> None:
     assert secret not in repr(hits)
 
 
-def test_append_log_has_rule_line_and_no_values(tmp_path: Path) -> None:
+def test_append_log_has_rule_line_and_no_values(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("OMNI_GUARD_LOG_DIR", str(tmp_path))
     log = tmp_path / "guard.jsonl"
     guard._append_log(log, [(Path("x.py"), guard.Hit("gitlab_token", 3))])
 
@@ -127,6 +128,16 @@ def test_append_log_has_rule_line_and_no_values(tmp_path: Path) -> None:
     assert event["rule"] == "gitlab_token"
     assert event["line"] == 3
     assert "value" not in event
+
+
+def test_append_log_rejects_outside_allowed_roots(tmp_path: Path, monkeypatch) -> None:
+    allowed = tmp_path / "allowed"
+    allowed.mkdir()
+    monkeypatch.setenv("OMNI_GUARD_LOG_DIR", str(allowed))
+    monkeypatch.setenv("OMNI_STATE_DIR", str(tmp_path / "state"))
+    outside = tmp_path / "outside" / "guard.jsonl"
+    with pytest.raises(ValueError, match="outside allowed roots"):
+        guard._append_log(outside, [])
 
 
 def test_all_tracked_tree_is_clean() -> None:

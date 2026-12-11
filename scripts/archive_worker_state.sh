@@ -45,7 +45,7 @@ BACKUP_ALLOW_UNSIGNED="${BACKUP_ALLOW_UNSIGNED:-0}"
 
 sign_sidecar() {
   local sha="$1" sig="$1.sig"
-  if [ ! -f "$BACKUP_SIGNING_KEY" ]; then
+  if [[ ! -f "$BACKUP_SIGNING_KEY" ]]; then
     echo "[sign] FALHA: chave privada não encontrada: $BACKUP_SIGNING_KEY" >&2
     return 1
   fi
@@ -58,15 +58,15 @@ sign_sidecar() {
 
 verify_sidecar_signature() {
   local sha="$1" sig="$1.sig"
-  if [ "$BACKUP_ALLOW_UNSIGNED" = "1" ]; then
+  if [[ "$BACKUP_ALLOW_UNSIGNED" = "1" ]]; then
     echo "[verify] AVISO: assinatura não exigida (BACKUP_ALLOW_UNSIGNED=1) para $(basename "$sha")"
     return 0
   fi
-  if [ ! -f "$BACKUP_SIGNING_PUBLIC_KEY" ]; then
+  if [[ ! -f "$BACKUP_SIGNING_PUBLIC_KEY" ]]; then
     echo "[verify] FALHA: chave pública não encontrada: $BACKUP_SIGNING_PUBLIC_KEY" >&2
     return 1
   fi
-  if [ ! -f "$sig" ]; then
+  if [[ ! -f "$sig" ]]; then
     echo "[verify] FALHA: sem assinatura $sig" >&2
     return 1
   fi
@@ -125,13 +125,13 @@ verify_archive() {
   base="$(basename "$tarball")"
   sha="$(dirname "$tarball")/${base%.tar.gz}.sha256"
   mpath="$(dirname "$tarball")/${base%.tar.gz}.manifest.json"
-  [ -s "$sha" ] || { echo "[verify] FALHA $base — sem sha256 sidecar"; return 1; }
-  [ -s "$mpath" ] || { echo "[verify] FALHA $base — sem manifest"; return 1; }
+  [[ -s "$sha" ]] || { echo "[verify] FALHA $base — sem sha256 sidecar"; return 1; }
+  [[ -s "$mpath" ]] || { echo "[verify] FALHA $base — sem manifest"; return 1; }
   want="$(awk 'NR==1{print $1}' "$sha")"
   want_manifest="$(awk 'NR==2{print $1}' "$sha")"
   got="$(sha256sum "$tarball" | awk '{print $1}')"
   got_manifest="$(sha256sum "$mpath" | awk '{print $1}')"
-  if [ -z "$want" ] || [ "$want" != "$got" ] || [ -z "$want_manifest" ] || [ "$want_manifest" != "$got_manifest" ]; then
+  if [[ -z "$want" ]] || [[ "$want" != "$got" ]] || [[ -z "$want_manifest" ]] || [[ "$want_manifest" != "$got_manifest" ]]; then
     echo "[verify] FALHA $base — sha256 divergente (tarball ou manifest)"
     return 1
   fi
@@ -234,7 +234,7 @@ archive_once() {
       echo "[archive] FALHA ao assinar — backup não publicado (fail closed)" >&2
       return 1
     fi
-    if [ -f "$BACKUP_SIGNING_PUBLIC_KEY" ]; then
+    if [[ -f "$BACKUP_SIGNING_PUBLIC_KEY" ]]; then
       cp "$BACKUP_SIGNING_PUBLIC_KEY" "$target_dir/$base.pub.pem"
     else
       rm -f "$target_dir/$name" "$target_dir/$base.manifest.json" "$target_dir/$base.sha256" "$target_dir/$base.sha256.sig"

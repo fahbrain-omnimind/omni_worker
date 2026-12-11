@@ -255,10 +255,10 @@ fi
 ensure_deps() {
   # venv é obrigatório por padrão: nunca cai para python3 global sem
   # OMNI_CREATE_VENV=0 explícito. OMNI_SYSTEM_SITE_PACKAGES=0 cria venv isolado.
-  if [ "${OMNI_CREATE_VENV:-1}" = "1" ] && [ ! -x "$REPO/.venv/bin/python" ]; then
+  if [[ "${OMNI_CREATE_VENV:-1}" = "1" ]] && [[ ! -x "$REPO/.venv/bin/python" ]]; then
     echo -e "${BLUE}>> [bootstrap] criando virtualenv em $REPO/.venv...${NC}"
     local system_site=()
-    if [ "${OMNI_SYSTEM_SITE_PACKAGES:-1}" = "1" ]; then
+    if [[ "${OMNI_SYSTEM_SITE_PACKAGES:-1}" = "1" ]]; then
       system_site=(--system-site-packages)
     fi
     # Debian/Colab: python3 pode vir sem ensurepip (python3-venv ausente) — o

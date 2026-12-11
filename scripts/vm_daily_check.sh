@@ -13,7 +13,7 @@ F() { fail=$((fail+1)); echo "  [FAIL] $1"; }
 Vv() { [ "$V" = "--verbose" ] && echo "        $1"; }
 
 # secrets locais (só se já não estiverem na env) — necessário p/ §6d Sonar
-if [ -z "${SONAR_TOKEN:-}" ] && [ -f /root/.config/omni_colab_secrets.env ]; then
+if [[ -z "${SONAR_TOKEN:-}" ]] && [[ -f /root/.config/omni_colab_secrets.env ]]; then
   set -a; source /root/.config/omni_colab_secrets.env; set +a
 fi
 
@@ -158,15 +158,15 @@ else
 fi
 
 echo "-- 6d. SonarCloud (issues abertas vs baseline 55) --"
-if [ -z "${SONAR_TOKEN:-}" ]; then
+if [[ -z "${SONAR_TOKEN:-}" ]]; then
   Vv "SONAR_TOKEN ausente — seção Sonar pulada"
 else
   sonar_n=$(curl -sS -m 10 -u "$SONAR_TOKEN:" \
     "https://sonarcloud.io/api/issues/search?organization=fahbrain-omnimind&componentKeys=fahbrain-omnimind_omni_worker&resolved=false&severities=BLOCKER,CRITICAL&ps=1" \
     | .venv/bin/python -c "import json,sys; print(json.load(sys.stdin).get('total',-1))" 2>/dev/null || echo -1)
-  if [ "$sonar_n" = "-1" ] || [ -z "$sonar_n" ]; then
+  if [[ "$sonar_n" = "-1" ]] || [[ -z "$sonar_n" ]]; then
     W "SonarCloud inacessível ou resposta inválida"
-  elif [ "$sonar_n" -gt 55 ]; then
+  elif [[ "$sonar_n" -gt 55 ]]; then
     W "SonarCloud: $sonar_n issues BLOCKER+CRITICAL (baseline 55 em 2026-12-09 — regressão)"
   else
     P "SonarCloud: $sonar_n issues BLOCKER+CRITICAL (baseline 55)"

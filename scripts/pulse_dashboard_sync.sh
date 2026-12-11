@@ -31,9 +31,9 @@ GITLAB_URL="https://gitlab.com/${GITLAB_PROJECT}.git"
 LOG_PREFIX="[pulse]"
 
 # venv: mesma detecção do start_omni_worker.sh
-if [ -z "${VENV_PYTHON:-}" ]; then
+if [[ -z "${VENV_PYTHON:-}" ]]; then
   for c in "$REPO/.venv/bin/python" /content/omni_worker/.venv/bin/python; do
-    [ -x "$c" ] && VENV_PYTHON="$c" && break
+    [[ -x "$c" ]] && VENV_PYTHON="$c" && break
   done
 fi
 VENV_PYTHON="${VENV_PYTHON:-python3}"
@@ -43,10 +43,10 @@ INTERVAL="${PULSE_INTERVAL_S:-1800}"
 DO_PUSH=1
 case "${1:---once}" in
   --once) MODE="once" ;;
-  --loop) MODE="loop"; [ -n "${2:-}" ] && INTERVAL="$2" ;;
+  --loop) MODE="loop"; [[ -n "${2:-}" ]] && INTERVAL="$2" ;;
   *) echo "uso: $0 [--once | --loop [secs]] [--no-push]"; exit 2 ;;
 esac
-for arg in "$@"; do [ "$arg" = "--no-push" ] && DO_PUSH=0; done
+for arg in "$@"; do [[ "$arg" = "--no-push" ]] && DO_PUSH=0; done
 
 echo "$LOG_PREFIX repo=$REPO python=$VENV_PYTHON mode=$MODE interval=${INTERVAL}s push=$DO_PUSH"
 
@@ -58,20 +58,20 @@ vm_active() {
 }
 
 gitlab_token() {
-  if [ -n "${GITLAB_TOKEN:-}" ]; then printf '%s' "$GITLAB_TOKEN"; return 0; fi
-  if [ -n "${GLAB_FAHBRAIN_TOKEN:-}" ]; then printf '%s' "$GLAB_FAHBRAIN_TOKEN"; return 0; fi
+  if [[ -n "${GITLAB_TOKEN:-}" ]]; then printf '%s' "$GITLAB_TOKEN"; return 0; fi
+  if [[ -n "${GLAB_FAHBRAIN_TOKEN:-}" ]]; then printf '%s' "$GLAB_FAHBRAIN_TOKEN"; return 0; fi
   local sec="/root/.config/omni_colab_secrets.env"
-  if [ -f "$sec" ]; then
+  if [[ -f "$sec" ]]; then
     local t
     t="$(sed -n -E 's/^(export )?(GITLAB_TOKEN|GLAB_FAHBRAIN_TOKEN)=//p' "$sec" | head -1 | tr -d "[:space:]'\"")"
-    [ -n "$t" ] && { printf '%s' "$t"; return 0; }
+    [[ -n "$t" ]] && { printf '%s' "$t"; return 0; }
   fi
   local sec="${GITLAB_TOKEN_FILE:-}"
-  if [ -n "$sec" ] && [ -f "$sec" ]; then
+  if [[ -n "$sec" ]] && [[ -f "$sec" ]]; then
     local t
     t="$(sed -n 's/^glab_token=//p' "$sec" | head -1 | tr -d '[:space:]')"
-    [ -z "$t" ] && t="$(head -1 "$sec" | tr -d '[:space:]')"
-    [ -n "$t" ] && { printf '%s' "$t"; return 0; }
+    [[ -z "$t" ]] && t="$(head -1 "$sec" | tr -d '[:space:]')"
+    [[ -n "$t" ]] && { printf '%s' "$t"; return 0; }
   fi
   return 1
 }
@@ -82,7 +82,7 @@ push_remotes() {
     echo "$LOG_PREFIX WARN: push origin falhou (sem rede/auth) — próxima batida tenta de novo"
 
   local tok; tok="$(gitlab_token || true)"
-  if [ -z "$tok" ]; then
+  if [[ -z "$tok" ]]; then
     echo "$LOG_PREFIX WARN: GITLAB_TOKEN/gitlab.txt ausente — push gitlab pulado (fail-open)"
     return 0
   fi
@@ -110,7 +110,7 @@ beat() {
   PYTHONPATH="$REPO/src" "$VENV_PYTHON" "$REPO/scripts/dashboard_export.py" || {
     echo "$LOG_PREFIX ERROR: dashboard_export.py falhou"; return 1; }
 
-  if [ "$DO_PUSH" -eq 0 ]; then
+  if [[ "$DO_PUSH" -eq 0 ]]; then
     echo "$LOG_PREFIX --no-push: exportação concluída (git pulado)"
     return 0
   fi

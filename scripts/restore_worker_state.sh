@@ -24,7 +24,7 @@ set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DRIVE_BACKUP_DIR="${DRIVE_BACKUP_DIR:-/content/drive/MyDrive/omni_worker_backups}"
 BACKUP_DIR="${BACKUP_DIR:-$DRIVE_BACKUP_DIR}"
-if [ ! -d "$BACKUP_DIR" ] && [ -d "$REPO/data/backups" ]; then
+if [[ ! -d "$BACKUP_DIR" ]] && [[ -d "$REPO/data/backups" ]]; then
   BACKUP_DIR="$REPO/data/backups"
 fi
 
@@ -32,10 +32,10 @@ DEST="$REPO"
 DEST_SET=0
 ALLOW_CLI=0
 ARCHIVE=""
-while [ $# -gt 0 ]; do
+while [[ $# -gt 0 ]]; do
   case "$1" in
     --dest)
-      [ -n "${2:-}" ] || { echo "[restore] --dest requires a directory" >&2; exit 6; }
+      [[ -n "${2:-}" ]] || { echo "[restore] --dest requires a directory" >&2; exit 6; }
       DEST="$2"; DEST_SET=1; shift 2 ;;
     --allow-unsigned)
       ALLOW_CLI=1; shift ;;
@@ -54,15 +54,15 @@ EOF
       ARCHIVE="$1"; shift ;;
   esac
 done
-if [ -z "$ARCHIVE" ]; then
+if [[ -z "$ARCHIVE" ]]; then
   ARCHIVE="$(ls -1t "$BACKUP_DIR"/omni_worker_*.tar.gz 2>/dev/null | head -1 || true)"
 fi
-[ -n "$ARCHIVE" ] || { echo "[restore] nenhum omni_worker_*.tar.gz em $BACKUP_DIR (operação com estado limpo/novo)"; exit 0; }
+[[ -n "$ARCHIVE" ]] || { echo "[restore] nenhum omni_worker_*.tar.gz em $BACKUP_DIR (operação com estado limpo/novo)"; exit 0; }
 echo "[restore] archive: $ARCHIVE"
 echo "[restore] dest: $DEST"
 
-if [ -z "${BACKUP_SIGNING_PUBLIC_KEY:-}" ]; then
-  if [ -f "${ARCHIVE%.tar.gz}.pub.pem" ]; then
+if [[ -z "${BACKUP_SIGNING_PUBLIC_KEY:-}" ]]; then
+  if [[ -f "${ARCHIVE%.tar.gz}.pub.pem" ]]; then
     BACKUP_SIGNING_PUBLIC_KEY="${ARCHIVE%.tar.gz}.pub.pem"
   else
     BACKUP_SIGNING_PUBLIC_KEY="$REPO/scripts/backup_signing.pub.pem"
@@ -70,22 +70,22 @@ if [ -z "${BACKUP_SIGNING_PUBLIC_KEY:-}" ]; then
 fi
 BACKUP_ALLOW_UNSIGNED="${BACKUP_ALLOW_UNSIGNED:-0}"
 [ "$ALLOW_CLI" = "1" ] && BACKUP_ALLOW_UNSIGNED=1
-if [ "$BACKUP_ALLOW_UNSIGNED" = "1" ] && [ "$DEST_SET" = "0" ]; then
+if [[ "$BACKUP_ALLOW_UNSIGNED" = "1" ]] && [[ "$DEST_SET" = "0" ]]; then
   echo "[restore] FALHA: restore sem assinatura exige --dest DIR (staging); use --allow-unsigned --dest DIR" >&2
   exit 6
 fi
 SHA_FILE="${ARCHIVE%.tar.gz}.sha256"
 SIG_FILE="${SHA_FILE}.sig"
-if [ -f "$SHA_FILE" ]; then
+if [[ -f "$SHA_FILE" ]]; then
   want="$(awk 'NR==1{print $1}' "$SHA_FILE")"
   got="$(sha256sum "$ARCHIVE" | awk '{print $1}')"
-  if [ "$want" != "$got" ]; then
+  if [[ "$want" != "$got" ]]; then
     echo "[restore] SHA256 MISMATCH — abortando (integridade falhou)"
     exit 2
   fi
   echo "[restore] sha256 ok"
-  if [ "$BACKUP_ALLOW_UNSIGNED" != "1" ]; then
-    if [ ! -f "$SIG_FILE" ]; then
+  if [[ "$BACKUP_ALLOW_UNSIGNED" != "1" ]]; then
+    if [[ ! -f "$SIG_FILE" ]]; then
       echo "[restore] FALHA: sem assinatura $SIG_FILE — abortando (use BACKUP_ALLOW_UNSIGNED=1 só para legado)"
       exit 3
     fi
@@ -99,7 +99,7 @@ if [ -f "$SHA_FILE" ]; then
   fi
 else
   echo "[restore] sem .sha256 —"
-  if [ "$BACKUP_ALLOW_UNSIGNED" != "1" ]; then
+  if [[ "$BACKUP_ALLOW_UNSIGNED" != "1" ]]; then
     echo "[restore] FALHA: backup sem sha256/assinatura — abortando (use BACKUP_ALLOW_UNSIGNED=1 para legado)"
     exit 5
   fi

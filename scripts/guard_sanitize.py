@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import re
 import subprocess
 import sys
@@ -224,11 +225,36 @@ def scan_paths(paths: Iterable[Path]) -> list[tuple[Path, Hit]]:
     return found
 
 
+def _allowed_log_roots() -> list[Path]:
+    roots = [
+        Path.cwd(),
+        Path(__file__).resolve().parents[1],  # repo root
+        Path(os.getenv("OMNI_STATE_DIR", "data")),
+    ]
+    extra = os.getenv("OMNI_GUARD_LOG_DIR")
+    if extra:
+        roots.append(Path(extra))
+    return [root.resolve() for root in roots]
+
+
+def _resolve_log_path(log_path: Path) -> Path:
+    resolved = log_path.expanduser().resolve()
+    roots = _allowed_log_roots()
+    if not any(resolved == root or root in resolved.parents for root in roots):
+        raise ValueError(
+            "log path outside allowed roots "
+            f"({resolved}); allowed: {', '.join(str(root) for root in roots)}. "
+            "Set OMNI_GUARD_LOG_DIR to permit an explicit directory."
+        )
+    return resolved
+
+
 def _append_log(log_path: Path | None, events: Sequence[tuple[Path, Hit]]) -> None:
     if log_path is None:
         return
-    log_path.parent.mkdir(parents=True, exist_ok=True)
-    with log_path.open("a", encoding="utf-8") as fh:
+    safe_path = _resolve_log_path(log_path)
+    safe_path.parent.mkdir(parents=True, exist_ok=True)
+    with safe_path.open("a", encoding="utf-8") as fh:
         for path, hit in events:
             fh.write(
                 json.dumps(
@@ -277,10 +303,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("[guard] SEGREDOS suspeitos detectados — bloqueado:", file=sys.stderr)
         for path, hit in found:
             print(f"  - {path}:{hit.line} ({hit.rule})", file=sys.stderr)
-        _append_log(args.log, found)
+        try:
+            _append_log(args.log, found)
+        except ValueError as exc:
+            print(f"[guard] FALHA: {exc}", file=sys.stderr)
+            return 2
         return 1
 
-    _append_log(args.log, [])
+    try:
+        _append_log(args.log, [])
+    except ValueError as exc:
+        print(f"[guard] FALHA: {exc}", file=sys.stderr)
+        return 2
     if not args.quiet:
         print(f"[guard] OK: {len(paths)} arquivos revisados.")
     return 0

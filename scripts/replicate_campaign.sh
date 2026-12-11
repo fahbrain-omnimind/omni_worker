@@ -16,7 +16,7 @@ MATRIX="$REPO/scripts/experiments/replication_matrix.json"
 
 CAMP="${1:-}"
 MODE="${2:---dry}"
-if [ -z "$CAMP" ]; then
+if [[ -z "$CAMP" ]]; then
   "$PY" -c "import json; d=json.load(open('$MATRIX')); print('Campanhas declaradas:'); [print(' -', k) for k in d['campaigns']]"
   exit 1
 fi
@@ -50,7 +50,7 @@ PYEOF
 
 echo "[replicate] $CAMP → $OUT"
 echo "$plan"
-if [ "$MODE" = "--run" ]; then
+if [[ "$MODE" = "--run" ]]; then
   mkdir -p "$OUT"
   echo "$plan" | while IFS= read -r cmd; do
     echo "[run] $cmd"

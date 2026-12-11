@@ -39,27 +39,27 @@ if [ -f "$SECRETS_ENV_FILE" ]; then
   set +a
   echo "[restore_env] carregado $SECRETS_ENV_FILE (Colab Secrets)"
 fi
-[ -z "${GITLAB_TOKEN:-}" ] && [ -n "${GLAB_FAHBRAIN_TOKEN:-}" ] && export GITLAB_TOKEN="$GLAB_FAHBRAIN_TOKEN"
-[ -z "${OPENROUTER_API_KEY:-}" ] && [ -n "${OPENROUTER_TOKEN:-}" ] && export OPENROUTER_API_KEY="$OPENROUTER_TOKEN"
+[[ -z "${GITLAB_TOKEN:-}" ]] && [[ -n "${GLAB_FAHBRAIN_TOKEN:-}" ]] && export GITLAB_TOKEN="$GLAB_FAHBRAIN_TOKEN"
+[[ -z "${OPENROUTER_API_KEY:-}" ]] && [[ -n "${OPENROUTER_TOKEN:-}" ]] && export OPENROUTER_API_KEY="$OPENROUTER_TOKEN"
 
 # --- 1. GitLab: rebusca variáveis fixas via API ---------------------------
 # Caminho do arquivo de credenciais (0600, fora do repo) via GITLAB_TOKEN_FILE.
 GITLAB_CREDS="${GITLAB_TOKEN_FILE:-}"
-if [ -n "$GITLAB_CREDS" ] && [ -f "$GITLAB_CREDS" ]; then
+if [[ -n "$GITLAB_CREDS" ]] && [[ -f "$GITLAB_CREDS" ]]; then
   _gmode="$(stat -c '%a' "$GITLAB_CREDS" 2>/dev/null || echo '')"
-  if [ "$_gmode" != "600" ]; then
+  if [[ "$_gmode" != "600" ]]; then
     echo "[restore_env] AVISO: $GITLAB_CREDS perm ${_gmode:-?}; ajustando para 600" >&2
     chmod 600 "$GITLAB_CREDS" 2>/dev/null || true
   fi
 fi
-if [ -z "${GITLAB_TOKEN:-}" ] && [ -n "$GITLAB_CREDS" ] && [ -f "$GITLAB_CREDS" ]; then
+if [[ -z "${GITLAB_TOKEN:-}" ]] && [[ -n "$GITLAB_CREDS" ]] && [[ -f "$GITLAB_CREDS" ]]; then
   GITLAB_TOKEN="$(GITLAB_CREDS="$GITLAB_CREDS" python3 -c "import os; print(open(os.environ['GITLAB_CREDS']).read().strip().split('=',1)[1].strip())" 2>/dev/null || true)"
 fi
-if [ -n "${GITLAB_TOKEN:-}" ]; then
+if [[ -n "${GITLAB_TOKEN:-}" ]]; then
     echo "[restore_env] GitLab: rebuscando variáveis fixas..."
     _vars="$(printf 'header = "PRIVATE-TOKEN: %s"\n' "$GITLAB_TOKEN" | \
       curl -s -K - "https://gitlab.com/api/v4/projects/omni-group535144%2Fomni_worker/variables")"
-    if [ -n "$_vars" ]; then
+    if [[ -n "$_vars" ]]; then
       echo "$_vars" | python3 - <<'PYEOF'
 import json, os, sys
 try:
@@ -92,7 +92,7 @@ if [ -n "${GH_TOKEN:-}" ]; then
 fi
 
 # --- 3. Defaults de produção por escopo -----------------------------------
-if [ "$SCOPE" = "public" ]; then
+if [[ "$SCOPE" = "public" ]]; then
   export OMNI_GATE_FAIL_CLOSED="${OMNI_GATE_FAIL_CLOSED:-1}"   # gate fechado em produção
   export OMNI_API_AUTH="${OMNI_API_AUTH:-1}"                   # token autônomo rotativo por VM
   export ERIKA_HOST="${ERIKA_HOST:-127.0.0.1}"                 # bind local apenas
@@ -105,8 +105,8 @@ fi
 
 export OMNI_STATE_DIR="${OMNI_STATE_DIR:-$REPO/data}"
 export OMNI_CODE_INDEX_DIR="${OMNI_CODE_INDEX_DIR:-$REPO/omni_code_index}"
-if [ -z "${OMNI_ACERVO_DIR:-}" ]; then
-  if [ -d /mnt/local-scratch ]; then
+if [[ -z "${OMNI_ACERVO_DIR:-}" ]]; then
+  if [[ -d /mnt/local-scratch ]]; then
     OMNI_ACERVO_DIR=/mnt/local-scratch/acervo_vetorizado
   else
     OMNI_ACERVO_DIR=/content/acervo_vetorizado
