@@ -94,12 +94,9 @@ def test_run_cycle_transcendent_dodecatiad(tmp_path, monkeypatch):
     assert bus.latest("kernel.transcendent_dodecatiad") is not None
 
 
-def test_status_endpoint(tmp_path):
-    from fastapi.testclient import TestClient
-
-    from omni_coworker.app import create_app
-    c = TestClient(create_app())
-    r = c.get("/kernel/daemon")
+def test_status_endpoint(auth_client):
+    c, token = auth_client
+    r = c.get("/kernel/daemon", headers={"Authorization": f"Bearer {token}"})
     assert r.status_code == 200 and "interval_s" in r.json()
 
 

@@ -17,6 +17,7 @@ from __future__ import annotations
 import hashlib
 import hmac
 import os
+import posixpath
 import secrets
 import sqlite3
 import threading
@@ -235,8 +236,37 @@ class AutonomousTokenManager:
             }
 
 
+def _normalize_path(path: str) -> str:
+    """Normalize an API path for prefix matching.
+
+    Collapses duplicate slashes, resolves '.'/'..' segments, keeps a leading
+    slash and maps the root to '/'. This is used only for authorization
+    matching, not for routing.
+    """
+    p = (path or "/").strip()
+    if not p.startswith("/"):
+        p = "/" + p
+    p = posixpath.normpath(p)
+    if not p.startswith("/"):
+        p = "/" + p
+    if p.startswith("//"):
+        p = "/" + p.lstrip("/")
+    return p or "/"
+
+
 def is_protected_path(path: str) -> bool:
-    return any(path == p or path.startswith(p + "/") for p in PROTECTED_PATH_PREFIXES)
+    """Return True when path falls under a protected prefix.
+
+    Prefixes may be written with or without a trailing slash; the previous
+    implementation compared `path == prefix` and `path.startswith(prefix + "/")`,
+    which left `/mesh/publish`, `/mesh/state`, etc. unprotected when the prefix
+    was `/mesh/`.
+    """
+    norm = _normalize_path(path)
+    return any(
+        norm == _normalize_path(p) or norm.startswith(_normalize_path(p) + "/")
+        for p in PROTECTED_PATH_PREFIXES
+    )
 
 
 def extract_bearer_token(headers: Any) -> str | None:

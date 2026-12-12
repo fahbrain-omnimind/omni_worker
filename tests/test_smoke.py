@@ -16,10 +16,9 @@ def test_app_create():
     assert app is not None
 
 
-def test_sysmodules_endpoint():
-    from fastapi.testclient import TestClient
-    c = TestClient(create_app())
-    d = c.get("/kernel/sysmodules").json()
+def test_sysmodules_endpoint(auth_client):
+    c, token = auth_client
+    d = c.get("/kernel/sysmodules", headers={"Authorization": f"Bearer {token}"}).json()
     assert d["n_modules"] > 50
     assert "omni_coworker" in d["top_packages"]
     assert d["scale"].startswith("sys.modules")

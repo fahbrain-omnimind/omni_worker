@@ -129,18 +129,16 @@ def test_pattern_watch_flags_chronic_cycle_failures():
     assert last["pattern_watch"]["anomalies"] >= 1
 
 
-def test_loop_api():
-    from fastapi.testclient import TestClient
-
-    from omni_coworker.app import create_app
-    c = TestClient(create_app())
-    r = c.get("/loop/status")
+def test_loop_api(auth_client):
+    c, token = auth_client
+    headers = {"Authorization": f"Bearer {token}"}
+    r = c.get("/loop/status", headers=headers)
     assert r.status_code == 200
-    r = c.post("/loop/run")
+    r = c.post("/loop/run", headers=headers)
     assert r.status_code == 200 and r.json()["cycle_id"].startswith("cyc-")
     cid = r.json()["cycle_id"]
-    assert c.get(f"/loop/cycle/{cid}").status_code == 200
-    assert c.get("/loop/modulation").status_code == 200
+    assert c.get(f"/loop/cycle/{cid}", headers=headers).status_code == 200
+    assert c.get("/loop/modulation", headers=headers).status_code == 200
 
 
 def test_modulator_attractor_and_smeta_event_triggered_routing(monkeypatch):

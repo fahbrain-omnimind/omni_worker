@@ -74,17 +74,22 @@ def test_prune_retention():
     assert [r["payload"]["v"] for r in store.history("soul.phi", 10)] == [1]
 
 
-def test_mesh_endpoints(tmp_path):
-    from fastapi.testclient import TestClient
-
-    from omni_coworker.app import create_app
-
-    c = TestClient(create_app())
-    r = c.post("/mesh/publish", json={"topic": "feedback.loop", "payload": {"meaning": 0.9}})
+def test_mesh_endpoints(auth_client):
+    c, token = auth_client
+    headers = {"Authorization": f"Bearer {token}"}
+    r = c.post(
+        "/mesh/publish",
+        json={"topic": "feedback.loop", "payload": {"meaning": 0.9}},
+        headers=headers,
+    )
     assert r.status_code == 200 and r.json()["topic"] == "feedback.loop"
-    r = c.get("/mesh/state")
+    r = c.get("/mesh/state", headers=headers)
     assert "feedback.loop" in r.json()["state"]
-    r = c.post("/mesh/publish", json={"topic": "bad.topic", "payload": {}})
+    r = c.post(
+        "/mesh/publish",
+        json={"topic": "bad.topic", "payload": {}},
+        headers=headers,
+    )
     assert r.status_code >= 400
 
 
