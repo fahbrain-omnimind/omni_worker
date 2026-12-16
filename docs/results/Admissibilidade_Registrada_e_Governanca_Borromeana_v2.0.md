@@ -35,7 +35,7 @@ Demonstramos que: (1) sob a projeção observável `4D` $[\Phi_{\mathrm{norm}}, 
 
 ### 1.1 Linhagem do Constructo de Admissibilidade
 
-Embora a formulação ontológica *Possest–PQF* (*Philosophical–Quantitative Filtration*) tenha sido elaborada por Yochanan Schimmelpfennig (`2025–2026`), o constructo técnico de **admissibilidade** possui genealogia própria na matemática, na estatística, no controle e na filosofia:
+A formulação e a construção formal da **admissibilidade** possuem genealogia própria e consolidada na matemática, na estatística, na teoria de controle e na filosofia. Embora este estudo parta dos primeiros contatos críticos com a formulação ontológica *Possest–PQF* (*Philosophical–Quantitative Filtration*), de Yochanan Schimmelpfennig (`2025–2026`), ele busca explorar outras operacionalizações compatíveis com a arquitetura do ecossistema OmniMind: uma vez implementados, os operadores do sistema não existem apenas para validar ou falsear um único construto externo, mas para observar como se organizam suas camadas internas de avaliação e como ocorre a **comutação entre regimes** — bem como a **transposição controlada entre diferentes leituras teóricas** — sobre o mesmo substrato empírico:
 
 1. **Teoria Estatística da Decisão — Abraham Wald (1939/1950):** Wald formalizou a *admissibilidade* de regras de decisão: uma regra $\delta$ é admissível quando nenhuma outra $\delta'$ a domina uniformemente em função de risco para todos os estados da natureza, estabelecendo os *Complete Class Theorems*.
 2. **Teoria de Controle Ótimo e Robusto:** em controle $\mathcal{H}_\infty$ e LQG, *admissible controls* designam políticas que estabilizam o sistema e satisfazem restrições físicas sob perturbação.
